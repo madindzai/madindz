@@ -21,6 +21,8 @@ global.GENUI_DO = ["ask", "studio", "places", "mesh", "copy"];
 (0,eval)(grab("meshPlan")); (0,eval)(grab("meshIntent")); (0,eval)(grab("meshCreative"));
 global.loopTrunc=(x,n)=>String(x||"").slice(0,n);
 global.LOOP_TIER = { open_url: "medium", screenshot: "safe", shell: "safe" };
+(0,eval)(grab("structText")); (0,eval)(grab("structJson"));
+(0,eval)(grab("structValidate"));
 (0,eval)(s.slice(s.indexOf("function loopJsonCandidates"),
              s.indexOf("async function loopAskModelOnce")));
 
