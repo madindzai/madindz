@@ -1,0 +1,90 @@
+{
+  "format": "madz-capsule/1",
+  "id": "agent-mesh",
+  "title": "نواة الوكلاء الهجينة",
+  "version": 1,
+  "tier": "medium",
+  "data_class": "internal",
+  "trigger": "مهمة مركبة",
+  "inputs": [
+    {
+      "name": "goal",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "needs": {
+    "ai": true,
+    "search": true
+  },
+  "resources": {
+    "input_mb": 0.1
+  },
+  "placements": {
+    "server": {
+      "kind": "site-skill",
+      "skill": "mesh"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "server"
+    ],
+    "prefer": "server"
+  },
+  "payload": {
+    "prompt": "نفّذ كمهمة مركبة بفرق متوازية وبوابة آه/لا"
+  },
+  "steps": [
+    {
+      "id": "scout",
+      "title": "مسح وفلترة",
+      "tier": "medium",
+      "data_class": "internal",
+      "needs": {
+        "search": true
+      },
+      "depends_on": [],
+      "placements": {
+        "server": {
+          "kind": "site-skill",
+          "skill": "maps"
+        }
+      },
+      "payload": {}
+    },
+    {
+      "id": "creative",
+      "title": "سيناريو وفيديو",
+      "tier": "medium",
+      "data_class": "internal",
+      "needs": {},
+      "depends_on": [],
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-3-pics"
+        }
+      },
+      "payload": {}
+    },
+    {
+      "id": "sysadmin",
+      "title": "فعل حاسوب بتأكيد",
+      "tier": "medium",
+      "data_class": "internal",
+      "needs": {
+        "local_files": true
+      },
+      "depends_on": [],
+      "placements": {
+        "bridge": {
+          "kind": "bridge-tool",
+          "tool": "system_check"
+        }
+      },
+      "payload": {}
+    }
+  ],
+  "sha256": "c707d3c4b2bd75bd9c0d219b2a7dfbb8f67411947d0143130f45736c1d72e5fb"
+}

@@ -1,0 +1,128 @@
+{
+  "format": "madz-capsule/1",
+  "id": "cinematic",
+  "title": "مخرج سينمائي MADINDZ",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "private",
+  "trigger": "مخرج سينمائي",
+  "inputs": [
+    {
+      "name": "images",
+      "type": "file",
+      "required": true
+    },
+    {
+      "name": "story",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "voice",
+      "type": "file",
+      "required": false
+    },
+    {
+      "name": "logo",
+      "type": "file",
+      "required": false
+    }
+  ],
+  "needs": {
+    "large_media": true,
+    "offline": true
+  },
+  "resources": {
+    "input_mb": 30
+  },
+  "placements": {
+    "browser": {
+      "kind": "studio",
+      "op": "story-3-pics",
+      "wf": "story3"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "browser"
+    ],
+    "prefer": "browser"
+  },
+  "payload": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "scenes": 3,
+    "scene_seconds": 3.5,
+    "transition_seconds": 0.5,
+    "motion": [
+      "zoom-in",
+      "zoom-out",
+      "pan"
+    ],
+    "captions": "burned-rtl-canvas",
+    "watermark": false,
+    "voice": "user-recording-or-file-or-silence",
+    "zero_egress": true,
+    "cost": 0,
+    "skill": "cinematic",
+    "templates": [
+      "commerce-ad",
+      "before-after",
+      "auto-shorts",
+      "voice-rhythm",
+      "multi-captions",
+      "lesson-summary"
+    ],
+    "hook_seconds": 2,
+    "rhythm": [
+      "calm",
+      "balanced",
+      "fast"
+    ]
+  },
+  "steps": [
+    {
+      "id": "storyboard",
+      "title": "تقسيم النص 3 مشاهد بالدارجة",
+      "needs": {
+        "offline": true
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-split"
+        }
+      },
+      "outputs": [
+        "scenes"
+      ]
+    },
+    {
+      "id": "render",
+      "title": "تجميع Reels في الأستوديو",
+      "depends_on": [
+        "storyboard"
+      ],
+      "needs": {
+        "large_media": true,
+        "offline": true
+      },
+      "resources": {
+        "input_mb": 30
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-3-pics",
+          "wf": "story3"
+        }
+      },
+      "outputs": [
+        "reels_mp4"
+      ]
+    }
+  ],
+  "sha256": "e359e00832c6ddffa042dc316fa8652db93d1af39e58add053724e2f59c7682c"
+}

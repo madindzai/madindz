@@ -1,0 +1,43 @@
+{
+  "format": "madz-capsule/1",
+  "id": "summarize-private",
+  "title": "لخّص نص خاص",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "private",
+  "trigger": "لخص هذا النص",
+  "inputs": [
+    {
+      "name": "text",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "needs": {
+    "ai": false
+  },
+  "resources": {
+    "input_mb": 0.1
+  },
+  "placements": {
+    "browser": {
+      "kind": "local-extractive",
+      "skill": "summarize"
+    },
+    "bridge": {
+      "kind": "bridge-local",
+      "tool": "skill_run"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "browser",
+      "bridge"
+    ],
+    "prefer": "browser"
+  },
+  "payload": {
+    "prompt": "لخّص بالدارجة في نقاط قصيرة بلا تكرار."
+  },
+  "sha256": "4cfd78b790b50468a5f24fc8f60afd21989d09379f69e094082a515f9368e41d"
+}

@@ -1,0 +1,114 @@
+{
+  "format": "madz-capsule/1",
+  "id": "multi-captions",
+  "title": "ترجمة متعددة AR FR EN",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "private",
+  "trigger": "ترجمة متعددة AR FR EN",
+  "inputs": [
+    {
+      "name": "images",
+      "type": "file",
+      "required": true
+    },
+    {
+      "name": "story",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "voice",
+      "type": "file",
+      "required": false
+    },
+    {
+      "name": "logo",
+      "type": "file",
+      "required": false
+    }
+  ],
+  "needs": {
+    "large_media": true,
+    "offline": true
+  },
+  "resources": {
+    "input_mb": 30
+  },
+  "placements": {
+    "browser": {
+      "kind": "studio",
+      "op": "story-3-pics",
+      "wf": "story3"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "browser"
+    ],
+    "prefer": "browser"
+  },
+  "payload": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "scenes": 3,
+    "scene_seconds": 3.5,
+    "transition_seconds": 0.5,
+    "motion": [
+      "zoom-in",
+      "zoom-out",
+      "pan"
+    ],
+    "captions": "burned-rtl-canvas",
+    "watermark": false,
+    "voice": "user-recording-or-file-or-silence",
+    "zero_egress": true,
+    "cost": 0,
+    "template": "multilang"
+  },
+  "steps": [
+    {
+      "id": "storyboard",
+      "title": "تقسيم النص 3 مشاهد بالدارجة",
+      "needs": {
+        "offline": true
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-split"
+        }
+      },
+      "outputs": [
+        "scenes"
+      ]
+    },
+    {
+      "id": "render",
+      "title": "تجميع Reels في الأستوديو",
+      "depends_on": [
+        "storyboard"
+      ],
+      "needs": {
+        "large_media": true,
+        "offline": true
+      },
+      "resources": {
+        "input_mb": 30
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-3-pics",
+          "wf": "story3"
+        }
+      },
+      "outputs": [
+        "reels_mp4"
+      ]
+    }
+  ],
+  "sha256": "58f0208793d5382b82984327cb8b6c3a9131a463b421bd1c72116f343eb80944"
+}

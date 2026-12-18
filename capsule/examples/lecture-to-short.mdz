@@ -1,0 +1,109 @@
+{
+  "format": "madz-capsule/1",
+  "id": "lecture-to-short",
+  "title": "محاضرة إلى ملخص وفيديو قصير",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "internal",
+  "trigger": "لخص المحاضرة واعمل فيديو",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "file",
+      "required": true
+    }
+  ],
+  "needs": {},
+  "resources": {
+    "input_mb": 80
+  },
+  "placements": {
+    "browser": {
+      "kind": "studio",
+      "op": "trim"
+    }
+  },
+  "policy": {},
+  "payload": {},
+  "steps": [
+    {
+      "id": "trim",
+      "title": "قص الفيديو",
+      "needs": {
+        "large_media": true
+      },
+      "resources": {
+        "input_mb": 80
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "trim"
+        }
+      },
+      "outputs": [
+        "clip"
+      ]
+    },
+    {
+      "id": "transcribe",
+      "title": "تفريغ صوتي",
+      "depends_on": [
+        "trim"
+      ],
+      "needs": {
+        "ai": true
+      },
+      "placements": {
+        "server": {
+          "kind": "site-skill",
+          "skill": "transcribe"
+        }
+      },
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "summarize",
+      "title": "ملخص بالدارجة",
+      "depends_on": [
+        "transcribe"
+      ],
+      "needs": {
+        "ai": true
+      },
+      "placements": {
+        "server": {
+          "kind": "site-skill",
+          "skill": "summarize"
+        }
+      },
+      "outputs": [
+        "summary"
+      ]
+    },
+    {
+      "id": "save",
+      "title": "حفظ الملخص في حاسوبك",
+      "depends_on": [
+        "summarize"
+      ],
+      "tier": "medium",
+      "needs": {
+        "local_files": true
+      },
+      "placements": {
+        "bridge": {
+          "kind": "bridge-tool",
+          "tool": "write_file"
+        }
+      },
+      "undo": {
+        "tool": "history_undo"
+      },
+      "optional": true
+    }
+  ],
+  "sha256": "56786f4746c34a005ad616249961fa10f18aa2c752d5928d0d2a65d98e95b306"
+}

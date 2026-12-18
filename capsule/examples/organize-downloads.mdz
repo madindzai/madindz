@@ -1,0 +1,27 @@
+{
+  "format": "madz-capsule/1",
+  "id": "organize-downloads",
+  "title": "نظّم التنزيلات",
+  "version": 1,
+  "tier": "medium",
+  "data_class": "private",
+  "trigger": "نظم التنزيلات",
+  "inputs": [],
+  "needs": {
+    "local_files": true
+  },
+  "resources": {},
+  "placements": {
+    "bridge": {
+      "kind": "bridge-tool",
+      "tool": "organize_downloads"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "bridge"
+    ]
+  },
+  "payload": {},
+  "sha256": "273a0687dc7c22f3385d6df2a6a903234c96d7fb1f24f292c3e2bf7107703483"
+}

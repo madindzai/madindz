@@ -1,0 +1,36 @@
+{
+  "format": "madz-capsule/1",
+  "id": "research-live",
+  "title": "ابحث حياً بمصادر",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "public",
+  "trigger": "ابحث لي",
+  "inputs": [
+    {
+      "name": "question",
+      "type": "text",
+      "required": true
+    }
+  ],
+  "needs": {
+    "ai": true,
+    "search": true
+  },
+  "resources": {},
+  "placements": {
+    "server": {
+      "kind": "site-skill",
+      "skill": "chat"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "server"
+    ]
+  },
+  "payload": {
+    "prompt": "جاوب بمصادر مرقمة."
+  },
+  "sha256": "1b9f35abf73045dc35aacb7b2281411771c9112a0194f968b006ab4c8aeab503"
+}

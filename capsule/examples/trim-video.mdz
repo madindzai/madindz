@@ -1,0 +1,40 @@
+{
+  "format": "madz-capsule/1",
+  "id": "trim-video",
+  "title": "قص فيديو",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "private",
+  "trigger": "قص الفيديو",
+  "inputs": [
+    {
+      "name": "video",
+      "type": "file",
+      "required": true
+    }
+  ],
+  "needs": {
+    "large_media": true
+  },
+  "resources": {
+    "input_mb": 80
+  },
+  "placements": {
+    "browser": {
+      "kind": "studio",
+      "op": "trim"
+    },
+    "bridge": {
+      "kind": "bridge-local",
+      "tool": "skill_run"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "browser",
+      "bridge"
+    ]
+  },
+  "payload": {},
+  "sha256": "1b2473c7c4242836a50b8dd8ce9137ced89ae655691f1ff5f98dabd24b58a8e9"
+}

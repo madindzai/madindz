@@ -1,0 +1,121 @@
+{
+  "format": "madz-capsule/1",
+  "id": "auto-montage",
+  "title": "مونتاج آلي في 4 خطوات",
+  "version": 1,
+  "tier": "medium",
+  "data_class": "private",
+  "trigger": "مونتاج آلي",
+  "inputs": [
+    {
+      "name": "links",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "caption_text",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "needs": {
+    "local_files": true,
+    "heavy_compute": true,
+    "large_media": true,
+    "offline": true
+  },
+  "resources": {
+    "input_mb": 500
+  },
+  "placements": {
+    "bridge": {
+      "kind": "bridge-tool",
+      "tool": "video_auto_edit"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "bridge"
+    ],
+    "prefer": "bridge"
+  },
+  "payload": {
+    "steps_darija": [
+      "1 التجهيز مرة واحدة: فحص FFmpeg + مجلد Footage Raw بموافقتك",
+      "2 الإلهام: روابط + ستايل يتحفظ محلياً",
+      "3 التنفيذ: قص السكوت + 9:16 + ترجمة دارجة",
+      "4 الأمان: تعديل بسيط أوتوماتيك بعد تأكيد، تثبيت جديد آه/لا بتأكيد مزدوج"
+    ],
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "silence_cut": true,
+    "captions": "sidecar-srt-or-caption-text-burned",
+    "originals_untouched": true,
+    "zero_egress": true
+  },
+  "steps": [
+    {
+      "id": "setup",
+      "title": "1 التجهيز: FFmpeg + Footage Raw",
+      "needs": {
+        "local_files": true
+      },
+      "placements": {
+        "bridge": {
+          "kind": "bridge-tool",
+          "tool": "video_setup"
+        }
+      },
+      "outputs": [
+        "setup_done"
+      ]
+    },
+    {
+      "id": "style",
+      "title": "2 الإلهام: حفظ الستايل",
+      "needs": {
+        "local_files": true
+      },
+      "placements": {
+        "bridge": {
+          "kind": "bridge-tool",
+          "tool": "video_style_save"
+        }
+      },
+      "outputs": [
+        "style_done"
+      ],
+      "depends_on": [
+        "setup"
+      ],
+      "optional": true
+    },
+    {
+      "id": "edit",
+      "title": "3 التنفيذ الآلي: سكوت + 9:16 + ترجمة",
+      "needs": {
+        "local_files": true,
+        "heavy_compute": true
+      },
+      "placements": {
+        "bridge": {
+          "kind": "bridge-tool",
+          "tool": "video_auto_edit"
+        }
+      },
+      "outputs": [
+        "edit_done"
+      ],
+      "depends_on": [
+        "setup"
+      ]
+    }
+  ],
+  "sha256": "ab891960b31565669b1957e20f909dba22be68c45cf7de0f1dceb832ef7d73dd"
+}

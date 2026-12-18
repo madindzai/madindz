@@ -1,0 +1,114 @@
+{
+  "format": "madz-capsule/1",
+  "id": "lesson-summary",
+  "title": "ملخص درس في 3 مشاهد",
+  "version": 1,
+  "tier": "safe",
+  "data_class": "private",
+  "trigger": "ملخص درس في 3 مشاهد",
+  "inputs": [
+    {
+      "name": "images",
+      "type": "file",
+      "required": true
+    },
+    {
+      "name": "story",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "voice",
+      "type": "file",
+      "required": false
+    },
+    {
+      "name": "logo",
+      "type": "file",
+      "required": false
+    }
+  ],
+  "needs": {
+    "large_media": true,
+    "offline": true
+  },
+  "resources": {
+    "input_mb": 30
+  },
+  "placements": {
+    "browser": {
+      "kind": "studio",
+      "op": "story-3-pics",
+      "wf": "story3"
+    }
+  },
+  "policy": {
+    "allowed": [
+      "browser"
+    ],
+    "prefer": "browser"
+  },
+  "payload": {
+    "aspect": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "scenes": 3,
+    "scene_seconds": 3.5,
+    "transition_seconds": 0.5,
+    "motion": [
+      "zoom-in",
+      "zoom-out",
+      "pan"
+    ],
+    "captions": "burned-rtl-canvas",
+    "watermark": false,
+    "voice": "user-recording-or-file-or-silence",
+    "zero_egress": true,
+    "cost": 0,
+    "template": "lesson"
+  },
+  "steps": [
+    {
+      "id": "storyboard",
+      "title": "تقسيم النص 3 مشاهد بالدارجة",
+      "needs": {
+        "offline": true
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-split"
+        }
+      },
+      "outputs": [
+        "scenes"
+      ]
+    },
+    {
+      "id": "render",
+      "title": "تجميع Reels في الأستوديو",
+      "depends_on": [
+        "storyboard"
+      ],
+      "needs": {
+        "large_media": true,
+        "offline": true
+      },
+      "resources": {
+        "input_mb": 30
+      },
+      "placements": {
+        "browser": {
+          "kind": "studio",
+          "op": "story-3-pics",
+          "wf": "story3"
+        }
+      },
+      "outputs": [
+        "reels_mp4"
+      ]
+    }
+  ],
+  "sha256": "8f794c364db9857138dea40f2fe95b1bca749bf58dcfac60b2ac52ab4ad5c2d3"
+}
