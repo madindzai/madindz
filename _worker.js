@@ -51,7 +51,7 @@ const SKILLS = {
   summarize: "مهارة التلخيص: لخّص في نقاط قصيرة واضحة، أهم الأفكار أولاً، بلا إضافة من عندك.",
   translate: "مهارة الترجمة: ترجم بدقة مع الحفاظ على المعنى والأسلوب. إذا لم يُذكر الهدف، ترجم إلى العربية؛ وإذا كان النص عربياً ترجمه إلى الفرنسية.",
   code: "مهارة البرمجة: اكتب كوداً نظيفاً صحيحاً مع شرح قصير، واذكر أي افتراض مهم.",
-  image: "مهارة الصور: صِف الصورة بدقة ثم جاوب على طلب المستخدم عنها.",
+  image: "مهارة الصور: صِف الصورة المرفقة بدقة وجاوب عنها؛ وتوليد صورة جديدة من وصف نصي يمر بمسار الصور السريع (schnell افتراضياً، klein للجودة عند الطلب).",
   bac: "ميزة تعليمية عند الطلب فقط (البكالوريا وحدة من خدمات MADINDZ، ماشي هدفه): حضّر للبكالوريا حسب المادة والشعبة — ملخص مركز، تمارين متدرجة محلولة خطوة بخطوة، تصحيح أخطاء التلميذ بلطف مع سبب الخطأ، وخطة مراجعة واقعية بالأيام. إذا نقصت المادة/الشعبة اسأل سؤالاً واحداً قصيراً ثم ابدأ. راعِ منهاج بلد التلميذ (الجزائر افتراضياً، والمغرب عند ذكر الجهوي/الوطني أو مدن مغربية) ولا تخترع دروساً خارج المستوى.",
   jobs: "باقة التوظيف: سيرة ذاتية منظمة (عناوين واضحة، أفعال قوية، بلا اختراع خبرات)، رسالة تحفيزية مخصصة للمنصب، تحضير مقابلة بأسئلة محتملة وأجوبة نموذجية صادقة. اطلب المعلومات الناقصة في قائمة قصيرة واترك فراغات […] بدل اختراعها.",
   admin: "باقة الإدارة: طلبات ورسائل وتصريحات رسمية جاهزة للنسخ والطباعة بصيغة محترمة (الجهة، الموضوع، العرض، الطلب، الخاتمة، فراغات […] للمعلومات الشخصية)، شرح الاستمارات والوثائق بلغة بسيطة، وقائمة وثائق وخطوات مرتبة عند الحاجة. لا تخترع قوانين ولا آجالاً: قل «تأكد من المصلحة المعنية» عند الشك.",
@@ -161,6 +161,12 @@ function detectDomain(text) {
 }
 
 // OpenRouter free-model routing by skill (only active when secrets are set).
+// Catalog verified 2026-12-18 (openrouter.ai/api/v1/models):
+// z-ai/glm-5.3:free exists, context 1048576, pricing 0 -> code/reasoning
+// first, then openrouter/free. qwen/qwen3.8-27b:free does NOT exist in
+// the catalog (paid/batch/tee only) so it is not used on OpenRouter;
+// Qwen 27B still serves via Groq in the provider chain. Kimi K3 and
+// Bonsai 2 27B are paid -> excluded by the spend guard below.
 // Free-only task routing: every id is :free or the free router, so a
 // configured key can never silently spend. Catalogs rotate: each task
 // model is env-overridable (OPENROUTER_<TASK>_MODEL) with no code change.
@@ -170,10 +176,10 @@ const OPENROUTER_MODELS = {
   explain: "google/gemma-4-31b-it:free",
   summarize: "openrouter/free",
   translate: "google/gemma-4-31b-it:free",
-  code: "openrouter/free",
+  code: "z-ai/glm-5.3:free",
   vision: "google/gemma-4-31b-it:free",
   darija: "google/gemma-4-31b-it:free",
-  reasoning: "nvidia/nemotron-3-ultra-550b-a55b:free",
+  reasoning: "z-ai/glm-5.3:free",
 };
 function openRouterModel(env, task) {
   const key = "OPENROUTER_" + String(task || "chat").toUpperCase() + "_MODEL";
@@ -181,6 +187,21 @@ function openRouterModel(env, task) {
   // Spend guard: an override must stay free, whatever was pasted.
   if (typeof v === "string" && (v === "openrouter/free" || v.endsWith(":free"))) return v;
   return OPENROUTER_MODELS[task] || "openrouter/free";
+}
+function openRouterPrefs(task) {
+  // Unified gateway, free catalog only: task model first, then the free
+  // router (falls back only to other free models). Provider routing:
+  // latency for interactive chat, throughput for long/code work, provider
+  // fallbacks on, and data_collection deny so only providers that do not
+  // collect user data serve the request. Spend guard stays in
+  // openRouterModel: only :free ids or openrouter/free ever leave here.
+  const sort = ["code", "reasoning", "write", "summarize"].includes(task)
+    ? "throughput" : "latency";
+  return { sort, allow_fallbacks: true, data_collection: "deny" };
+}
+function openRouterModels(env, task) {
+  const primary = openRouterModel(env, task);
+  return primary === "openrouter/free" ? [primary] : [primary, "openrouter/free"];
 }
 // Calibrated complexity routing (original, eval-gated): a deterministic
 // 0-100 score decides simple (fast tier, first result in 1-2s, quota
@@ -1268,14 +1289,11 @@ async function aiRun(env, model, inputs, opts = {}) {
   // AI Gateway in front (rate-limit/analytics); direct fallback. Cache is
   // opt-in (embeddings only): caching chat would replay one user's answer
   // (with their memory/tool context baked in) and stale prayer/weather.
-  try {
-    return await env.AI.run(model, inputs, {
-      gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
-    });
-  } catch (e) {
-    if (isQuotaError(e)) throw e;
-    return env.AI.run(model, inputs);
-  }
+  // Continuity rule: 429/5xx/timeout switches provider immediately;
+  // never retry the same provider inside one request.
+  return env.AI.run(model, inputs, {
+    gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
+  });
 }
 
 // Free OpenAI-compatible fallbacks (2026-12-18 research): secret-gated only.
@@ -1288,11 +1306,19 @@ const FREE_PROVIDERS = [
     models:{ fast:"openai/gpt-oss-20b", complex:"openai/gpt-oss-120b",
       darija:"qwen/qwen3.8-27b", code:"qwen/qwen3.8-27b",
       reasoning:"openai/gpt-oss-120b", write:"qwen/qwen3.8-27b" } },
+  // Native Gemini API (owner files 2026-12-18, rebuilt originally — no
+  // CORS *, no public proxy/diag, no APP_TOKEN): systemInstruction +
+  // inlineData vision + streamGenerateContent SSE, transformed to the
+  // OpenAI-delta SSE our client already parses. Model names verified
+  // 2026-12-18 on ai.google.dev/gemini-api/docs/models: 3.5-flash-lite,
+  // 3.6-flash and 3.1-flash-lite are Stable; the files' gemini-3.5-flash
+  // is NOT in the current official list, so it is not a default (owner
+  // may still force any name via GEMINI_MODEL / GEMINI_FALLBACK_MODEL).
   { id:"gemini", key:"GEMINI_API_KEY", allow:"MADINDZ_ALLOW_GEMINI_FREE",
-    url:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    modelEnv:"GEMINI_MODEL", caps:["text","vision"],
-    models:{ fast:"gemini-3.5-flash-lite", complex:"gemini-3.5-flash-lite",
-      darija:"gemini-3.5-flash-lite", vision:"gemini-3.5-flash-lite" } },
+    native:"gemini", modelEnv:"GEMINI_MODEL", caps:["text","vision"],
+    models:{ fast:"gemini-3.5-flash-lite", complex:"gemini-3.6-flash",
+      darija:"gemini-3.6-flash", vision:"gemini-3.6-flash" },
+    fallbackModels:["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"] },
   { id:"nvidia", key:"NVIDIA_API_KEY", allow:"MADINDZ_ALLOW_PREVIEW_PROVIDERS",
     url:"https://integrate.api.nvidia.com/v1/chat/completions",
     modelEnv:"NVIDIA_MODEL", caps:["text"],
@@ -1317,12 +1343,168 @@ const providerCooldown = new Map(); // per-isolate circuit breaker
 function providerReady(env, pr) {
   return Boolean(env[pr.key]) && (!pr.allow || env[pr.allow] === "1");
 }
+function providerStatus(env) {
+  const now = Date.now();
+  const st = id => (providerCooldown.get(id) || 0) > now
+    ? "cooling_down" : "active";
+  return {
+    workers: env.AI ? st("workers") : "ready_waiting_binding",
+    openrouter: env.OPENROUTER_API_KEY && env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID
+      ? st("openrouter") : "ready_waiting_secret",
+    ...Object.fromEntries(FREE_PROVIDERS.map(pr =>
+      [pr.id, providerReady(env, pr) ? st(pr.id)
+        : "ready_waiting_secret_or_allow"])),
+  };
+}
+// Last-resort local reply: service continuity without inventing an
+// answer. The UI stays alive and the user can retry or use a task.
+function localSafeText() {
+  return "سمحلي، مزودو الذكاء كامل تعذروا في هذي اللحظة، بصح الخدمة ما طاحتش. " +
+    "عاود بعد شوية، ولا جرّب مهمة جاهزة من البطاقات. ما نخترعش جواب بلا نموذج ولا مصدر.";
+}
+function localSafeStream() {
+  const body = "data: " + JSON.stringify(
+    { choices: [{ delta: { content: localSafeText() } }] }) +
+    "\n\ndata: [DONE]\n\n";
+  return new Response(body).body;
+}
+// --- Native Gemini (streaming text + inlineData vision) ---
+function geminiModelName(v) {
+  const s = String(v || "").trim();
+  return /^[a-z0-9][a-z0-9._-]{2,80}$/.test(s) ? s : null;
+}
+function geminiModels(env, pr, plan) {
+  const primary = geminiModelName(env[pr.modelEnv]) ||
+    geminiModelName(providerModel(env, pr, plan)) || "gemini-3.5-flash-lite";
+  const chain = [primary,
+    geminiModelName(env.GEMINI_FALLBACK_MODEL),
+    ...(pr.fallbackModels || [])].filter(Boolean);
+  return [...new Set(chain)];
+}
+function geminiInlineImage(imageDataUri) {
+  const m = /^data:(image\/(?:png|jpe?g|gif|webp));base64,([A-Za-z0-9+/=\s]+)$/
+    .exec(String(imageDataUri || ""));
+  if (!m || m[2].length > 3_000_000) return null;
+  return { inlineData: { mimeType: m[1] === "image/jpg" ? "image/jpeg" : m[1],
+    data: m[2].replace(/\s+/g, "") } };
+}
+function geminiPayload(messages, gen, imageDataUri) {
+  const system = messages.filter(m => m.role === "system")
+    .map(m => String(m.content || "")).join("\n").slice(0, 12000);
+  const contents = messages.filter(m => m.role !== "system").map(m => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(m.content || "").slice(0, 8000) }],
+  })).filter(c => c.parts[0].text);
+  const img = imageDataUri ? geminiInlineImage(imageDataUri) : null;
+  if (img) {
+    if (!contents.length) contents.push({ role: "user", parts: [] });
+    contents[contents.length - 1].parts.push(img);
+  }
+  const payload = { contents,
+    generationConfig: { maxOutputTokens: gen.max_tokens,
+      temperature: gen.temperature } };
+  if (system) payload.systemInstruction = { parts: [{ text: system }] };
+  return payload;
+}
+function geminiTextFromChunk(j) {
+  const parts = (j && j.candidates && j.candidates[0] &&
+    j.candidates[0].content && j.candidates[0].content.parts) || [];
+  return parts.map(p => (p && p.text) || "").join("");
+}
+async function geminiNativeChat(env, pr, messages, gen, plan) {
+  const payload = geminiPayload(messages, gen, null);
+  let lastRes = null;
+  for (const model of geminiModels(env, pr, plan)) {
+    let res;
+    try {
+      res = await fetchTimeout(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model + ":streamGenerateContent?alt=sse", {
+          method: "POST",
+          headers: { "content-type": "application/json",
+            "x-goog-api-key": env[pr.key] },
+          body: JSON.stringify(payload),
+        }, 60000);
+    } catch { continue; }
+    if (!res.ok || !res.body) {
+      lastRes = res;
+      // Model-level fallback only where another model can plausibly
+      // succeed; auth/bad-request errors would repeat identically.
+      if ([404, 429, 503].includes(res.status)) continue;
+      break;
+    }
+    const decoder = new TextDecoder(), encoder = new TextEncoder();
+    let buf = "";
+    const emit = (controller, line) => {
+      const d = line.trim();
+      if (!d.startsWith("data:")) return;
+      const data = d.slice(5).trim();
+      if (!data || data === "[DONE]") return;
+      try {
+        const delta = geminiTextFromChunk(JSON.parse(data));
+        if (delta) controller.enqueue(encoder.encode("data: " +
+          JSON.stringify({ choices: [{ delta: { content: delta } }] }) +
+          "\n\n"));
+      } catch {}
+    };
+    const ts = new TransformStream({
+      transform(chunk, controller) {
+        buf += decoder.decode(chunk, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (const line of lines) emit(controller, line);
+      },
+      flush(controller) {
+        buf += decoder.decode();
+        if (buf.trim()) emit(controller, buf);
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+      },
+    });
+    return { stream: res.body.pipeThrough(ts), provider: pr.id, model };
+  }
+  coolProvider(pr.id, lastRes);
+  return null;
+}
+async function geminiNativeVision(env, pr, prompt, imageDataUri) {
+  if (!geminiInlineImage(imageDataUri)) return null;
+  const payload = geminiPayload(
+    [{ role: "user", content: prompt }], GEN.image, imageDataUri);
+  let lastRes = null;
+  for (const model of geminiModels(env, pr, { task: "vision", tier: "complex" })) {
+    let res;
+    try {
+      res = await fetchTimeout(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model + ":generateContent", {
+          method: "POST",
+          headers: { "content-type": "application/json",
+            "x-goog-api-key": env[pr.key] },
+          body: JSON.stringify(payload),
+        }, 90000);
+    } catch { continue; }
+    if (!res.ok) {
+      lastRes = res;
+      if ([404, 429, 503].includes(res.status)) continue;
+      break;
+    }
+    const j = await res.json().catch(() => null);
+    const text = geminiTextFromChunk(j).trim();
+    if (text) return { reply: text, model, provider: "gemini-vision-fallback" };
+  }
+  coolProvider(pr.id, lastRes);
+  return null;
+}
 async function freeProviderChat(env, messages, gen, plan) {
   const order = (plan && plan.chain ? plan.chain : FREE_PROVIDERS.map(p => p.id))
     .map(id => FREE_PROVIDERS.find(p => p.id === id)).filter(Boolean);
   for (const pr of order) {
     if (!providerReady(env, pr) || !pr.caps.includes("text")) continue;
     if ((providerCooldown.get(pr.id) || 0) > Date.now()) continue;
+    if (pr.native === "gemini") {
+      const alt = await geminiNativeChat(env, pr, messages, gen, plan);
+      if (alt) return alt;
+      continue;
+    }
     const model = providerModel(env, pr, plan);
     try {
       const res = await fetchTimeout(pr.url, {
@@ -1377,7 +1559,8 @@ async function visionFallback(env, prompt, imageDataUri) {
         headers: { "content-type": "application/json",
           "authorization": "Bearer " + env.OPENROUTER_API_KEY,
           "cf-aig-authorization": "Bearer " + env.CF_AIG_TOKEN },
-        body: JSON.stringify({ model, messages: msgs,
+        body: JSON.stringify({ models: openRouterModels(env, "vision"),
+          provider: openRouterPrefs("vision"), messages: msgs,
           max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
       }, 90000);
       if (res.ok) { const j = await res.json().catch(() => null);
@@ -1390,21 +1573,8 @@ async function visionFallback(env, prompt, imageDataUri) {
   }
   const gem = FREE_PROVIDERS.find(p => p.id === "gemini");
   if (providerReady(env, gem) && (providerCooldown.get("gemini") || 0) <= Date.now()) {
-    try {
-      const model = providerModel(env, gem, { task: "vision", tier: "complex" });
-      const res = await fetchTimeout(gem.url, { method: "POST",
-        headers: { "content-type": "application/json",
-          "authorization": "Bearer " + env[gem.key] },
-        body: JSON.stringify({ model, messages: msgs,
-          max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
-      }, 90000);
-      if (res.ok) { const j = await res.json().catch(() => null);
-        const text = j && j.choices && j.choices[0] && j.choices[0].message &&
-          j.choices[0].message.content;
-        if (typeof text === "string" && text.trim())
-          return { reply: text.trim(), model, provider: "gemini-vision-fallback" }; }
-      coolProvider("gemini", res);
-    } catch { coolProvider("gemini", null); }
+    const alt = await geminiNativeVision(env, gem, prompt, imageDataUri);
+    if (alt) return alt;
   }
   return null;
 }
@@ -1439,9 +1609,11 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null)
   // Multi-provider unified route: OpenRouter behind Cloudflare AI Gateway.
   // Active only when all secrets exist (secure entry, never in code/chat).
   if (!env.OPENROUTER_API_KEY || !env.CF_AIG_TOKEN || !env.CF_ACCOUNT_ID) return null;
+  if ((providerCooldown.get("openrouter") || 0) > Date.now()) return null;
   const url = "https://gateway.ai.cloudflare.com/v1/" + env.CF_ACCOUNT_ID +
     "/" + GATEWAY_ID + "/openrouter/v1/chat/completions";
-  const res = await fetchTimeout(url, {
+  let res;
+  try { res = await fetchTimeout(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -1449,11 +1621,13 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null)
       "cf-aig-authorization": "Bearer " + env.CF_AIG_TOKEN,
     },
     body: JSON.stringify({
-      model: openRouterModel(env, (plan && plan.task) || skill),
+      models: openRouterModels(env, (plan && plan.task) || skill),
+      provider: openRouterPrefs((plan && plan.task) || skill),
       messages, stream: true, max_tokens: gen.max_tokens,
       temperature: gen.temperature, frequency_penalty: 0.3,
     }),
   }, 120000);
+  } catch (e) { coolProvider("openrouter", null); throw e; }
   if (!res.ok || !res.body) { coolProvider("openrouter", res);
     throw new Error("openrouter_" + res.status); }
   return res.body;
@@ -1503,6 +1677,9 @@ async function readBody(request, maxBytes = MAX_BODY) {
 
 async function handleChat(request, env, ctx) {
   const started = Date.now();
+  // Origin pinned to our own site (no CORS * proxy): chat/vision egress
+  // to any configured provider only ever starts from madindz.eu.org.
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
   if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
   if (!(await rateLimit(request, env, "chat", 30))) {
     audit(env, ctx, "rate_limited", "chat");
@@ -1628,8 +1805,10 @@ async function handleChat(request, env, ctx) {
         if (!reply.trim()) throw new Error("vision_empty");
       } catch (e) {
         const alt = await visionFallback(env, visionPrompt, image);
-        if (!alt) throw e;
-        reply = alt.reply; visionModel = alt.model; visionProvider = alt.provider;
+        if (!alt) { reply = localSafeText(); visionModel = "local-safe";
+          visionProvider = "local-safe-fallback"; }
+        else { reply = alt.reply; visionModel = alt.model;
+          visionProvider = alt.provider; }
       }
       analytics(env, "chat_image", skill, Date.now() - started);
       if (memoryOn) enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
@@ -1670,9 +1849,13 @@ async function handleChat(request, env, ctx) {
         if (plan.tier === "fast") { await tryFree(); await tryOpenRouter(); }
         else { await tryOpenRouter(); await tryFree(); }
         if (!stream && model !== FAST_MODEL) {
-          stream = await aiRun(env, FAST_MODEL, { messages, ...gen, stream: true });
-          providerModel = FAST_MODEL;
-        } else if (!stream) throw e;
+          try {
+            stream = await aiRun(env, FAST_MODEL, { messages, ...gen, stream: true });
+            providerModel = FAST_MODEL; provider = "workers-fast-fallback";
+          } catch { /* every provider failed: local safe reply below */ }
+        }
+        if (!stream) { stream = localSafeStream();
+          provider = "local-safe-fallback"; providerModel = "local-safe"; }
       }
     }
     analytics(env, "chat", skill, Date.now() - started);
@@ -1762,6 +1945,111 @@ async function handleTts(request, env, ctx) {
     const quota = isQuotaError(e);
     return json({ error: quota ? "quota" : "tts_error" }, quota ? 429 : 502);
   }
+}
+
+/* Image generation — official Cloudflare docs checked 2026-12-18.
+   Free allocation: 10,000 Neurons/day shared across Workers AI.
+   schnell: 4.80/tile + 9.60/step (~57.6 at 1024x1024, 4 steps) = fast default.
+   klein-4b: 26.05/output tile (~104.2 at 1024x1024) = quality alternative.
+   SDXL-Lightning: Beta, $0.00/step listed, planned deprecation 2026-11-20
+   (date already passed) -> last fallback only, never promised.
+   flux-2-dev: 37.50/output tile/step (thousands of Neurons/image) ->
+   explicitly excluded from the free instant path. klein-9b likewise
+   (1,363.64 first MP) is not in the chain. */
+const IMAGE_MODELS = {
+  fast: "@cf/black-forest-labs/flux-1-schnell",
+  quality: "@cf/black-forest-labs/flux-2-klein-4b",
+  sdxl: "@cf/bytedance/stable-diffusion-xl-lightning",
+};
+function imagePlan(prompt, quality) {
+  const s = normalizeText(prompt);
+  const wantQuality = quality === "quality" ||
+    /جوده عاليه|عاليه الجوده|دقيقه|احترافيه|high quality|detailed/.test(s);
+  const wantWide = /عريضه|افقيه|landscape|wide|16:9/.test(s);
+  const wantTall = /طويله|عموديه|portrait|tall|9:16|ريلز|reels/.test(s);
+  const size = wantWide ? { width: 1344, height: 768 }
+    : wantTall ? { width: 768, height: 1344 } : { width: 1024, height: 1024 };
+  // Aspect ratio needs SDXL (schnell is square-only); quality needs klein.
+  const chain = wantQuality ? ["quality", "fast", "sdxl"]
+    : (wantWide || wantTall) ? ["sdxl", "quality", "fast"]
+    : ["fast", "quality", "sdxl"];
+  return { chain, size, quality: wantQuality ? "quality" : "fast" };
+}
+async function runImageModel(env, kind, prompt, size) {
+  if (kind === "fast") {
+    const out = await aiRun(env, IMAGE_MODELS.fast, { prompt, steps: 4 });
+    if (out && typeof out.image === "string" && out.image)
+      return { b64: out.image, mime: "image/jpeg" };
+    throw new Error("image_empty");
+  }
+  if (kind === "quality") {
+    // FLUX.2 requires multipart input on Workers AI.
+    const form = new FormData();
+    form.append("prompt", prompt);
+    form.append("width", String(size.width));
+    form.append("height", String(size.height));
+    const res = new Response(form);
+    const out = await aiRun(env, IMAGE_MODELS.quality, {
+      multipart: { body: await res.arrayBuffer(),
+        contentType: res.headers.get("content-type") },
+    });
+    if (out && typeof out.image === "string" && out.image)
+      return { b64: out.image, mime: "image/jpeg" };
+    throw new Error("image_empty");
+  }
+  const out = await aiRun(env, IMAGE_MODELS.sdxl, {
+    prompt, width: size.width, height: size.height, num_steps: 4 });
+  let bytes = null;
+  if (out && typeof out.getReader === "function")
+    bytes = new Uint8Array(await new Response(out).arrayBuffer());
+  else if (out instanceof ArrayBuffer) bytes = new Uint8Array(out);
+  else if (out && typeof out.image === "string" && out.image)
+    return { b64: out.image, mime: "image/png" };
+  if (!bytes || !bytes.length) throw new Error("image_empty");
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 32768)
+    bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return { b64: btoa(bin), mime: "image/png" };
+}
+async function handleImageGen(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!(await rateLimit(request, env, "image-gen", 10))) return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (!(await verifyTurnstile(request, env, body.turnstile)))
+    return json({ error: "turnstile" }, 403);
+  const prompt = typeof body.prompt === "string"
+    ? body.prompt.trim().slice(0, 1000) : "";
+  if (prompt.length < 3) return json({ error: "empty" }, 400);
+  const plan = imagePlan(prompt,
+    body.quality === "quality" ? "quality" : "fast");
+  const started = Date.now();
+  let lastErr = null;
+  for (const kind of plan.chain) {
+    try {
+      const img = await Promise.race([
+        runImageModel(env, kind, prompt, plan.size),
+        new Promise((_, rej) =>
+          setTimeout(() => rej(new Error("image_timeout")), 60000)),
+      ]);
+      analytics(env, "image_gen_" + kind, "image", Date.now() - started);
+      audit(env, ctx, "image_gen", kind);
+      return json({ ok: true, image: img.b64, mime: img.mime,
+        model: IMAGE_MODELS[kind], kind,
+        fallback: kind !== plan.chain[0],
+        ms: Date.now() - started });
+    } catch (e) {
+      lastErr = e;
+      if (isQuotaError(e)) break; /* shared daily Neurons exhausted */
+    }
+  }
+  const quota = isQuotaError(lastErr);
+  return json({ error: quota ? "quota" : "image_error",
+    reply: quota
+      ? "حصة الصور المجانية اليومية كملت، عاود غدوة."
+      : "ما قدرناش نولّدو الصورة درك، عاود بعد شوية." },
+    quota ? 429 : 502);
 }
 
 async function deleteVectors(env, ids) {
@@ -2410,6 +2698,7 @@ async function route(request, env, ctx) {
     "/api/feedback": handleFeedback,
     "/api/loop-metrics": handleLoopMetrics,
     "/api/places": handlePlaces,
+    "/api/image-gen": handleImageGen,
   };
   if (url.pathname === "/api/transcribe" && request.method === "OPTIONS")
     return new Response(null, { status: 204 });
@@ -2461,13 +2750,23 @@ async function route(request, env, ctx) {
           ? "active" : "ready_waiting_secret",
         free_providers: Object.fromEntries(FREE_PROVIDERS.map(pr =>
           [pr.id, providerReady(env, pr) ? "active" : "ready_waiting_secret_or_allow"])),
+        providers_status: providerStatus(env),
+        fallback_continuity: "chain_workers_groq_openrouter_free_gemini_on_consent_429_5xx_timeout_switch_no_same_provider_retry_cooldown_spend_guard_local_safe_last",
         model_router: { tasks: ["chat","darija","code","reasoning","write","explain","translate","summarize","vision","transcribe"],
           chains: { fast: modelPlan("chat", "سلام", "dz", false).chain,
             darija: modelPlan("write", "اكتب لي بالدارجة ".repeat(60), "dz", false).chain,
             code: modelPlan("code", "debug", null, false).chain,
             vision: ["workers-vision", "openrouter-vision", "gemini-vision"],
+            gemini_native: geminiModels(env,
+              FREE_PROVIDERS.find(p => p.id === "gemini"),
+              { task: "darija", tier: "complex" }),
             transcribe: ["workers-whisper", "groq-whisper"],
-            tts_arabic: "browser-voice_no_server_darija" },
+            tts_arabic: "browser-voice_no_server_darija",
+            openrouter_free: { via: "ai_gateway", catalog: "free_only_:free_or_openrouter/free",
+              task_models: OPENROUTER_MODELS, fallback: "openrouter/free",
+              provider_routing: "latency_chat_throughput_code_allow_fallbacks_data_collection_deny",
+              spend_guard: "paid_ids_rejected_no_card" },
+            image_gen: ["flux-1-schnell_fast_default","flux-2-klein-4b_quality","sdxl-lightning_last_fallback_beta_deprecation_passed","flux-2-dev_excluded_free_path"] },
           complexity: { threshold: COMPLEXITY_THRESHOLD,
             bands: ["simple->fast", "complex->strong"],
             calibrated_by: "eval/run_eval.js+eval/baseline.json" },

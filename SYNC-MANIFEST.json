@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-18",
- "source": "live-verified snapshot main b58e123f + studio 57632f26 (Pages madindz/madindz-studio)",
- "file_count": 165,
- "total_bytes": 1605611,
+ "source": "live-verified snapshot main 3e54adab + studio 57632f26 (Pages madindz/madindz-studio)",
+ "file_count": 172,
+ "total_bytes": 1683296,
  "files": [
   {
    "path": ".gitignore",
@@ -21,18 +21,23 @@
   },
   {
    "path": "CONTEXT.md",
-   "bytes": 65326,
-   "md5": "51f903b4f04a4c6cadbad39b8a57e88b"
+   "bytes": 71143,
+   "md5": "b3c7c0eee8c718028185749d12761f6c"
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 115577,
-   "md5": "97a4c8f3f7d3fee66f38bdea7d19dda6"
+   "bytes": 117950,
+   "md5": "682fe6a242e00853cf2b4a451d7e8229"
   },
   {
    "path": "README.md",
    "bytes": 1652,
    "md5": "0ef0fb7af83d2eb24b9a110b2deb4f39"
+  },
+  {
+   "path": "TECH-VM-BRIDGE-PLAN.md",
+   "bytes": 30497,
+   "md5": "e0f06e16dd4c531c94b46bcf8bed2751"
   },
   {
    "path": "_headers",
@@ -41,18 +46,18 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 145476,
-   "md5": "9d47facd24684996f83229870000f7e7"
+   "bytes": 159648,
+   "md5": "42e12a35be6904b89f273cda8c0d1dc1"
   },
   {
    "path": "app.css",
-   "bytes": 62303,
-   "md5": "47dbe1c2a83c75f7148267690df81212"
+   "bytes": 63260,
+   "md5": "e356ef1ceb362ed5027786d4d62b6443"
   },
   {
    "path": "app.js",
-   "bytes": 290824,
-   "md5": "71baa52b3d6fd761908da57bd4fc10a7"
+   "bytes": 294086,
+   "md5": "f1730d3aedfb61a944a4af7e227714a1"
   },
   {
    "path": "apple-touch-icon.png",
@@ -236,8 +241,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 34865,
-   "md5": "e4d36aac7cc001ab8c78415ccff6cec4"
+   "bytes": 35671,
+   "md5": "99c6d97aa194dd48174d6008392cb5c2"
   },
   {
    "path": "madindz-bridge.zip",
@@ -293,11 +298,6 @@
    "path": "sitemap.xml",
    "bytes": 399,
    "md5": "be5e2e15676bf6150e6bf8a61963eaca"
-  },
-  {
-   "path": "skills.json",
-   "bytes": 12087,
-   "md5": "e7b0f22a521ef7b9c35fde21f24203b4"
   },
   {
    "path": "skills/README.md",
@@ -591,8 +591,8 @@
   },
   {
    "path": "skills/index.json",
-   "bytes": 106326,
-   "md5": "57cf8179a991b99de104d21c65de1d10"
+   "bytes": 106617,
+   "md5": "1b672e00096a50c4ca3c6b3c6ec65b60"
   },
   {
    "path": "skills/inspect_skills.py",
@@ -641,8 +641,8 @@
   },
   {
    "path": "skills/site/image.md",
-   "bytes": 1023,
-   "md5": "6d7de0069a37b14fa3a958c082189358"
+   "bytes": 1530,
+   "md5": "da57b87a6ea993a8a57580fc7ff4fd92"
   },
   {
    "path": "skills/site/jobs.md",
@@ -693,6 +693,11 @@
    "path": "skills/site/write.md",
    "bytes": 1108,
    "md5": "4271893a21ac82eb24e477d70ba8ae0f"
+  },
+  {
+   "path": "skills.json",
+   "bytes": 12232,
+   "md5": "695d215d8b16e052d7536c499c0d23b6"
   },
   {
    "path": "studio/404.css",
@@ -765,6 +770,21 @@
    "md5": "d1597b9d9f703de0c855ce4bdd49adc6"
   },
   {
+   "path": "tests/test_fallback_continuity.js",
+   "bytes": 5786,
+   "md5": "e11048eb98cf0e8c86d35c5fb46c8f89"
+  },
+  {
+   "path": "tests/test_gemini_provider.js",
+   "bytes": 4625,
+   "md5": "37cb8043b0735cf36b3179a21cab93f1"
+  },
+  {
+   "path": "tests/test_image_models.js",
+   "bytes": 2232,
+   "md5": "d01f5760709e3fe7afddd31698745a3a"
+  },
+  {
    "path": "tests/test_loop_engine.js",
    "bytes": 6982,
    "md5": "6e5cc6133c1b20f53c062a61be11c939"
@@ -783,6 +803,16 @@
    "path": "tests/test_structured_eval.js",
    "bytes": 3135,
    "md5": "13b89bc2fc1563defef4a90cd5427696"
+  },
+  {
+   "path": "tests/test_tech_vm_plan.js",
+   "bytes": 2443,
+   "md5": "aa6710cfe2cf6e72d3f9d240820392c1"
+  },
+  {
+   "path": "tests/test_turnstile_loop.js",
+   "bytes": 3772,
+   "md5": "5b0ff8d44685de76e44d76118cc563ed"
   },
   {
    "path": "tests/test_workflows.js",

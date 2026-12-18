@@ -1179,6 +1179,33 @@ async function runMesh(goal) {
   }
 }
 
+
+/* Image generation intent: no new button/screen. Default fast (schnell);
+   quality only when the user asks for it in words. */
+function imageGenIntent(q) {
+  const s = String(q || "").toLowerCase().replace(/[\u064b-\u0652\u0670\u0640]/g, "");
+  if (/صورة الشاشة|لقطة|صف الصورة|صِف الصورة|حلل الصورة|حلّل الصورة/.test(s)) return false;
+  return /^\s*(ارسم|رسم لي|draw)(\s|$)/.test(s) ||
+    /(ولد|اصنع|صنع|انشئ|أنشئ|اعمل|دير|generate|create).{0,24}(صورة|صوره|رسم|image|picture)/.test(s) ||
+    /(صورة|image).{0,24}(لـ|ل |عن|فيها|تاع)/.test(s) && /(ارسم|ولد|اصنع|انشئ|دير|generate|draw)/.test(s);
+}
+function renderGenImage(body, data) {
+  if (!data || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(data.src || "")) return;
+  const fig = document.createElement("figure");
+  fig.className = "genimg";
+  const img = document.createElement("img");
+  img.src = data.src; img.alt = data.alt || "صورة مولّدة";
+  img.loading = "lazy";
+  const cap = document.createElement("figcaption");
+  cap.textContent = data.caption || "";
+  const dl = document.createElement("a");
+  dl.className = "speak"; dl.textContent = "نزّل الصورة";
+  dl.href = data.src; dl.download = "madindz-image." +
+    (data.src.startsWith("data:image/png") ? "png" : "jpg");
+  fig.append(img, cap, dl);
+  body.appendChild(fig);
+}
+
 function bubble(role, text, atts, opts) {
   const d = document.createElement("div");
   d.className = "msg " + role;
@@ -1187,6 +1214,7 @@ function bubble(role, text, atts, opts) {
     renderBotText(d.querySelector(".txt"), text);
     if (opts && opts.places) renderPlaceCards(d.querySelector(".body"), opts.places);
     if (opts && opts.genui) renderGenUI(d.querySelector(".body"), opts.genui);
+    if (opts && opts.genImage) renderGenImage(d.querySelector(".body"), opts.genImage);
     /* System/bridge result cards: copy only, no listen/print/PDF clutter.
        Auto-detected too, so restored history stays minimal. */
     const systemCard = Boolean(opts && opts.system) ||
@@ -1425,6 +1453,40 @@ async function ask(q, atts) {
       const answer = await bridgeTemplate(bridgeCmd);
       if (answer) { chat.msgs.push({ r: "bot", t: answer }); save(); }
       return;
+    }
+    if (!atts.length && imageGenIntent(q)) {
+      const pt = bubble("bot", "راني نولّد الصورة…");
+      try {
+        const ir = await fetch("/api/image-gen", { method: "POST",
+          headers: {"content-type":"application/json"},
+          body: JSON.stringify({ prompt: q, turnstile: await turnstileToken() }) });
+        const ij = await ir.json().catch(() => null);
+        pt.remove();
+        if (ir.ok && ij && ij.image) {
+          const kindLabel = ij.kind === "quality" ? "جودة عالية"
+            : ij.kind === "sdxl" ? "بديل أخير" : "سريعة";
+          const answer = "هذي صورتك (" + kindLabel + ")" +
+            (ij.fallback ? " — النموذج الأول ما جاوبش فبدّلنا." : ".");
+          const genImage = { src: "data:" + (ij.mime || "image/jpeg") +
+            ";base64," + ij.image, alt: q.slice(0, 120),
+            caption: ij.model || "" };
+          if (chats[cur] === chat) bubble("bot", answer, null, { genImage });
+          /* Image bytes stay in-session only: history keeps text, not MBs. */
+          chat.msgs.push({ r: "bot", t: answer }); save();
+          return;
+        }
+        const answer = (ij && ij.reply) ||
+          "ما قدرناش نولّدو الصورة درك، عاود بعد شوية.";
+        if (chats[cur] === chat) bubble("bot", answer);
+        chat.msgs.push({ r: "bot", t: answer }); save();
+        return;
+      } catch {
+        pt.remove();
+        const answer = "ما قدرناش نولّدو الصورة درك، عاود بعد شوية.";
+        if (chats[cur] === chat) bubble("bot", answer);
+        chat.msgs.push({ r: "bot", t: answer }); save();
+        return;
+      }
     }
     if (!atts.length && placeIntentClient(q)) {
       const pt = bubble("bot", "");
