@@ -1,0 +1,942 @@
+{
+ "spec": "madindz-skill/1",
+ "count": 72,
+ "skills": [
+  {
+   "id": "admin",
+   "title": "إدارة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "fb1eb60a70fde52313c6e90afb567ecb46887056d799adb4afe5d650431f524e",
+   "path": "skills/site/admin.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/admin.md",
+    "hash": "#skill=H4sIAPhdJWsC_6VTyW4aQRD9ldb4ApLNYrPYfEUOkXIIkRhgiCfAYMHEUmRZMpgtJEoUKTffYsXgMYuIF4Jz81d0X_0leVU9GKxshxxGmuraXr16dWDsG6noulG0nbyRMmpFu1Ta2DNzRWNdG0bqwLDJZebLtoNX13ZLFmz5VU5kX07lubFMt10L1r5VrdkVhwvXds3NeAK-QjZqZRMRMxkp5K345lZ0K5ewdiJmIRtPJK1cNpbY3k5G4ol8cmfHzGdjZsGK5xPxSGwrWohvxqjununuLkDWwtQszKhC5Tx50bXimAh4aTlW1SzhLVvJv8HDmliiFYEMJ2WCaSftrMHVV03VldeqnnbkAFYDQfS4knN_9Fmolur4Jn67CJvjR45VXfUow1MfUWaoPqhPqiO4UlO1ySffw0S9vpDf5FTI73B15DS0AkCeIrePclONpyUvqYkcyfO0syHkDCGoKL0wAFzi50w1Bf0iyu9wBXOEbLg95BNSxMMDpBTfIuBdecFGg6tSY49B9wiyh8Y6tkcjtoWGr-M0gpNVGuQt3FMiYS6nYKTONABTQ87AOKq9FZncrulmVkdF-ASsNQnd4mHGKxj4w1K7IbrwWBwA5w2--cODnFMGj6mLYPwxdtijErrVFWEiIJpehKo2ldeL6CPcY4qwxQaTj2FVOyy_yCGnnIi7C4ScqmM50XT4ra_hHPm0MBJm6e6HoF_EajjqmGcZyQmKT8SzSrVoVUUAD0PVWtlimJYODRHxXhAbevq66tRcu2Thv2q6lijZZdslYmdQUUOwKM94nne0Dx7nFOVoGGwDcvyF5wX_T6qV8p4rAvB5PDP6Cn1PoVe4nuAfTyC1okGS0VKFMDx5jRl6mI3X8SBLwVR2oHpIr0nngKyx4M5NGofop7ABr-6WTwtVsBiWa-DfUiDpyZuFoSH6xpjQUB26gTrTc8sAn98fnb3QgP4mpODqVTGPjy7LH2N5UvrIb_U8l6gw0627vz1A-h0DcFfXgggw9oCSV1REhA7lecjfsueL9rFkqQO7F8qFMFIU0fxfBYeMw8OfPnkhtSIGAAA"
+   }
+  },
+  {
+   "id": "bac",
+   "title": "تعليم وباكالوريا",
+   "kind": "site",
+   "version": 1,
+   "sha256": "287db5b6024e860b10d2b2c13f94498f6ed458383fa7a8ead48c9027c7929c31",
+   "path": "skills/site/bac.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/bac.md",
+    "hash": "#skill=H4sIAPhdJWsC_61UTW8SURT9Ky_TTUkq3-XrV7gwccOCAaZ2hA4NjE1M00SQjxaN2sSdK4MKjFBKaYv0l9y39Zd47ntMC7ZGFy5I5r173znn3nsuh8aBkYlsGSXbKRoZo1ayy-VH-2ahZGzpg5E5NGwO5c0C7lzbLVs4kUcL2ZRd2RLymAbUl6_xa-J7KrvUN-4QbdfC6cCq1uyKo7hqu2Z0O4FYNJUs5rfziXA0bqUS4XwkXIzmo4VIbCcdj6dTOwmrGN9OxVKxHTNppiyzGE8V0uFospBMR9OFWAS4-6a76-uuhZgsBKHBvSLHwFlxTISfWY5VNcu4y1eKL3GxIf5SgNjMAScXyDpZZwPZOnQl61lHJTdoqC7XYfhCQYmfrz4K2ZId6tMUqfg8xpsFPuhM1sGA5558jzcj-U6eyo5QD5uyzTF6iyOw-oIuaCroB0IdmgZX1FBP8bU4zO9aNGMSGtMw6zxiwiad0RUjeQj2uSzZZv4xl4KoYvGQMgblmA9nNFdaIblPI1poKF2mUtplnR7eN5DwTXaZBphtXQ_nzVUHPq3WTjcITxl2ARHHsq5qh9wGzQV9BdqJyBV2TTe3Wh_SJ2gVekCefzFXQxjcyVKFTXQlzH4JisHdkVs4CelEiGRBI5_ikrWwAN1LAMn2snHLTD2CiV8_Y3TpXGyq8wiDQQt09-soh1t2zc6Rb5b0wLzB9UDAIW0fZyQ7aEE3tDTUnHsX4H6pYU-UqBlPgns3uh0t91-eqLLHNEHORDytVEtWFXLGAG2FkD5TQ2mGeIDwGM_IC8CWT15UnZprly18V03XEmV7z3Z5BnOU2GBafthS2n0pPcBxTRgc7HpvJP6oHlcre_uu2ETMU4YEr9DbGHyO7Qv8275kuK5recp0TTW59W1EdMadXJm5_345c3_jlOuVhwFx8YD9Pe4y5jdc2wVlfiAOeQ-Xn2v7wR3h_ejT598doXwyl3VlccFCl1LVgx5ggHZ_t3QB-FPQ2zNYOpEt1ApiMegchcMfDUjw1koPrRWOuxneNZn5i4pgjgqcvaIPwOAlVAf6juYjOECwByIWtJAf_pPz9VTuef8c05j-eQUE_51xdyZ6SOox94X9qw3poYVMtrhdE13Nw6sSNI6OfgFHAk_g3AYAAA"
+   }
+  },
+  {
+   "id": "chat",
+   "title": "محادثة عامة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "53a764f1103d2103978efd9c42e44c2294322bfb0119becc145a07a8d11ddd9f",
+   "path": "skills/site/chat.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/chat.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZHZgJQANiQEvqKLSt2wiMGmuIBBxo1URZEK4lVatYrUXZeoAbsE5KYpJV9yZ9sv6bljaFGULnjMfZzX2JfahVbSj7SG41paSes2nGbzuGNWG9pRfNBKl5rDrWrd9FH0Hb9p4yiHdEtzWtM3CgRtaY5CoP0Dcnwbpwvb6zptV1F066ZxcoreSc4snOZrup7NWQa-ioUzu2YVq3nDzuerhlHM5wyjUqtkdb1YsatVPX9iZgvmmaXrlmUVa8DtmH59L7ebYbIM60u3LG6CtO2a6L-0Xdszm6hV2tYbFBLiSd0iec7r56myW3YTCYHqQE7oXvbK7tMLv99-BpQcoxPhiL8T2actw69kT055NpSfALKUH-W1HAtaKNQR9-gDjnJAc0HfKRL0C60xRekDepphl7miWM2Q7pgEWoKyeyzAuhZyBInTHTIUspYlBRkcHljAbo9CWtFaDtUeT4ZK1pRFhRjpY_EGOMAfiVhgPLfBZ0FfDo3SA9oR29xSBM89ZRTa-rQR9BVo70Sc5aEZjK-RCwxTuC9sVMSLv3buFGWwM8XleP0H8zB4HMoQvyNeieObw1qI7TmypxlG-xxaRlmEYgCt9lFj9R4yImUIOWIEYh-HxNNT5lBaY5KQthiaMjeFSu4tRie4gRdtr2F7IonCkmmVDYQ5yPDN4UHgbMOUkJPnrz236ztNG_8907dF02k5PmNvwNgX6vpulL33rFARzwDH3hB4jy_6UZT7iJ957VbHF0n0lG_mFfG7kX6FVyH1n6e4JPC4zPkW2PWEfvLzJdStQguGg7R2dfUHnLtvSCMEAAA"
+   }
+  },
+  {
+   "id": "cinematic",
+   "title": "مخرج سينمائي",
+   "kind": "site",
+   "version": 1,
+   "sha256": "82417e86eda5fa4c3e6cb70a383cbf7aa68fc7c05ee978ce8fb0cafd52a88f6d",
+   "path": "skills/site/cinematic.md",
+   "persona": "content",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/cinematic.md",
+    "hash": "#skill=H4sIAPhdJWsC_41WTU_jVhT9K09hk0iThCEDpNl3FlXVVp2uKhYxjgMu2I4cBwlGIxWIQyadRUfqrqvRCJIYkkz4KKKz41c8b_tLeu59duJAgtgQ7nvv3nvuuV9-m9pLlV6-SO2YdiVVStV3zN3dbE3Td1IvlJAqvU2ZdKWbtmFpnqnjxjO9XQNnoS-HciwvhLwKO2ELYleehZ3U1J7pGZD2DLduOjZ7qm9rK6truCuuvHq5bhTXjIq2WtVe6QVjTd9cX9YKxYK-WV3XtLViVV_Xl1cN45v1om4Uq5vLulatrK5oxWJ1rQK7Nc3bjlHX8-QsP4GZs_gFPDu2Rvgd2zNsD2ebTmUfB0tiAXyRLk-slDMb9oa9tCRkN2yGbXkTHm7YYTs8Jln2hTwNWzKA3gVZG-BNh057fD3COczLfkmEh1AZ09XnsC0KAobacqwkWLgR0Aug3w6bZLMZvhfAdgsFmL2GtRM5EuER1DpsJs233fCQTZDSOaQWWaFQ5AchB3IMnzBAWH3W69J5QJhgtS9-_uV7OjiFxhHu7jKwEvp4AUOHUPgyiYnwd5gD-Vle4UFbjqDVjgI4RsBXBANGyyD-oEx2e5C7Qt7RD_uLCZb9XIJVMsEPxopkH6Z8HA1kf8POivtzcoVYYhiRZ7xpTYi8_yry9PI08tZ6mFJon-DfUeSCk3bBWhBOGN39-RPWEUwLJI0VpvCIITdlL3GxiKOSSMKCW66KPhiCHjjKg7w71MoH8Wbbcb06oCPaDs6SuVFQAlA9k0L8CVh7pCz68DNEOUEeyyvGOk1OVwakMIZKj2qrJMp1z3H3s4VszdTrZRG2E5XPkmNZhqsbWa3C8qZRdVxIVc9w-UBreE62zrhZ3nNMvHa3971tiw-sxq5nZnWt5mEAqDe7Rh09ma03LEtz96dmLHSotmWUkx3nI5BhBD06uOVG7KlM8NlMb_EJGmVOG0YZumCWmC6VxUQvRvbiMkDeWlHRJLtifqIVHtCPFiSXYacUZW1S2GB-iMc-JfEaeSNg_G9XVZCPBmxSIQc8azoQVotCJY_65v7rbFGoopZneaoDikZehq18XEAxkdcQ2_I27jafKjEmLwo-wUQQCxFAGk09qniUb0wgub18FJVI_2q4TvbbLRcZzsi_H_L2-rVVM7YEJ2RIM0vpBzRV5UCoPhDyH_kvTz7Q0MVVS96hAWHiSN5yQfNUiXid5hYQugTiCdapca6AvsN0_hENL58yTjJRyzVwQ6DwwywOEIdySUwTI5_Eg1qIiyUZF-c0YJbVHI_AxLP8uzc__kC-j0ida5VTesZdTRMQwkDxzRRxw88puhgdLxGa-fM2yWTCRhXxk-tYNU-k46ohcoXaornf0JtYeot2o_wSHtPPow3HLj_GWX3ckozvGZuN5iPOLulBc6Z8IgbVQvrv97_EZAeqslywCAtJR2kAH6leyuPFoWqyPGUWRPQzGJewwZ00oFrsqf4gMO25G1WkDxzHypq2CpUFp-EpqabZGepejn1m704iJrvP7Wc1seJhoaiNm3R28PAqoKUxpLa_pG1GDA3wwqeKIm89CrTJlN4RI0DZT_LDwAmQEpgXEMk0Ruk_5-KBaY5yWr_UzvRNw_vt4RRIq-8dn7Ym9D_xQiN1LtzkdsvkKN4LVNXJ415O2iSUqgjqXqNiOjlLq-AD9CBnNHKOu0XN9bwt_-hrhj5mpt8MXfjvMUvzNno-ipe3EyZZXu3z_IOljKgWDl6f4uhg_lEVEDvXk2kLDsjw4m-qyZx6YjQC-aLROJ18Ga4zZSvA5Ue4-5MetMJjoQZybCFB5WQn8uDLpd69-x9uI5qGXAwAAA"
+   }
+  },
+  {
+   "id": "code",
+   "title": "برمجة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "91c9c41d9009794a5c85f4aad7bf193546c735d1a24a40c60dc19b5296ea326d",
+   "path": "skills/site/code.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/code.md",
+    "hash": "#skill=H4sIAPhdJWsC_31Ty27aUBD9lStnA2rCK0BqvqKLSt2w4MZ2GhdikHEjVVGkQsOjtEoUqbsuUQpYkMR5lJAvmbvtl_TMNSS0lbpA3HmdOXNmfGQcGqXsplF1PdsoGc2qW6ttNaRVNTZjwygdGS6HrLrtwBm4Qc2BSWOKVIemNDGeq92AUw4dv-nWPY3b3Je5QhExM2uZVj5rm5mMuWPmZcF6WdjLS2nv7O5lze1CvmjtbBfsrMzlZT5jFTO2lTV3Czmz6MjtXNEGbkMG-yuOzTQ3SzOp1IEOomndk4i_dTzHlzX4duv2Bzg2xDNZkahwTSVZ9sreBiIjdaL6dK9aZU91VI9GFCGL3WtFvz5-E2tRPPuqTQs86FK11IArQnUGoKk6Veeqxx0Zucsx-goTeCNBNxQJekCoR1FqjQINUTsCXBQz6tAtN6EZTcrellCfKETvMU3SdAGywKIZvMi4Ei8E3YEW7DZCA4q4QoOGmtCA6YQAbaPqhxow_a6IqcV5cz3s9_UR6ZGReMAFVOirlh4RrNo0F3QBtM-iYu3LoLI-BtKvoAjTC1eOuRZ4HA-ifSf0GIvyZ8LSoYdKa16XNKchdwPdvjrDKq5Wze6YFVOJxevgv6sbXEOrWET8WqAcgcxPJsQD8hKWsjFXDHzO2cvthND7mudG6lLArl7vtaCFHhlyskI3T1tCzSXjIIHvJS6bwg_tWlosPdsCDZE6RO8B0nua6gwvZvKm7lcdXyTgmKpOGu1v9aZO0nwQGgb0k0B6_d73moFbc_D2ZeCImnvgBow8xwxtAfW5kNX4shqXhsyG18qMBv_sabW_V379oBGIBGKhPkb0FfG3lnqHTyv5nw-kxDbf6HipLhPAidEDrq-lDbqnGWafxRGc1d9Xi_1z29UChzHVpw3q41SdlHF8_BvXwoz0tAQAAA"
+   }
+  },
+  {
+   "id": "design",
+   "title": "تصميم واجهات",
+   "kind": "site",
+   "version": 1,
+   "sha256": "6696ffa8ce401f42722125439111e2e9836395eae7bc717b246314a7c9350a0a",
+   "path": "skills/site/design.md",
+   "persona": "code",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/design.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUTU8aURT9Ky_jRhMB-RCErV00jW2a6tKFIwyVqgMBatIYFygDdGoXXXdX0wyMKFJFSrrzV7z3b3rufTMySWtcDLx33_0479xz37FxZBSSy8Z-xS4ZBaOxXzk4iNXM4r6xrDdG4dio0FHJalTe2zA3K80DCwbpy4lylKscoXrSk0PVxa9vzJNVmhZ2R1a9UanaXKaxZ6ZWszjLZvPZctlcK1qZlWQ5k8qlUsnUaiadTyaTVsrKr6Wz6fyqZVq53WIumdtNZbLpZMbMFfPp1RVzxUTemtncCyE3ElQsoTHGD0t0jLJV24RHsVoiHLvV0ifsFsQTwMXijo7fWdq2t-0FOHqqDY-Jam3b_wsaCHkBa1u5AkenWPbkqCDktZzyGUd7qkMRsNGfTwvlYiOv5K3s6xoOTu7xzTi3aiO7o7pYjwXS9lVbu51Rfnku3m1tCF56ciyHKMWI7pFxgFPylx4Cg1yoMcSiK3-xJx9KH8fALUeEvANYw3jk0oBOsQ7qa3zyljGiwLYdEw-XzAWY4Ks_0pEgqsgpwTfH4uGPSJA77qq-gYgoi115g2guF4Sxd7letZuWXRK6GdFWOLjyNeFHswLDlCv1Na5nuWQDCo9Q7zzcOijtg5fP1LFehGmN7YoNAPpTN3IoRyGmOzmGYRpS5lCvGQepokdduyGsoHkQdmX9xZugDOmAg691G7WXB2Q-tmgnDJ76Ir8TaX0sXa7Peuxx77jvV8BwRksH1LQQjSQzdDRAPyUBECatiQ40dx3tAmOBeRKgCpGTKh6lIeQPoBwTFOYPHlw98An5DqXCIh8pJ6Dpbb16WGuKRRz5THlLnQo9tfEPGFFMG44CQUXn8XG4-Prtud4L_04Flijqk2D19PE4uvAfiMVnJnHO4tKzd2IFhIICTq0iUoK8IuJJnHc0Xh0sMN_sIi8psIPm3IiXW683Euubm4lXm8T7b3ShRX3moaYeUApso02cIXufKKdcF5hj0gfkfMbYBkET9c4nnZBfRDRnTPpXAsvMqlakEvl6NAKUFThrdauMpzNWt0ofi1Ypdlht4vXWF9Uansv7aSHPnecvDdzdiKYY9Gn4RM2oeFzw1YYh8R0eniGPj5yAcB4JTfkNrjUm2UPWLuNHoOCHZEJmX78qeGcBwKVPJxmp07hxcvIXRbGR9vkGAAA"
+   }
+  },
+  {
+   "id": "explain",
+   "title": "شرح",
+   "kind": "site",
+   "version": 1,
+   "sha256": "dafe6b92521701525e1ee2b280fc8ea99ef1ada785f0ccd23f34d5e66b46e7ba",
+   "path": "skills/site/explain.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/explain.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VSTW_TQBT8Kyv30oo2adwmbfMrOCBxySGbeENNXCdyTAWqKtG0-aBUICRuHCtIapoG01Ym_JK3V34J89Z2iQQcouzO7Js3b_yOrEOrWlq32q7vWFWr13Y9b6Mrm21rPb1Y1SPLZUq97HrS9YGHbugpIHRHMc2sP8VuqHA7VEHP7fhGtrcv7XIFnCNbqtLYs8t2aWezVLbLqqSU3bB3N1vNXSX39lSrJB25s1tubTabjr3V2tp2yqpSaWxX1E5DQrcrw_3cYq_IzYqZp8KBwzz6dnyJJ8-UrwLpAWt0nFcAVkTqVazWs5L6Ws2v-SsgJvpMj-len9R8PdAjmuDhlYGzml-vP4olBsex7tMCB7rRJ_qcX0f6PUSu9Tv9QY8ETY3qkDm6wBVaE0HfKRb0A9SI4sJSe7pE7QRycepmQLfchGZ0VfM3cuuAp3RLiaAbSsBecZv8-Ijpr1xtKlg0MobO2U4E0T7sf9HnbH8oUmvpuwS_KX1aHpF-go5ZckExpj0xI8JVn9t_htobUW_uy7C-PAaez5EIRqUoBxIT7jQbxGCIbATNgeCxU2xI93lBjOp5NrIe5ep3bIN7p2kN8D80ihFnArPJQ8gR3UEdY2Mk-qZPs1CBngpaoBXUFzTn_iYlyJ3S3IjNAI_BP-0EbRWIVQDXelCElVsT3lmRDcI_ZxmtCT1-8iLwe6HrKZwDGSrhuQduyCYS-OkLBMKF7PctR2wcXkKOx0TA2J6_ossjfRx0DrqhWAUXmf1AX5Euf-E5Fn3tP_taxTlbGYQzNd4TfvGPteEv_LA5AnPFyHKa7ohRnOE-yeQRKj4bL07BOj7-DVm-KhA5BAAA"
+   }
+  },
+  {
+   "id": "findskills",
+   "title": "اكتشاف مهارات آمن",
+   "kind": "site",
+   "version": 1,
+   "sha256": "ab1859d25efb7a71cb3cfdf9b38c431a1485ae5c14d432f0564c0fbb2d6f8834",
+   "path": "skills/site/findskills.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/findskills.md",
+    "hash": "#skill=H4sIAPhdJWsC_5VVTU8aURT9Ky_jRhMF-VJkZ-LGVJsm7aph4QBDpeJAhJg2xgUIitSN665a08IMAk4BCe3OX3Hn3_TcNzN8tdq6IPPue_fdj3POfZwox0ossKwcZPSUElMKB5lsdiWvJg-UZcdQYidKho_S8JA7BRwVM8Wshk1q2GdkUh_fkrCr9gU1yMLPFPQV5rkyiZwparCOtaNCJqfLnIV9NRhZw5maCEQjG6lgREsn1tX1QDIRSqZT6Y1EKJoMhwJqIByNqFokGQinwqFgejWyFk6uphOJYGotHY2GwoibV4v7Xv0FPyfzTwr2HabYBalzugqvd5quHalZ7CVyqY_YWBD_akQs7k3i7S3F9bi-IG9V7BoN7FJcfzyCXbPP7AqWXwSN7HPqyns0xK_pLAdk2XVqC7tkl2lIV4KaiFDmCPA3nDxVuHXJQjh5x0T0Dm4NvI0beDRQKe417YqAXRfwasGq43vFfia1UU2dj2VIJKxzPd9gXE6qNsTu5tb2y623iILuKnAycEpNGDV8Dd8UAEjEBVRRmltnD4Fq1CYjrq-IhxZCNmG1BAeSEExlevgl_PBhcIWDrrtjl1HntV0V8Lzje07B42vTFFQBTEdCbHobQ8lM06nBu8ul_-HAcKMFIdlq0tCPDzqYS-hds8Cw7MzJ3gdDNRqKaQY4I1ZtMgHW5d_iUEcatxJXyQ-uOdX_hGEJCWAL18tkxPhKGe434vWL7Z0dqNmjvAfJWajZdHU2L4wz5gVbhmSfAXIV4ajStftIWhF6_oOLwzjqlHy4Stf9BmqWonFVK9st0T3Iqojd7TeIvIkXZF9bCfpWHdmxjuHhokQ9CfVYyX3EPhsjIyVpeGcDyWqbEXK5pR9YfgfhBn12sC0B6oEzMiVuZxZxiYw7Eg0ZbQRiQBR1XRJfHeUO80WxiE1TpsUUulr0vceTsfTUcDvPQ2w82e5Uz060GI-Aq35HRhD4uZAky0GfHXNZrCVnqf7ozLfh2gBHxpOKmAVxDnXv9fBY8RgbYQnG2mCbVf3J2b1HSjYWxzh2uUdOavjpFm1cc_vc7B1Zfo_5Je555PTUw2nTNzMh_FRNj8hzxkN4uhzx8yKJNWPiaa1PP1n_I3Eh_wK81w0OHepiJYfKU_782-qCMvPQsvncp9YrCwj0qIOZRuld9mACa_aFTzk9_Q1YZ7IFxgcAAA"
+   }
+  },
+  {
+   "id": "image",
+   "title": "صور",
+   "kind": "site",
+   "version": 1,
+   "sha256": "4a99572f6d4d13ed11adba55b8569dc1d2da12e99258e61a9bc947bbc4d3cd98",
+   "path": "skills/site/image.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/image.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VSy27aUBD9lStnA2oCMgGC-YouKnXDggt2gwsYZNxIVRSpIF6lVR9Sd11VSQuhJMiliNIvmbvtl_TMNSaoUhe2r-_MnDnnzFwaF0bRPDbqrmcbRaNTdxuNk7as1o3j6McoXhouh9ymPHdwG7hBw8E_rdWYQuOh1A04fOH4HbfladBOTWZyecSy0rJyZ5lneTtrm6eObZrSrshcrlLI5S27atoZW5oZx7IyuYKTN6VVqVrZs0qlmrVPq7ZVAG5bBrWYYCfNzdKaUappcxRdW55EwrnjOb5s4K7Ssl_i4khETEWirAvKyZJX8o5wPVV9BNaqW_LUQI1oSiHd6utdxZ9Xn8RBBMex6tEWB7pXXTXh7Ll6j9yFeqc-qpGgmUYdcoze4hdYU0E_AEa_EBpRmDpoT9eonQIujNgMaMVN6I5uS96JiNjt-DOBsS5a8JdmgrZoBHIigegNt0xylc6Za1ITpjQHcA8F39SEJQxFRC_K2-CZ0edDmfQb4ZBFbimE4q6WCWY92gj6CrTXolytyaB8KAXpS7gCuTSPLzba4Fkk5kEF5MK9Ho6PBK3ohrNjpJ_ckvtE7gzwHerqO1rya6EGBxNiNMxBPG35dcdnGdruKahs8f7C4rs4rOFEPxYWD2JHC8CAWu4w4KVukkZ8pU3rp_eEIS2JITx54XudwG04OPsycETDbboBe7TBwHsC3bmQub_Zc7oGXMgOR4z_tSy28rHfarYDkUBsrseNviJa-tRzrHjyP7taZH8_8LIcmgPvl9po-s6-LRAcR4vDQ4yGv9888L9H-mC_Vynj6uovO7IZSyAEAAA"
+   }
+  },
+  {
+   "id": "jobs",
+   "title": "توظيف",
+   "kind": "site",
+   "version": 1,
+   "sha256": "bbda1b7042a9b15e9086cf90b8e316f78ed9d88e137b09864b8f7075050e5b2d",
+   "path": "skills/site/jobs.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/jobs.md",
+    "hash": "#skill=H4sIAPhdJWsC_31TTU8aURT9Ky_jBhKFQQUGtv0DXTTtojRhBsY6goMZpiaNMREKQqlp06S7Lk0FCYijRcRfct_WX9Jz3zCKqe2C8O7Xueeee-dA29fyqVWt4rhlLa_VK061urZnliraamho-QPN4dBOzarD6Tt-1YZJQ9mlW9mTDe2x2vFtWPu2V3dqrsKtb5vr6QxillU2U1ZW31w3c1Yqbed0I1PayumWYW-kMltZwy7nyoZhpzaylp4zMpuWsZXVs2k9rdtpa70M3D3T34441pPcLMmkErsqiKY110T8ve3anlmFz6qVP8KxIh7JiliRa4rxgltwVxDpyxZiU9kouDSA1aRz5VwquT_6IWRbdqhPAaJ4dpE2x4MuZEP2uGIovyF_JL_K77IjFFJLHnOMTmACry_oigJBtwh1KEgsEaBT1PYBF4R82nTNTWhM5wV3Tbx4zRgBXatcbkZj1fcqwoeDbmAETK4JntxQ1T6MMsIoHebZUglnsse5xyIkGebN8BvQz-Vh6W4BS3MKMHcj7H8NkJmgX0D7LIqlbdMvLg-E9Am0wdA0jBwzJfTgkRa3pyk8J2H3CzwDrlg4HljAFWH_ZhLcOVStjf9jhbdQuA-UoSqZiyVAjNRQzzvF6O390dk7gQ5YkVr5VGGMaQLwiXhT8yq2J2JwjGQ7GSoPxVpJXhGUZwGHcSG7rz54bt13qjbenunboursOj4LNAOjpoAKXMg0vzAJxfEUcMwFqmKJf-kV6fjSq-3u-SKG2FCdB_qK8PYTOzj1-D8PNi-wn164vkuGVBtWct8C7RyTzdXgXWTjAgBON3xsLPwplJoznpBNTnhywM_LG__feaqvBGue8rP1dOvPny1_PazRmTJQPsYE7dDoIjIKz4gvlz-SSz5trpoCYMJyJJiouuVI3DnfHq8hOsfF2hmFd7D4JFgbdi_EU8JgXPnpufMBhwlUWtaE7zWhHR7-ASa00RBVBQAA"
+   }
+  },
+  {
+   "id": "maps",
+   "title": "خرائط ذكية",
+   "kind": "site",
+   "version": 1,
+   "sha256": "dbfa8832263b010ab105e300f2120c3ce4bd8f3d8aa0cffb83edfcb132c0ae21",
+   "path": "skills/site/maps.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/maps.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUTU8TURT9Ky_DBqL0U0zTnSvigkBEw4aF0_YVR8pM044mSli0tIVUDT-AlTHaodjWEWot7PgV9_0bz30zA1NsdDPzPu7HOfeed_eNt0Y-_dDYteySkTfqu1alslw1i7vGw2Bj5PcNi6_2zGodh67lViS2NCSfevSNJoJ-qEPVpTPjLozlSuzeylrdcmydoP7KzKw8xl2pUDZzuWwm8zhbSKVTZiGdWpHZVKqcSWdSxWxRPiqUcuVsKWeaqWK5XMhlZalcLKSzmWLKlJk04lZN91UEtp7kZElGl9gr8SWSOraJ-x1py5pZwVnBKb3DwYKYg1osvmTnl0vb9ra9AJOeaqljGqvGtk0eTbBvwkq11SGWHUEjBBiqljakS2z6eaE6ejURD9jwGB5TAWe2YHOfvnOIrl5MdZjs8oqgL6qNzSG28GrAuA8Lnasj1qvS3nRrUrprZpU-CmDyaEDnggaqq7Mg8E_1SQBuiy4QaQpXmgLKSFAfIBrkw47GgOBzctjAU_MLySRinAEGEWHvhyba_hgpz7btZXFzjrUPlshxEXgzHwHYXaYKZoEfiorMuL65Fkm4wcWHPdzGcMA5E2QnIDziboSWSHaEpGfs0ouoToPSHIZW5CFrk2vEkOLd4bytW9O8oO9Yt_iGyzRACc5QQ46nWXawWZWOePHsKR_72grhxKrj7FRk8km1iu_65lpyy3wv2QRtRu96gMyr8GDMjJlIhy5oyIu21kFIOOwFFzfsR1xjbYCCjjhQdDDR0vNCenwW6Yq7IzT46UwHA2GE4VB5rq621VmhlCjjpSY5iVrNuusERWQIYnVjEyrmFYMg707G-OnjHuBCuvRZ6A54dBqv24508kktbYbGzwqUGyjRAAu0yQO25szzCzWG2yGQtxlLlGio30GPqfZVE55d1U4yK2RGtZKxNp4GhK50VI9V_ptVxSK6CvTZjmp_cx0v1hW-ADTWiQaRJsPL6MmoEw3QA7GRLhaEhAgjseXUdmUN0Z6_qdl116pIrGumK0XF2rPciHMzmBbfdLk_AGzA8Auiclp_JumtGsKWbdScvaorFgMGMGogXjDzEq8x4jCw5o2zufNJe-N5zYrqQSSlsNM8dmZnViD0KTa__j-xbgsXg6VHyDkXwpvzJO-_W7Go5TCmcazHsc4L-sp5jgFtRP0l7ifGXvSS-eJOkTNinPusEzHx6_E6V__3hRqO4n9pNXyBMdh6f8sof1-06oQNuWfgp47EX9pNGAcHfwBc30VyqwcAAA"
+   }
+  },
+  {
+   "id": "medical",
+   "title": "معلومات طبية",
+   "kind": "site",
+   "version": 1,
+   "sha256": "f85b04879d0f3b07ac6578c1d5c8dc83978ba4d65e007157b80bea99270b0703",
+   "path": "skills/site/medical.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/medical.md",
+    "hash": "#skill=H4sIAPhdJWsC_41Ty07bUBD9lSuzAYkm5hHs5Cu6qNRNFnFsU9wkDnJcpAohlSgESlErpO5Y0pKH8pALIU2_ZO62X9Iz95LELUViETl35tw5Z-bMPTQOjMLGulEJQs8oGI1KUK2-2HfcirGuD0bh0Ag4VfO9wHWqiMdBXPURkSc0ky15hm-H-oKm1JXn1DOW1YLYx-nAjxpBPVQ8jT1nM7eD3K6dK5vbtpX3zN2tsmk57k7Ost0NL-fanmtv5S277Gx7OznfNK2NnFW2zbLv5POblgm0uYW6-068N9fcyDJZ9kFkpuZxHrz10AHkjR_6kdJernvvEVgRT4gXq6WHGqW1YlgMV1YEdRhHE3lcDOmaxsD3lvi_66jQ7w9fEZanCCQKgWyTZgwdyWMFAfILag7kZ3kpTwV1FUmbc3SBo2xRR9APSgT9ROqUkkxKDV3jbgflEi3uhG6ZhIbUK4YvBN2Bd_iowwkNNfdM3dVQrtZXSs5ZRx8XmoDfyHPW3RZak8ZN8evSVbo3-oV0oqgoAdWx6g1ymjQV9B3VPoqSu-fEpbR-wMcYRUvr0oGpGnI3JeuWvvE3qztmAuDveVYTzbPoQxe-YwVMqyeErmWbi-lZ9pEfQexEQCZHtKWCZ4S6A4YBgTwIZphGG01e6XsYjraPFQzAu_C_y26NEJ3MhzRjyFz1CG1hPqqlIY1BORav61HFj8QqAgN5kkXNWzXwVpYJsB88__4a9L16F4WNOKj6-B85sS-qQS2IWRKTN4VaxRvV6Ce2RfV5jXIsE6Zg1R6Ne27Dy6he24_FKnJ9tUzgFfolZd7i1aw9b9cLIHjmuvFWn9E9r6lQu6rHAVwCHFZ30YK26nJpFSJpq7jf_9p1wYXZrsun7FqatZgOqDupVZwbyJfwzMS_25eylXoZ4-joD-_orIBCBQAA"
+   }
+  },
+  {
+   "id": "mesh",
+   "title": "نواة الوكلاء الهجينة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "fe133c463c9a2cfcc62cd547b96180359190e571488080be93a5535f1722b458",
+   "path": "skills/site/mesh.md",
+   "persona": "tech",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/mesh.md",
+    "hash": "#skill=H4sIAPhdJWsC_41VTW9aVxD9K1fPGywlPAPGBnaRLLmpmjRS2k3lhTFgmdoGFGikNMqCr2fymqjNOqvGavkw2BCcEJqdf8W9_6bnzPsAai8qS7bvZe7MmTNnDi-t51Ymds86LpbyVsaqHhdPTu5Xsrlj6553sDIvrSI_Oi1Uj3BZK9ZOCjgax3R0V_eV7pqW6ZimaeH4p3c800PjGkf3rUXmYq2A0_PCs2qxXJKa1aNsPLmFzw4LsUQit7mVyKWz8dxhLrcVz-WTm9sH6a1YaiORTMfSG4XkdmwzldpIbRwU0olsMplIHsa24_GDzWQKeSvZ2lGAv2qzmE3A0dM8P0TRcimLz2uFHJs4KOdf4LSm_l8XKrLPZPvre6W90tqaH6w_mfpeybQRMTXvTEOZtp6Ypv5oXIV3dSRrKj1Dxp680FdIPdHDoJpEm3f89C8cX6udB7sKGFx9rf9BwpYydYQ0EK2neoDM13hXtxHt6AEuhzb--YK7ttI9qTCQbghAil0ih9zjIV68YVhPz3DV4IXaLZR-fKjwqo7jHBhcYAMChxF8e65HkuiCQQ19BVRtpEGVnlTqsZcP5swmbQoJ2BVBTFFF4gZ6TtDmrdJj1iQ3IASpXBb4IPRJ5AgovnjMOCCpq0eKDCJ2CkgtVNrHNH_djy4NQZ8TBpkMKJ0iIXLp_l7pvrq5wOkMt_1gNgCcUSgFhGxXSdevWX4SkgS0YDJMKYoYeRiBGmlazMkwV9roYH7Mg3DHuDdfWTmseyeEm6_yWkjlG2mfUyaxKoLfn_U86GhELAw3zjpT355ghqFNhPWUNGWrEKi7DNNWMrIRxzk3DkE2CVpFqBXOhgIVASD9hLPtyWDxaILbNv4OqOgOh7eyDG3I5FKYGgQXM9mRnjcJf5-uTD2Q6mIZPCqGwnRfv_cGO4SEJkKZSG3GqAb_tAAdSgyWyF-AAMs1gSLMF0eb7Ul9ERrX0oHMxszGkXfNbxxsqFlZkLuULRDDTVL6gjs3QIUm2V2G7CtKbsKZcvVGbJect8V05oukgQndPV0liu7SbYDp26ffP-ZNg3W9CTH2b1EY1S-LE8lWj-1q7Zd8sWxXTrK5QlXc0M6VKy_WxQekrW9-ePSd4g5x06BuJST5kFh1rIceKAnfffLUW33RBLXr4qdN_i4pUqz6e3rWdWBdLk1R-IP8EF73aOmJvbjideZ3PYYKJ2z8E_TR8Cf55Fn5tFLDLnizoYU0lOfu0Z9h5lBf6N1Lvr3k2Y8e7Dx8vPNTRgVOzNILN75tv56wxIUjq5ar0N-ELOuZ7S0QOQxtmLyzZlda7hBPuHSUV2jScy7Silj8FeemrpOCQL_S2RwIOM8rWcyBZ0G8nujPhDRj7w0Iw5VlFaF54umviHMh4waHx4nTF6hU9V-_7gbjOPeVcIduz9ir900F9ZG53lI5ZPwIyB3yctcuRJWvH36dIOIPSskRxsZcyJVXQwwUX2ihEd22hc6itHQQJPcVuaRTb3M9U2gaJ2q9evUvmRcc4f4IAAA"
+   }
+  },
+  {
+   "id": "summarize",
+   "title": "تلخيص",
+   "kind": "site",
+   "version": 1,
+   "sha256": "e1a8428dbd20554f410dabb7012873336a9be0f231b03a27cdbf85bda19f5417",
+   "path": "skills/site/summarize.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/summarize.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VSy27aQBT9lZGzCVICmEcgfEUXlbphwRib4gImMk6kNopUCI-UVqkiddclSiEoKXXTlNIvubPtl_TcMa-qUbuwPHMf55x75p4aJ0bB3DNqrmcbBaNVc-v1_SNZrhl70cUonBquTh03GtJ3XznIBG5QdxCjqerSZzWkB2MD4QZccuL4LbfpafBWVaayB8g5psxnUnnbslPJbDZTyZhJW1pWLmmm8rl0On0gDy0nWUmlTSuZlqlc2bYq-axlS_Owks2YOeAeyaC6EtpKMFlirSzesLkCzE1Poui54zm-rCNmNe2XCOyIjWKxW1o3lmJFr-jtID1WXXVBD6pd9FRPDWhMId3o8Fbnr9cfxFYWxwvVoQUOKGij5IZ53gPoVl2qKzUQNNHIfc7RO1yBNRb0lUJBP5AaUBjfkkAj9I4BF0aKenTPJHRHN0Vvf3sIQHYgYy7we0AkXFZEglnAkOnRoOs-qSHL7YtISlQ3xzehj9sj0U_G4oEWFGK6th4JKjqgomugvRGlclUGpW3ZKJ9BF0aj6Sow14ZONrJUH7J5wGUFvvY6oYYruG_My2SRHT38-xpipAaqtwq31Tkr1njMq97yHNrba_qOezt6n76gBfBnSyJt5he61YB3NMNtJp41_Zrji10EblUvAR_utWPdBD8EqNjAaUyoi6fHvtcK3LqDsy8DR9TdhhuwQXO8bEfABW7s_aFnBLhQi-UV-cuvlY9P_GbjKBC7yE31EoBXRNsef4G9jv1jMQtCn654L5jjkeUQjAln7qI9_J-Zm1V91E51HjfOzn4DhhX_OUQEAAA"
+   }
+  },
+  {
+   "id": "teacher",
+   "title": "أستاذ التعليم",
+   "kind": "site",
+   "version": 1,
+   "sha256": "90e3a1f1818aca5fdf353b6d21f6ab124dbd2bb60b528455d498ba487667a911",
+   "path": "skills/site/teacher.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/teacher.md",
+    "hash": "#skill=H4sIAPhdJWsC_41TTW_aQBD9KyvnkkgJxAQI4Vf0UKkXDtjYFBdiIuNGqqJIDQVD3KhRpd56qqKWj0KBpCmhv2T22l_SN2tbpUmr9mB5d2b3vTdvZk-0Y62ob2t1x7W0otaqO43GzpFRqWvb0UYrnmgOp3zbqNRsD3Hf8Rs2InRFNzSmAc0FDWQHy5XsyFB2tV94jm9jd2x7LafpKqZWzcjk8sgd7Np7hl7VC3rBqBi5qlXdy-2ZeSujV_OGqWeylmllTDO_a-YyhWwuZ2UPCqaRLezn8_vGga4D98jwa4nqVprJ0rHM1KHFefA2XQNHntqu7RkNxMym9QKBDfFX-WKzHKOUt0puyd3YUAdkn27lWcmlIXZtGt2_hV9HYQ4QnCP_4-U7Ibuyh8ACWyz7uLfCgr7IMxkyxFheAnci38i3sicUdEcGnKMLbIE4EHRNC0F3SPVokVpTRFe4OwDcIhLYpRsmoSmNSu4O88zlK8VNM_xuGHKMKPRAcRBt21Cl5Pch-5am4J4KSGCgOZSFDBWVqpSGrHMMtjZwPsmQ6wpEpDk6t8Q3pPfrtdN3pBesaAXuvjxTtUNum5aCPgLtXJQrNcMvr9eH4zNY1WFHk8BSNWIYVRjHBjim_IpNYKXyPA5EpSeoX5meOSP7cFcGCmmKa8MYAcWw8IlQ9q5Doigum_syihq-5J6hqlGMMsOdmXjS9Oq2JzYRmMhuWpnPbnXS3C00n1HGWyB4_NxzW77TsLH2DN8WDefQ8dkcIMs2d44vstDXTK8GgqdswdYKnqMHXiUePvKah0e-2ERurEoBr4geS-oZHsbW_w9z8eE0CewwfMqK3-yL-vHAPPUe4HmPS8IEXPCJb2CMBydQg8Nq1OQHgPmwLqurtFwI1bbPTHtvnhPTQsx0mGT_Od5KB2ulCSrg5tM1m5A834DuQDHit7liUQovEOot_3kSUtrp6U9C8ZXTWAUAAA"
+   }
+  },
+  {
+   "id": "toolconnect",
+   "title": "ربط أداة موثوقة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "a986ac3ec64053cc06006f7d578077f1bef5ed13241157fb65c25152a7ce29af",
+   "path": "skills/site/toolconnect.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/toolconnect.md",
+    "hash": "#skill=H4sIAPhdJWsC_61VTW8SURT9Ky_jpibKVwUsO3e6a1ITNyycDoPF0pkGJk3UuKAwFLEb1-7aKB9tQVqRYHf9Fff9G8-9byhD1CYmbmZ49-Pce8-5b3hnHViF9ANrt-KVrIJV361Uqw_3bWfXemAOVuGdVWFX4PtVx_c81wngCypB1YWVJtSnmaJTGlOPBkqHukNnuqMPaWAtYSuBi9OBW6tXfE8K1nfsTDYHn73xOGc7666Te5TKrjtOKpdK5cr5Ujb_OJXPl9PbbjnrltLrmUfpdDZf3s5lnUw2nc3YecfNbNhl4O7bwc6i-XqSiyVj3Sb2ShyD2r5nI-yV67k1uwrbtl96A8M9ddcUau1lDOzl_aJX9O4hpadbCJrqRtGjLzRD3kRJ-lcdKt26hdTdv-DST91Fjg5pCEsDCYMCwzZpSN_xbnBbV0jp0rGC_4KmCq4JjWCZKiCdIren23DDfqqbsI8VneijJOr32HxKV0iQ1k6A1KYBY4X6iG3cUAfl-qjSQQb7aE6XusXgFzTGc5yIzYsaHbxDhuPxQ2mPQwdF76G6ORPUOJM31yq5Yh8BNUThJ5vPIh-TqyJ2b67j7IbAGMkkw4VhJqT3TT1j00cCKIc2noc0NZOgWVi5xaRwIPVlikiNCHMCtmUCU_k7TVBiEWoY5mr4NUXiRD19_nxz61YbpiomSggCJyynUAv8hshOc-luQJ9VfcetVg3B3xZhHdHukq1jZMxZIqiF49yMyiwstlS06nFIA5V7dKGob_yxJZiiiy5KHCuRrBWL1g10_cKv7bo1teU6NTeoM4KkGUb42eS4Q5oJ0ezlRRMlRnhNeaqo5gh9nZtCQ_QMdPpmiLjkVtWOXw-kC14pYC02y8SMZdtExpYsJNznOozU2Kz5e_uBWjOXhC-FPlTmnide4z7jNt55d--8Y8x-JL_u6jZntpcy3wps9BZArDFCZDNWLqIQthBbjvgw8OJeMHEgDcaR7NW5yY4RGknEe0M_FDKaosBHtl5htL4c5NWSEZntQeJPKwGwM4Ee_tOSrHwyovaXH45_W5clwsrOsOGOvRFC_9vu8A8zrNy1BJPa0Z8QHDU8R7GQ8b7g-GHlexiixpQxf_s4KvyPvOUWYgRGn_uE9f79L2UUL7FJBwAA"
+   }
+  },
+  {
+   "id": "training",
+   "title": "تكوين",
+   "kind": "site",
+   "version": 1,
+   "sha256": "60639d57965d8237d3dd854b6b52c00941b275c49ac5630d9f52d1d39f2d7284",
+   "path": "skills/site/training.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/training.md",
+    "hash": "#skill=H4sIAPhdJWsC_6VTy27aUBD9lStnA1LCw2BeX9FFpW5YYLATXMAg40aqokiFBkhp1SpSd12ixmCFIEorSr5k7rZf0jPXuKBKXXUBunfmzplzzoyvtEutkj3VWo5raRWt33La7bOe2Whpp9FFq1xpDqd8z3Rcx71Awnf8to0QhfKtvJVTOdYOCI5v43Zpe32n6yrsftPUjQJyhUwhV7aMYrlgWCU9V7RyllUy8vVC3dAbmUw5n63rRaORL5sNo5DLWOVzQ7eyVq58rltFvZQHbs_0mzHPfpqbpWNiqY7FD9C465p4c2G7tme2Eat3rdcInIgDYZGoxXW1ZNWtuifIBvJG3tIPOai6NKMVBbRQwaOyX28-CzmSE-TWyOJ4K4e0w4Ee5UBOuSKUnwDzID_KOzkRNFe4Y87RB1yBFwj6RmtBP5Ga0Dp1RIBmqA0At474jGjDTWhJi6p7JuiRtrRFD9oheSdHArkVrfG_4WOIAlBTXEFthIcBGOz21ZEYJjdlaiEwhnhwL6csBSXjSAK_2-I3py_HcukJ6TWL3XFLOVBywXDInL4C7Z2oNZqmXzuWhOcruAPZFMaBrbJ6fqB16JJW3ZdoMIgc29vAxIG_z3JwGmcntOKhRR2_Kze2sZvwQ45VlxA0V5FjAQ8NotlOXBc8pf2RFfOEcN6xt6xWjZCeBE-YaSq4JcA4_6LrtWxPJBB4kKM0JGyUpTdpniJK2OEwCcDnrzy37zttG2fP9G3RdjqOzw5usRZDoVbuXjF-H9PAIm4AGbDtA2b8l6Gx0c-8bqfniwSPXAlEXxF9JqmX-CKS_9zpyn8s1ZGpitwsWqQ_-4JlFkejVDumuuMj4w2PVkZFArwLWakcpLTr69-epTsHmQQAAA"
+   }
+  },
+  {
+   "id": "translate",
+   "title": "ترجمة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "281e8e674b543a77fafe2a90e5d384fddadd05b9d672e983968e7a6e307d01be",
+   "path": "skills/site/translate.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/translate.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VTy07bUBD9lSuzAQmSkJDnV3RRqZss4mDTuDEOclykCiHVgYQQqiKq7lhWNMQiBJdCgC-Zu-VLeuY6sb2o2oVl-87MmXPOzD3Q9rXa5rrWthxDq2ndtmXbG3v6dltbj3602oFmcchzdadr656JiGd5tokzCiikG9mniZZAWCpl33S7VsdR4N2Wni-WEMtXNs2KWSpvNYtbBb1c3tF3zLxezZlFo1DZ2jEM3TByxWbVKJXzZrVSqJYqZlkvmYVc2chtNhl3T_daS6LdLDfLxswyuwZnoHPH0ZH03nRMV7dx1uwYn3CwIhLGYrURFzbW6k7dWUF4LI_lkB6kX3dkX57QGOkTdZyqfP38XaSi-BzKHj3jg26lL0dcEchzAN3Ir_JCngi6VsgDjtEX_AJvLOgXhYKeEDqhMJOiQD9QOwZcGDHq0z03oSlN6s5GWgTNZE-O0J1pgIKqnkof1J4EPaP2dIEICJZ2rQCUHsVvxOwChHoo-SlHrGYgIqZR3hzPNV2mFdMLwqHqSCHE-0oxOvRoLuhKdW1st3SvkVaF9BkMgnIKlgfziNRCl_KIHuAQsl4WBNB1Jn2xirJbMB0xB2ZXE9wdVo5eB99AIUTpPQSgxlcOjemRs-VZPN3fzJYpRh738R7EfvzFNRYIK05ZvRpYyvhA5Y0YBHLweoRBF-CASfgRDSVGyKNknKrZFHqGNBPvOm7bdCFsyphZQN-rGRxnORUgPJJgTcjh24-u0_Us28S3i30VtrVrecxhDv09bIEqZD1nMVdMXJkQpvikJrCczBu3s7vniVXEAkUTfUV0vTIfcJHW_nETarEjvOGz_6_h0lChOqW2MoO1oTvQ5hwBW8_pDsaFqQ3gexN3u0o2e7EEuFiXDLuAOeLZJkOIs-BQDMOrnwAlK0STjHZ4-AeMEVmHGwUAAA"
+   }
+  },
+  {
+   "id": "write",
+   "title": "كتابة",
+   "kind": "site",
+   "version": 1,
+   "sha256": "c740049402387c98481589c1090060507ff505fe3805065eb1d7f135cebda50a",
+   "path": "skills/site/write.md",
+   "persona": "general",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/site/write.md",
+    "hash": "#skill=H4sIAPhdJWsC_31Ty27aQBT9lZHZJFICJmBeX9FFpS5KJYwxxYWYyLipqihSoEAoqVpV6q7LqDGxkiCHUEq-5M42X9JzxyGgVsoCMfd1zrkPH2mHWim9ozUdt6aVtE7TabV2D0yrqe3EhlY60hwOffAc34bXd_yWDVt-opACmtClti6PUw5tr-O0XQXcaZh7Rg4xK5_V9Wwxq-9lCnmrWMgW0kahaKX1oq7ndEPP1-uGbtTtTAFGzrCr6Vq-ns4Yll2tmYZuAvfA9BsrkZ0Uk6WUquR-jaNgbbsmEt7aru2ZLfiq7dpHOBJirVZsVVRRZbvslt1EQlAg-3JEc9ktu3IgT5EWIU2511UPJz_ERhTPkezREg-6kV055opQfgPQlfwqv8tTgTKGGHKMvsCUfQoE3VIk6A9CpxQlNyTQOWoDwEUx9YBmTELXdFl2dzcbkEOaC7pSELcCqSChO4o4TSGFSsWYNYQI9lB3IceseShiPXHeAr8J_dzsi-4RjrirJUVosav6gpQeLQT9AtpnUbEapl_Z1I70KcaA_ihcORZqqpNYfeyD_Ru_JU-D-a-YGI5o5TgHkaoSW4C6gfox65Ljp13dsSqWEk9sgP-hIoinC8AeTdnNQm65cSi75B67oAnoXkVeP5xcvFlNLkDJnLc1lf0YV1Gr9KXCvkZoRFPxqu01bQ_arll6ChkzNdp-iteGK-BJh9tCjl6-99yO77RsvD3Tt0XL2Xd8nuQCSnsCoriQ5Z-xOHUZ6F6RYvw4qP8Guxr4C6-9f-CLLcRCdTLgFfE3kXyHL2D7mTMusc3WRF0R0z9dkjLW1_R4v49Hwve7sR4-JSDO-Nn_d5PPriKpHR__BWEVdCp1BAAA"
+   }
+  },
+  {
+   "id": "audit_tail",
+   "title": "سجل التدقيق",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "0a7e6d973f8c983cd9c6287b8332195f50495326729ead901d64b4cee6369bae",
+   "path": "skills/bridge/audit_tail.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/audit_tail.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZGzAUrMKxjsRTfZVVWJ0kpdlKo2thOsmIewkyiKsggBSmn-oKsWqSQoCXXTJkq_ZOZveu6Y16IVCHTf555z51Q5UoxcWjnwmo5iKMGB5_ubbcs-UNKxoRinikch69Dxwg-h5fkIhV7ou3Dye34jeoxPRI9P-Ux0xUh0lWW7Wsdz9l3YR24n8FpNOSqoW_mihmjWKrmao5cKe2VbLxdsR7e1fLlUKxcK-Zxe3Ctmt_RiIa-V8rprOXo252hbtS3bdbWCptcs6tu2wvoCdpCJx2VWSNWGI8G6HUqy9qik1nJOYG2wf2JnCXNVbiarzWpzY0PmiCH_Lc6rTT7mMz7h14zfoEPERJ_fIjpCEr_jUzHCfwQz8RYctI4DfsnM48DIZHL5kprFJ2eUS1rRTDJ-hdp7lAzFJ4bmPVTeov6apVIENpVS1-bzMRBMUBHFcFAq-nDd8utqc5O9eF15tbm7s83yatZgZthqgRDb8n0Tc9AYyWx9NUb9mNlww3rLMapr8lYVkyXkrJ7ogpcRVZ56TtqyQ2iYblsdqxGcmbT5VOadi25SJRD8iUf8gfFvYAIwnwCwJwmZxitIxtY57YPLO7n4dOF4lFRfxVv5XsMLWU5Vi1mWoElQKkL2AwguZpfy_ALjQ_644KmP_wGVAz9lfwWlBJI_8i_zHAJCQkn5cAdyIiWN4gR5G3KlCerkUDFgGljDqC7pwJ6RAdXYSgr4KMi_w4UDuSck0ru4teWdAciuu-8FYeeEiaHdcDLt1jEeSd31fQb2AI3fsLkGi4YkPiAO-QN1n839E_EZLYhEhs49_ge_H2Fg2FhcgP6ZOl-kt7w3qYnB6MqQJwa0OP_BZHMcL2624TreYYNGPqFyJAY0f7jqSQZ2A4pLZne80MOtsfVwn__EskPaYoyzBnR5zc9jfq-kYgTlgrDHzkjyOKJtSJVIXMT-1dOQqN-pagbf-Wvf2a28qWxXXuKtv0_8L5JUzs7-AtURaIzrBAAA"
+   }
+  },
+  {
+   "id": "browser_click",
+   "title": "نقر عنصر CDP",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "4b8de53a32d4d0b45967f068b662a2bf4afb6982219a9cda3cd4353228bcebf6",
+   "path": "skills/bridge/browser_click.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/browser_click.md",
+    "hash": "#skill=H4sIAPhdJWsC_61UTW8SURT9Ky_TDSAdYIApsHBTV8ZIU01ciHE-KZMODJkZW5umCyiDiP0HXZlGKdgWsWJTf8l7_8bz3kBt1e4MBObed--555573-xLO1Ill5a2nZYlVaRg23Hd1bZubkvp2JAq-5LDjwzf2w1s_7XpOuI0dELXhp_1WZfOCL1mfTrHw_qjDekGz_Ada8uGvWP7geO1RK2goStFFacFo2TZxbyeV6yClTUKxbK6Vs-qJUNVFV0x6gW9bqjlkqLkynrZtPS8aRXyxbyilAzTNuoqcNt62FjyDjJxucwdqnLTEmxtH3FN23LeNGEbnrUHe4X8gz5JaHcQtGStVWutrBA6Yj02oHPWqbXoCZ3SER0TekYvkccieo7TIYLoBZ2wIf5nMBMvoATA6BHRdoNKJpNT1uQsPrlKaU0taklCT5F7iZQBe08A3kPmOfLHJJWK-aZS8l88kTNjXRZleGFQmRLWEdWRD4LwgdoXFpGgpbeDhhcSsOvRCaC7rCvf6oieoKcRx4sbBBkWwQWEWmuVPH5Wfbq6ubFOFDlbIVroeRDa1F1XA3NQRTD5Qy_CIYnWtMOGZ1Vqd1enJmkkISr20NGUDXn-vmOldTPEhqTbuq83gwONdzgRcR3WTcqcyv_V4PZQI2RfCOUnS8eVmPVpLAJmaL-N2wps1zZDz1-mfweHAb1aShnhvy_IRvQaz0NwHRNETHB4iLFO6XEc-4nOMHY8LfriZOd8ZwRvjKCPFvg6jLnQ17y7CNbHOHskVibiWxZThLeLIjNen6jgyrXhcyUPuDHndW5GCx8_pJ_hAvylAOJeoJ4hEkBTaDRE0DHZtLecIPT30IXZtDJtbxeXuWG7LsGm8_pnZDHNJaAYTAeFfnD06cI_Yh8AwbkTIPfoT_y-g_FbGnnRSO_mRvBrNKmQQK_biOOSwPWVCHAu1RGJr8j9cnNjJNbjiJi-EzrYXXL7OKLf0OyAd3GCzQB1cTsexjqfivFyKoece-ycCR2HvBu-eTN2uFy65eUVrF_KcgbfxVtpY7P6vLpefYIX0qvEfSdJ6eDgF2v-70yUBQAA"
+   }
+  },
+  {
+   "id": "browser_fill",
+   "title": "ملء استمارة CDP",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "1589a8ddf21e0563bc2ea1738127e10daf82ca342bddc8915ecf05acaee2513b",
+   "path": "skills/bridge/browser_fill.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/browser_fill.md",
+    "hash": "#skill=H4sIAPhdJWsC_61UTW8SURT9Ky_TDSAdmEEoZeGmroyRppq4KI0MM48yKV-ZmbY2lUUpUxG7ce3KEKWQUsSqjf6SN__Gc98ApcbuDIThvfvuueece98cKwdKTosre3bdUnKKu2dXq6tNw9xT4uFCyR0rNoVKTuPQ5c6rMm3GFc_2qhzbgR90xCcmBuJajAIfz6kYso3Hm8oCtOTY1i7H-oA7rt2oy4JuxdDTGUS1dHbdyFpWWdd4Mp1JlUydG9paKqvpa1xLWkY5q5tG6qFesiwzu66luVlOpg3T4FxPa6kScJuGV5mTdxNhucQyX7VmScrcwbEat-z9GtalhnWE9Qq7VwOLFJdhitFCvVBfWcHJoBN0xY_gpFAXfTFBxpCJS6RPASbGiPYI7gpwPYLDMvISbgBLnLPioZtLJKBPTeKj5bJrmXQxysQFcolBN3jHAN5B5hj5QxaLhaRjMXVB9gokznBi9Ddv8VkSmsrM4EQyASFfjIiwGM-XkqW6pEj0oWmAyHR-5BrFumIshoX6KnvyPP9sdWtzg-lqMseKXqMBs00DtoA5cQh8dtcuRoisWONepWHlCndGqKAUWUTW6wRtMQl6lH1sW3HD9DAj8abhGDW3VSQ_R_LcSdCOqkTk_zqw3FIfeVfS99F840Z2-iK0oGzzquWy7WO0kr9-4_IqN72GE2cHRnWft3YYvJowPTnH_A4OXXEzd9cnwqEC8Qv_e6A_lOYhfKsmEh6naSIVpLcdnAUfkDOMMgCOgHUKcRNaDKim-EjTA-KkfYpMIDA4Qt4OxBdyoI86cCV4TwTwbANmSjVZhoJTOokePKAFZo_dth97Mxif6F5Ln2kXdS5lHfSvDTVt0Njiu7brOUegZtasRLNxiEtf4dWq7BcqXrJZz-eANHBoUlf8JPTJbB9EASElAbkjfuP3LelbiFdnQjqLW0NXbZRjrlHmJP6MWi--MglOw3DOwmt01_9_G3rOTMf2bMw3Ww774hvEdklFH_MD6vIGPQpbfCH7TVROiXu4OZU-9kgNRg4nTsP92wsuWW-ragLf2dtrcyv_Ir-Rf4o3107kvkhUabX-ABW9dI3BBQAA"
+   }
+  },
+  {
+   "id": "browser_open",
+   "title": "فتح متصفح CDP",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "7f2831d1568f6294987cf3e9c56575600ca62d5f88a2a89f5cdd1dbb05799ce6",
+   "path": "skills/bridge/browser_open.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/browser_open.md",
+    "hash": "#skill=H4sIAPhdJWsC_8VUXU_jVhD9KyPzkrDgJKZ2Ph76QvtSVQWxlfqwqWrHvsEWThzZ3kUI8ZCQ0Gx2_0EfUZsQbWBTShH9Jdf_pmeuA4Sqfa4S2Z65M-eeOTP3nmrvtEZlSzsKup7W0JKjIAy3e457pG3lhtY41QJeasXRcSLin6Ke6GIxDdJQwJ315VwuKBvhdQdjQbtf7WtPgK048A4F7HciToKoqzZLfMcwLaxW20Ztp-JVTKvWtoz6F_Va1W3viLprWmbVtMpl17EMz2zXao7h1Opt0_W8itdqlc1qve4KC7g9J_UfiSelfLvSOle94ym6IkZYR3jB2w7sVuSdwN6gf-VPBXsdwi42u83uxgbJaTbMxhzX7MpLeSOn8orkJ3krl4ywwOoEQfJazrMJ3kuYhR-gBLDkR7KPk0apVDGqehm_SqNWtUy7SHKG3FukjLP3BPAhMhfIv6LNzZzw5qb-TBRhA_kAG-C7fhx1ROlrFL1G4EHOQIjrgG8GtD9gFkD4OuszwAXth87JcRwc-mmRUNCvcokqpkBNuk4v8aOUM5fZIBvpa6XLS8ROeSVXAqyZjlzIq2Z3m755vffd9sH-Lhl6uUF2GkXoiOuEoU2KBYLppa7EiGR3ROpHXqP5Ysaamk0Ftd8Q9d5kE84-Dbwtx00xSFs9J3Y6yZmtWqfi-tmgqDOR_0mq9SEZYTiuVSfnj457NTuzXKu3cUh-mvZK_Eio8MoXjheKJPnH-DxNHngh-_6xDyO8L1StI8D21-cXn9fyTt7RSs3tXhy1g1DIX1RBiPlMdcPYQfFIfU9P88g6DeQ94oB1mZ2Dww3BM8uGeQ1KVt4U1gDfSyZBFrrIAvBk0Cs2MML0PBzw8aL8DS6cllvmrryY-U8MPUd3B-jvADsfiMMgSeMTSO12vFIvOsa94YswJBQ1Ze1pNRGPgEr9Pjb6k9FvVv5p9gEQ3AAC8lD-hefPMJ4r01eFDJ8OH0s-b1DitAXiWCm4PpMCRytwgPPTyFs-IHOSXfD-43W1xlwbWHwkNw7SANP_QsyR_B3FjrmKS4wgqKvz9WXe1pnqMVM5Z-65c6l0nHA1mFpEnOf-53tCsX6j6yX8Vxfg_sHe93u7e9_i8vux8F8rRe3s7G_RJrFYAAYAAA"
+   }
+  },
+  {
+   "id": "browser_snapshot",
+   "title": "لقطة صفحة CDP",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "2e889c2a6d6fef8b3c7f776f45bfb276d6c87030ce36b54298e6dab8649e3418",
+   "path": "skills/bridge/browser_snapshot.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/browser_snapshot.md",
+    "hash": "#skill=H4sIAPhdJWsC_7VUTW8SURT9Ky_TDSBl-Byms3BTV8ZIU01ciHE-KZPyFWZsY5ouoICIbly7appIIaWIbW3qL3nv33juG6hNq0sDgXnv3nvuuefeOwfKnmJkksqu33AVQwl2_VptvWU5u0oyOijGgeKTyW439wOv_TZoWK2g2gzhEPphzYNJ9ESXX_MJ41eiw2d42HyypdyC2m3f3fFw3vPagd9syIRB1coWNFiznq5vOFlLc7WKV9HtnFOsFItaJV-wK3a2iGtHL6ZzacfLaXYhn93QPc21bF3Lb3i5fEYHbssKqyvygRqlU-_zTdVdSdlrw7Xuuf67Os52032P8xr7aw0sZt6HMePlRrmxtsb4GCFD8i43-Amf8zEFn_ELvmCiz2ewjuDEz_lUjPC_wDH2CooAj39m5n5gqGomW0yl8ckYelErmHHGTxF7gZCh-EhUeoicIX7CEomIdCKRIlj4AHqBpzPGb8QAVMZioIoBv1LpDMNVxGQhuvid4FEMJOvbCuVhJgtBhtSdwviJxENwVCc4IXxIUeXGOnv6ovR8fXtrk2VTaYOZYbMJ3R2rVjNRAJETffZQOUaozKx7YbXpGuUHE1VWTBaTeakXczEilAPfTVpOiLFJtqy2VQ8OTSpqKv06ohtPEaH_IsjdRvfR4HPZjenq4lr2_zRShEyMXyLseBV2iURDfr3Ss090pGtXsjymfDPQJuoT0m0KryMgzBlxh21OhfRoEJa8ICxl_AoMqQ7cicmK1HL2YByIL_xGDk0ikgdJp5QWFWvoA2lA_WWP6IAxY39ajDsy8m9SJLolMuR5wc_gCaC5zN8FkW1vxw_C9ntQduqu2mruY8erXq3G0AwMPTUj6ucKUDagg0Q_CX2-vB-LT4CQKgK5x3_h9wNJeivKss_RMMoFoa2aGiywKh78UHMHV9-ZBMe2YcmijaGUN4gcYQgmpO1DoeHrtP3Qxwyzu-Y-_4Fih1TFCfYQ1OWWPI7kPpUdJipHxD26XEgdR1QN3gLwOFrN2GqXJevXqZSK7_JltbVdelnaLD3DS-pN7F-WuHJ4-BvPDNz5sAUAAA"
+   }
+  },
+  {
+   "id": "cleanup_temp_preview",
+   "title": "تنظيف المؤقتات",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "ff001df476dfb1915388fa773c8bf239fe9bd9dbf5a5ec9c3c169833470094f4",
+   "path": "skills/bridge/cleanup_temp_preview.md",
+   "tier": "safe/critical",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/cleanup_temp_preview.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUXW8SQRT9K5PtCyDl-zvRl74ZI6aa-CCGXXZny6b7QdhtSVP7AIWK6D_wsUYKgVJErfpLZv-NZ2bZfkTUQHYz9945c-45d_ZYOpQq6bi0b9iaVJHcfcM0t1uKui_Fg4VUOZYMnlJNqtgHrbpHrVa91aaHBu2gyDM8kyLNpv4Z--GP_C5hY7_vD9gnv8embMym0g18o21oexTrQ9p2DccWR7tNJZMvIKvrqVRa03PFgqY30uV0Plsq6UqxmFVLDT2TLeu03NDKWkPPK3mqltWsmi6US9lsrphKlXN6DrgtxWuGbbjJ4LjkJuYJSxPkaZuXKzqq2oZnqIqJcMPRjhDeIv9oikTkTbhytGbX7K2toH7Ivvndms3O2QJ7JoTN2IotCXDmyI5QxC5xxgjvJZaRl5DJ6bjsA5E7biWZTGeKiRR-6UqpWMjLUcIusHeFLUP_HQF4Hzvn2D8hsdi9LmKxxB0i7BxUxti6DPtY-QOE5mxSs7fJ4-fVp9u7z3ZIJpGqENlzHIgHEFPGgTgBxWRzt4QjE9miXtPRKrWNQ1KTZBIR5_ch3gJqAu3Y0OKK6mEG4i2lrVjuicxlmYq6rt-LJjgxRH5iPYILEG_OZtj6pxG88WjABDVX2P6WjUkklOKeIwM4cSlkm4aBa2HURSCF5Wj04Zr4G42a1KNwQ1VaeFqGXVf2aL3pHLTdEPQrnBuy61DmAd5nHEisBRtMERKncGnBG_oCCYZsBr5wDo6wj4iCQldwuulsQrgM7BppwCxIPpVa163RedGSn0YKHGuJABwmD_gCg0FuTUaMJ9lnhCDjipMUUUzSDJUAWvg9qNzDYbt0z3C99hHxh6qlJVtOB1e1SU2TYFQxppx54GQIyJsA1yH7ztEX6_jYfw8IrjQBcp_9wpPbcitGIpTpZqT5PZhWCPdTXD2gjtgVEeC4H9wCqhkH1v25QPKOwEPeG1jAtLX__9Ff3JNHgV8XwkxO5ZRzD4JLoeOId4N7i4rTIH57-wTrV4lEEv_1N-fZbvVFdaf6BN-Z15G_ZaLSyclvOm00DYEFAAA"
+   }
+  },
+  {
+   "id": "click",
+   "title": "نقر",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "0c4c7933238e743cabb6b30d0c69d8c8f107acb6a4929c0feb9001b87aae5cd6",
+   "path": "skills/bridge/click.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/click.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTTVPaUBT9K3fiBiiGABogi27cdTrFsZ3ponQmyUuUjIEwJNU6jgsRKFL_gUumRalKqVbH_pKXf9PzXsCPmRaYhHc_zj333Pv2lR3FyGeVba_pKIYSbnu-v9yy2LaSTQ6Ksa94wsV8T1ojL_JdnON-3OEz5SHVbnvOlovzjtsOvaApYcO6VVjV4dXYCitVisVCseyWVorMsm3dLmqOxvSKU2blzbxWspitWyuVQoVpm65d0bS8XS5ZlrvKHB24LSuqLyiGuaRcTrJSG44k5rbhb7iO96mBsx04ezgvUcKUUqYMNtO1Zq25tER8HHfjAf8dH9aafMSnfMzPiV_wa8TGPX4J7xBB_IpP4iHeMxxT79FssBvyEzJ3QyOXyxdKqoZv3iiX9FUzTfwMuddIGcTHBPAuMi-Rf06ZTEItk1GfMOAjcBgjZ5YQQnLcg-mSn9eay_TqbfXN8sb6GhVUzSAzCgL0zizfN1EJ0AimeV8koMhsuFE9cIxaMrCaYlJKVuhChGk8FPH7npO1WIQhZVtW22qEB6boeCLjDuNOWhWl57KhzDewEfL8kDpMiN8D7TihfwPLjeD6qGkPwVey8cnCcCelPkt6-pylPeK3aLNPmqrmNXwW-TeQecDvFtL08O5LMj1-j__DuA8lXxCfwHkEOlMSpCW_U5I93okpTqB5J-4I8vfo-gsfCxAAdOCaCVDSoReKdYT4AnEkhkWP-sMmnPw7TEC8FlykFdO9QCSApqgxRNApbbhbXhi198CGNZxcK9jFJai7vk9YH6wOv6D5CBaAYuLQesBvBfp0bh_HXwEhtCMgd_kfPEH-Sb_qvJHuw5rJmRgUWpsu4jC1Q5h-kgTHzmJVk717riGc_9DwhFjbizws2DOJe_wXmh2ILkZQFtTlCr9MxnQmZyaoHAnuiXEmdRyKbnCXEHGU2B9vhGT9QVVz-M1v8_pG9V11rfoaF_pj6n-etHJw8BdrfkjRtwQAAA"
+   }
+  },
+  {
+   "id": "delete_file",
+   "title": "حذف ملف عمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "f200cabf350613f4b673768fe8864d95b01d02228dd5c42f22e6a3e5a86fb5be",
+   "path": "skills/bridge/delete_file.md",
+   "tier": "critical",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/delete_file.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VUy27aUBD9lStnA5QYMMFQL7rJrqpKlFbqolS1wXawMBhhNyiKsggBQmn-oKsqUnkohNC0TdMvuf6bnrmOEyolAnG58zhz5szYh9K-pOXSUsNpmZIm-Q3HdTfbRq0hpaOLpB1KDrlMy7UC66PtuBZ8gRPg1CS-4FfhMQsHYR8Hv6U_0j1cteOYexS-b3V8x2uJUn7dUAoqvLaSzdaMqp0vZNVc3t6qqsV8US3ZVqmkbpnPC9VszswqilIyzUJtS7EVxVKNvFUwSqpdLVQJt20E9Zi2n4nKZdaYyk1TkLU6iKp1nMCpGS4sVc88gGWDPcafJfQ1CD1ZaVVaGwidIGbEf4XHlRY_50s-4TPGL_g1XyGfL-AdI4hf8nk4xrnCNfEOQnhdn58xvetrmUxOKcpZfHJaqagW9CTjU-ReI2UUfmYA7yNzgfwZS6ViwqmUvMaBn4PFBFmriBLSwXqETmaV1iZ7-ab8enN3Z5spclZjeuB5UAYgro5aAEcw-68_RoBMb1pB3TO1yvqgK5LOEqJaP-zxZTim3EPHTBu1AONMt42O0fSPdOp_LuKOw15SJhqxsMPwFEW_QwuiGqlM0l1C567XafhYNmtd4QHcl0KGeWy4EcJPo_5o5ICFZtNwHCf-hNojfhPrM8A5FCzmuJ1AziVR_IEWRvwCMtNw-ILEHxJpfkWjXJCmqPuNRS0LIIj8B5dTeL4-wpxRx_xG1Jrg35wQwiFToSqK9GhQ7BldMFr2MCvYyAlhBlT6migLK_q6QCSAlmEPgvdQdtfac_ygcwBetaaZaXtdPE51y3UZlg2LRi1FI4oBiTiYjfhvQl_e2SfhF0CQtgzIff4Xv5jOmkryXSP9-6WkTZ5rzDdsC3EY5zFMV0yAk4hnrGmZzqcmlbxF5hiKzkjANeVH1BtYnLF4o58azHk0BLHuL6JpTsVoicoJcY-MK6HjmLrBk4eIk8j-8PwI1u9lOYPv3XthZ7f8trxdfoWXwofEU56kdHT0DyAeErsVBQAA"
+   }
+  },
+  {
+   "id": "disk_report",
+   "title": "تقرير القرص",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "998c1e71b99fcd9f9c3b67316d727cad1bce0133df14070c46d1a8854607e492",
+   "path": "skills/bridge/disk_report.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/disk_report.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTX0_acBT9Kjf1BRgWikihD3vxbVmGcUv2MJa1tEUaCiVtpzHGBxEY6_wGe1pMhhKVOebM9kl-_TY7t4DisgUD3n_nnnvu_R1Ke5KmZKWW07EkTQpajuuudw2zJWXnhqQdSg6HLCdovfPtrueHiIVO6NrwikncEzdxJG5IjOM-G-JWuser-461a8Pes_3A8TpJr6BpFDZLiFYqZVOxVaVeqTRMq9KomBv1krqhlCy1oJqGpdRNO69sbFgNpZhX82axZClGubxZLOVVu1gpALdrhM0l7yA3b5dboSq3rYSt7XOW0WAudc86gLVG_yRPKX2lXk_XOrXO2to8YSRu4-NaR5yJqRiLCxKXYobieCCuEI2QJK4BGuEXsJR6DRW8_UCckr4faLmcUlDlPD6KVlZLm3qaxDlqZygZxR8J4H1UXqH-gjIZZpvJyCv9xRkYjFGx4IvSeADXlbioddbp2cvqi_Wd7S0qyHmN9NDzIIlpuK6OPgBGMj2ajRiQ9LYdNj1Lq62uuCbplEq6sSzTOOLaQ8fKGmaIPWa7hm-0gyOdZ58kecdxLy0zDYCeoN89x0sQZ7kmhJzokXc-1Y34ipFncbQq9QA114kek6XjLtnA-XzYhudatv-34kkjlFHTa9tLuB8IjcTdUsIBfocMkex7LL5AbWYv7hL2Y_w34UA8pBKGQXGPRacnbGBF9KA7fBwE_wFfw4yxEy92igFxYJCuB_F64jPt2LtOEPoHFI_MtpXrevt4E03bdQkjgL64XF7hEpA3DWYj8ZPRpwv_OP4ECJaGgNwXv_H9AQaaQXlIMZUXg_Tvj4v1mWjEJ8VXP-RNiG-UgPMDOKW2bTnv29zyFyqjeMj9Rw-YbGA2sDgl03dCB4dFq-GB-I5hRzzFGW4Y1JPTfTqX_TzZAVM5Ye7LxbOOEU-DF4SMk7n_4R0krN_Icg5_i8e9vVN9Vd2qPsfLfpv6XyQtHR39AaXirpjbBAAA"
+   }
+  },
+  {
+   "id": "doc_create",
+   "title": "إنشاء مستند",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "bf00410be8b577f3c64281846d5d0dc71a2fbb08941173674e12f6812fc04e7e",
+   "path": "skills/bridge/doc_create.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/doc_create.md",
+    "hash": "#skill=H4sIAPhdJWsC_51U3W7SYBi-lS_1BJC1lAFFDjyZemCMW6bJDsTY0pbRUChp69iyLHEMJuLuYEdmUQYZMNx0mVfy9W583pa_A3diIIX3_3nenx4Ke0JBTgpVq24IBcGrWra91tD0qpCMBKFwKFhkMhz9g-6amm_C5Fu-bULJvwen_Jb3-TcWdPgNH0KcCIt0Jdcydsl_z3Q9y6mHpbyKls7myFpOpTJyqmTmS1lFKa_ruUw6L-czOSNrpAxdkbV0uVRK5Z9kZFlZzykZU06Xc3k89FTGVChvQ_Mrc9ieFJWTlkjFmhGCNV041UzD-liDXHKMA8iP2D_Rs5i6TKDGi_Vi_RFc-0E76PJfwXGxzi_4BEEDxq8QNKXYEaw9OPExkvTwO4UY20EXnKbHz5ja9AqSJKcVMYWPXMgruawaZ_xyVrcbfGFI3kbkCPEDlkhEcBMJcRXmjuMa0vN93bSlrWcvKP6T5xu2VWIhpHHQZk3HrXqYoCmuQOcXAN9HsWnEBFWDDlQjPijW19jLN5uv17a3NlhaTBWY6jsOuqlrtq2iBPLCma12hVE-ptZMv-IYheLKbhQFlcXCWu2gxSdBjyIPLSOp6T4WINnQXK3mHanUtGHodxy04iKB-E-aqwPqwDwOuzicK-7CuV1GPGldWEwE3H1J3Lc9PBtGOc4eM92p-2bdj4i5GNo87S1G2eV38y528HtKqfDvHv97wDxg8BjCeILRTfg54QUGWgfMFrUnFEz8SOvgFpqu5ZsYOK0JZnDOZizDqDFVu-dTyNghJBjxa7hNF_7xsFt99HcIL-BhOeCGrUUjBhkI2CW2nDJ0ZOQ_oMLa3hCNUAuAVwRtiFG1QKYFLNvmruX57gFY6TVDajhNHG_FtG2Chs3mV2w23nlC2ivMsct_U_bJTN8PviJFyAmZ2_wPnp-J4KJV4oxIe3EFdDrDAvO0MtqDc0TWHr9mYXLifsais3i4_SSAG1CcMR1ttrDGbNXc4T9BtkssLnBsgB4eytNowpfhuAnKCWGPlNOwjz1ig1OHx0mkXx5siPqdKEr4zt5CW9ubbzc3Nl_hHfQ-9pAlLhwd_QWpBD-IgwUAAA"
+   }
+  },
+  {
+   "id": "doc_edit",
+   "title": "تعديل مستند",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "a2465030accc9b31bcd7a39d78c35cc620e621c6f4191f31cd19fbf14cc2d713",
+   "path": "skills/bridge/doc_edit.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/doc_edit.md",
+    "hash": "#skill=H4sIAPhdJWsC_71UXW8SQRT9K5PtCyCwLBQoPPhS9cEY21STPohxl5mlbLrsEnZbbJomlkJF7D_wEZUP21Kstam_ZObfeGYXWjT21UBg78ecOffce3df2VWKWlzZthymFBVv27LtRN2g20o8NJTivmLJEHPpG5NZPgK-5dsmXHzMb_hE9ESbiA6_5GNxzCfKLVi5YbEtE_au2fAs1wku8qpGOptD1Egv57KpTMqglBbKGa1MWd7IFFh-hWaylObSKTOX1miusqwVtEpGo0wrVMoVbZnSNMtrGeDWDb86J-2p4XXqnGeyxgKqZgMpNXh2arDLLtuDvUT-yZ1E9PlxPVpySs4SEgeiLbr8ShyWHN7nEz7gI8JPcWQqT54h2kMSPwdED_9TmJFNKOA2PX5C9KZXVFUtnU-m8NGKK_lcVo8SPpzd2hUfCMDbOHmG8yMSi4VkY7HkIslNt8FIBFk4xIeShmir_Av_iYdDPooS0X38lpo2cs4lpdC1_ugJHODOzyTroXhX36uzyl98o8mFWnkf1Q7AbhqWDpqiAxcASk6CPH2x9jyxsb5K0slUkei-60J6ati2DnhJT3TInYhEohG9ZvpVlxVLt0NUUnQSCe5pi1ZQIU7tWyxuUB-TEq8bDaPmHehS4XGQdyhakmbiv2my2P4OsM-DHo3njutgKoahKHIQyQPi2kx1zGZYtFGvmw4Ln8HBVncNe8eco_7AHV1-PVe8g_9jiYSnGzz3MI0jcEVdfXEEThP-icB3CYojmfQZso0l_W9Q7k8FCL-QBQRaDYK0qUQnOXBBoCWbC7IwrmbDH_YXPhnkX-EC8KUkFXgBfiphx5C9BWotcNkwtyzPb-yBI60xte42seNVlEnAEALyUzJr7hxQThS62EV3gD6Z-QfiIyCktES2lP_C73sYd4UnZ4W0bxdGdmhcJJ5RMYncW6D2-AUJwFE4li7coPvFlAZqA4sTQhuWb2GAyWK4w7-j2K6soo-9BPVgRR6G_RoGzZNUjiT30DkNdOzJavBWQMZR6L_b7YD1q2RSxXf2slrfWHu5trr2DC-r15H7IlHl4OA3lEKdyagFAAA"
+   }
+  },
+  {
+   "id": "dom",
+   "title": "قراءة DOM",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "26aeeada8b1069cead864a7defe395822af26a7386a7fa18ba60097db7bb7bbe",
+   "path": "skills/bridge/dom.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/dom.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTXW_SYBT-KyfdDSArH3PAeuHNvDIqyzTxQkxaaBnNCiW027Isu4DBZNV_4JVZIh8ZQ0Rd5i95-298zls6MdFA2r7n4znPOc95z5RjRcullUO7ZSqa4h3ajrPZNmqHSjo6KNqZYrPLdJuw-bbvWDiFPbEQI_FZTOhp-YXyAFDt2OaBhfOx1fFstyXBvYaR3y7Amy8YlmWYRqmayxZ2avgsFR4bRdOqW1s726V83qgjpLhVwqNu5EpVo5DN7hTNarHKf8ZtG34jJuplonIZcFObpqRndeBtWqZ9xHSrrnmK8wb9zZcSOlL0ZKVVaW1skBiF_XAofoTdSktcizkCJyRuxFIsKByIGbwBgsStmIYB3gscE2_QsHviiY-kn3haJpPLF9UsfjmtVCxs60kSY-QukTIMrwjgfWTOkD-hVCoimEqpawzENTiMkLOICCE5HMA0E5NKa5OevSq_3Nzf26W8mtVI910X_dcMx9FRCdAIJtkVMRDpTctvuKZWYeEqik4Jid7HIOZhwLFntpk2aj5ESreNjtH0znXudirjumEvqXJZcQNmY27mUnLnKTElQluBGK9PcIDJ3co2p7HhTg52HHVw1HGo4fvtDD-8OPM7xjkUd_EIBnhfcvSaYqi35A75cyymiLpA7TkxU_jmJO5R5yqCmMlZcNFPUrxYAPbF3NFNwHUkVWZMQGWMgOuLqWx8BAZT5hBeUgFDBc8e60OP-AA96Y9EsLFTfIEJ8EsJw1aQxgAZfh72AN8Dq33rwPb8zin415pmpu2e4K40LMchbBi2S9zQSqkYkJcCkgzFT0afr-yj8AOrwPSB3Be_8Hwf9bKakLpqpP-wiby-U408o24hDpp2YfpKEhxrjW2OVpNL3iMzwJBY639MHbG1ju3b2EFadw_ENzQ75C6usfCgLrf8SSTBWMrNVC6Ye2RcyDkG3A0rtggvYr3iSyNZv1XVDP6rS7-3X35d3i0_x81_l_ifJ6mcn_8GVTqnoOQEAAA"
+   }
+  },
+  {
+   "id": "edit_file",
+   "title": "تعديل ملف عمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "df2808341229b996f433029b23aeb85d505d1040aa291808c1a6d263ff0b6561",
+   "path": "skills/bridge/edit_file.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/edit_file.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZGzAUqMbYIDXnSTXVWVKK3URalqg-1gYTCy3aAoyiIEUkrzB10ilcRKQmnaRumXXP9Nz9g8EikRFjNzH2fOPffOkXAgaHJeaDkdU9CEoOW47mbXaLSEfHoQtCPB4S7LdMJPtuNa8IROiFUTKKJ7msXjeMDiYTyITxjd842wAqz7jrnPUw4sP3C8TnJZ0DSUkgqvaStlqVzckhWlUq9UVHurWJSwVYqGVS-XzJJUMmVpSzIMpSIjsiEbqqmoRduW6mpJlYHbNcLmknhQSK8rrLiKbTOha_mIacP8uY1z3TMPcd5gz_FnGX0FoWdrnVpnA8FTRIzoT3xS69CEZjSlS0ZXdEtzZNM1vGME0Q1F8RjrHMfMe8jg9QI6Z3ov0AoFWdkWJfxkrbytlvQsowvk3iJlFH9lAB8g8xr5lyyXSwnncuIDBjQBhyly5ikhJIPxiK7pstbZZK_eVt9s7u3uMEWUNKaHngdVGobr6rgJ0AhmD2pjHI7pbStseqZWWze5Jugsk9w0iPuJRMg7csy80QjRxnzX8I12cKzzyqMk7iTuZ0VO4QlRuVY3OPc8vxVguqyHkg7hvknqjpaGu0Tpi7Qk3mH2Ii1-Bb0E-A2ZR3S3lGaI9YwnYXeP_Tg-g5KmY9scIULEKbSdMc4Yks3o-xPkGK-F7pJapthFNOewTIVauK7P5edwE94utu4AbNxJP2DCZNxyNokV_b1CJIBmcR-c-rh2z9p3gtA_BJVG2yx0vR4eSNNyXYYBwvDQFVuIvwTkPQezEf3l6LOFfRp_AwSXj3Fd6B_-v-CwLlZcFDJYDRqfzkhjgWFbiIvPgDqmnywBx9RiWNPJe6winE8IeM4avhM6GLFH-g7pF4od8SommGdQT4b4Zdqoi6RrnMop554a54mOY14NXhMiTlP7-k0krD-IYgHf4qXv7lXfVXeqr_HQP2ae82SF4-P_NX7meOkEAAA"
+   }
+  },
+  {
+   "id": "gui_click",
+   "title": "نقر GUI Vision",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "67e074a143c24a54cda22f9e159855807707d221f78d005b985b1b06ad186f70",
+   "path": "skills/bridge/gui_click.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/gui_click.md",
+    "hash": "#skill=H4sIAPhdJWsC_71Uy1LaUBh-lX_iBhRDoECQRTcuOu10qmNvi9JpAgl6xkAYEi_UcSECtdQ3cOm0XAoitdZpn-TkbfqdE0Fqp9sOkPDfvv_7L-ccKLtKLhFTtlnFUnKKt80cZ7lqFreVWCgouQOFCdPmDntXdJi0-Mx3bOiCdtDgE3r08jG9Yh5zK8oMqVBj1qYNedeuSYvI4m2ZyXQG1oxua3rKTKQeFJMpM50qWmYyWVqxE-mVbDqd1XRd061kMlHSs5ampQvQFhIFLWNaiWympGvArZr-1pSxFw_TxWck1bIledo1-JRti-2UIRdcqw55gf4iThFjFmtE85V8ZWGBeDdoBif8OjjKV_g5H_Mu7xMf8iuEBi0-grUDJ37BB0EH7wnEyGvU7-55_JSMPS8XjyeSuqrhk8hl9UzaiBLvIfYKISfBRwJ4E5EjxPdpcTFkurioThnyHv_MRzL1V5ljQFIcBx94NyTYDlogecmH4BS0Q10TwTe8DxLI9ZOmMvEBUjWCxj3WvK_OlczPgddF4CQEA1uZYsT7-coyPXm-9mx5Y32VkqqWI8N3XfS_aDqOIdh2hTPNNZMEHBll299yrVz-bo_yikERmUmwGwcdEXfArJhZ9DGRWNWsmWXv0BAlDKTfUdCIqoLCf27O_Dq0gH8hZzaYKm7klvTC7uzH6hRZ8nCEbKq4tbLpsPe2Fa-yfduJEQ4DK9XvJZit23dIJ_xmOoQW3m1ZLmjifydoC5Y9ab5fOAIHiDmGOOZnsg9QjQVoFz_EXctsLRR-RiWTOZ5ZsqlaN3d8FzMReQDcAMpE5KUMBgf_htgEWhICVpXulgE6YeRfBCQJrdhj4XnFh_AE0Bjd7MDpjDbsTeb5tTpoFsvohruHW2HLdhxCI0AL87ndgymgWD8M_IT_EOjjW303-AQI0X4CcpP_wlPOela7eltIc3bIZH9yJMuFog3UDr8kCS7Ge0rhqfuzzfP9FEJX9vuUijXmM2w7zZtb_Jts91C0aSSoy_P0MJxkT45VUDkW3EPlRPaxI6rBTQKP41B_dx9I1m9UNY7v7fW2vrH2Ym117Slut7eRf1miyuHhb26qsBHXBQAA"
+   }
+  },
+  {
+   "id": "gui_snapshot",
+   "title": "لقطة GUI Vision",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "5452c9251eaebc9922893b932fcd33494d563aa795720500a8e7cb8e16edd899",
+   "path": "skills/bridge/gui_snapshot.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/gui_snapshot.md",
+    "hash": "#skill=H4sIAPhdJWsC_7VUy07bUBD9lSuzARocxyEPZ9ENi6pV1VT0tWiq2rENsUjiKDYgilgQEhrSSv0AVgi1hEBIXV6lXzL-m557HUNQ22WVKM6dx7lnzsx4U1qTCqmEtOLULakgeStOtTrXMMwVKREdpMKm5HDX8qrz3qsbDa_i-nD6jl-1YQ7bYYuu6Zg9evWYvXY8x61Lt3DlpmMt2ziv2U3h4Vd5FUPNZOHNzGdUU1MzKduwy6amqWpeS5e1tLpkWun0vDZvZbJpw8hpmZyqZBTFyNs5s5y3U1nbsvKaBtyG4Vdi2l4yui45yVSuWYKs3URYzbac1RrOZdfawHmK_YU9m9YnAfSZUr1Un5pidITgLl2G26U6HdKIjpBGp3ROAQs7NIS3hyA6o0HYwzPAcfoNdHDXPfrM9HWvkEym1Jys4JMq5HPZjD7DqI_cc6R0wz0G8DYyh8g_ZrOzEd3ZWfmOJl3Af4E_yLphoNGnG1hGgt2dsxvu0k-YOoy-0lBwPRGkBqzuNmtG1flgW0yZSymKIk_UR4eoEGkoSZQLamEHpiEdl-pz7MmL4rO5xecLTJWVAtN914XoplGt6qgD6Ahm98VjHJHpNduvuFahdG-ISpLOpsV9vLpR2OPZm46VMEwffUg0jKZR87Z0XutAxG2HrRmZE_mfeky2u4PQM9GTQWy4FlPQjwThLnAA1EGcdoHGd-k6lrOD564IbVEAnANOeoiOQy3-t08DRO0AYcR4jZwdoxtcshdBDIWu_Mb9yHCJQ8BTB5idFsLi4ROFQqkvkCCgKwa5ejFrjjKik4g1bC1kB5way3LVAhi4Og_4AUPI7joPG3fSN5hw6TmvSFjB_xSRABqBRg9B-2zRXnY8v7kBImbNSjbcdex9xa5WGdYCK0GnbNzuGJDPGoh26Yqjj8b2o_ATbxpXF8ht-oXfj1zqW7HkcSHt2_UR7Swwz1iyERfu8vLpOxPg2EWsYLRPYlSQ2cNMRIr90QDEmk3HdzDabNLdoR8otsurOITmoC6W52HUmL7oPKeyw7lHxkDo2OPV8C4E4U7cxXjTBeu3spzEd_wCe75YfFlcKD7Fy-vd9L88M9LW1m8nhM7EvgUAAA"
+   }
+  },
+  {
+   "id": "gui_type",
+   "title": "كتابة GUI Vision",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "5fe5ff48044f706ec143a3204ae2a010761d83b3628a31c32dd6cb4805c330cb",
+   "path": "skills/bridge/gui_type.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/gui_type.md",
+    "hash": "#skill=H4sIAPhdJWsC_61UyW7aUBT9lStnAxSMwUzyopssqlZVE6XTolS1sU2wwiTsDCjKgimltH_QZdQyJITSNE3TL3n-m573DIFK6a4CGd4dzj333Pt8LB1IWiIq7TlVS9Ikd88pl2N1w9yTosFB0o4lh7t29513XrNuw-E5XtmGye-wCRuyERvTo5eP6ZXjOrWqdAdWaDjWLo8_sBvCwwu5JSOZzsCbLtrpYjGVU1KpYlbJ2GYipRpqUkkZdtJQEko2k7ByakHNJHOGmjDVpGVlzALi06aqKmYBuHXDKy1Ju_GgXHzJU65YgqrdQEjFtpz9Cs6FmtXEeYPu5U4hfZmuh_PVfHVjg9jQ7_p9du238lV2xmZIGhO7YFdsTn6PTeEdIIhdsok_wO8cx9BrKFA7dNkn0g9dLR5PJLOygk9Cy2UzaT1MbITcK6T0_Q8E8C4yp8gfUyQSkI1EZPJP_TbKAHvon_Ky535vnTmM1xRit2wOPLC4hXUuGLMpni32i43D8loj7AytDFE6iOIc_B5MUzbOV2P05PnWs9jO9iYlZUUj3avVoKtplMs6CKMmgmmlEHE00iu2V6pZWv5uQ_KSTiFRpwv6M3_As44dK2qYHkSO1o2GUXFPdC7fRMS1_DanGfs_Da8ProeBXQp1J0vDjZjnKOj4KNqkB-TZR94y6wcm2Gc3S7l6nImg1kO1IZoRvEbC_QVV-UKci8lPaNE0J4m_E6R34JkJOw_lOIhowzXnuJSBhqjX5jMBDxywCrQaC2zcyb7ChKpXnI6wYncuEAmgmd8GqTb7TDv2ruN6jSbKmRUrXq8d4t6V7HJZ6ImKF7SYyRKQLwLE77OfHH22sA_9j4DgohGQu-w3nu9xWDUkLxrp3i2x6F8j1yjaiMMYWzB9IwGOG4GLEGz13zLeKxJizYbjOdg7Wnf32Hc02-ddnOGugLrY7IfBpEZibJxKh3MPjHOh44B3g5uKiE5gX903wfqNLMfxXbxAtne2Xmxtbj3FC-Rt6F-esHRy8geAxXZKPAUAAA"
+   }
+  },
+  {
+   "id": "heartbeat",
+   "title": "نبض الحالة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "1c7e99ba045b1201a429c309b444151f4eee9f4e1821a1fef6f58c43b101c8b2",
+   "path": "skills/bridge/heartbeat.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/heartbeat.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VUy27aUBD9lStnA5QApkDAi26yq6oSJZWyKJX84BIsngI3URRlEQIJpfmDrqpIhaAklJImol8y_pueuea1aAWyfedx5pyZsc-0Y83Qo1rFrRc1Q2tX3Gp1u2k5FS0aHDTjTHPZVZZWy7Ol5cHjuV5VwuZf0YieBQ39Lj2o6522wrJbbvFI4nwsW223UVd12mUrmc7Aqzs7MpezrUQqbevJhG6lkjnndSJnp1IpPa2XUlLKHK56NqlbekmWMqV01km9tvWE7mTtJHCblldecm7Hg3LxFc1YraiYyhbHWCVmYjeKpzhtiX8QFyFzlWuGC_VCfWtLBfh9-u1fFOqrQHW7pxlNFwD-gO4M4fdosvSO6Yn--AM83QQYPf8a997ycEFzhlp7-zSnyRJ5CEB45rB3aUjfxaG0DxpORXoxQbeoMuQ6AQNUfQDCALn0SGNkDmmKY-gQU2ictAFknrSNeFxP7sQS-OlGdieTNsOCRsidIaXvfxGQyKWUFBGJcL8ikdhGF-gWHKFgIZpTFe0HuivUt8Xbg_z77f29XZGMJQxheo0GRuJY1aqJOgBGsNjor2A4YdakV24UjcJ6uQqaKUKqUtfv0AQtRN6ZW4xajocdijatllVrn5use6ziLvxOeJOoGsOjUjNeGl7UFEcBVXaJzahl8hMa16eXpdwe7lcqoUNTHgM6w9Xohb4FIJjFTLmmHIbwDgY_5TSRYecUBh76Kz6gwWLdNdjYST9gwixnXE1ZgXiPSABN_A7kd1BsXx65ba91Kvy-UyvGm40TvFFlWa0KjBzV6V4sGrYE5DmBa5-eGX2ysA_9r4AI9PNu8oZes44x5F5i9JPYQkh3tRq8T2ND8EIgzr8C6oB-CgU-VXtak0X3c41Lznlz8Wqhfn-NyQdoA4sb4bRcz8VaiE13j35BbJ9V3GIDQV3N800wiJGaClO5ZO6Bcar6OGA12H9EXAb29RYr1h9jsTj-i0_D3n7-Q343_w5fhk-h_3nC2vn5X_l5IWIVBQAA"
+   }
+  },
+  {
+   "id": "history_list",
+   "title": "سجل التراجع الزمني",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "cc14af49d1078b56246f8cf0659df796e0457e02bf4e1800dfd1b3bf67dd8264",
+   "path": "skills/bridge/history_list.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/history_list.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUy27TQBT9lZG7aUUdOyFx2yxY0B0CWpWyIgg7Gaex6thVYhWVqou4ryh0AWtWqIg8aJumD6ryJTN_w7njOEpBCMmy53Hn3nPPOeNdbVsrZue1TS_gWlFrbnq-r285lU1tPploxV3No62a14zCxs47H19sRl7ku1gW1-JMHjDRlQdiIEaiK87EfTK9kofySHa0SfZyw-MbLubbbqPphYGq3Kw5uYKF3Uolm3eq-SWeNRcWywUrl7eqi5WqaRWWeHVhyXLNfGHBNXPlat7NLpomr_Js-XG5ai1wvpiz8si75US1tIumkZQzpoFn6lxhdxsU5lQJTDnkO5jNsP-3wmbt6Wz2XCkoBTMzKka2xa1slQIZ4-B3eSj6DIuxuMN0wNa9uquvN5xt12evAx4WmdynWvdIfCA7FHwo7sVQfpKfUa_PZuU-QHRFT_QNDGirIw8McS4uZctA8LUYyCMxpOGNGKH6PYbyGEdGyZERAjqix1TcFZ0mJAaaGso21ZjDlqpxIS5TrAPKwDDsTZhA4y0kQgg-BPMC2Y5ocE7QWSUMIjeIdIfzhttsuhwsZeoOh-Yf9DFdtjgBvTKWLZYzzbRY37DyL57OZaZYFKfopIvco4RU9Imu2mi7Xwp09uzVykt9bXWZ5TJmkdlRGELniuP7NgNTXQpmDyVilJHZdTeqhbxYemDjkmaD57YqFCuCcXrX4_NOJYI957echlNv7tnU60DFtWRMcPW_ivSAcMhs36t7mIKukTKPxw1wHYP2xB6GkrulhFBG6Y3V_8N0WCV7pDwRe4ocqiJ-qJ5ITvlxmjugHIqLROZ04U4Zs5ewpzOFj80qzckdMAveJyyrZ01z4ubET3epIIf4HtF5gCGAX8mtLYXsC0sMmZb7Rr2q-kg7SC_UrTp2Tsf2Hzq-m1hw3La4YUQIGXDcOMWQdVuir2hHmTiJhwMt8ACkMfmFPaLJLXE2sQzWpi4jrRIKihzjGkDzGNlj9LHmbkDJxg6T7UqdG1vhe_yjaq7vM1BFd-qMjX0yud0wKWhoi5-UfThehyYsEYepK_cL7-Okz1No2hFDJdmThNyeYhrewlY7vXEj1UCH0uCOIWI_Wb9V0p4r2QZF9iaTMfCM_3KrayvrK8srz_GHezv7r505bW_vN46IfFnyBQAA"
+   }
+  },
+  {
+   "id": "history_snapshot",
+   "title": "لقطة يدوية قبل التعديل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "c8bcfb78d9f8b4ab70c83d21282eafb1fb11c727ff9f71029d91edc79477e5db",
+   "path": "skills/bridge/history_snapshot.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/history_snapshot.md",
+    "hash": "#skill=H4sIAPhdJWsC_41U204aURT9lZPxBVMuQlUuD01afWlTi7FNmrQ0ncsZZALMEGbUGGMiCJTQ_kEfTTpAVEKVEvol5_xN154BatQmTVDO2XvP2muvvZgT5VDJJaNK2bK5klPcslWpxGqaUVai4UXJnSgWpUqW6zn148-urdXckuOhwLO8iomUbMmmmIoBkz0xkl38x7Ep-rLFhC9bYihmiPdkS1k20usW3zdxPzTrruXYAQm3pKU2NpE1MrpR1NMZni1m9HVNT68Zmac8lUxlUqZW1JP4JI10Kl0sZovp5Foqy7NJkxvp7Ho6bW5wHbg1zSstBnITYbvE_RniVR6MYdZRWjW5dVDFXXf4Me4r7L_nYhH1PrS6WrAL9spKUCm7YiIbBftRwJZs46_BZEP2mGyLSyCPwgYzSi1b_m0nroUvxqjsJXCc4viN0oiIGcNTLVR9ET7Dc2dLZgc2d1SGrk0xpD4-PXIl-vE7RMUFqPpIjkPebXEDCl2UDQp2jL16m38T29vdYqn4Wo6pnuNAW0OrVFS0AiUUs4dKMEJlatX0Sg7PFR44qaCoLBL0JXloQqCcWDyqGR6sEa1pda3qnqpEehjUNWRzNU6EHmtGM9P2cRyB0zX0OnLqZReuNkn4a_FTdpjsiBscB8xwbM-0vZjGed10XZOzYDGhlgt4i99VCTxGhAv04SIwDbbcD3WKMSLAIksCO8-3X77Z_hB7vyCydMetGOO56UJ9rEV2CAKnGc498IRHuljVhTwn29DFx0JG4jubO4dSaD2me4et77wI14vqYTituGV4-EyvOHo43RBC-2SkCQYltAHZpkPobdx8FLUoFrqcSqBGoDhCzTCEVptoDf6E1WZP6DIhvy5dgxglxQ-EgHZDtIIotL8MLT2STQzZxDB75j7Urh-DoVHliZpzhFdDyaxUlnZnc4ssAMmn8EJX_CL00Tzuy68s4E8K4Ov34sewlDDY5bNwun6gP2yFVHfxwx4HA_QIhuQYy_MwPgl2fgUMbD7HPsbjCXzmL5fdvfy7_Fb-NV4qnyL_yqwqp6d_AC87IxF0BQAA"
+   }
+  },
+  {
+   "id": "history_undo",
+   "title": "تراجع زمني Time-Travel Undo",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "29f1165de7516b3eceb1ed529d8d82a5195b3ff3db62726a49d037b23fe0f5e9",
+   "path": "skills/bridge/history_undo.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/history_undo.md",
+    "hash": "#skill=H4sIAPhdJWsC_5VVXW_aSBT9KyP3hWgDBFhIQdq-9G1VNVU2-7Ss1jYeihWDI0NSRVGkxYEs6_Yf5Gk32hqsUErTJKK_ZPxv9twZOxhVlXaVD-y5d87cc-65w5l2ojVK29qh3bO0htY_tB0nf2S0DrVt9aI1zjSbQh27P3C909-Oe5aL4MAeOBzLIhJLEYobsWLiUzyOL-OAHdhdnj_wjBPusJ9VeoJverb1muP9hHt92-3Js_sdo1ytIVqut0ulWtXiu9VSzazwFjdL3KqW69ZT62nZqJbqVbPSblcss1beLdeM7-vWTmXXLFfafKdd5XXgHhmDTsqjX1THFbOlF7qWrJ57SOtyyz7u4t10rVO8P2H_hQ7L6VlEfavZa_aeYG8Yj-KJuIuHzR49Z7FWCP1JH2M8BGLGxC1C09jHIx3DsOyLBxHFf4iwwWTakKr5QAGGLZGYi4_xULzLBFdiEY-KaYiylvK4-CIeixAfKONS7hCfxRK1rYrYjBOQN1NcZXU3lI7iAuS_pfzL2I9HTJEAwqc4wFMooswRI3ENqkT4HQBQyARLksxIfEHuGr_AQG36iLcWJcJPKD6Ijyn7mUIKxIKQht8QcXP1Byb-gRCh3JPzuOVuFTINEdeoMAS_perPWNyixAkUmzV7efbjT3sv8_uvnrNyYafB9IHrwjYtw3F0JqYARTLb7DYjRKZ3-aDjWo3mxlw0NZ3l5HnEB0Ro95ltbRutAdy-fWR4Rrd_rlNDIpk3jH0qN__VIVMSnNkW8fsbGi2z5gF4KDNmpFxGDXFFO3_XbUvPaDql1qKn1Pgrprddr8UbA--YS5IwUSoNZKREBTuhBk3JYUlYuS6zITkgKzdAFuRZaZZk4UG6ZKoEzxOnnGx7RH6DLYMtWEgW9VUgRVbufUg7OiZfE9pGzd9RwdfwPvzDSF00eUEpcynb1f8iJZ0OC94rH3xmaqICcY-_Fd5R5wJrs0db0bDSEsspLuKOKIg5ASzjC9XmxLxzzJefDP7FRi1qypSF1BQmw6MOIfcF0APAf8lmYwapCNNxTTVQClrdqZSRVhdKj6ApC9IYgG9c77CPq54X1W2Zd1wYHxcEroNRqkZyEUgGBaU4apYhclNEt86YhELJ9wr7vWzPW_Ry3Y3s6M7lWMEQj4r4ysAAroEf0HyaWOqnvGLYemixJr3_Xil_K-8tWgXBGyo0Qgd8-MEH9X3-GjPlnULOVtcqHrlv8KXT4Y5DvSM5blgyqSngmgqhZ8nI2436T7cb_oN8xm1yAp4pelNpVUw3QpP00ltKAgHBwI4kplq_k5Myl36PGuyXQqGI3-Rr69X-3sHe870X-Mr6NfetyJZ2fv4v8vzLX8UHAAA"
+   }
+  },
+  {
+   "id": "key",
+   "title": "مفتاح",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "916c3a94939ed60cad4ce2ad5dd0ecb1c20ceef9a80e219e4b2f8d686f8a7df6",
+   "path": "skills/bridge/key.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/key.md",
+    "hash": "#skill=H4sIAPhdJWsC_41TXU8aQRT9K5P1BSjuAuoK-9AX35qmGGvSh9Jkl51BNiwfYbcaY3wQkVLqP-gjSRGiUmrV1F9y59_0zC4KNm3SYJA7994z55x750jb16xsWqt5Da5ZWlDzfH-15bg1LR0HmnWkeSpVE4c4C73QF4jkmTyhCY3oSntqLrc9vicQ74t24DUbEXBQdXIbJrKFrOmuOYX1wlpBcDPjOnzdFTmHb3CeEW456-YyrhCVgpPPiFy2INbLuUqem3mzknc2ecUEbssJq48kAyO-zgAvvc4jaqKNbF1w72MdcbnJDxGvsAVXlrBRbidLjVJjZYXRSHZln27lSalBQ5qiZMzokm5ohia6QnaAIrqmiRzg_wxh4h3ENg8COmf2QWAZRja3qWfwyVr5TXPDTjK6QO8NWvryMwN4V92M_jFLpWJyqZS-xICG4DBCzywmhGYw7tMVjUuNVfbqbfHN6s72FsvpGYvZYbMJ7a7j-zZuAjSKWaSKKSBm10VYbXKrpAZW0myWiNC7skNTOVC1Rx5PO26IAaVbTtupB8e2UjuJ6k5kJ6mra-mOHuh-yTsjNoJulRHqvMeAOaJv6B3HQkBFVS67ewZXryMLJo8H95HpF7E6kAxisDnJOeAjxk-Y3gePuVHAlz3Vh1-_8Hsge7j8BQOvoTyFyVOmZMC7KX1l4AuudPkHtmqeQWmf7iKlI6QmqAM0M-Eikh01EIU7VANki5ngbFn1XLGqvKFLVAJoKjvg1cH9O2LPC8L2ITi5dW60mgd4GFXh-__BTKFP5-cj-QUQykUG5C494PsTgoVqfS6k-7R6al8nFgucikCd7AF1QN9ZBI49xvrGu_jcSST_4uQ5c9te6GHpnhl9Rj8gtq9UDLHhoB6t9ct4WBfR5BSVU8U9PpxFPg6UGrwvVJzG54tXErF-r-sG_uYvfHunuFvcKr7GM_-Q-FcmqR0f_wbySq2IzQQAAA"
+   }
+  },
+  {
+   "id": "network_check",
+   "title": "فحص الشبكة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "fb7139c0508df09f7ee172adcadd35df658b18918be6e237c61ceca3688f0cc6",
+   "path": "skills/bridge/network_check.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/network_check.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZGzAUoAE2GIF91k1aoqUVqpi1LVxjbBAmwEblAVZRFepTR_0FUUtQQrhNIkjdIvufM3PTOGkFStAJu5j3PPPffOoXKg6GpSqbmerehKu-bW65tN06opyeig6IeKK1yeE3T8Vu29VXWkN3CDugM7P6YZ3TCa8D5d0znv0VS5xyu3XHvfwfnAabVd35O12lUzm9PgrZTz6ta2lcllCnYls13JO46az5q2Zdr2Vs6uaLlCWS1sq4WyoznZrbylqZZjmVtaoVDJWJYG3KYZVFe82-moXPoR1VTDlmydlogzK4JN2bc_4rTB_kGexYxH-Ua85JW8jQ0ZxEd0w49LHp3RnCYIpgu6ogXjA5rBO0YQXVLIx3gvcIy9gQ5-p00nzOi09XRazeZTGXxUvZDXckacoegAECEf8c8M4H1kzpA_ZYmEYJtIpB7UpzMwmCBjEdFBKh_ANKNpydtkz18VX27u7e6wbCqjMyPwfYhimfW6gToARjD7qzsmIJnRcIKqb-ulx2MuKQaLyYp93qU5H4v8Q9dOmlaAaSabZststI8M0X8o4455N54SVOgb3UmNxC9kz3YZHzVdb58Bqo-mEQxK01UbUj3RxFrqAVIvpR7hynArJ3AeNStcjK6RdrpKu4boI7pdSTXAeyhDu7QAzinqCYZ0S19ZRGY1t8gsiU_wLxTxfMg0yAPMrtCcPREHTIitZYdNOOk7TOjlSpSUVoz0ApEAmvMudOui4p6z77aD1kcoYTXsdNPv4FJUnXqdYWewL3TBlkqvAMWgwWxEvwT6fGmf8C-AkO0DuU-_8fwktAjRcw96zFPLRvr3uyUWMtSZ2CjE8SFQx_SDSXAsKvaz4djuh4YoeYfMMR-K-qM1JpMjm4HFCbNabuBir9hD94B-otmR6OIMqoK63Nyn0TTO5WgElZ7gHhkXUsex6AaDQEQvsq-vgWT9NpVK47u83bt7xdfFneILXOx3sf954srR0R-AF2003AQAAA"
+   }
+  },
+  {
+   "id": "open_app",
+   "title": "فتح تطبيق",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "4375249565f058975b8010adee8f2789a330ed5e5dbf7507a81ffcd04fdeff71",
+   "path": "skills/bridge/open_app.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/open_app.md",
+    "hash": "#skill=H4sIAPhdJWsC_41UwW7aQBT8lZVzAUowkBgTH3rJrapKlFbqoVS1sdfBirEt201aRTmEAKU0f9AjUggohNK0jdov2f2bztoQkqaVKhBm9703b97Mro-kA0kr5aV9x7MkTYr2HdddDwxzX8qnC0k7khwR8gPqvTGCAIHYiV2KLX7CJmxK8HPDLviAt6VboEboWHsU6wMaRo7vJU2iplFWKohubqhKeXNLqSh2UaluqUqjWiwVDYvSql1Wq1vGxkaRWgpVrIatKkXVqJZs27SKm7ZFbVstATcw4uaScCSn7eQlx0LLSmjSECktajlvW1g3fOs91mvkAW-S0Zelerbu1b21NcJGvMP77Ds_qXtsyGZsxMaEXbJrNie8y6aIDpDErtiED_CcY5l5ien9w4idEf0w0mS5VFYLRXxKWlWtKHqWoF8XEBPe5x8JwDuonKJ-THK5lGguV7jDgA3BYYSaeUoIxbyLrSkb17118uR57dn67s42KReKGtFj34cYpuG6OjoBGslkNRoRaERv0bjpW1r91tK6pJNM0qfD22wGRVB15Fh5w4zhXT4wQqMVHeti7kmSd8Lb2YIg8FBK0OsRwIzYOdLH6RTgIQYlGc-PaWBYgqMp03eB64c0lM1m6LeoTOHhPfm7kP0q0Wiy3LhJXLlIx_eMFk0bLrgvmi4xvsGVPrtZKgkOvJew7rKf-D_gPRB8JNgP-SlcmBExHcSdsc8EzsJVdvkHtiieQ4A--0GSU3Ge4H4SuHi2ATYXfUgFciOzLewTTYbCbrJyEHt3ZVpKhMxrdolMAM14W2gKMrt0z4ni8D0Imi1LDvxD3Ksmdd3_oCnQ7xAFhJCUALnDfuH3AxYrCQqLQTq3B1Wc7olGIsOmyOM9oA7YF5KA49TjsKcn976sCP5F1jNihk7swP57qnfZVwzbF1MMcR9APbkEj1PnLhIbBZVTwT3dnCc6DsQ0uI3IOE33V3cqYf2qUJDxXbwgdnZrL2rbtad4QbzO_CuSlY6PfwPizaNsGAUAAA"
+   }
+  },
+  {
+   "id": "open_url",
+   "title": "فتح رابط",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "6c60cc96d369cad49a9d69a9853dbb7daf09cb2cbac221cab1928e82e8b108a9",
+   "path": "skills/bridge/open_url.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/open_url.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTTU8aURT9Ky_jBigOMNYRZtGNu6Ypxpp0UZrOpzIRGMKMGmNcOAKl1H_QJUlBIlJqq2l_yX3_pue9AVFjA5mZdz_OPffc-06UQ8UoZJV9v-EqhhLu-7XaatNy9pVsclCME8UXrqDpNT4dtGpwRH5U82DiZzSmCaMZDWlEd8o9jN3y3T0P50OvFfpBQ5YIq5a2rsOrO3recUq6u6aXHMt9WbJKro5HcX3Nte0N19rNlxxbc2zL0bSCY9mFklb0ippXtAv5olUCbtOKqgu6YS4pl1swVOuuJOm1EFL3XP-gjrMduMc4r7AnrFnKXCSa6Uqj0lhZYTTkbd6j3_ys0qABTRF5yeiKbmjGeIcm8PYRRNc05n28Zzim3qP34CikC2YehUYuV9A21Dx-BaO4oa-baUYj5N4gpce_MIC3kTlB_iXLZBKamYz6gAENwGGInFlCCMm8A9OELiuNVfb6Xfnt6vbWJtPUvMHMKAgghWPVaiYqARrBbNkaE2jMrHtRNXCNyv04K4rJUrJOm8c05X2RdeK7WcuJMLls02pZ9fDUFH2PZdwZj9OqIPBUyGoUNXPiEcIlBZKkx0JHESdaGsokkXHL-w_V7kDlaynJeGG4k0MYJd2CKjSTGJNF3i8I30PhuVgdvLuSWIf-4LvPu9D2BUPBAT-H0FMmGoB-U_rGZO5zxGO6EyAAiBOqvMt0yIeEWIxDIA7E-NhyIrAJJ32HCZtyI7hIK-Z9hUgATXkMRjEqb3t7fhi1jsHGqbu5ZnCEW1L1amjwWiwTXbH5OBaAYgfArEe3An06tw_5V0AIzRiQ2_QXz884LPtV54207xdPbOvYYKG16yGOd8Wg6AeT4NhiLG-yiY81hPMZDS-Y0_IjHyv3SOIO_USzPdHFAPsN6nKpXyVjGkndBZVzwT0xzqSOfdENbhcizhP78o5I1h9UNYf__LpvbZd3ypvlN7juH1P_86SV09N_1EmngOQEAAA"
+   }
+  },
+  {
+   "id": "organize_downloads",
+   "title": "ترتيب التنزيلات",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "b04a71e49cb5ddb550eefa522c2953642cad25cec25dc19299f9097867bfae38",
+   "path": "skills/bridge/organize_downloads.md",
+   "tier": "safe/medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/organize_downloads.md",
+    "hash": "#skill=H4sIAPhdJWsC_31UXU_aYBT-K2_qDTgtUC0IyXbjrpZlGrdkF2NZS_uijdASWmXOeSGCY2z_wEuT8RGwonPG_ZK3_2bPeQtOo1v46vl-znPOYV_ZVQqZBWXbcW2loPjbTqWyWDOtbWUhFpTCvuKQyatvmq7ziX-wvYZb8Uzbh0vgBBUOoxiKiRhGXdFnohe18HgsLqIunnpiqNymL9Ude5ND3uV13_FcWdrfMjU9S9b0spnL8OW8VdJtu6Trac7Lpq5plpbXl7LLmmXamm5xS9NtK5PX8vlyPp3PrWRzpbLJl1aQt2YGW7M2_FRcLvUQuVq1JXheJ2ezzFNVbjs7VShLnr0H5Rz7b0ssYTzMaiSLbtGdm5P-UUdcRYdFV5yKEBEDJkbiUkxY1BZjWLtwEmcyf09MICbegiKv4YvvzGj4hVQqo-XUNF6ZwkouqxtJJvqIvURIJ_rKkJyAjBE_YPPzd3qYn1fvwBCnANJD4CRGhQxRG6qxGBTdRfbi9dqrxY31Vaap6QIzAs8DbZZZqRgoh_xwZo91yigvM6o82PLsQvGR5SgqBkvI2q2oKUIQh0z7jr1gWgEmv1Az62bVPzCIkKH0O4yaSZVAQXMDuQvCByxBrSXjetFx1IxasCPnoRzD81k5JnsboeFQGtDg5XRyiOqIG5aI6bk3oza8z6YTnSqu5ej6MT1Vz-ZPa3W-6_DGZ_6RWzsBn8X_xNg64nrGchu_xw_QE2zKH30TJzRAPBK08-iQUZVY7tFUUTKkVEyOZ4RPSCFjETI9nZ71fHK7i6CrK85pSkMUOYIQUsoeRRAM-DXlCgMWywII4DZpE9gTEq5kpdkyQEdG8QMqgL6kbqQWyMAp3UII6rtwOmEbfNPxg_oeyllVO1XzGjjmLV6pMCw0llmM2HTqs4S0fsDbEb8oezjVgxQWs8PkWf3G9xfi47YhddpI63bx6VqGBUY7we6wIJPjinA88ZTvTwHGhyTB16o7gYNtZ3fNbXGBZjvUxSnuC9DlPT2Lme_LqROUI8IeKyeSxy51g-uGx1Gs_3ujEvU7VU3hPf1XWt9Ye7O2uvYS_0XvE_-yJJWDgz_MzWzyowUAAA"
+   }
+  },
+  {
+   "id": "project_scaffold",
+   "title": "بناء مشروع",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "25246ab14ee7947a414034efa06b52e4a260ed319fc3b6045a48638648f6fdb3",
+   "path": "skills/bridge/project_scaffold.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/project_scaffold.md",
+    "hash": "#skill=H4sIAPhdJWsC_51UXW_SUBj-KyfdzcCtFCgd64UX7k6NLNPECzG20MOoFEpoHVmWXYzBRPQfeGUWBZptiHMu85ec8298zikg2eaNgZS-X8_7vF8cKHuKmV5Tam7DUUwlqLmet960yzVlLRYU80BxhanZ8t_ScvgmKNuViu85cAjd0KMwsRE_YUP2hfAe-8mmvM9ulAVkqeU6uxTyHm0Frt-Q6YKqnckZsGZyGd2wS2md0o1NfcPW07qW1WnF1oxSLkN1O2No1MmmNyvlbMnQ9Jyt541s3tDzFaPilLLAbdphdU49SMXpUrfZqvWYMG3BtU4d910dcsl39iGvkHsqIKvWbRArUWwUGytwH_IufK74UbHBTtkEoWPCztglmwqEc1gHcGIXLOID_E4hrr5EP_x2wD4Rqx2YqVQ6s6Fq-KTN_IaRsxKCRA8QEe_zDwTgXUSeI35MksmYcjKp3kuVH4NRj3eJePAjmCMiWV1A1_ZbtQAjpeoSe3aKQMSAsCwGiRHbZ-dsXGysk8fPC8_Wd7a3SEbVTGKFvo_Wlm3Ps5AfuHAmd9tDBCqx6jSs-o5ZvLMyRcUiqzJvl3fYhA8EyoHrrNnlEJux1rRbdj04tERpkfQ74p2EKgj9f9XLI-vBfCH7Gs0V13KSo7hssUrkAam4Hg3IgZwGhmfKmcZzOZzDxSSu583s4fdEQODtBu8D0B0TVDlk36Aaz9IteCI2QtgxxjthnwngJySnzSpJ5TTtySOhHgmyYpOwFiA5ESiEfZVaHwfVbrkhlf0ZIlfEpoIGMTAI0OuI9qAcCFeyS_MZQ7fM7FKwl1qkORMJIgyngxo64LBDd90gbO2DcrnupJp-G3dcpZ5HsN7oDjsjs4HOAcVWYXJ99kugT2b6If8ICMkcyF32G8_3orhFH9RZId3FGYjbiUwS2BUKP34C1AH7TiQ4bgqnFN_Fra4v9VYIQ9Fd-JbRLBdLTJbNPfYDxfZFFae4NlCXZ_IwHuxITllQORbcY-VU9nEgqhF7MeXHsf7vxUrWr1Q1he_sD2l7p_CisFV4ij-i16v_siSUw8M_dcaBmpIFAAA"
+   }
+  },
+  {
+   "id": "read_file",
+   "title": "قراءة ملف عميقة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "b4f769b8bd8cbfc36455f86ede8a688520662871275d3aa512d648d41fdb2d4e",
+   "path": "skills/bridge/read_file.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/read_file.md",
+    "hash": "#skill=H4sIAPhdJWsC_7VUXW_SYBT-K2-6G0DWDgal9sILp14YlWWa7EKMLbxlNBRKWhwuyy7GYCL6D3ZlSGSQDcQ5l_lL3v4bn1M-NeqdgfC25-M5z3nOeTmU9iU9EZfKdpVLuuSXbcdZr5mFshSfvkj6oWSTy7NM_rpoOxY8dbuOU5eCppiIvvgkBixoB63gmIlbPHRhH0gL0Lxn8z1K27c833arYUG_ZCbTKnlTxYx6N6_luVbIFwubaiqdLmqqxS3NVDUtndxQ1aSWSSQzab5pmulEkqspjacSRZ5P8hTh1sx6aU7eV6bllAVfucJDypZHMWaRMvIuP8DbGvtXByxiLECMaK6aq66tMdFHVEdcB8e5quiJMZIHTFyIKzEBgriEt4sgMRLDoItzgtfILoRwG774yIyGrysKmpE38EnoWkZNG1EmzpF7hZRO8J4BvIXMS-QPWCxGlGMx-Reqp-Ja2XU9rjx8W7AcZfvBIxZSGQUt1nC9so8RWiyyeMxWnYMoA-8-VQE5QroIcYJ3oi-vNCd6FAY6k2mv4AVBOuJSDHLVdfb4efbZ-s72FkvKGzoz6q4LyQum4xhoguCDNluRjREcMypWveRyPbfcopxksEhYqYXGxlAceYc2j5uFOnYkXjM9s-IfGSTqMIw7DppRmSj8RyFWh9wG0CicxHBuuAlnfz5VgrbuD8XmEN8w-o64mWvaxnn6O3u0JG7EGYO4Y5Z-eh-P4R70SfwRHeC2bIOGgpyO-E5AAGyihQkBMxVCw9mkybE79IIlYsvhwUZO8Rkm7OsV8QmtqHaBSACNg2a492dsx9qz_bp3AJ0KFa7U3AYubslynCWp2dzmgEtmhD6e2fvBB0CQhAzILfEDvxCZivWCE6z3WJ410lqsP92Zoc5o6REXnAK1K76wEBx3CVeoYnH7TYVK3iKzi9ENaKALzOl0oShiC55dt7GdbNXdFl_RbIe66OGWgXq4__emozoP50ZUToj71DgJdexSN7jjiDiZ2pc3NWT9UpYVfGf_QNs72RfZrewT_AG9ivzNE5WOjn4CVhYqUIUFAAA"
+   }
+  },
+  {
+   "id": "remote_status",
+   "title": "حالة الجسر الهجين هاتف→حاسوب",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "eb434d22033b0af866a5b2435aea54e375164d6b18a6336fa539cd7d95a2f529",
+   "path": "skills/bridge/remote_status.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/remote_status.md",
+    "hash": "#skill=H4sIAPhdJWsC_51Wy24aVxh-lSOyMS5mbDA4YVEpctxKlRNHtqNIqStmYI7NiGEGzQx23ChSsQFTEqlqm10XVeWmYGpC8LVud3mKM9s8QR-h33-GIeA4m8oYzuW_fv_tPItsRzJzsUjRsPRIJuIWDdOcKWv5YiQWbCKZZxGDrhxesj2edT3Nq7i49QzP5DgXPdH2a-KIyZ9jcSoGcukfiGO_5TcYFm3R9avvGz8RrTj1m6ITGanMOYa-xbHf5o5r2JY0xy1oiVQatzw3n5zXE4nZZDI3q23eTqe1VC4xn0xpXEvN8-RCai49r6dzc7e1dDKZ3tRSyTt5fUG_k9ISm6nEHcgta14hdM1VAnXKhDfxki4d4g7RaZtkTc7Wd7G7xf6ff2xKnVChRjesDevWrYC1Kc796ob1CYkZJg5B0vbruPDrYyoCsjo4uuKN6Pt1BgEjnf4BE1eiA6bHPLe6vghe7NrijMSMjHwF3o7f9FswUhowZrN4DeK2GMBb3PclFZYNKHyjgPTc3xMv2b315TX2Gbu7tDbz5eJ9Bml1vwqpbdFjoo-fN36NiQG0nwQariDxIgpOkNZEm8H2dmB9E5pb4pJJ8-VVD7raohNnnzYTGAEZcqo2iV9d9PDdYuqOm1GUucRCfBZ_c5nbC-mUSmhcMTXr2hUnzzMbkXLBtvhGRIVdEu0a_OxC37E4UgJx-K-yKRyfE00Nzl9SHpxJTI-ihNEA5FfSkFGM_CrEDSDhBcKB8-8BIPA5DWzcg7j2MJtg0RluJNx1SD_1f8QRGKX3PX8fEAHzJpnFKJRwty_jcxywNMK8CTRPqZozc--JKi27JBj9vclcgoo6tj1ir5I_Gfxie86GAPxFpNJ9uNjx98URhU0aDrU34kBnYCRbia2LzQlCVCOjQuYGrL8IN3Vp8GDsHv5QstVG2hDTY78WH6uZMTfCIghd2bBmbgAj8I-pq0v3V9aXsneXl1ceL91TM2yyMGOswDXHy3HNizF31_V4KZsv8Hwxxizu7dhOMdzqhlvMOrxsO6DUKrrhZT3NMMGVdzi33IKNc2Jw0T951jRcT3EhO19At9H0GKPv7KZhcrDI86zHn5JW6kySPlw7FYvEFrheMYeSTHsrxmxnS7OMb3lWt3cs09Z0mJ83uWZVypBVKmfLDt82-A4oy9zKVhxzuNLKZTVOOH21tvJgZvXhIkvEZwGFZ9voiXnNNFWZYATqNYBUmUFMLXGvYOuom4lb1A8qpDnMkD6VJlOfGXpMy3to5rGy5mgl97msvq6kQ1ii44HFRZ86BoUtPLiUPbIzDC31hXGqOLueDKP2SFWDsr2pzHEpbWyLP1AdVJ1Ba4Ug5NpB2OC7SMwepe_IRrRPEF2GWUgF2iC7gjwlWcjWIxL_gyzmC0q91vi4COof7TloccEECLWGdai6BW6aSt408kXF2y1zpch3la2KkZ3G0LJ3XO5Q8pjKjmN4XOHIP0XnJsca6ZIt7yI8lhLkj6tt8_CSDpRRLmm6jnBbeW6qN9UMEJXt6wKG2RXPMbYKHpOV2Waypv_G9wE50QUU-zQk4iEWwVySLZtCSd2LuA78VobRUCWEGgSNeDvskVi-ZCV4UinJ7gwpGH-ESfOD_CBCPSymp4f9dHIeTE_TXGlQaom3YH7357-__jxgMlTX5qe__-4fqMwDQQNJj4HXE28Dv39HFGiEdaNsXDdmGLUmcQx5lFuUcTcZEaKwJxOofR1YdE7ytvcB88mxC_Opm_7GglmJ6RpMW4YkIfc70Q-d8qNxJ6vihMZpC2Y3yV-ajx3K2mAMdYbTOE1eDKgIqFsfBoH1X5DsIVoh1qMUBs1e0KfpmJTDRBmhK1Rkny5OyKDXUE5yq-OxpflOjZwg7WP0gURKRimoHxWohHA4Kh8bM18YZFRVXIB9Sjp0JjHrsoLteuFTYm390QNl_dHqA_b-u1f0sDiXjyv5bGk-4Y7NlrYc7rril_BtNJxrMkXrYKCuUCXyPXI7SHSYe-7XovFhwR5Kt9uEj4TlkECXrwPZJD4PItORfYIKgIJQCw4Hcky1qIYQLlDsB-fnMmi9oFYy7Ot4XMFn-Dh9uLqyvrK4sox36TdTn7qJRp4__w9SPdWovgsAAA"
+   }
+  },
+  {
+   "id": "run_python",
+   "title": "Python معزول",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "b31c9bfbd0026134ba8744618e008f39a679e8545fb7c3096bd11f0013ea4898",
+   "path": "skills/bridge/run_python.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/run_python.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VU204aURT9lZPxBakwM9whaV98atMUY5v0oTSdYeagE2CGzAxSY0wqF6XW9Af6SFKEqBS1NfZLzrz2S7r2AKKpDZdh77Mva6-1D3vSjlRQ16SqZZtSQfKqVq0Wa-hGVVqbGVJhT7LoyG3aHxq7_rZj48i3_BqHcyN0sKAnbsVl0A-60l2psmuZWxz2Dnc9C1nUxtvWE-kMnSZVI1-ulE1FSWTUZKqs57KpVEbNcUXJVZJ5PZPN81w6la6Us0ZSyWfKpqpWFEVNcj2Vy-dQt6H72wvInjxrJy9RxutmCJS7CKpz02rWYZcdcxf2CvsHOYtoy2RttWSX7JUVJoZBN-iLn8FByRYDMRFDMWLiTFyJKeWe4_QYQeJCjINjPKcwI2_BgNPyxAnTWl5BltVENq7gpRZy2UxaW2XiFLlXSOkHnxmKd5F5jvwRi0ZnUKPR-D0EYgAMQ-RMZ4CQHPTgOhejkh1jL14XX8U2N9ZZIq4UmOY7Dggx9FpNQyeURjC7Pxyjekyrc1hmoXRP2pKksUjYqxu0xSQ4psw9y1zTDR8arjV0V697-xrNPg7jDoL2apxAiLG4Fr-R0WVo2BFTtB4_RrPRMp-2HLfqYc04OPrz6WvsOb7wE0MdYdoRU9PeAwV6YP4ipGm8cNyEwpzOGDAcky_iryFCX9wsiOvheUgxIYYhAB6iwRPCOwg6IH3CaBBwORHfmOPJ3i4-zXLDdQzu4adjVLkvOw1uy3xHr8n8IzcIaS84ROKtGCHN802n6ct4cNeVXe43XZswUZcp1uU2ZGgITskGIJaBCADaJlkJzYDWgC2VhY8OxXe4RsRojzBS5JU4I47HkKeNadpov8m3LM93dzGJUTflhtPCndvmtRrDYg4JAZtLuihIuwTt-uIXVZ_M_cPgCyORxJCRkKGcRzCWXMXng3TvFpi2flxgnl6hacHJAVw_WFgctwGqzjb6If84fIT_E2a4lm9hdR_I0xOXGLZPUwxwTwA9vBzPZhKfhnoTlE64YKFzGvJ4TNPgliKiM_Mv71qI-l08LuM9__PY2Cy-Ka4XX-Kv433kfyer0v7-X7_YZhk2BQAA"
+   }
+  },
+  {
+   "id": "schedule_add",
+   "title": "جدولة مهمة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "99b7097adf308234858980e3678875d416c2072a21acd9ba63e3537a371b5b3b",
+   "path": "skills/bridge/schedule_add.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/schedule_add.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VUTVPjRhD9K1PaC2bBku21ZfuQy95SqbBFtiqHOLUaSwNWoQ-XJENcFAcWY7xO_sGeEpI1dsEKhxCK_JLRNb8kr0cYRCopXIymu6fn9evXc6jta-3KhrbnBo7W1uI91_M2-9ze0zbyjdY-1FzlsnvCGXjiHXccOBM38QTM8lKm2SQbyTnLTrOz7FTOtcd03ch1dgX2-yKK3TBQV8U9Xq034G21uqbRMrmzUzOa1dqrZr3Zahqi1jCbTbPuvKo07KphVnm1wm2n1eWNmqjVayavmZVuvVvrIm-fJ70V7FjPr9OLSMt-DlZECPOF4w587LuhM8T-BfsP9GzNKiawSp2gE7xA6CwbZRN5mx13guKxY3mfjXScXCLivbxQqeQlnKkO55W8pdQTuO51uZDX2Uk2lUsmbxE6k1fZlOFjQQGwL5gjPD7U3SAR0T73dIe73lC3ozAoM3kuUxyZE-obpMA1V8CEBDP5GSmmWJfYrn0L9sODWP7ErIO4reuVqlk28FdpN81G3SrhRpy9Ubd-ABJgVUiQen09J2l9vVyoW56j8hnVmNOAw1QTipt3gk325TdbX29uv3nNqmWjzawkDNEMm3uexVSRCGbPSWWUkVm-SHqh0-48E1dHs9iaum8E0tJsSqcPXWeD2wk0tNHnEffjI4vqX6i44-x9qQgXjlR-VlUtVoY71b2LHHDAfQF2SKVY8rwv87w5sp3Qc0SUfw8iL__wRRzzXTpY6BcBAA8prD7_4V00COK_P_xaMQwDlsT1RThIYKipfRAm7s7wX_1aAf8Dm4m8WxF-inVMYOVv2RjOmfxZKQUuUlAqPzL5C7owZoQjG0Nr10z1JM3OcNcDOzfyTodtKS8ZEULB9zg1Ig3Q_ikhQ9hM_knCIrXmzOWZ4b5GT2hCSPOVqhGXcP-B6PbCcI-hmhndAO31kqQfK32tOkN6vaU6SS2Mcq1aco91itrmVMo5SZrSEPAlwiaAojwoiNWNx_lUlNCkLdTEjVmDDi9hgEDZS9pA0OxJo7CRU35S001W6hhF3tCYEgMpNRNBH9m22HXjJBqCA9t39H54gJerJzzvsUj2IMxVwiJcpgb0k-rdj0y9EMQ4lr_w_-wZ3eWHQkaPo0h6WLRZzHcEK_CukhN_UJiaTVbkjlr-1MKCGu3ITVwMYbHDOPg7vVxUxTkmHtDV3HyR9_pCKZCgnBD23LhUPE6pmlMSUnaS259eDYX6u3JZx-_hCX6zvfV26_XWV3h-v1_7P09JOzr6B0ghN0SABgAA"
+   }
+  },
+  {
+   "id": "schedule_cancel",
+   "title": "إلغاء مهمة مجدولة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "d2ad9044b72a8bd2d2210dca04042b6f2fa59cb2f26d6281c289e6a2666f3fd2",
+   "path": "skills/bridge/schedule_cancel.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/schedule_cancel.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VT3W4SQRh9lcl6A0gXGOmW7oU3vTPGNtXECzHusrOUTZefsLRN0_SiFFpE38Ar0yiF0CKiNvok37yNZ2ahrbXGQFi-nzlzvvOdPTB2DTuXNraDmjBsI9oOwnCp4XrbRjoODPvACHTJq_hiJ_TfeG7N80PUW0Er9FGhT7JDv2hAH5nsylPZpSH-0JgmsofK0LiGLzUDseUj3vWbUVCv6aujisuXLVQFd8VqNp8vrXC3UBJccJ7LCs_N5rN5XrLKvOwur3olXuaWsHgh5_HCqm-53LKs8qOy4MBtuK3KYowoE1-XucPcrApN3m-is-qLYKeKuFQX-4gfsP9NwxLOHUAnWawVaw9wdCA7skff5VGxdh8MneuOLv2kqTwyGZ3RBB0ojGlGU3XNBep9ANEljWQfzynCxEvIV9-L6D1z9iI7k8nxFTOLT84urFjLThLIODvDkZ58y0Cgg5MXOD9kqVQ8Yipl3mJJZ-A5wJkpm1OagWWPLmhYrC2xJ8_Xny1tbqwxbmZt5rTqdajpuWHo6BlUM_tLBaZAmVP1W5W6sIt3DVM0HJbQt3ZkG2L2FcZBINKu14IV0g236VajQ0epMNJ9R7KdvE0ahQld6tlGi8SVVvw8ph2IRfc36Najq8WsXTxPVAeNEB1DmAlTV2DeiU4PQGlEU9XGLLWXKRLQhz1UAfRkNxIhp4r0Od7pTKHrLBYwRieAJrKN-dr0gW36W0HUau7jOq8qMo36Hpxf8cOQYcPYLo3ZXJEFoFoKRu_RD4U-mecH8h3T_hswIMNZ-D1FcDOQOR-kc-0EZZ-RzSK37KNPngC1T1-YBoet4KbYGkw7cgDEE3V_7x6R0Os1g1YAD_yhYZe-qvdCTXEGw4G6XtjjWPhzvQVF5Vhxj5NTrWNfTQO7o-M4zt-YVrN-ZZoZfOev8Mbm-ov1tfWneHdfJ_5VSRqHh78BhClH9tAEAAA"
+   }
+  },
+  {
+   "id": "schedule_list",
+   "title": "قائمة المهام المجدولة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "d52830f116f8c01f82f67dc3dfc96856b9cb59fcf6dcc2a7ab0b1d3ec6a998b1",
+   "path": "skills/bridge/schedule_list.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/schedule_list.md",
+    "hash": "#skill=H4sIAPhdJWsC_41UW28SURD-KyfbF0DKrWG5PPjSN2OkqSY-iHHvZcPCEtiWNE0fyk3E_gOfTBNbCHRF1Fp_yTn_xm8O0IKJiYHsycyc-eabmW_3TDlRium4UnXrllJUWlXX83YbullV4ktDKZ4prgyZFds69ux3ntsKEA3cwLPhFx1-zb-IPh8zfi16oi_e4-yvDD7loRiKHh8rD0WMpmsd2bBP7GbL9euSQKuiZ7IqolY2k99LOem06uTNVNrJZxw1Z5l7lmMW1HxWNQqmkS04pqNappnRc7qRMtLWnm2qeqGQN9LAbehBZd1MK7ksl9zin6hZsgW7Sfd0h9gYvnUKa4f9b0csom2BatFyvVzf2VleHPIf4qJc5ws-5-E2EGIzcvAJOWAiMuT3wCVTRqZ4jhKMX_EQZEBkSkAM5WcAGuESv0X6COccZuQ1Ruu3W_ySae1WMZlMZ3KJFH7pYj6nZrUo4zfIXSBlKD4wUOshc4b8MYvFaACxWGKDPb8CIVBFyVXXC8lxxsfl-i579rL0YvfwYJ9lEqki0wLfx5xN3fM01AEwLrO_ZsMIkmk1O6j4VrG8LaeyorGIrNjD8EMxovwz14rrZgCBxBt6U6-1zjXqfyLvXYhOdJMwAiG_lV1N1o47uYWbJWUKsc1b6-TvGOCQ363b7uMcyIQOFnfNP2NCVI3f8U-sbRsV36-uwEb8FxaGpXRpVOQTHykTZ4dPKFsMmEo7nJOk0NMTMjB79jhQ-Db1tiAC0otlTXETQKHoYCId1D-0jzCt5ikkY9asZMNv4w2q2J7HoAYogU_ZaoZrQFoh6A_5T0IPV34QZVLD1AWO33hK6U0wgS4aCxOrRnoPqiGpTYqMtIJ7YgDUEf_KJDgkCOXVbMs9rlHJe1KvGFD94SMmGegNLC6Z2XQDF4phm-E-_0bvFnVxBXGCulzx0-VubuSiiEqXuC-dcznHkXyHAD0X3aX_UeCS9ZtEIon_6lNwcFh6VdovPcdX4G3kX5Gocn7-B25mc3weBQAA"
+   }
+  },
+  {
+   "id": "schedule_log",
+   "title": "سجل الجدولة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "5026240cb571cb20920986b8084d404e0e0ac840f0246c0348d073fb1dcee9a2",
+   "path": "skills/bridge/schedule_log.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/schedule_log.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTXW_SYBT-K2-6G0DWFsbXeuHN7oxxyzTxQowtbTealY9At2VZdjEGiLh_4JUu2oFjiJsS_SXn_Tc-p8DGjIaGN-frOc_5OlYOFCOVVPa8qqMYSnPP8_3VumXvKcmZoBjHiheZ7LLr7PvuG7-2C2PgBb4LNd3QlWwLCmWbrmgse3gHyh1gqeE5uy7kA7fR9GrVKFmzbKWzOVizejqXzuh2KZtP2aW0vo6vkCsV9ELGyegZV3d1yy5k9B09ncnZ-lqm4Oj5tZ1SyrFdd91KA7duBeUF8aY2S6ctc1UrTkTXbbCbtcNkSjXnCNKK-Cd7ETOXAcx4sVqsrqxEXrJHP-RpsUqf6Jomgi5oRGMK6etfGIaQXUghjTQawnUq-4IuYQkF5At5Jvs01ugz3dIveE00eUq3sq0yIuMNBKJvkEF2aIS0iA4BM0QYvCHGXqLBtcMmnQvzsGloWiqdV3X8UkYhn8uacU7XAcQQhN4JsG4zG8QPRCLBfUgk1KXCwKmHt8NFcZ0IlR2oRjQoVlfFk-ebz1a3tzZEWtUNYQa1GrptW75vIg-A4Swedk0wojArblCuOUbxwf4UFVPEonxt2ULL-hx97DlJyw6wJMm61bAqzROTqx9GfqeyFV-mC8OYrqOahgvFNBrP5Yyw71W8QKRUNaXri7hbdK5H00W9Hbxd9gWHCYA-ojWciKb04W5YFzwF7jk7IqCF8U04UOTYOIECXROPWECPxX3joGMjfYEK47zhfJF2sXRDVN5C7S2k23Z3vWbQOBKyZ1ccrV47xL2UXd8XmDqy05WYd2sByKMC2x79ZPTxXB_K9yLawFAAuU2_8f_2wdKp80Lad9vBKzU0BO8E_GQXqH36JiJwrBo2rOI63n6FU2JZgdjl_L17TBbC6BLOhd3wAg-bIZbNHfrOl8FV4GKYejTMx7NRXEZzYSpnzH2mnER97HM1OAF4nM3094scsX6lqhq--eFvbW--2NzYfIqjfx37nyWunJz8AeV4SHf4BAAA"
+   }
+  },
+  {
+   "id": "screenshot",
+   "title": "لقطة شاشة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "9b78746ca8acc7c298dbc07b37e2f26709c992126210f7bd4ffcb7ac767af493",
+   "path": "skills/bridge/screenshot.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/screenshot.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VUy27aQBT9lZGzAUp4uAkGL7rJrqpKlFbqolSysU2wAhhhJ1EUZREnpA6t1A_oKkIq4IZQNy-lXzLzNz0zxoAaVTznPs89546PpQNJLWalPbtjSqrk7tmt1npXN_akbHyQ1GPJFi6jZ1kdt-l4cHm217JgZOfMp490QugdHeEzkRal6j3b3LVwPrB6ru10RBu3qcubJXgrdaWsbJQMvawbhmLIlbJZNwpK_aViyQ25pBQqRqUiF-WSXCw0lLq50WgYdUU3lJKiNzYqL1G3q3vNBLKbj9vllyhzbVMAtXoIalumvd_Gue6YRzivkWfISUpbJmvpWqfWWVsjdITAgN6z01qHDukMsUi5prc0IqxPp_AOEERvaMgG-I1wTH0AA86hS78S7dBV8_mirOQKeBXVslLa1NKEjpF7i5SAXRIUP0fmFPkTksnEUDOZ3AoCOgSGEXKiGBCSWR-mKZ3UOuvk9bvq2_Wd7S0i5woq0TzHASGG3mpp6ITSCCarwxFej2hty2s6plpbkbYmaSQlenF6ZmzAM49tM6sbHjTMdvWe3nZPND57KOJOmZ_OcRACZ4isEX1ckiqsU4EhoGPOOoIwq8_82Dem95y0Vbr7oPlGcBImhkehwjgel7vQAXxdJWl3qBHwvjFZffxeiFCfRqhzxZFMwThw8L9jYBiyM1SYET4FfDNCn9Dk8h_E9HtsuMch4qkhtPMRlogPG1wh-0afEPBAQMggQc2rzOhPOuFVQtDpg1Cf6Pum7c0p82GPOFpSgiqYwuc6kxf8gL0gS6lhE-T-gAk4bvmQwoqRrhG5bIBuO9au7Xq9I2Az2ma-6xziEjatVotgU7Gl9JrMNU4K8uUC9oA-8OqzuX3EvqCEIByVz-kffH_m7C_4W2i_2Gh-DUKVuHrDQhy74IzQX0QUh9K4FfGK85ZPyBywizmJzzRBrNGzPRu7TFbdffobwwZ8iiFkAHRxW14lKxUJSQKEB5wZbowEjwM-DRcmYmeJsMnlE6g_5nJ5vOdPk-2d6vvqVvUNniWfUv_zpKWTk7_QHZn2RwUAAA"
+   }
+  },
+  {
+   "id": "search_text",
+   "title": "بحث نصي عميق",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "7a4752a40a3482340b4f8b6da7e4286dcd6049c890fb085ef1566f7f15769039",
+   "path": "skills/bridge/search_text.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/search_text.md",
+    "hash": "#skill=H4sIAPhdJWsC_71UTW8SURT9Ky_TDSAdBgrDx8JNd8ZIU01ciHEGZigTPp2ZFpumi1JARP-BK0MiLdIiYm3qL3nv33jum6FiolvDhMm7H-eee-95c6IcKYVkXKk7LUspKF7daTS2O2alrsSDg1I4URzpsk23Unvl2298-HzHb9iw8gt-xb8wMeQ3Ysz4nRiIsegp94Bl17EObJyPbNdz2i1ZzKuZqYwOb9ZMZzMpM62ZO-lcaietldPVXFm3zKydTuV0q2LpWjpfyeW1alnLZexqMqPr1SxeWT2v7eSB2zH92pq4lwjKJTa4qk1L0rVdijKrxKXcto5x2mJ_Z88ixgaAES21Sq0tBE9FX4wQeVZq8Qlf8Cm_ZHzOV3zJxIBfwQuMKb_mMzHGe4lj5DnG0O56_AMzul4hkUimsqqGX7KQy-oZIwoKyF0hZSTeMYD3kXmF_EsWixHdWExd05Qlr0VfVgszwLgvzmCfsW7brXtYnR0wlT0BBpTpGBQZSowZIdwxWG7Bndx8RZRFT93olU9k6iAMIQRUG6H0Zam1zR49LT7Z3t_bZSlVKzDDb7cx_4rZaBjEd0rB7I85MgJkRtP2a22rUNoUVEkxWCQk2uMLLAG5J44VNys-RBPvmK7Z9E4N4j2TcWeiF1WJxv-bzaYMBoi9lruarQ23Uh0XwXBeH9ru8TrhO6Qw4rfroQ7wHlIQWl0C4RMRQT8o-JGB_IJlNJIkqWguSaY0TQu7kS2DDJ9RrhgyHWMFfo82xR7Q4SaYQrgs2MjJP8MEua6ovLSiwzkiAbQQPZI9qu_bB47nu8eoWWlaiU67i1tbsxsNBlVD0XzOwh2tAUkeID_iPwh9Edqn4j0gaD4MyH3-E_9vcUCxiThHXws1bKR_r366MrMCI80z2gZQx_wrk-C4SrhBTdtyDptyP8gcY0Ryg_eYcp00QMRWXMd3oEa26R7wb2h2RF1McMlAXer9YbCZC7kmonJO3APjUs5xTN2QsJbiPLD_vqiS9QtVTeAJPz97-8Vnxd3iY3x7Xkb-5Ykqp6e_AAWdzGR-BQAA"
+   }
+  },
+  {
+   "id": "shell",
+   "title": "أوامر قراءة فقط",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "3bb28c326e51890e29cc219ac90a32521b696fcb3a06824eab124f7970756014",
+   "path": "skills/bridge/shell.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/shell.md",
+    "hash": "#skill=H4sIAPhdJWsC_31Uy27aQBT9lZG7AUoYcIJ5LLrJrqpKlFbqolRisAewgm1kO0FRlEUIUErzB11VkUpASQhJ0yj9kvHf9MxgElSplRHWfcy955x7x0fagVbOpbU927W0shbs2e32RoeZe1p6aWjlI81WoRaHldZCO2xz2OI8GolJNBALEvXEQkzEdzEl0QmMB-2pYN23rSaHfcD9wPZc1SxoMT1vILpZr-tFc1M3eD5XLGW5XjJNPVdiZinLNvW8nqsbJaNh1jdZ1ijqW5zVc_pWo1AqZAt5I5vbQt0OC1sr4AFdtqMKa8axFFzuyzhrSBR1zzqE9YL8Dz1J1FSBWrLqVt0XSJ5EfaTfRydVV5yLObKnRFyKO3l6IK4QHSNJXItZNMZ7ATPxAQJ43UCckVo3KFOa0wuZLJ5cuVgw8rUkERc4e4cjo-gLQfE-Tl7h_JSkUhJuKpVZ678GWMHB0WgA15WYVt0N8vpd5e3G7s420TPZMqmFngc1TAYS6IPCSCYxK8Wd1BwetjyrXF0OtqrVSEJ16EOCeTSW-Ue2lWZmiLGlO8xnTnBck3xnKg9SJTOytWX7lJstj3ZbHnNsandMz23YTdrygtBlDqcWCzkNbYfHAq_LOoCc14r7bOV4UGpfLImZnuMw10LfaChHNRE_kDJdagJWUrRVvZ9QfoT5xXohFg1lDVmeILmvhOgTKK48C6XgLREzCD8C5774Rizepr5DG57vsBCbtB9ijC71eZO6PKQdr4tNlpJR01GwAAxVHiWmeQxvEn1FpQAn91EitLjvE0x2gZ15lKCACM9Qtb8RlxIj3D3gWKiwgRkBXU8OnLyUxr2E_TRz-NaliGWQmXfiEpkoNI96INQDjF3etIPQPwRtIF4jQLCwEwmKxGNfFZRbhkmNxK-_SK2UU1L9xv9nKeMMWp-C3jwTE-k_Lba8DbMykeuMPDA-geuGqOK4JbgcDrfsfUe2lMqMo6HsP3quKQ1wA4ozYvp2aGOpyXp4IG5BdiRZnGOMgK6uzavlFlyolZBQTiX2pXOhdBxLNri9yDhd-p_voEL9MZOh-MXflJ3dyvvKduUNPiufEv-KJLXj4z8XCx0QUwUAAA"
+   }
+  },
+  {
+   "id": "skill_delete",
+   "title": "حذف مهارة محلية",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "bb82427413ae9def9cae50a48816ed879361985e1bc10209024033be77e2c96a",
+   "path": "skills/bridge/skill_delete.md",
+   "tier": "critical",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/skill_delete.md",
+    "hash": "#skill=H4sIAPhdJWsC_31Uy27aUBD9lSt3A5SY98uLbrKrqhKllbooVW3sm2CFl7CbKIqyCBDq0khV111FkcpDEELSNkq_5PpveuYaCJGSCgTcuTNnzjkz5kjZV7REVNmz65aiKc6eXa1uNA1zT4kGB0U7UuzV1UeLV7nLcenabpUjLKbiyj9h_qn_WQzEXIzwU0z9rt8XI2WFW27Z1i6V7fOWYzfqsqdTMZKZLN2W88l0MpdOpAxesPhOwTR4Jm6k8_lEllv5XCGVTRTyGZ4om4l4Ml6IJ9PxVKrMczmeNAtZA7hNw60sSTqxoF1snbJasyRr3kKa2bJd2zSqiJQb1iEiz9j_hLCQvo6lh0v1Uv0Zaga498Rv_6RUFxdihsIRExNxI-araiSJSzEGDFBxDL2DJY0DR5wx_cDRYrFEMqfG8Upo-Vw2o4eZGKL2BiWe_4UBvIvKqaQRiSyZRyIqNboW58S4J5nICuI7C45XqENfTWoCpFQ09jsQR_IW6d_B6XHRSPhGPKDrjpgM0W4eAyFPjNU1B8QFIgMUzgNDQB6AHgwdleob7OWb4uuN7a1NllTjGtPdRgMTgoSqTpADSmYP7WWEyPQadysNSys9WL2SorOQ7Nf122Lm96n6yLaihulisaJNo2XUnGM90Ep5J347rBKR5YR7UuxP0k1kJ1Awe9yC9TGfwoZLOYvxMnArpz8MZNaNGl_m_8KkPXG7dOcU3z3JYIxTR04IwWvQ98QEI6bFEFMafI8IY3Jwf0qOot25rBxA7ZjOGHYWBqGkTaaz53TAkrB73xGjS0ikoVOUNogyb0gt0Zj5bVjXFj_YNt-1Hbd1yHzPrFmxZuMAj2iFV6sMa0uGTNjC7CUg8YKrnvhD6LNFfOB_ZbRQYsCA3BV_8QlH1zSrCyHd1XrTMzHWmGPscNq2HlD74opJcLLkjNW4ZX-qUcs7VPbhD_p76z56pA0sztjy2XjK5ovAUrm6L4LZDOWgiEqHuAfBufSxT2qwCcjoBPH7J1Gyfq-qMbwX_zVb28W3xc3iK_zPfAg9dRNWjo__AUcCDaRyBQAA"
+   }
+  },
+  {
+   "id": "skill_list",
+   "title": "قائمة المهارات المحلية",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "ce248bf19855141f5ef2e91206c1c58e3240001d7ef12ecab5ed871673147981",
+   "path": "skills/bridge/skill_list.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/skill_list.md",
+    "hash": "#skill=H4sIAPhdJWsC_41US08aURT-KzfjBq3OMMjLWXTjrmmqsU26KI0zzAwycWAMjBpjXMhDKTVpuu6KmBQkIFKt1v6Se_9Nv3OH16ZNAwzcc8_j-75zDqfKkWLoq8q-V3YUQ6nue76_dmDZ-8pqdFCMU8WbXe36XjXEVeiFvgujqPEu_y6a_IbxrmiIpriEYYxPf2LgQzzb_EaZ1chXPGfPxfnIrVS9oCzrV4tWIpXGre0mktl8Qd_IplJ6Ui-k3ELC3dAT8bSt26msu55IxuNx3cm4BT3h2lY-5TrZjJ7OrOvJzEZWR94DKyxOAVe1qJw2h6-WHMnArZCTVSAo-cA5wWmJ_T8hFjPnOc3lXDlXXlqKfFr8pzjPlfk1HyEQmQb8no_ZNBZO_Jb3kQSZcYy9hzDBcZVfMfO4amiansiocbx0I5tJp8xlxnuIvUdIS3xiSN5A5FCCWFkhBisrKhX5wTsoIi4kCulNSEfR8Y44iLZBHpeSIB59UQe5MWGM3L8Cz4z0DVugC4cvhAGcnglFD-XGGsC0eF9dYM-vYekicDwV7B4JW3zIb3LlNfbq7dabtZ3tTZZQ4wYzwyBAj2zL901K2SVntigso3zMLLlhMXCM3MIY5hSTxWStBro2Em2KPPWcVcsOMVarB1bFKlXPzIgn-Z2L2rJKIKgdE13-1eHZ8RzhvyI5nllY8fb23AoD1WfEPVI8UJIclEgjEpFM-NVhkUKivTggTdzeyi7Oaj7JuelFItEV4w8A0ZmGPWBUWvxpKnET3xfStSbLdggd-PEn_o1JctZhWCRTW1wyP4DCu9FCILks1eUDIJflkKsGxGPKydLEZUx7AD1f0AHzxuZthG1xSe4JirSC9QCeRF3UULYGJDvuHjpVOWGiZZcc7SA4xs4XXd9n2ABSfcAm_ZsmpMGRej9S9tHE3hWfGc0nZEHmBv9NtEijPrSo05CrEyKN2abQevUNRvtBw3tBWvA7JpNj7bBtJdfxDkuyq4hsiwuq35rnZFKmIVBcMbvihR5UZIvXTTR9BKcByTQk6HITXkZd6smWEZQ6YY-MY6ljm9hgsuBRj-zzpZaoP6iqhvfkz2t7Z-vd1ubWa_x1fYz97WZZOTv7A5lRidXPBQAA"
+   }
+  },
+  {
+   "id": "skill_run",
+   "title": "تشغيل مهارة محلية",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "3fac7badfec863b3a5b0c4dec673c6b23c2b546ecf7e1b150e7233a5c8df8da0",
+   "path": "skills/bridge/skill_run.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/skill_run.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUW0_TUBz_KiflZUPobmwjTTQxPmmMGCDxwRnbtR00bN3SFhZCSNwFnJNofObJEN2YzDEu3j7J6aufxN__nFFGxJgtW885_8vv8j_dUbYULTWnbDiupWiKv-GUy_M1w9xQ5uRC0XYUJzp66W26OAmcoGxjjw_4Bf8VdsM2C_fC17zHx_wYj3wYtsMuP1aiwkXPsdZsrLdsz3eqrmjqrxvpbA6nmZJh5ouGVbLNxVymmDGyxaS5YNlmLp8xc8V0xkwXsws52yzl7VQxlU3a-XQGUeaiVVq0jCTq1oxg_Qqln5DtEhFmtWIJ2LaHmIptOZsVrItVaxvrGfY_HiymR6X0eMEtuDNI6uGwwy_DRsHlR3yErGPGT_g5H0epCOJf-QA1UBLL2DPIUa37_IDpdV9LJFLpvJrEJ6Ut5nNZPc54H7nnSOmEbxiKt5E5FBhmZyXw2VmV2pzxjwR2X-AQ8QR1JJenyEJXTdBBQUFmELbAi5hNwj8A0e18EfCeUIDVT8LRR7txAnA6fKBO8edH2OkhcSzlAHQU7PAhPy648-zRytKT-eWnD1haTWpMD6pVeGMa5bJOJXsUzKaUZVSO6RU7WK9aWuF65AqKzmKiUzts8hGMQt6OY80ZZoBhmqsZnlHxd3XJkuIaYTOuEoQpa9GOBOjzwV-sG0j6IRc_-RmJgxpvWcysW3frVW_Dx5WwYdrvV-_mH-IHj0LZNnJSWT8u1hDrq_BrIIgzlOpDGMNb23qeejE9NdOhk43vYpj6UjfXqFA3x61tBj6YtxD5GVbLsjdGKprGC6w6_PuVLXv4358IcBS2xGiQMrAGDy2SI1KGHzL-CWh7gAUNGoi5ZPdXVtkdChqGzbDJ5F1lkL9PuWLmovwDyfWLcBXra6HvMsBq8G8CSQ_ZAxwAGcvBbBw1aXqozxHNOrseIOzRIWjT9NIuYafIc34i0Y8ArIugQ7Zsrzl-4G2DoVmxErVqHW-ZdbtcZpCKbD5hk9m5KkgjK1z_RtVHk33yXJrPBC9ihzmZ0lCdEGlHt5R8GGjMN0o2XZt9VO3yUyaKwx9oI6-tnK0eKu5T_84tviDW9JzAwQ25Ydsebt8IQSck05Cgizt4T9rQF8YTlBZhl5tjoWOX2GC-EdGS-9cvFIH6uaom8J28Lp8uL60uPVh6jLfli9i_TuLK7u4f5AmmSzYGAAA"
+   }
+  },
+  {
+   "id": "skill_save",
+   "title": "حفظ مهارة محلية (توليد ذاتي)",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "dec92623b67696f62ddfeb6aa1622a7c8f4cd635a06a8dce432c5af53a513922",
+   "path": "skills/bridge/skill_save.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/skill_save.md",
+    "hash": "#skill=H4sIAPhdJWsC_5VUXW8aVxD9K6PNCziGhXVY26iK1OatH7HlROpDqLrL7gWvgF20u7blWpZqwC4hlapKfetT5apgaocQ56POL7n7ml_SM3fBEMl9qEBw79y5M-fMnLlH2r5WLq5qDc93tbIWNbxmM9e2nYa2mm608pHm3R59H9n7AkexFzcFjPIqOZH_UHKa_CSHciovsIStlwywzMhx0lfrCclXOB8ng6x2m6saem6dg-2LMPICX-GIdm2jZOLUFc6mYRprVXPd3DRrpuG6NVE1bbtoGoa97mzUHjiuuVayC6a94TriwZrhlOxaac0uFdc2DQNx23a8Owce6Wk6fUEj33IVExHCqSVcb6-FfTVwD7G_R_-fGmWsRXQrW_Er_j3EGcKvL98mJxVfnssJnC9IXsprOb2NCCf5kmNwJmwz36JEwUEkfybrICrretFYzxfwKZY31s2SlSU5wt1rheI5IXgPN68UtJWVlMvKSp7TvJZ_MIczhWMZNW9nyMuKJQIqjuOkC7pMeOb-KxDdXQY4_MIowOqGcYyQbqoDTl-O80v85TksQ1ycpuUAdATsyyt5UfFz9OWTrce5ne1HZOQLZbLiIEC_HLvZtDjkkJ1pubTE8chqiXg3cMuVJWlWNIsyKlcv6chJMuCbR567ajsxJLbatkO7FR1bKU_2O0k62TyDmPUbyZj-SI5p-xDxfWK8d1Un6d5dlG_ssIHm-fcjJ_TaMSEF109eog6zuqfdTylFuWYArvpnUXOv_lC3lmVzisK-VL0dzw3vlZpGaeF8uyUowxfJzv1QyG3mspCMGk78uyJFAOJsDb16XYSQ7o0qqmqw6hSj5nue396LWXNO4Ar6-PxPo_DVF9gGGNCD0IsFoctncw5D1fgRCzrpzUG_gXz78v286af4P2OgWN1gPcB1Hh6m0oXjhO4TTIzgkuGw_QSqeJslBoYIXSVW7hTME_k7pef0-ZOnhKMptu-oHRzgCdkVzabutFw9FHUvisNDPdqrtsPAEVGkR4HTELEeRHrQFr4u9u0mffzxt9lULBIBMeIi6hhp3pD8W37gSimBDCGpMXbgRCY0iOwdVjVIYIMZpIWwmRgO5V9KN2xlBux5zUIgnpmkg0wdcNqZAQZPxr-gQ3gVuFOXNFP0PCCPEnTVl-84-mRmHyYviCc25dCTH_ALgdKCYH5GpHf7evCTMy5TZNcEj_MZq1W-IhUcTxHanz4nn7bw7u5AOZCJBzXTpzV9DbJ9ZnGOKQF09TY8TIs_UpJhKF3Gnhqnqo4DZoPBgkc3tS8eOoX6WT6v4zt72rd3tp5uPdr6Gg_7d5n_Oslqx8f_Ano4UaP1BgAA"
+   }
+  },
+  {
+   "id": "system_check",
+   "title": "فحص النظام",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "921d1f88a59f6986be8857c40783fee810cd0fa1ab73e24561bd1242a76d4df8",
+   "path": "skills/bridge/system_check.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/system_check.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VT204aURT9lZPxBSgODHIZ56EvvjVNMbZJH0rTGWYGmcgtzFRjjA9yK6X-QZ-MSREiIlVr2y_Z8zdd-wCKiY3Eyb6vtfY-R8q-YmhxZc-rOYqh-HtepbLesOw9JT43FONI8WTo0A_c6ie77Mpg4AUVF-7whCZ0J2gYdsIe_ca3qzy0KzY9Z9eFve82fa9ek6P8spXKZBHdTGmOVtJ1K7NZym7q2aKr65mcnU7m9I2S6-pa0naSJUuzirkNN5XOZLWio6XSKSuXddJOSUffhhWUl7D9xHxcYhWpWnUkWLfJaVaJwRTrziGsNfEMdhExV8vNaKFWqK2tzXP6dBeeFGp0TlMa0kjQJd3QTIRdmiA6QBJd0Tgc4DuDGXkPFeoHPp0K88A3EgktlVOT-NMMPZfNmFFBF6i9QUk__CrQvIPKCepHIhZjsLGYujKfzoEAGDFSwkFp2IVrQqNCbV28ept_s76zvSVSatIQZlCvQxLbqlRMzEFjJIun5AR3FGbVDcp1xyg8WXFBMUVEzuuELZqGA64-8py4ZQfYZLxhNa2qf2wy-7HMOwlbUZWBPGgpQY_plv6ivAMZpOMa_9s0o9HCgfYzuoOBTlNW9UnVqv4cv5IijZeOe7mWi7kCHBJ0CwHPlmW32ESf7pf6dfHtyVQeOqQzzGPgdM9gxmEPxoCu2dfnHXIqSlrAM-NSkYVmCLQkvxdsYGvicRXwcZB-wAUqNzxRerHmS2Si0TRsgViLvosdd9fzg-ahCPt21Uk06gd4JmW3UhG4I9wQXS4FWjbk5Utsv7j7dOEfht_QQrKXQrNwX1iKMSi3QWiqLoh0Hu6Nj3RsCL6y54hDjqrreJ-rPPIPKgfYKub3H3uyAW5AcSrsphd4uDWxGu7ST5DtM4tznDWgy2t-OV_GhdwMQ2kz9rlzJnUcMBs8KmS05_7HpyFRf1DVBH6L9769k3-X38q_xlv_GPlfJKocH_8D3awqou0EAAA"
+   }
+  },
+  {
+   "id": "template",
+   "title": "قالب صيانة",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "ddbef49fac01d0ada17c313a764e338b368d28e97db10eea47b87509eb97afd4",
+   "path": "skills/bridge/template.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/template.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VUTU8aQRj-K5P1AojLpyzsoRdvTVONbdJDabILM8jG5SPsVmOMBxWUbk2bnj2SFCQipbYa-0tm_k2fmWWBJjZLws77-TzP-84eaweamUlq-06Taqbm7Tuuu9G2q_taMjxo5rHmSJfPGm3X9hkcvuO7DCZxxoeiy0eE_xYBXi_4jbYoVek4dE9GH7CO57Saqo1Xt7ObBXgprbBavlSzq-kMTdvUzhjVXCZnG4U8y-WKlVyhSLNFVjJoJZNmzM4blaKxmS6xSsmwazSPum3br0eQvVTYLhWh1BtUAWUdhDQYdT42cK606BHOa-QZ5CRmRclWvNwsN9fWiAwSfcSclpt8wKd8iDh-y-_5jIgen8AbIIjf8bEsw2c4xt6Bf-vQ41fEOvTMVCqTNfQ0noxZNAqbVpzwEXLvkdIXnySALjInyL8hiUQINZHQVxDwATAMkTMLASFZ9GCa8Jtyc4O8fLP9emN3Z4tk9bRJLL_VghxV23UtdEJpBJMlNSKrEavB_HqLmuXFWMuaRWKqTxfiTEUgs44dmrSrPqaXbNsdu-GdWJL3WMWdirO4LgHgfIFTwH88q-sSr8Kj6MKwKnEP0t4pxzgyPCrlRyHFCGTKoWQ9ZDVTiozlf5Q07x0V_oVx9PljJGFPwpHFQO0r9O6LL-Kb6BIkdpeww-YT4JkShAQY7QN_IqHqc-KX8KDzRJzhueTXK6z_IGO2ylhODdr0-YNSaohQhVlckAJGAafM7UlWA7kKq7nrqjD_DhO27l4yUFYAuUUkCk0BIEDQNdlle47nd44ArdqgqXbrELeuzlyXgIFU63ah0bzgEpmsPp3bh-Kz5I1RSJ26khAoDmWzgTgHu6k-J7JQRG3-2CSeXWP_7IIsjhuBixButWz5hMwgXIv-sqY8DJXqV6TacXwH60tW3T3-E2T7ksUAwgO6uiAvwuGO1KQllHOJPTTOlI6BZCMHOhPnoX153xTq97qewm_--djZ3X67vbX9Cp-PD7H_eeLayclfhCJi3zgFAAA"
+   }
+  },
+  {
+   "id": "type",
+   "title": "كتابة نص",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "f390d7f8afd0dbc975a950b8d2b4cf1bece739784207d7bc8f632b7abb390815",
+   "path": "skills/bridge/type.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/type.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VT224SURT9lZPpCyAdLi0MzIMvfTNGTDXxQUzmSpl0YAgztjZNH8pNRP_ARxK5pC1irbX9kn3-xnXOQGttDCSTfVt77bX3OVYOFD2XVva9pqPoSrjv-f5my7T3lXRsKPqx4olQdNRy4Yy8yHdh8i7NaUJTmjE-oCvlDsJqe86eyDxw26EXNCV8WDfzhSKita1y1tFqJbPmZB3LLmsFs1zIWiUnb23btZzl2q62VdZK2_ms5miWXaoVt_KWZloWCku5AnBbZlRfUw0zcbuMYKc2HEnQbSPccB3vfQO2FThHsDfYP4xZwhBFRrLarDY3NhhNeI8P6YqfVps0pgVSZ4zO6JKWjPfpHNERkuiC5nyE7xJm4g1mDg5D-sKMw1DPZHJ5Tc3il9NLWrFgJBlNUXuJkiH_xADeQ-U56mcslYopplLqXwxoDA4T1CxjQijmfbjOaVZtbrJnryovNndf7rC8mtWZEQUBJLBN3zfQCdBIZvFYTCAxo-FG9cDRq3J9VcVgCYnf4x1a8JHIPvactGlH2FS6ZbbNRnhiiHnnMu-Ud5KqaPxIPLqhJYaDJDfwxmzBEiX0m2YPRO1DzAs5-XztuJZaT-OhIvdDxOgWqkDpUyEt3a7rf0LnIV2vtenjO5B8-ug7wQQDMHrCQG7Mu0BYMMEbRBYiCxkdhJaiihUhCdA6Ql5RMhbrYPcKwyeC9A0ubP5SNJNe7O8MmQBa8A5adugr23X3vDBqH6Gd3XAyreAQ1153fZ_hQMQEZ2wl8xpQ7BR6DumXQF-s_BP-GRBCHAbknlCBf4RxP5C6GqR3d0ji-uY6C82aizw-AOqIvjMJjqvEMcaX9VAkBB-LhFy77UUeTuiBhn36gWGHYoox7hXU5ZE-jfcwlUsRVLqCe-xcSh1HYhq8FmR0Y__9zUvWb1U1g__q2b7crbyu7FSe4-m-S_wvklROTv4AsVEtDKgEAAA"
+   }
+  },
+  {
+   "id": "video_auto_edit",
+   "title": "المونتاج الآلي",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "830b5d49d8542b773c6d8c3e8a8f3964fb2e22c1191084342bce30794c16cd56",
+   "path": "skills/bridge/video_auto_edit.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/video_auto_edit.md",
+    "hash": "#skill=H4sIAPhdJWsC_41Vy27bRhT9lQGziVyZeloPAu0mu6KoArdAF1VgUiQdE9YLIm0nMLzQ04oSIPDauxqNZEGyorqOoXzJzN_03BkyUtQHChu25s59nHvuuaNz7VQzUnHt2Ks7mqH5x161utu07GMtrg6aca55dHXqOW7jwDoJGgeu4wW4D7yg6uKGj0VP9MVQDPiUj_mMkYH_BuNI-5K50vKcly7Op27L9xp1WdU_stJ7OdwWMsnKnpMtOoW9bLqSz2fsnFOwM27BKhxmirnsYSXtptN2KlVMJQvZDHxsN5PMF7N2Kmc7SBHXmlZwFHXgJ1S5xBZoveZI3G4LnjVYTmo4VxrOa5yfsP9ohD01t3KZsXK9XH8SRg35g2iX6_yGLxB5y_iM3_MlE30-l-Ew3vGpGOH_krL9AlYaZz5_x8wz30gkUum8nsRPyijkc3tmjPEJYu8RMhRvGJL3EDlH_C3b2VHId3Z0Jjr8QaG8F12AmDI-R9RE2X4XIziM-Yp9w4pGKsdAXvJVqphOwoAWl3yGIgBLmHHARwIMhEPEwT7hK75QuRa4meFaDJjutwJqcAyeJtQMyryH55h8CXAHOKfikvEVegf6O_6oWCK0oo3KE_i8oWJT_gdukJXfoucbMWS21Qygj4PAfRUwxLSRbIEKQ4b-wAEV2fbzybEreoQPEWBVlhtIxmVbyMJKJ0HzJKCuxqCrT0iWlJwRuQyfVsB-xT8RNStZE3bxloHQMSGWBwIB-w2NBDnDUPGepqVvKIIwUmcQgZIVlYRpzm_L9V32_U-lH3f3nz9jaT1pMDNoNCBa26pWzTW-vylONW7W3OCo4Rjl7ZUsayZmMQyZJvzIce45ccsmpuJNq2XV_AtT8i792qIT2wSNiwW_k1qbRoZHqe6Jgv3VcLY1_Q-jimEUXw9qK-g87DVcPQzPYJjbwwUCK5bvbvlHWP8kjYaqAil90iLhwyfoEBAGNHTsAy67asYhIn7NsNGX7FuUAeAr_hGV5BRhIeleibZOqZCmI3cEqVkO1KMkSaBPuyPHz9ZDhU1u2ge1T_eESFqhnRk8kWhBawGna7bvvvT8oPUa9eyak2g2zvAkHrnVKm2KXMRoW6KEJCOAHfJP0bZ-kD2THCMF9vhn_L3EYd111Ejvy1tCPE4N5luHLu3qQM7sI5PJaRneMfW4_B8mMdqWF3hQLdu87mOlF3CaEU1zgr6GsaGQcOc-07MRLgmoAn6EX1OWGb06yr4iaajG7-iD6mjDYQlCRqB9RJ10-KMU9XfqbiK1Qs13ia0ogCY3Iv7Ui9dV9vVDK3n6VdcT-A2_TZ7vl34uPSv9gK-RF0__7SamXVz8BfuXlZZWBwAA"
+   }
+  },
+  {
+   "id": "video_install_ffmpeg",
+   "title": "تثبيت FFmpeg",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "d1cf14033063ef9820b1e6ec0576c07e40945a6281ce6eef2c04d7bd6705e877",
+   "path": "skills/bridge/video_install_ffmpeg.md",
+   "tier": "critical",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/video_install_ffmpeg.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VUy07bQBT9lZHZAAXHCSShltoNEpWqqiBaqYumwsaegIXjRLELQogFj0Bw2bBm1SI1kAJpChTBl8z8Tc8d2yVqqSoiEt_HueeeOeMNbVUz82Paihe4mqmFK57vjzdsZ0UbSx40c0PzKLXquby-4AVhZPv-QrVaa_AlFEVe5HOkRVd8E6cyFl02M5PmUtDFpucucTyv8mbo1QM1MFy2C8USsm7eqeYnjYkJozTBq0-nCsZinpe4YxTLJcco80nj6WTRLhWm8g7CvFpwjEm3vOiWykaRT5XLwG3Y0XJGPswl43KP8dVrrqLMmyh3ml7kObaPyGLdXUdkiP21BRu2HgOyRipBJRhCQ0fuyra4kVuVQJyInuiIMybOxZXoM9kSF8jGKBKXogvUjujjcfgddKmvheKQWWuhmcvlC2XdwF_enCqXitYIA4UWILqyLQ8YwHfReYH-MzY6mtEeHdXV9AHKKRmq7CUPQJEtCplszQuWeMRerNuBnu4m7lBywDAllnuih7ofGC3uqPuL3M_RXNrih8qdi2MiRrHBmTcY1KIfJ2jF_vKTPqCNOEEnFfT_ICTOKsE4e_lm9vX4_Nw0K-iGyayoXscBYjnfIiIdKmaPHwAjZGbVeLRcd83Ko_asaBYbVvN35TZ2iAltw3PHbCeCD8cadtOuhZsW7dhVdVtye2SQPhI9can072aBWyXyabJAIsc1pPictV3jkNviNlu_he89KoVoJ3JHnc2DpiTbRSLPDZkDwhwr8dkzJvfA50h8h0_UmGd0UtvySG7pCq-DpbqiT_isREB9BKA1e0IPcA17kBsxSoqvCMGgV0RLRWGzc1QCqAfsGEXHbJ4veWHUXMc8p-bmGvU1XNxl7vsMPoaHiXaiaQZIG4BsW_wk9F4ahxeIsnJRjK97_N9P7JMqkS2y-9vvdEm6JgvtKkedkiAW35kCJ30OWY273scajbxDJzkX89uD6rZpN7A4ZNll-Y_4DzRoGhmlzVLa4h5gvdS-kAr80X5MKNAtvWe4SC0SkRa_pB_JRgMFfQgSQ_aYNtkWt8pkz5PcqTIMLb9DamUNdHIx6YfXCCp2kvjDy0Dp9F7Xc_ik77y5-dm3s9Ozr_Ce-zD8r8yItrn5CzniEtr3BQAA"
+   }
+  },
+  {
+   "id": "video_setup",
+   "title": "تجهيز المونتاج (مرة واحدة)",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "f93b689568242aaf7f916fd70cdc1b7da2f04410d77be8689ca29e10a19e2199",
+   "path": "skills/bridge/video_setup.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/video_setup.md",
+    "hash": "#skill=H4sIAPhdJWsC_5VU70_TXBT-V27KF4awrhM2tkQToyHRqDP4JiavM7ZbO2jY1mUtEEMwYYzRt5rX8NlvYhxUZAIqgb_k3P_G59xuMk1MNFvae34_5zmnd0Nb04rGtLbiNm2tqPkrbr0-07KqK9p0ImjFDc1l05prO95z3wlWW7AFblB3oKWYjuSujOhUUF925Y4MZQ_KPh2JSblDJ3QoZAjxEw3oMKX9qFRpu_aSA3nNafuu11Qo_GUrO5eDtVa4XsnNF-Zy89nZrGXV8rWCkavZ-UzVrhqVvG1la5nZWSNj5_MVZx6eVStbcIyMZRScrFEoIG_LCpZHHfl6Uk4fayLdsFUfThteDcd2VxuQK579AvKE-MvGxKQ5lttMlZvl5sREEhrSV7lVbtI-PPsIoyM6oxOBJJ9gjeBExxSjVJ9OIE4-AUPeuk-vhbnuF3XdyObTGfyM4nw-N2emBB0g9gwhofxPIHmXYSD-UExNJZ1MTaWF3AK2r2JhodFyloRC0aML8VJ_cOvO3Yd3_tUXPC-wlhyxaK3DXFoNWqsBvU0w9_DsIFpG8g3KdeX_co8uURl137OHoHdyV-fSDEe9YvqIY0Rxeqx72meWmLAhj3TGXALaYbk5I-49Lj2cWXx0W2TTmaIwA8_DsKpWvW5yrT47i5-YFZxQmA0nWPbsYnl8LcuaidGEqkyHBoCO2A3XnraqATZsumW1rYa_aTLzsfLbkp3UOFgYBnSs-IxHinM1wYMEbsXynV_mNQr_AiGk81HTO3j3OASnC5wjUKo2JoZxG8GDq_V5q8gUN4TsAdIefcboFaXQhLIj9-RWmlOpmcRYPaQWOTCBkh0mV1xjAYsgrviFjo30ASrs3BkjUlpM8IjnF4OiDnB1UH_RWXL9oP0C9aoNW2956_gql516XaBVtImlH9I6SsgTBdiQvnH2wVDfl68YMmNH5i5d4rmb7Maw61Ej3R8rzDzGReFbNVAbKwoi-ixUcvALLpKd_hMmX4tq2w1cLJAYN-_QKZoNuYt9fCmAfgWDq_GuhGIImy6RbDDcV74EIJ6CI4SBN6RT-guw3E0aP-ZD0tGYwwkIiUB7xJ106Fzt2c3EdqB2hZvfZrZGATy5iPnDzQCP7UR_9X0rnp6m0zr-wwvt0WLpn9Lt0n3cZs8mf2dJaZub3wGErqUF6QUAAA"
+   }
+  },
+  {
+   "id": "video_status",
+   "title": "حالة المونتاج الآلي",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "acb7e8ba739066c3491587d093aad758c415048c6f500123e553b66d7489f4a5",
+   "path": "skills/bridge/video_status.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/video_status.md",
+    "hash": "#skill=H4sIAPhdJWsC_41US08aURj9KzfjRijyHl5JuzFx0TS1sU26KE1nmBllIq8wo8YYFyAgpW5cd9WSVCUIIrVWf8m9_6bnuzMINm1iIFzme57vfOfOgbKr5GIhZduumEpOcbbtUmmlphvbSsh7UHIHik2uXdu0qp8cV3d3HDhd2y1ZMPNLfiZa_ILRIdqiKzp8wM_4UBr4dxh7ykP9Qt02tyw871p1x65WZG-nqMfVFLy6UUhbmYKeTmSjqZSRSGZjaiZtRrMJXTfTasZIxtRoMmOkNtVoNBZPWKqaKKRSZjqZyW4mdRV1a7pbnM3hRLx2kUXo4bIp0Vt1CtM3CUyhau7jaYk9ZRi2rC3W0wL5Sr6ytOSldPmNaOQrvM_HSEOdIZ_yCRNtfilzYRzxgejhnFCp96CluufwE6btOblIJBZPh6P4xHKZdErVAoyfI3eKlK74zFC8hcxL5F-wYJDQB4NhJhrAfcPW1so1a4sBgwTPhwgmFAMy3eHv2MPYQPpY9FDxWHrlaCP8tv1c6oezJ1o-D-jYgOt3eGFU3pfBbUznB02JMCC5yFdW2Mu3669XNt6ssng4mmOaW61iHYZeKmkYCW0RzB7zyKgi08qWW6yaufwjveUVjS37gzUleGQf2GZIN1yoKFTT63rZOdSI6IGMa4hmYBEuHGM-kvQNZoZbubBzD3BBd6y_1yPpG81pkIx600_4D4RNRW_W4ycyuvx2xk0bZ4fqAu8EVb5hYwSK32LXaNGRa7hiklj04l8Z5HXMnjPpOuVXiCO4ZOmKpjgVjTDVQ90m1jOh-iwF0pDdlMt7Rg9QCJvvAjZyAmubxDglWNKKFQ9prgHIbILOJvpvWFu249b30c8om5FadQ93tGiVSozUgY7eLVgoSNuXA_yi6mPffia-EGTCThri9_iF0qhZXxyR-GaDtB60TYwPcowU_U92TljZMu2dMrW8k9rsUP_uvKbULtQ3RqxRt10bYmOL7ja_xrBdmqIPQQP6HMbDlWA-bH6PYmNf26CKbso1OHosgjuw3HqSSvzdS0W-8HznUjA0_BGxNUugzfWIP9w6RBx59vnFlzx9CIcj-Pqvtzcb6-_WV9df4dX2cfl_noByePgHGmd0z-0FAAA"
+   }
+  },
+  {
+   "id": "video_style_save",
+   "title": "حفظ ستايل الإلهام",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "ff6a603fe241464f63b3e87de0a266248771a31f31b07ef2127c5182e7a631af",
+   "path": "skills/bridge/video_style_save.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/video_style_save.md",
+    "hash": "#skill=H4sIAPhdJWsC_41UUU_bVhT-K0fmJTBwYgccFKl76ds0jYpN2kNT1SZ2iodjo9gDIcRDTAKZh1T1uW9FK2BR0sA2Sn_Jvf9m37mOA6WaNoHs-J57vvOd737n7ms7WtNY1Lb80NWaWrzlB8HSttPe0haLD625r_kc2vFdL3oZJ3uB9zJ2djxsSPwk8BASH2RffCJxI3JxJjM5ILwG4g85kMf4NdRm-Bs9333FqTteL_ajUNWONx1zxUK007Ecq1bveOaysWwtd6z6Rt1bbbhezTEty1xebTQMp2506sZGreF1TMNstFeMVdNrOFbdcDrA3XaSzbKPuFqUqz6mrnddxd7rYWvXc_1fu_jeiNw9fM_Rf7VDFfsxoj3fClvh3JzaKUfiL9lvheJUjMWZuCBxCawJySGQBzLDJnElcpnhPcFn5WeIE-3G4oTs3bhZraIvvYY_o7nasFbseRLnyAUdOZK_EcAHyPyA_AtaWCj4LyzoM94TEDgT5-KWHnBG6rDIE5_wzElxm4DaBWLYmMkUC3fcNkiJuypK5grpWh5VGQUZ70n2wVg1rv8SR-GsKfG2UOm-OFcjQLwGqxxlT7gOb5nS5J-XYozUMfEDSJcMd1eImHIIxNH7FOgQdEGZKuJGprJPZm1efyC7OFX4Q-xQAFAMLY9Q-aIVLtF3P679sLT-7CmZeq1JdhJFMEjbCQIbJYCLzfT1uRKjkt31ks3Ibba-moKWZlOl6GvG2N733UWnncDfi9tOz-nGBzaVakK_9AvaCIzFlTqavFy4VSY6L4gHfrgVP38B_cIo8dglmE_vkYlKwD_VAdyWggzxPmIQ1lWZ-ag47xzBw0L6kTLFmA_wnTymJySPQPKN-MgnxtI_YfOk8o3s6wwFmBT5E4YmCwKhZKo89g1_wJ10rz3WlK_eYwmDcMOM1CpsdsmTlUO0VJnvLa17r_w46e2hXrvrVrejXdwSm14QEFpVZi2tUQLyaYPsSPzN6OPp-pn8nSkzdx5f8RnPY-WhsuuykcFsrljHvEmx0_HYayxBJj6SAud5OKFi0P6PkifU7vmJD3PRw_BQXKPZEXdxiiEA9XsafTUBGbw2pS0-q4GbTOdEzd81NOIpwcK4WL_joS4av5reU19umECQDLJn3EkqbpXzvi1i58or3Pwhq1Um8Mll6r5AMxN5WKzfXzpKp-e6XsX_9IJ9tr7209rTte9xsb6o_FtkXjs4-Aci3D-ubwYAAA"
+   }
+  },
+  {
+   "id": "voice_command",
+   "title": "أوامر صوتية بالدارجة Voice-to-Action",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "ebc4d000372e1b5fa1aa4391c8f1cd4a838a09349a27f8b066a16514b7238105",
+   "path": "skills/bridge/voice_command.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/voice_command.md",
+    "hash": "#skill=H4sIAPhdJWsC_51WXU_bZhT-K6_cG0JJnBA-fTEJddxMbKlYtV0sE3YcAxZJHDmma4eQFkjS4E6aJu1ud2tHICWE8FEKu-uveH3bX7LnnNcJoVulaRLCft_z9ZxznnOcHe2pZmSmtC23UtQMrbbllkrJqmVvaVPqoBk7mkuip55rO2u2Vy5bUJ3SAjcoObiXr6K27ERNORDyCq_dKJTHQh7hriH7siMH8gQX35B5MvCSS3bgehVtFLLgu8UNB-enjl8jCcGpbVrTs3OQOgV7pphOp7Pz006mMLtuZSxrJruYsRfWM3ZxxlrILljpxezMojU9v75QSM_NWZm52cxMYX46u5BJz8Jv1Qo2h6nVdBVOv5dNqqwScnzSs9YJTcErPsfpgfh_-YkJ814IM5Gv5CsP4A5m8HIV1fMVcixPohfk779FmcD_c5wO5YAUdOi1o5a84AOsb6F3xIcl3yq4P7oJQ0B-xWGhXGe7WxE1o5aC0pRdAiN7AoKu7MFfQ0D3VF4zLA5-DAMEaQJYTx1u-IbDHwjYvYr2Yd9HLh0BrTfRHmQ4pMTkJKKEpEvpXMGM8opCWFJszmNy0qCYHfJ0gYqEwHCnzPUQBExpnMpzaLSGN4C1RwVCnsfyZ8F1bMRG_HpKhSW80A259g15iXh4nCDcQHz46TchbwFkoGqCgqXG2jXeG1WyUSnylaT44uvcV8nVx4_EdCptCDPwPNDMtkolk_tHyuIjMnC7hVl2gk2vaOTvz1ZeM8WEygKJ9QEZ9jtuccpiZk1VLd8q13ZNyqjLevVoL5EiKGbgW5Wa7bvVwBQPhek8c-ztwDECf9sxDZXMH9x7anbUQt_PBMzboE0neil_H3ECVxfyWmeLHpGPLIiDNyKmxoSp8JgPTYUIL7ZXWXf9suFVbEcvetuFkmMm4o6Mkx2hcUBqcX2HJCNAF4pDdTT6HV5HNb_BM6QeDzs8It1Qo0dEE_IGjwMRI6fyt-URVwf6TTCzIY8N8f4NLDtMCi5xS55TzF48Kji_o5a__wuMgi6O6EI8RC3mH6gnu7Ecrz15FtWHSF4T_ZUcIxuPUk_NcEJZdKnkVM-RC065R3Ruw_xGOM-scrXkpEAL1gl8d2PD8UnhBS8EHkROWh6P8xW3fXmqAA4vrrkBR4qxSXHHE1ANdIf7Dwevs-k0w4zqBDImDxLoIAVaSDRkIYnWat62bztgbnXTqzh5bWyhELYubTeF5xI2bXk9HCTUO2oRBhjABCIQirp_yKKXNNRh9AthkG9pT_DMcwUNUfV-wDdi0ymVdLtc1H1nw60F_nNdMZh72dWHnbik_tEua8s_4XKPCqxQqKGPdyvviVSM6H4KxvDUhyWX85z2SAjWtWmE6mCbubr8Ze7J8trSykru2-XPTRXuDjR1lmj6K9H035gJhgyz5IFEmc8UWztMIhrMFmYZQ3JF2YyWD911AW2PkxtNrtrJIfeePmXxeEehXnaK7nZ5bFnzIAFJXwcTAhcri9yfw2cb846APdp5_wQzR7IBV7T5CWS8kQ_V-r7gxjBe2u2N-7BX4yYCDPX0rsVUQP7siXgTDh0SKE7qLXn_iDsNteQbtM55kdylyyPymSr_EbOSKrXPHzy-HHACoeAvE43BvogpQr3vqaIa4rtUSsdf_EPi8WruSe5RbgW_Ib6f-JQkoe3u_g18Rc4VagkAAA"
+   }
+  },
+  {
+   "id": "workspace_list",
+   "title": "قائمة مجلد العمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "750ba121fa0cdd3b7907fc04061b0dd8364547b5763b329929871aa62027a931",
+   "path": "skills/bridge/workspace_list.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/workspace_list.md",
+    "hash": "#skill=H4sIAPhdJWsC_31TbW_SUBT-KzfdF0AoBQYd_WBiti8aHcs0WaIYW2g3GgoltI4sy0zGYFbcP_AjibxkG-LUZf6Se_-NzymwsRkNpO2555znPOc55x5K-5KWiktVu25KmuRVbcdJNIxyVYrPDEk7lGxytdxm1YPHeufYng-3b_uOBYdo8wH_Krp8xPA4Fx0-YXyA143oio50i11q2uaeBXvfanq2Ww_rehUjnc3Bq2aVkpFKp3YNpWyamZKaV9TdsrKq5FIlxTTXMrnV7Kpayqq5TCmTzufT-TU1ZRi5tJJWjXwmBdyG4VcWPXjJWbnkfdpyzQyZW00KNHaJTsk1D2CtsP83wiL6fSw9WqwX6ysrYYwI-E9xXKzzPp8AZcT4Ob_iUwK6gLeHIH7Jx6KH9xRmZAeiuC2PnzG95WnJZCqtygp-KW1NzWX1KOND5F4hJRCfGMA7yLxA_ojFYsQ8FpOX6vM-GAyQMZ3RQSpIB_yCj4r1BHv2srCZ2N5aZ2lZ0Zjuuy4UKhuOo6MOgBHMHrbHCJPpNcuvuKZWfLAARUlnkbBmB7pNRI8QDm0zbpR9DDfeMJpGzTvSSYFxGHcs2lGZyJAwkJZEFccoPmYfki-ebDzd3Hid2FkUWda2C00vQwHGi4PrUPLhrLtQqAGpfYqP4V9qL7B-wAj49UKwLt6nISEaGQqw2xYZseXX_Avzmwbtq-FQlSmOA_4rzBkgYIxGgMFy0ArONk2APSID82J3Q8DZ0nLRKQ2TIq9ozxiAJqINDduouG3tQd_mARNBuWYmG24L9SuW4zD0hH74OZurvrStc2aEPpmfD8RnQJBsDMgd_hvPjzBQrC9OoM1EnjfSud00EmysMdovxIlToPb4NxaCQ0hsa80y7fc1KnmDzB4UR_3gDpMM9AYWZ6zctH0bW8aW3V3-Hc0G1EUfCw3q4R4_nk1lGI6IqJwQ99nhNNSxR93gOiHiZHZ-dylC1m9kOYn__OJvbRdeFdYLz3Hl30b-5YlKR0d_AMcjxF0DBQAA"
+   }
+  },
+  {
+   "id": "workspace_read",
+   "title": "قراءة ملف عمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "cc4b93e11b7b52a641d5c4a8af5d2b9eca4fa7133d7460aa0a48a959734f43d2",
+   "path": "skills/bridge/workspace_read.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/workspace_read.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZGzAUrMy0DwopvsqqpEaaUuSlUPtgkWBiPbDYqiLEKAum7-oKsKqTyUhNK0jdIvmfmbnrEhJKkiEOa-zj333Otj6VBSc2mpZXUMSZW8lmXb212qt6R0bEjqsWSJUM9xWx4i5gfXpAbCvuXbJgK8z5Zswr6xGeFDPuCnhN2KP9Idat21jAMT9qHpepbTiTp6TZovlhDVdaVeKZi5XL1cL-ZpSckZRV2hO7RRNPL1iqlTpUHLuULBKCulLKVZquzQSrFSLigNpWDkgdulfnPN3svE7TIPCcvtmLPpikTaEHTqjnEEa4s8NQJJaA9RtGStU-tsbRE2QVrAfvPTWoeN2QLVM8Iu2DVbAoJdIhoiiV2xOQ_xXMJMvIUcTs9j50TreWomk8uX5Sw-OXWnXCpqScKmqL1GScA_E4APUHmJ-hlJpQTnVEq-15-NwWCCimVMB6UgHbBLNqt1tsmL19VX2_t7uyQvZ1Wi-Y4DbXRq2xr6ABjJ5PF4RGASrW36TcdQa4-WXpM0koh6DqDYgocC4dgy0lT3sdZ0l7q07Z1oQoF5lHfK-0lZkPlfYTxG5A7_vqxDyHkVzT5fO24itafxYGLbhI8g1JSH68JfkDhgN2thhniORHK0GqBtWhHBit2wr8R3qbhIagvCS7gD9ieqmSBhLgiDYgmaINgXSpNnwsBeyEZs-ESQfYcLJ3AtWkde8LtAJoAWvA-t-ui4bx5Ynu8eER7obSPTdXro3zRtm-BScCXsgqzUXQNumAn0xco_4V8AITQiQB6wv_j9BAPNxvwMF7OQV4MM7i5KnOFcJeKOkMdHQA3ZDxKB4zxxlW3TsD62RctbVIaQGP2DDaYwMBtYnBPdtXwL10Tuh4fsJ4YNxBRjHC6oR_f6PN7KNFqRoHImuMfOZaRjKKbBa4OMs9i_Of6I9TtZzuC7erX39qtvqrvVl3ip3yeeiiSlk5N_ct6pjN8EAAA"
+   }
+  },
+  {
+   "id": "workspace_search",
+   "title": "بحث في مجلد العمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "c489575c411acdd9afe6f0cebaf2fd91d38cf3f3f8962a50a74a17821241903d",
+   "path": "skills/bridge/workspace_search.md",
+   "tier": "safe",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/workspace_search.md",
+    "hash": "#skill=H4sIAPhdJWsC_4VTy27aQBT9lZGzAUoAE55edJNdVZUordRFqWrHNsHiYWS7QVWURQhQSvMHXVVIJdAklKZplH7JzN_03DEmUaKqAjHc17nnnrlzqBwomppUGk7bUjTFbzjN5mbHMBtKMjQU7VBxKNR1vYaPiP3Otw3PrCMhcIKmjRA_4xf8OxPHYszEgJ-LPl8wPsVxKwair6zh9zzH2rdhH9ie77ht2dqvG9l8AVEzVyrni3kzp6qGaVllo2YXahnT3jNq2ZpVVq2tklnbwqdULmSNfMYo5gy1WMqq2ZxazmxZwO0YQT0aw0-H7dIPmadaliRve5SKLrD2XOsDrA32n1lYTH8Ip8er7Wp7Y0NmiRG_FsfVNp_wBZ_yGePn_IovCeoC0TGS-CWfizHOJczYayjjdn1-yvSur6XTaraYyuCjaqViIa_HQQi1VygZiU8M4H1UXqB-xhIJIp9IpO715xMwmKJiGdJBKWiPMNOs2t5kz15WXmzu7myzbCqjMT1wXchkGs2mToNPKZk9HpARKtNbdlB3La36aBWqis5ism9f9PhCjAnl0LGShhnglpMdwzNa_pFOKsxl3rHoxVNEKJJ7iMkgDml2CZVJanEMY87Wze6rPEDmpZRiHjlupPhn4ZziRPpmoSayR1T-C7qP-E2k1gDnUDKJeq8b0hL0-A3_wnAsEf0KwNAnC6b4N6eAGLICNAJwj7RnT8i4lmNE8sNHQf4tZHVFfaUXV4sdYwBaiB6U66Hdrr3v-IH3gYmR2bLSHbeL51K3m02G3cHe8HO20joCpAsHsxH_TeiLlX8qPgOCZGJA7vM_-P0IA80mUGjMF6nVIP31jtFizjVGm4U8MaSHwH8wCY6FxZ62bMt536KWt6gc4-rQf3SHSQZmA4tTZnpO4GC_2P3wgP_EsCOaYoJVBnW5wU-jy6L7ISonxD10LqWOY5oGDwkZJ6H_7jlI1m9SqTS-q3e_s1t5VdmuPMd7fxv7VySuHB39BY1z860FBQAA"
+   }
+  },
+  {
+   "id": "write_file",
+   "title": "إنشاء ملف عمل",
+   "kind": "bridge",
+   "version": 1,
+   "sha256": "d14a95d0447b9f48204fb138bcf25e445a339e49f199258fbbb32a3e5c84f09a",
+   "path": "skills/bridge/write_file.md",
+   "tier": "medium",
+   "share": {
+    "github": "?skill=github:madindzai/madindz/skills/bridge/write_file.md",
+    "hash": "#skill=H4sIAPhdJWsC_3VTy27aQBT9lZG7AUrMy07Ai26yq6oSpZW6KFX9DhZgI-wGRVEW4ZFSmj_oqkItDyWhNGmj9Euu_6ZnbAhESoTFzNzHmXPPvXMsHApKLi3UHNcUFMGvOfX6VlMzakI6PgjKseBwV7vlBNZH26lbcAVOgFUR6Ed4Rjc0pu8s7Ie98JTRHd8I94h6yzEPeMqh1fIdz41u86taXt6G18xJWkk2s5K0o5dsqZjPSraeKxR1w87LliTJWqFQsqSSnSuV8nLR1nW9kNcKlmwUJTtb0oDb1ILqirmfia_LrMmKDTPia7UQ1LBM51MDZ90zj3B-xp4qgCXUNYaarLgV9xmixwgZ0J_wtOLSiObImzK6oGtaIJ0u4R0iiK5oFg6xLnBMvIMQXtunc6a2fSWTyeV3xCx-OaW4sy2rSUYT5F4jZRB-YQDvIfMS-VOWSsWMUylxgwGNwGGMnEVMCMmgPKBLmlbcLfbyTfn11v7eLsuLWYWpgedBF0Or11XcBGgEs83iGMdjasMKqp6pVDYaXRFUloju6oUdmodDnnnsmGnNCNDKdFNraQ3_ROW1z6K407CTFDmJta6ZsEszbCaoZyUxF-4KIre9Vs3HtFmb-vbhvopEmK0Mt5Hsk7g-3nD2nBmeG1husMq8gdgDul0J1Md6xqOxu8N-CDpTZjq2jVTwGYVdKDxnnDWEm9O3R1gxXg_dRvWMsZvRgsOybUiG6zq8CRxuxJvG1n2AjTvpJ0yYj2vOJrKiyxeIBNA87IBTB9fuWweOH7SOQMVomJmm18ZDqVr1OsMYYYTogi0bsALknQezAf3l6POlfRx-BQTXjQG5R__w_xmHdbHispDe_bjxGZ0pzNdsC3HhGVCH9ItF4JhdjGw8fw9VhPMRAc-ZgcFxMGgP9O3TbxQ74FWMMNWgHo3yi7hRk6hrnEqXc4-Ni0jHIa8GbwoR3di-fhkR6_eimMG3fPF7--W35d3yK7z3D4mnPEnh5OQ_JWyVePIEAAA"
+   }
+  }
+ ]
+}
