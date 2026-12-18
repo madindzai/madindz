@@ -1,0 +1,6 @@
+# Optional extras for click/type/screenshot. Bridge core = Python stdlib only.
+pyautogui
+Pillow
+pystray
+# Optional DOM perception:
+# playwright
