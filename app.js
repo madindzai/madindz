@@ -414,33 +414,57 @@ function renderMemoryBtn(){ const pill=$("memoryPillText"), dot=document.querySe
   if(pill) pill.textContent = memoryOn ? "الذاكرة خدامة" : "الذاكرة موقوفة";
   if(dot) dot.classList.toggle("off", !memoryOn);
   const b=$("memoryBtn"); if(!b) return; b.setAttribute("aria-pressed", String(memoryOn)); $("memoryLabel").textContent = memoryOn ? "إيقاف الذاكرة" : "تشغيل الذاكرة"; $("memoryState").textContent = memoryOn ? "خدامة" : "موقوفة"; b.setAttribute("aria-label", memoryOn ? "إيقاف الذاكرة الذكية، وهي خدامة درك" : "تشغيل الذاكرة الذكية، وهي موقوفة درك"); }
-let tsQueue = Promise.resolve(), tsUnavailable = false;
+let tsQueue = Promise.resolve(), tsPending = null, tsReloads = 0;
+/* Fresh single-use token per call. The widget callbacks delegate to the
+   CURRENT pending resolver: binding them to the first call's resolver
+   (the old bug) left every later call empty after an 8s timeout -> 403. */
 function turnstileToken() {
   const job = () => new Promise(resolve => {
     let done = false;
-    const finish = t => { if (!done) { done = true; resolve(t || ""); } };
+    const finish = t => { if (!done) { done = true;
+      if (tsPending === finish) tsPending = null; resolve(t || ""); } };
     const started = Date.now();
     const tick = () => {
-      if (tsUnavailable || window.__mdzTsFailed) finish("");
-      else if (window.turnstile) {
+      if (done) return;
+      if (window.turnstile) {
         try {
+          tsPending = finish;
           if (turnstileId === null)
             turnstileId = turnstile.render("#turnstileBox", {
               sitekey: "0x4AAAAAAGzCIG4gfYKCul8Q", size: "invisible",
-              callback: finish, "error-callback": () => finish(""),
-              "expired-callback": () => finish(""), "timeout-callback": () => finish("") });
+              callback: t => { if (tsPending) tsPending(t); },
+              "error-callback": () => { if (tsPending) tsPending(""); },
+              "expired-callback": () => { if (tsPending) tsPending(""); },
+              "timeout-callback": () => { if (tsPending) tsPending(""); } });
           else turnstile.reset(turnstileId);
           turnstile.execute(turnstileId);
         } catch { finish(""); }
-        setTimeout(() => finish(""), 8000);
-      } else if (Date.now() - started > 8000) { tsUnavailable = true; finish(""); }
-      else setTimeout(tick, 150);
+        setTimeout(() => finish(""), 10000);
+      } else if (Date.now() - started > 10000) finish("");
+      else {
+        /* Script failed/blocked once: reload it once, then keep waiting. */
+        if (window.__mdzTsFailed && tsReloads < 2) {
+          tsReloads++; window.__mdzTsFailed = 0;
+          const sc = document.createElement("script");
+          sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          sc.async = true; sc.defer = true;
+          sc.onerror = () => { window.__mdzTsFailed = 1; };
+          document.head.appendChild(sc);
+        }
+        setTimeout(tick, 150);
+      }
     };
     tick();
   });
   const run = tsQueue.then(job, job);
   tsQueue = run.then(() => {}, () => {});
   return run;
+}
+/* Token with one automatic re-acquire when the first comes back empty. */
+async function freshTurnstileToken() {
+  let t = await turnstileToken();
+  if (!t) t = await turnstileToken();
+  return t;
 }
 /* Stick-to-bottom anchoring: auto-scroll only when the user is already
    near the bottom; reading history while streaming never jumps. */
@@ -3105,26 +3129,51 @@ function loopInspectTemplate(tpl) {
   const bad = /powershell|cmd\.exe|delete_file|shell.*(del|rm|format)|token|secret|password|كلمة السر/i.test(raw);
   return { ok: !bad, verdict: bad ? "REJECT" : "APPROVE" };
 }
+function loopLocalFallback(state) {
+  /* Planning server unreachable (403 twice): continue locally, safe only. */
+  const done = t => state.records.some(r => r.ok && r.tool === t);
+  const tried = t => state.records.some(r => r.tool === t);
+  const url = loopKnownUrl(state.goal);
+  if (done("browser_open") && !done("browser_snapshot"))
+    return { say: "التخطيط تعذر — نكمل محلياً ونقرا العناوين من الصفحة",
+      tool: "browser_snapshot", arguments: {} };
+  if (done("open_url") && !done("gui_snapshot"))
+    return { say: "التخطيط تعذر — نكمل محلياً ونقرا الشاشة",
+      tool: "gui_snapshot", arguments: {} };
+  const plan = loopGoalPlan(state.goal);
+  if (plan) { const step = plan.queue.find(q => !tried(q.tool));
+    if (step) return { ...step,
+      say: "التخطيط تعذر — خطة محلية أبسط: " + step.say }; }
+  if (url && !tried("browser_open") && !tried("open_url"))
+    return { say: "التخطيط تعذر — نفتح الموقع محلياً ونقراه",
+      tool: "browser_open", arguments: { url } };
+  return null;
+}
 const LOOP_ENGINE = { loopNorm, loopFingerprint, loopClassifyError, loopKnownUrl,
+  loopLocalFallback,
   loopGoalPlan, loopStateNew, loopRecord, loopEvidence, loopAllMet, loopCycle,
   loopBudgetStop, loopReplan, loopSummary, loopHeadlines, loopSourceUrl,
   loopBlocked, loopSanitizeValue, loopGeneralize, loopInspectTemplate };
 if (typeof window !== "undefined") window.__mdzLoopEngine = LOOP_ENGINE;
 /* LOOP-ENGINE-END */
 async function loopAskModelOnce(prompt, retried) {
+  const token = await freshTurnstileToken();
   const res = await fetch("/api/chat", { method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ persona: "tech", skill: "code", memory: false, deviceId, workspace,
-      turnstile: await turnstileToken(),
+      turnstile: token,
       messages: [{ role: "user", content: prompt }] }) });
   const raw = await res.text();
   if (res.status === 403 && !retried) {
-    /* Stale/empty Turnstile token: one retry with a fresh token. */
+    /* Stale/used/empty token: one automatic retry with a fresh token. */
     return loopAskModelOnce(prompt, true);
   }
-  if (!res.ok) throw new Error(res.status === 403
-    ? "التحقق الأمني رفض الطلب (403) — حدّث الصفحة وعاود الحلقة"
-    : "الخادم رجّع " + res.status + " — عاود بعد شوية");
+  if (!res.ok) {
+    const err = new Error(res.status === 403
+      ? "التحقق الأمني ما كملش بعد محاولتين برمز جديد"
+      : "الخادم رجّع " + res.status + " — عاود بعد شوية");
+    err.code = res.status; throw err;
+  }
   let text = "";
   for (const line of raw.split("\n")) {
     if (!line.startsWith("data:")) continue;
@@ -3455,7 +3504,8 @@ async function bridgeRunGoal(resume) {
         catch (e) {
           const cls = loopClassifyError(e.message, e.code);
           const lastFail = [...state.records].reverse().find(r => !r.ok);
-          const alt = lastFail && loopReplan(state, lastFail.tool, lastFail.args, cls.kind);
+          const alt = (e.code === 403 && loopLocalFallback(state)) ||
+            (lastFail && loopReplan(state, lastFail.tool, lastFail.args, cls.kind));
           if (alt) {
             state.replans++;
             planNode.title("🔀 تصحيح مسار").set("plan",
@@ -3463,7 +3513,9 @@ async function bridgeRunGoal(resume) {
             decision = alt;
           } else {
             state.status = "paused";
-            state.nextHint = "عاود الاستئناف، ولا اكتب الهدف أضيق.";
+            state.nextHint = e.code === 403
+              ? "استنى شوية وعاود الاستئناف من نفس النقطة، بلا تحديث الصفحة."
+              : "عاود الاستئناف، ولا اكتب الهدف أضيق.";
             planNode.set("fail", "التخطيط فشل: " + e.message + "\n" + loopSummary(state, false));
             break;
           }
