@@ -144,3 +144,32 @@ input[type=text],textarea{border-radius:var(--r-md);padding:12px 16px}
 .storyPreview span{position:absolute;left:10px;right:10px;bottom:14px;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 @keyframes storyCycle{0%{opacity:0;transform:scale(1)}4%{opacity:1}33%{opacity:1;transform:scale(1.08)}37%{opacity:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.storyPreview img{animation:none}.storyPreview img:first-child{opacity:1}}
+
+/* Unified video flow: one entry, one execute, one status/result. */
+.flowCard{padding:18px}
+.flowModes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.flowModes button{min-height:56px;font-weight:800;border-radius:16px;padding:10px 8px}
+.flowSteps{display:flex;gap:8px;list-style:none;margin:16px 0 0;padding:0}
+.flowSteps li{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:8px 6px;font-weight:700;color:var(--muted)}
+.flowSteps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--field);border:2px solid var(--border)}
+.flowSteps li.active{color:var(--text);border-color:var(--accent2)}
+.flowSteps li.active b{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-color:var(--accent)}
+.flowSteps li.done{color:var(--text)}
+.flowSteps li.done b{background:#1d7a4f;color:#fff;border-color:#1d7a4f}
+.flowHint{margin:12px 0 0;text-align:center}
+.autoNote{margin-top:12px;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-weight:700}
+#step2.autoOnly .group,#step2.autoOnly #cmdHint,#step2.autoOnly .row:has(#cmd){display:none}
+#moreTools{margin-top:16px;border:1px solid var(--border);border-radius:14px;padding:10px 14px}
+#moreTools summary{cursor:pointer;font-weight:800;padding:6px 0}
+#fixBtn{width:100%;margin-top:10px;min-height:52px;font-weight:800;border-color:var(--accent2)}
+.logCard details summary{cursor:pointer;font-weight:800}
+.logCard #log{margin-top:12px}
+@media(max-width:560px){.flowModes{grid-template-columns:1fr}.flowModes button{min-height:50px}.flowSteps li{font-size:14px;gap:5px}.flowSteps b{width:24px;height:24px}}
+
+.storyKind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.storyKind button{min-height:58px;font-size:20px;font-weight:800;border-radius:16px}
+
+.smartCard{margin-top:14px;border:2px solid var(--accent2);border-radius:18px;padding:16px;background:var(--panel2)}
+.smartCard strong{font-size:19px}
+.smartBtns button{flex:1 1 40%;min-height:54px;font-weight:800;font-size:17px}
+.smartCard small{display:block;margin-top:10px;color:var(--muted)}

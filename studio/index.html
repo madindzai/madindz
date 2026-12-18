@@ -79,9 +79,27 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
   </div>
 
+  <section class="card flowCard" id="videoFlow" aria-label="مسار الفيديو الموحد">
+    <div class="flowModes" role="group" aria-label="اختر نوع العمل">
+      <button type="button" class="selected" data-video-mode="story" aria-pressed="true">🎬 فيديو من 3 صور</button>
+      <button type="button" data-video-mode="video" aria-pressed="false">🎞️ عدّل فيديو</button>
+      <button type="button" data-video-mode="auto" aria-pressed="false">⚡ مونتاج آلي</button>
+    </div>
+    <ol class="flowSteps" aria-label="خطوات العمل">
+      <li id="flowStep1" class="active"><b>1</b> المصدر</li>
+      <li id="flowStep2"><b>2</b> العمل</li>
+      <li id="flowStep3"><b>3</b> النتيجة</li>
+    </ol>
+    <p class="hint flowHint" id="flowHint">اختر 3 صور، وبعدها نفّذ من تحت. كل شيء يبقى في جهازك.</p>
+  </section>
+
   <section class="card storyCard" id="storyCard">
-    <h2 class="step"><span class="badge">🎬</span> فيديو من 3 صور</h2>
-    <p class="hint">اختر 3 صور واضغط نفّذ. الصور تبقى في جهازك.</p>
+    <h2 class="step"><span class="badge">1</span> اختر 3 صور</h2>
+    <p class="hint">اختر 3 صور واضغط إعلان ولا فيديو. بلا نص، الذكاء يفهم الصور ويكتب المشاهد؛ التحليل مرة وحدة والفيديو يتصنع في جهازك.</p>
+    <div class="storyKind" role="group" aria-label="إعلان ولا فيديو">
+      <button type="button" data-story-kind="ad" aria-pressed="false">📣 إعلان</button>
+      <button type="button" class="selected" data-story-kind="video" aria-pressed="true">🎬 فيديو</button>
+    </div>
     <div class="storyGrid">
       <label class="storySlot"><span>صورة 1</span><input type="file" id="storyImg0" accept="image/*,.heic,.heif"><img id="storyPrev0" alt="" hidden><small>اضغط واختر</small></label>
       <label class="storySlot"><span>صورة 2</span><input type="file" id="storyImg1" accept="image/*,.heic,.heif"><img id="storyPrev1" alt="" hidden><small>اضغط واختر</small></label>
@@ -92,13 +110,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <span id="storyPvCap"></span>
     </div>
     <textarea id="storyText" maxlength="600" rows="2" aria-label="جملة اختيارية بالدارجة" placeholder="جملة اختيارية… مثلا: هذا الصباط وصل، التوصيل 58 ولاية"></textarea>
-    <button type="button" class="primary runBig" id="storyRun">نفّذ</button>
-    <button type="button" class="cancelBtn" id="storyCancel" hidden>وقّف</button>
-    <div class="prog storyProg" id="storyProg" hidden><i id="storyBar"></i></div>
-    <p class="hint storyStatus" id="storyStatus" role="status" aria-live="polite"></p>
-    <button type="button" id="storyFix" hidden></button>
-    <details id="storyMore">
-      <summary>تعديل اختياري</summary>
+    <div class="group"><h3>قوالب جاهزة</h3>
       <div class="row storyTemplates" role="group" aria-label="قوالب جاهزة">
         <button type="button" data-story-template="commerce">🛍️ إعلان تجارة</button>
         <button type="button" data-story-template="beforeafter">↔️ قبل / بعد</button>
@@ -107,6 +119,9 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
         <button type="button" data-story-template="multilang">🌍 ترجمة متعددة</button>
         <button type="button" data-story-template="lesson">📚 ملخص درس</button>
       </div>
+    </div>
+    <details id="storyMore">
+      <summary>صوت وترجمة وتعديل اختياري</summary>
       <div class="row"><label class="storyDur">الإيقاع
         <select id="storyRhythm" aria-label="إيقاع الفيديو">
           <option value="calm">هادئ</option>
@@ -132,7 +147,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </details>
   </section>
 
-  <section class="card active" id="step1">
+  <section class="card active" id="step1" hidden>
     <h2 class="step"><span class="badge">1</span> اختر الفيديو</h2>
     <p class="hint">حتى 8 مقاطع. الفيديو ما يترفعش.</p>
     <input type="file" id="file" multiple accept="video/*,audio/*,.mkv,.mov,.avi,.webm,.m4v,.ts,.mp3,.wav,.m4a,.ogg,.opus,.flac" aria-label="اختر ملف فيديو أو صوت من الجهاز، أو عدة مقاطع للدمج" aria-describedby="ramNote">
@@ -146,10 +161,22 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <video id="preview" controls hidden></video>
     <div id="fileInfo" role="status" aria-live="polite"><small>ما زال ما اخترت حتى ملف</small></div>
     <div id="fileList"><small></small></div>
+    <div class="smartCard" id="smartCard" hidden>
+      <strong>🧠 تحليل ذكي</strong>
+      <p class="hint" id="smartInfo">راني نحلّل…</p>
+      <div class="row smartBtns" role="group" aria-label="نتيجة مقترحة بنقرة">
+        <button type="button" data-smart="ad">📣 إعلان</button>
+        <button type="button" data-smart="summary">📚 ملخص</button>
+        <button type="button" data-smart="captions">🌍 ترجمة</button>
+        <button type="button" data-smart="montage">⚡ مونتاج</button>
+      </div>
+      <small>إطارات صغيرة تتحلل مرة وحدة باش نقترح، والفيديو يبقى في جهازك.</small>
+    </div>
+    <p class="autoNote" id="autoNote" hidden>⚡ المونتاج الآلي: حذف الصمت + قالب 9:16 في مرة وحدة. الترجمة اختيارية في الخطوة 2.</p>
   </section>
 
-  <section class="card" id="step2">
-    <h2 class="step"><span class="badge">2</span> قول واش تحب بالدارجة</h2>
+  <section class="card" id="step2" hidden>
+    <h2 class="step"><span class="badge">2</span> <span id="step2Title">قول واش تحب بالدارجة</span></h2>
     <p class="hint" id="cmdHint">اكتب كما تهدر، ولا اختر.</p>
     <div class="row">
       <input type="text" id="cmd" maxlength="200" aria-label="طلبك بالدارجة" aria-describedby="cmdHint" placeholder="مثلا: قص من 5 ل 20 ثانية / ضغط / حول Shorts 9:16">
@@ -179,7 +206,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" data-tool="youtube" aria-pressed="false">قالب YouTube <bdi>(16:9)</bdi></button>
       <button type="button" data-tool="square" aria-pressed="false">مربع <bdi>(1:1)</bdi></button>
     </div></div>
-    <div class="group"><h3>إضافات المصممين</h3><div class="row tools">
+    <details id="moreTools"><summary>إضافات المصممين</summary><div class="group"><div class="row tools">
       <button type="button" data-tool="watermark" aria-pressed="false">علامة مائية</button>
       <button type="button" data-tool="title" aria-pressed="false" aria-label="عنوان على الفيديو">عنوان</button>
       <button type="button" data-tool="speed2" aria-pressed="false">سرعة <bdi>2x</bdi></button>
@@ -191,7 +218,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" data-tool="rotate" aria-pressed="false">تدوير</button>
       <button type="button" data-tool="flip" aria-pressed="false">قلب مرآة</button>
       <button type="button" data-tool="mute" aria-pressed="false">كتم الصوت</button>
-    </div></div>
+    </div></div></details>
     <details id="captionBox">
       <summary>نص الترجمة والعنوان</summary>
       <p class="hint">الصق الترجمة، ولا «فرّغ واحرق». الفيديو يبقى عندك.</p>
@@ -213,20 +240,21 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <button type="button" class="cancelBtn" id="cancelBtn" hidden>وقّف</button>
     <div class="prog" role="progressbar" aria-label="تقدم المعالجة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="bar"></i></div>
     <div id="status" role="status" aria-live="polite"><small>جاهز</small></div>
+    <button type="button" id="fixBtn" hidden></button>
     <div id="outCard" hidden>
       <video id="outVideo" controls hidden></video>
       <audio id="outAudio" controls hidden></audio>
       <img class="out" id="outImg" alt="النتيجة" hidden>
       <div class="row"><a id="download" class="downloadBtn" download>نزّل النتيجة</a>
-      <button type="button" id="storyShare" hidden>شارك الفيديو</button>
+      <button type="button" id="storyShare" hidden>شارك النتيجة</button>
       <a id="toMainSummary" class="downloadBtn" aria-disabled="true" tabindex="-1" hidden>لخّص في المساعد</a>
       <a id="toMainTranslate" class="downloadBtn" aria-disabled="true" tabindex="-1" hidden>ترجم في المساعد</a></div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>سجل المعالجة</h2>
-    <div id="log">جاهز.</div>
+  <section class="card logCard">
+    <details id="logBox"><summary>سجل المعالجة</summary>
+    <div id="log">جاهز.</div></details>
   </section>
 </main>
 <div id="turnstileBox" aria-hidden="true"></div>

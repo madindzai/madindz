@@ -183,6 +183,7 @@ if (preCaptionRaw) {
 /* «عاين النص»: smooth-scroll from the banner to the caption box in
    step 2, open it, flash it, and focus the textarea. */
 $("assistantPreviewBtn").onclick = () => {
+  if (videoMode === "story") setVideoMode("video", true);
   const box = $("captionBox");
   box.open = true;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -210,8 +211,54 @@ function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.
 function setBar(p){
   const v = Math.max(0, Math.min(100, Math.round(p || 0)));
   bar.style.width = v + "%"; prog.setAttribute("aria-valuenow", String(v));
-  const sb = $("storyBar"); if (sb) sb.style.width = v + "%";
 }
+/* One flow, one status, one progress, one fix button, one result —
+   whichever tool the user picked. */
+let videoMode = "story";
+const resultState = { blob:null, name:"madindz-result.mp4", mime:"video/mp4" };
+function setFlowStep(n){
+  [1,2,3].forEach(i => {
+    const el = $("flowStep"+i); if (!el) return;
+    el.classList.toggle("active", i === n);
+    el.classList.toggle("done", i < n || n > 3);
+    el.querySelector("b").textContent = (i < n || n > 3) ? "✓" : String(i);
+  });
+}
+function showFix(label, fn){
+  const b = $("fixBtn"); if (!b) return;
+  if (!label) { b.hidden = true; b.onclick = null; return; }
+  b.textContent = label; b.hidden = false;
+  b.onclick = () => { showFix(null); if (fn) fn(); };
+}
+function setVideoMode(mode, keepResult){
+  if (!["story","video","auto"].includes(mode)) mode = "story";
+  videoMode = mode;
+  document.querySelectorAll("[data-video-mode]").forEach(b => {
+    const on = b.dataset.videoMode === mode;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  $("storyCard").hidden = mode !== "story";
+  $("step1").hidden = mode === "story";
+  $("step2").hidden = mode === "story";
+  $("step2").classList.toggle("autoOnly", mode === "auto");
+  $("autoNote").hidden = mode !== "auto";
+  $("step2Title").textContent = mode === "auto" ? "ترجمة اختيارية" : "قول واش تحب بالدارجة";
+  if (mode === "auto") { $("cmd").value = "مونتاج آلي"; $("captionBox").open = false; }
+  $("flowHint").textContent = mode === "story"
+    ? "اختر 3 صور، وبعدها نفّذ من تحت. كل شيء يبقى في جهازك."
+    : mode === "auto"
+    ? "اختر فيديو، والباقي آلي: حذف صمت وقالب 9:16. الترجمة اختيارية."
+    : "اختر فيديو، قول واش تحب بالدارجة ولا اختر أداة، وبعدها نفّذ.";
+  $("runCmd").textContent = mode === "story" && storyState && storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ";
+  if (!keepResult) hideResult();
+  showFix(null); setBar(0); setFlowStep(1);
+  status(mode === "story" ? "اختر 3 صور واضغط «نفّذ» من تحت."
+    : mode === "auto" ? "اختر الفيديو واضغط «نفّذ» من تحت."
+    : "اختر الفيديو أولاً.");
+}
+document.querySelectorAll("[data-video-mode]").forEach(b =>
+  b.onclick = () => { if (!running) setVideoMode(b.dataset.videoMode); });
 function setStep(n){
   [1,2,3].forEach(i => {
     const c = $("step"+i);
@@ -219,6 +266,7 @@ function setStep(n){
     c.classList.toggle("done", i < n);
     c.querySelector(".badge").textContent = i < n ? "✓" : String(i);
   });
+  setFlowStep(Math.min(n, 4));
 }
 /* «لخّص/ترجم في المساعد» stay hidden and disabled until a verified
    result exists — they only ever act on that result's text. */
@@ -240,6 +288,8 @@ function hideResult(){
     const el = $(id); el.hidden = true; el.removeAttribute("src");
   });
   $("download").removeAttribute("href");
+  resultState.blob = null;
+  const sh = $("storyShare"); if (sh) sh.hidden = true;
   setAssistantLinks(false);
 }
 /* Probe before edit: duration/dimensions measured from the media itself,
@@ -258,6 +308,95 @@ function probeBlob(blob){
     v.src = url;
   });
 }
+
+/* Smart video: upload -> automatic analysis -> one-click result.
+   Local facts first (duration/resolution/orientation), then 3 small
+   frames for vision scenes/title. Failure keeps local suggestions. */
+async function videoFramesSheet(f){
+  const url = URL.createObjectURL(f);
+  try {
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    await new Promise((res, rej) => {
+      v.onloadedmetadata = res; v.onerror = rej;
+      setTimeout(rej, 6000);
+    });
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 3;
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 640;
+    const x = c.getContext("2d"); x.fillStyle = "#081426"; x.fillRect(0,0,1080,640);
+    for (let i = 0; i < 3; i++) {
+      const t = Math.min(dur - 0.05, dur * [0.1, 0.5, 0.9][i]);
+      await new Promise(res => {
+        const done = () => res();
+        v.onseeked = done; setTimeout(done, 2500);
+        try { v.currentTime = Math.max(0, t); } catch { done(); }
+      });
+      x.drawImage(v, i * 360, 0, 360, 640);
+    }
+    return c.toDataURL("image/jpeg", 0.72);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function analyzeVideoSmart(){
+  const card = $("smartCard"), info = $("smartInfo");
+  if (!card || !file || files.length !== 1 || !meta.width) {
+    if (card) card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const orient = meta.height > meta.width ? "عمودي 9:16" :
+    meta.width > meta.height ? "أفقي" : "مربع";
+  const local = meta.duration.toFixed(0) + " ثانية · " + meta.width + "x" +
+    meta.height + " · " + orient + " — اختر النتيجة بنقرة:";
+  info.textContent = local + " راني نفهم المشاهد…";
+  try {
+    const image = await videoFramesSheet(file);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const res = await fetch("https://madindz.eu.org/api/story-vision", {
+      method: "POST", headers: {"content-type": "application/json"},
+      signal: ctrl.signal,
+      body: JSON.stringify({ image, kind: "ad",
+        turnstile: await turnstileToken() }) });
+    clearTimeout(timer);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok || !Array.isArray(j.scenes) || j.scenes.length < 3)
+      throw new Error("story-vision " + res.status);
+    if (j.title && !$("overlayText").value.trim())
+      $("overlayText").value = String(j.title).slice(0, 80);
+    if (!$("captionText").value.trim()) {
+      const d = meta.duration > 0 ? meta.duration : 9;
+      $("captionText").value = j.scenes.slice(0,3).map((s,i) =>
+        "[" + (d*i/3).toFixed(1) + "-" + (d*(i+1)/3).toFixed(1) + "] " + s).join("\n");
+    }
+    info.textContent = local + " فهمت المشاهد ✓ " +
+      (j.title ? "«" + j.title + "»" : "");
+  } catch (e) {
+    log("ERROR smart-video " + String(e && e.message || e));
+    info.textContent = local + " التحليل البصري ما كملش، الاقتراحات باقية وتخدم.";
+  }
+}
+document.querySelectorAll("[data-smart]").forEach(btn => {
+  btn.onclick = () => {
+    const k = btn.dataset.smart;
+    document.querySelectorAll("[data-smart]").forEach(b =>
+      b.classList.toggle("selected", b === btn));
+    if (k === "montage") {
+      setVideoMode("auto", true);
+      status("مونتاج مختار ✓ اضغط «نفّذ» من تحت.");
+    } else {
+      if (videoMode === "story") setVideoMode("video", true);
+      $("cmd").value = k === "ad" ? "مونتاج آلي"
+        : k === "summary" ? "محاضرة ملخص مراجعة 9:16"
+        : "فرغ واحرق الترجمة";
+      if (k !== "ad") $("captionBox").open = true;
+      setFlowStep(3);
+      status((k === "ad" ? "إعلان" : k === "summary" ? "ملخص" : "ترجمة") +
+        " مختار ✓ اضغط «نفّذ» من تحت.");
+    }
+    $("step3").scrollIntoView({behavior:"smooth", block:"center"});
+  };
+});
+
 async function pickFiles(list){
   if (running) return;
   const picked = Array.from(list || []).filter(Boolean).slice(0, 8);
@@ -293,13 +432,19 @@ async function pickFiles(list){
      nothing left but «نفّذ» in step 3. */
   const readyToRun = assistantCaption && files.length === 1 &&
                      !(total > MOBILE_SOFT_BYTES);
+  setFlowStep(videoMode === "auto" ? 3 : 2);
   status(total > MOBILE_SOFT_BYTES
     ? "تنبيه ذاكرة: الملف " + (total/1048576).toFixed(0) + " ميغا، فوق " + TIER.softMB + " ميغا الموصى بها لجهازك. تقدر تكمل، بصح المعالجة تقدر تثقل المتصفح — ولا قصّ المقطع ولا صغّرو أولاً."
     : files.length > 1 ? "المقاطع جاهزة، اختر «دمج المقاطع» في الخطوة 2"
     : readyToRun ? "الفيديو والترجمة جاهزين — اضغط «نفّذ» في الخطوة 3"
                           : "الفيديو جاهز، روّح للخطوة 2 وقول واش تحب");
   setStep(readyToRun ? 3 : 2);
-  $(readyToRun ? "step3" : "step2").scrollIntoView({behavior:"smooth", block:"center"});
+  if (files.length === 1 && meta.width) {
+    analyzeVideoSmart();
+    $("smartCard").scrollIntoView({behavior:"smooth", block:"center"});
+  } else {
+    $(readyToRun ? "step3" : "step2").scrollIntoView({behavior:"smooth", block:"center"});
+  }
 }
 $("file").addEventListener("change", e => { pickFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
@@ -717,7 +862,10 @@ function buildCommand(text, input, opts){
   if (/مونتاج آلي|مونتاج الي|auto.?montage/.test(t))
     /* Auto-montage in browser: silence cut + 9:16 in one pass. Captions
        stay the autocap flow (timing) or the bridge Footage Raw pipeline. */
-    return { silence:true, vertical:true, out:"out.mp4", mime:"video/mp4" };
+    return { silence:true, vertical:true,
+             overlay:(opts.captionText && opts.captionText.trim())
+               ? {kind:"captions", vertical:true} : null,
+             out:"out.mp4", mime:"video/mp4" };
   if (/حذف الصمت|احذف الصمت|الصمت|السكات|silence/.test(t))
     return { silence:true, out:"out.mp4", mime:"video/mp4" };
   if (/فرغ واحرق|فرّغ واحرق|autocap/.test(t))
@@ -871,9 +1019,10 @@ function setRunning(on){
   running = on;
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
-  const sr = $("storyRun"); if (sr) sr.disabled = on;
-  const sc = $("storyCancel"); if (sc) sc.hidden = !on;
-  const sp = $("storyProg"); if (sp) sp.hidden = !on;
+  document.querySelectorAll("[data-video-mode]").forEach(b => b.disabled = on);
+  document.querySelectorAll("#storyCard input, #storyCard textarea, #storyCard button, #storyCard select")
+    .forEach(b => b.disabled = on);
+  $("cmd").disabled = on;
   $("file").disabled = on;
   document.querySelectorAll("[data-tool]").forEach(b => b.disabled = on);
   /* Theme button stays usable while processing. */
@@ -1027,6 +1176,7 @@ async function buildSilence(ff, input, vertical){
   const segs = keep.filter(([a, b]) => b - a > 0.1);
   if (!segs.length) throw new Error("all-silence");
   if (segs.length > 80) throw new Error("too-many-segments");
+  silenceSegs = segs;
   log("silence: " + silences.length + " silent spans, keeping " + segs.length + " speech segments");
   const expr = segs.map(([a, b]) =>
     "between(t\\," + a.toFixed(2) + "\\," + b.toFixed(2) + ")").join("+");
@@ -1037,6 +1187,7 @@ async function buildSilence(ff, input, vertical){
     "-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",
     "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4"];
 }
+let silenceSegs = [];
 let tsId = null, tsQueue = Promise.resolve();
 function turnstileToken(){
   const job = () => new Promise(resolve => {
@@ -1124,7 +1275,8 @@ async function autocapCaptions(ff, cmd, input, voiceName){
 }
 async function run(text){
   if (running) return;
-  if (!file) { status("اختر الفيديو أولاً في الخطوة 1"); setStep(1); return; }
+  if (!file) { status("اختر الفيديو أولاً في الخطوة 1"); setStep(1);
+    showFix("اختر الفيديو", () => $("file").click()); return; }
   const total = files.reduce((a, f) => a + f.size, 0);
   const heavy = isHeavyOp(text);
   if (!ramWarnAck && (total > MOBILE_SOFT_BYTES ||
@@ -1134,6 +1286,7 @@ async function run(text){
       (heavy ? " والعملية ثقيلة على جهازك" : "") +
       "، والمعالجة في المتصفح تقدر تثقّلو ولا تنهّرو. اضغط «نفّذ» مرة أخرى إذا حبيت تكمل، ولا قصّ المقطع ولا صغّرو أولاً (الأحسن تحت " +
       TIER.softMB + " ميغا).");
+    showFix("كمّل رغم الحجم", () => run(text));
     return;
   }
   const input = "input." + fileExt(file);
@@ -1143,13 +1296,19 @@ async function run(text){
     captionText: $("captionText").value, overlayText: $("overlayText").value });
   if (cmd.error) { /* Validate before downloading the 31MB engine. */
     if (/ترجمة|عنوان/.test(cmd.error)) $("captionBox").open = true;
-    status(cmd.error); setStep(2); $("cmd").focus(); return;
+    status(cmd.error); setStep(2);
+    showFix(/ترجمة|عنوان/.test(cmd.error) ? "افتح صندوق الترجمة" : "اختر عملية",
+      () => { if (/ترجمة|عنوان/.test(cmd.error)) { $("captionBox").open = true; $("captionText").focus(); }
+              else $("cmd").focus(); });
+    return;
   }
   if (/عكس|reverse/.test(normalizeCmd(text)) && meta.duration > 120) {
-    status("العكس ياكل ذاكرة كبيرة: جرّب مقطع أقصر من دقيقتين."); return;
+    status("العكس ياكل ذاكرة كبيرة: جرّب مقطع أقصر من دقيقتين.");
+    showFix("قصّ أولاً", () => { $("cmd").value = "قص من 0 ل 60"; run($("cmd").value); });
+    return;
   }
   cancelled = false;
-  hideResult();
+  hideResult(); showFix(null);
   setStep(3); setRunning(true); setBar(0);
   const written = [];
   try {
@@ -1212,8 +1371,31 @@ async function run(text){
       } else {
         args = await buildOverlay(ff, cmd, input, $("captionText").value);
       }
+    } else if (cmd.silence) {
+      args = await buildSilence(ff, input, cmd.vertical);
+      if (cmd.overlay) {
+        /* Auto-montage + captions: cut first, retime timed captions onto
+           the cut timeline, then burn — one pass for the user. */
+        const stepArgs = args.map(a => a === "out.mp4" ? "auto-step.mp4" : a);
+        status("راني نقص الصمت ونجهّز الترجمة…");
+        const r1 = await ff.exec(stepArgs);
+        if (r1 !== 0) throw new Error("ffmpeg exit " + r1);
+        written.push("auto-step.mp4");
+        let cap = $("captionText").value;
+        const timed = parseTimedCaptions(cap);
+        if (timed.length && silenceSegs.length) {
+          const mapT = t => { let acc = 0;
+            for (const [a,b] of silenceSegs) {
+              if (t <= a) return acc;
+              if (t <= b) return acc + (t - a);
+              acc += b - a;
+            } return acc; };
+          cap = timed.map(g => "[" + mapT(g.start).toFixed(2) + "-" +
+            Math.max(mapT(g.start) + 0.4, mapT(g.end)).toFixed(2) + "] " + g.text).join("\n");
+        }
+        args = await buildOverlay(ff, cmd, "auto-step.mp4", cap);
+      }
     } else if (cmd.overlay) args = await buildOverlay(ff, cmd, input, $("captionText").value);
-    if (cmd.silence) args = await buildSilence(ff, input, cmd.vertical);
     log("ffmpeg " + args.join(" "));
     setBar(0); status("راني نعالج… 0%");
     const ret = await ff.exec(args);
@@ -1241,6 +1423,8 @@ async function run(text){
     const base = (file.name.replace(/\.[^.]+$/, "") || "video").slice(0, 40);
     dl.href = outUrl;
     dl.download = base + "-madindz." + cmd.out.split(".").pop();
+    resultState.blob = blob; resultState.name = dl.download; resultState.mime = cmd.mime;
+    $("storyShare").hidden = false;
     const capText = $("captionText").value.replace(/\[\d+(?:\.\d+)?-\d+(?:\.\d+)?\]\s*/g, "").trim();
     const theme = document.documentElement.dataset.theme || "dark";
     const ctx = capText ? capText.slice(0, 1500) : ("فيديو: " + file.name);
@@ -1261,28 +1445,42 @@ async function run(text){
   } catch (e) {
     const msg = String(e && e.message || e);
     if (cancelled) { log("cancelled by user"); status("أوقفت المعالجة. تقدر تعاود وقت ما تحب."); }
-    else if (msg === "no-silence") status("ما لقيتش صمت واضح في هذا الفيديو، ما كانش واش يتحذف.");
+    else if (msg === "no-silence") { status("ما لقيتش صمت واضح في هذا الفيديو، ما كانش واش يتحذف.");
+      if (videoMode === "auto") showFix("حوّل 9:16 برك", () => { $("cmd").value = "حول shorts 9:16"; run($("cmd").value); }); }
     else if (msg === "all-silence") status("الفيديو كامل صمت تقريباً، ما بقى حتى كلام يتحفظ.");
     else if (msg === "too-many-segments") status("الصمت متقطع بزاف في هذا الفيديو، جرّب مقطع أقصر.");
-    else if (msg === "need-video") status("هذا يحتاج فيديو بصورة، ماشي صوت برك. اختر فيديو في الخطوة 1.");
+    else if (msg === "need-video") { status("هذا يحتاج فيديو بصورة، ماشي صوت برك. اختر فيديو في الخطوة 1.");
+      showFix("اختر فيديو", () => $("file").click()); }
     else if (msg === "no-audio") status("ما لقيتش صوت في الملف باش نفرّغو.");
     else if (msg === "audio-too-big") status("هذا المقطع طويل شوية للتفريغ. قصّو أولاً ولا جرّب جزء أقصر.");
     else if (msg.startsWith("transcribe-403")) status("التحقق الأمني ما كملش، عاود اضغط «نفّذ».");
     else if (msg.startsWith("transcribe-429")) status("حصة الذكاء اليومية كملت ولا بزاف طلبات. عاود بعد شوية.");
-    else if (msg.startsWith("transcribe-")) status("التفريغ ما كملش درك. عاود، ولا الصق النص يدوياً في صندوق الترجمة.");
+    else if (msg.startsWith("transcribe-")) { status("التفريغ ما كملش درك. عاود، ولا الصق النص يدوياً في صندوق الترجمة.");
+      showFix("الصق الترجمة يدوياً", () => { $("captionBox").open = true; $("captionText").focus(); }); }
     else if (msg === "transcribe-empty") status("ما سمعتش كلام واضح في الصوت.");
     else {
       log("ERROR " + msg);
       status(/load |globals|fetch|network/i.test(msg)
         ? "ما قدرتش نحمّل محرك الفيديو. شوف الاتصال وعاود."
         : "صرا مشكل في المعالجة (يمكن الملف ما فيهش صوت ولا الصيغة ما تتدعمش)، شوف السجل.");
+      showFix("عاود المحاولة", () => run(text));
     }
     setBar(0); setStep(3);
   } finally {
     setRunning(false);
   }
 }
-$("runCmd").onclick = () => run($("cmd").value);
+$("runCmd").onclick = () => {
+  const photoCount = [0,1,2].filter(i => $("storyImg"+i).files && $("storyImg"+i).files[0]).length;
+  if (photoCount > 0 && (videoMode === "story" || !file)) {
+    if (videoMode !== "story") setVideoMode("story", true);
+    runStory(false);
+  } else if (videoMode === "story" && file && photoCount === 0) {
+    setVideoMode("video", true);
+    run($("cmd").value);
+  } else if (videoMode === "story") runStory(false);
+  else run($("cmd").value);
+};
 $("cmd").addEventListener("keydown", e => { if (e.key === "Enter") run($("cmd").value); });
 $("cmd").addEventListener("input", () =>
   document.querySelectorAll("[data-tool]").forEach(b => {
@@ -1373,15 +1571,11 @@ function storyExt(f){
   const sub = ((f.type || "").split("/")[1] || "").toLowerCase();
   return ["jpeg","png","webp","gif","bmp","avif"].includes(sub) ? sub : "jpg";
 }
-const storyState = { voiceBlob:null, recorder:null, chunks:[], recTimer:null, outBlob:null, template:null };
+const storyState = { voiceBlob:null, recorder:null, chunks:[], recTimer:null, outBlob:null, template:null, kind:"video" };
 /* Simple-first feedback inside the card itself: one Darija line + at most
    one fix button. The far step-3 status stays as a mirror. */
-function storySay(m){ const el = $("storyStatus"); if (el) el.textContent = m; status(m); }
-function storyFixBtn(label, fn){
-  const b = $("storyFix"); if (!b) return;
-  if (!label) { b.hidden = true; b.onclick = null; return; }
-  b.textContent = label; b.hidden = false; b.onclick = fn;
-}
+function storySay(m){ status(m); }
+function storyFixBtn(label, fn){ showFix(label, fn); }
 /* Decode + cover-crop + resize BEFORE FFmpeg. Phone photos (4032px, HEIC)
    fed raw into WASM were the main failure: HEIC bytes renamed .jpg cannot
    decode, and 1620x2880 zoompan on full-size inputs OOMs/times out on
@@ -1433,7 +1627,8 @@ function storyLivePreview(){
   urls.forEach((u,i) => { $("storyPv"+i).src = u; });
   $("storyPvCap").textContent = $("storyText").value.trim().slice(0, 80);
   box.hidden = false;
-  storySay("هادي المعاينة ✓ اضغط نفّذ ويتصنع الفيديو.");
+  setFlowStep(3);
+  storySay("هادي المعاينة ✓ اضغط «" + (storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ") + "» من تحت ويتصنع " + (storyState.kind === "ad" ? "الإعلان" : "الفيديو") + ".");
 }
 function storySplitText(text){
   const clean = String(text || "").replace(/\s+/g, " ").trim();
@@ -1481,6 +1676,10 @@ document.querySelectorAll("[data-story-template]").forEach(btn => {
     const t = STORY_TEMPLATES[btn.dataset.storyTemplate];
     if (!t) return;
     storyState.template = btn.dataset.storyTemplate;
+    if (btn.dataset.storyTemplate === "commerce") {
+      const adBtn = document.querySelector('[data-story-kind="ad"]');
+      if (adBtn && storyState.kind !== "ad") adBtn.click();
+    }
     $("storyRhythm").value = t.rhythm;
     $("storyBadge").value = t.badge || "";
     $("storyText").value = t.text;
@@ -1488,20 +1687,50 @@ document.querySelectorAll("[data-story-template]").forEach(btn => {
     status(t.voice ? "سجّل صوتك أولاً، وبعدها اختر 3 صور واضغط اصنع — المشاهد على إيقاعك." : "البطاقة جاهزة: بدّل الكلمات، اختر 3 صور، واضغط اصنع.");
   };
 });
+/* One-click acceptance path: 3 photos + optional sentence -> ad or
+   video -> instant preview -> execute -> download/share. Choosing a
+   kind never overwrites the user's own sentence. */
+document.querySelectorAll("[data-story-kind]").forEach(btn => {
+  btn.onclick = () => {
+    storyState.kind = btn.dataset.storyKind;
+    document.querySelectorAll("[data-story-kind]").forEach(b => {
+      const on = b === btn;
+      b.classList.toggle("selected", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    if (storyState.kind === "ad") {
+      storyState.template = "commerce";
+      if (!$("storyBadge").value.trim()) $("storyBadge").value = "توصيل 58 ولاية";
+      if (!$("storyText").value.trim()) {
+        $("storyText").value = STORY_TEMPLATES.commerce.text;
+        $("storySplit").click();
+      }
+    } else {
+      if (storyState.template === "commerce") storyState.template = null;
+      if ($("storyBadge").value.trim() === "توصيل 58 ولاية") $("storyBadge").value = "";
+    }
+    $("runCmd").textContent = storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ";
+    storyLivePreview();
+    if ($("storyPreview").hidden)
+      storySay(storyState.kind === "ad"
+        ? "إعلان مختار ✓ اختر 3 صور واضغط «اصنع الإعلان» من تحت."
+        : "فيديو مختار ✓ اختر 3 صور واضغط «نفّذ» من تحت.");
+  };
+});
 $("storyShare").onclick = async () => {
-  if (!storyState.outBlob) return;
-  const f = new File([storyState.outBlob], "madindz-story-reels.mp4", {type:"video/mp4"});
+  if (!resultState.blob) return;
+  const f = new File([resultState.blob], resultState.name, {type:resultState.mime});
   try {
     if (navigator.canShare && navigator.canShare({files:[f]})) {
       await navigator.share({files:[f], title:"فيديو MADINDZ"});
-      status("تشارك الفيديو. بالتوفيق!");
+      status("تشاركت النتيجة. بالتوفيق!");
     } else {
-      status("المشاركة المباشرة ما تخدمش هنا. نزّل الفيديو وشاركو من جهازك.");
+      status("المشاركة المباشرة ما تخدمش هنا. نزّل النتيجة وشاركها من جهازك.");
       $("download").click();
     }
   } catch (e) {
     if (e && e.name !== "AbortError")
-      status("المشاركة ما كملتش. الفيديو باقي عندك، نزّلو وشاركو يدوياً.");
+      status("المشاركة ما كملتش. النتيجة باقية عندك، نزّلها وشاركها يدوياً.");
   }
 };
 if ($("storyExample")) $("storyExample").onclick = () => {
@@ -1523,6 +1752,7 @@ $("storySplit").onclick = () => {
     img.dataset.url = URL.createObjectURL(f);
     img.onerror = () => storySay("الصورة " + (i + 1) + " ما تبانش هنا، بصح نجربو نقراوها وقت التنفيذ. إذا فشلت بدّلها.");
     img.src = img.dataset.url; img.hidden = false;
+    if (videoMode !== "story") setVideoMode("story", true);
     storySay("الصورة " + (i + 1) + " جاهزة ✓");
     storyLivePreview();
   });
@@ -1646,12 +1876,61 @@ function compileStoryPlan(plan){
   return { args, totalDur };
 }
 
+
+async function storyContactSheet(prepared){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 640;
+  const x = c.getContext("2d"); x.fillStyle = "#081426"; x.fillRect(0,0,1080,640);
+  for (let i = 0; i < 3; i++) {
+    const bmp = await createImageBitmap(new Blob([prepared[i]], {type:"image/jpeg"}));
+    x.drawImage(bmp, i * 360, 0, 360, 640);
+    if (bmp.close) bmp.close();
+  }
+  return c.toDataURL("image/jpeg", 0.72);
+}
+async function storyAutoText(prepared){
+  /* No sentence from the user: vision reads the 3 photos and writes the
+     scenes. Any failure falls back to honest generic Darija and the
+     render continues — never a silent stop, never a demanded video. */
+  storySay("راني نفهم الصور ونكتب المشاهد…");
+  try {
+    const image = await storyContactSheet(prepared);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    const res = await fetch("https://madindz.eu.org/api/story-vision", {
+      method: "POST", headers: {"content-type": "application/json"},
+      signal: ctrl.signal,
+      body: JSON.stringify({ image, kind: storyState.kind,
+        turnstile: await turnstileToken() }) });
+    clearTimeout(timer);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok || !Array.isArray(j.scenes) || j.scenes.length < 3)
+      throw new Error("story-vision " + res.status);
+    j.scenes.slice(0,3).forEach((s,i) => { $("storyScene"+i).value = String(s).slice(0,120); });
+    if (j.title) $("storyText").value = String(j.title).slice(0,600);
+    if (j.badge && !$("storyBadge").value.trim()) $("storyBadge").value = String(j.badge).slice(0,40);
+    storyLivePreview();
+    storySay("فهمت الصور ✓ المشاهد جاهزة، راني نصنع " +
+      (storyState.kind === "ad" ? "الإعلان" : "الفيديو") + "…");
+    return j.scenes.slice(0,3);
+  } catch (e) {
+    log("ERROR story-vision " + String(e && e.message || e));
+    const generic = storyState.kind === "ad"
+      ? ["شوف هذا بعينيك!", "جودة تبان في التفاصيل.", "اطلب درك قبل ما يخلص!"]
+      : ["هادي البداية…", "شوف التفاصيل مليح.", "والخاتمة تستاهلها."];
+    generic.forEach((s,i) => { $("storyScene"+i).value = s; });
+    storySay("تحليل الصور ما كملش، درنا نصاً عاماً وكملنا بلا ما نوقفوك.");
+    return generic;
+  }
+}
+
 async function runStory(forceLite){
   if (running) return;
   const imgs = [0,1,2].map(i => $("storyImg"+i).files && $("storyImg"+i).files[0]);
   const missing = imgs.findIndex(f => !f);
   if (missing >= 0) {
     storySay("بقات صورة " + (missing + 1) + ". اضغط عليها واخترها، وبعدها نفّذ.");
+    storyFixBtn("اختر الصورة " + (missing + 1), () => $("storyImg" + missing).click());
+    setFlowStep(1);
     $("storyImg" + missing).focus();
     $("storyCard").scrollIntoView({behavior:"smooth"});
     return;
@@ -1664,7 +1943,7 @@ async function runStory(forceLite){
     storyFixBtn("كمّل بلا صوت", () => { $("storyVoice").value = ""; storyState.voiceBlob = null; storyFixBtn(null); runStory(forceLite); });
     return;
   }
-  const scenes = storyScenes();
+  let scenes = storyScenes();
   storyFixBtn(null);
   const pack = await loadFeaturePack("story-3-pics").catch(() => null);
   const pcfg = (pack && pack.config) || {};
@@ -1681,7 +1960,8 @@ async function runStory(forceLite){
   }
   if (dur === 3.5 && Number(pcfg.scene_seconds) >= 1 && Number(pcfg.scene_seconds) <= 10)
     dur = Number(pcfg.scene_seconds);
-  cancelled = false; hideResult(); setRunning(true); setBar(0);
+  cancelled = false; hideResult(); showFix(null);
+  setFlowStep(3); setRunning(true); setBar(0);
   const written = [];
   let ff = null;
   try {
@@ -1697,6 +1977,8 @@ async function runStory(forceLite){
       }
     }
     log("story prepared: " + prepared.map(p => Math.round(p.length/1024) + "KB").join("+"));
+    if (scenes.every(s => !s)) scenes = await storyAutoText(prepared);
+    if (cancelled) throw new Error("cancelled");
     storySay("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
     ff = await loadFFmpeg();
     if (cancelled) throw new Error("cancelled");
@@ -1785,8 +2067,11 @@ async function runStory(forceLite){
     $("outVideo").hidden = false; $("outAudio").hidden = true; $("outImg").hidden = true;
     $("outVideo").src = outUrl;
     const dl = $("download");
-    dl.href = outUrl; dl.download = "madindz-story-reels.mp4";
-    storyState.outBlob = blob; $("storyShare").hidden = false;
+    dl.href = outUrl;
+    dl.download = storyState.kind === "ad" ? "madindz-ad.mp4" : "madindz-story-reels.mp4";
+    storyState.outBlob = blob;
+    resultState.blob = blob; resultState.name = dl.download; resultState.mime = "video/mp4";
+    $("storyShare").hidden = false;
     const theme = document.documentElement.dataset.theme || "dark";
     const ctx = scenes.filter(Boolean).join("\n");
     $("toMainSummary").href = "https://madindz.eu.org/?theme=" + theme +
@@ -1794,8 +2079,8 @@ async function runStory(forceLite){
     $("toMainTranslate").href = "https://madindz.eu.org/?theme=" + theme +
       "&q=" + encodeURIComponent("ترجم لي هذا النص إلى الفرنسية:\n" + ctx);
     setAssistantLinks(!!ctx);
-    setBar(100);
-    storySay("الفيديو جاهز ✓ " + check.width + "x" + check.height + "، " +
+    setBar(100); setFlowStep(4);
+    storySay((storyState.kind === "ad" ? "الإعلان جاهز ✓ " : "الفيديو جاهز ✓ ") + check.width + "x" + check.height + "، " +
       check.duration.toFixed(0) + " ثوانٍ" +
       (voiceName && !usedVoice ? " — الصوت ما خدمش، خرج صامتاً." : "") +
       " نزّلو ولا شاركو من تحت.");
@@ -1817,17 +2102,22 @@ async function runStory(forceLite){
     setRunning(false);
   }
 }
-$("storyRun").onclick = () => runStory(false);
 $("storyText").addEventListener("input", () => {
   const cap = $("storyPvCap");
   if (cap && !$("storyPreview").hidden) cap.textContent = $("storyText").value.trim().slice(0, 80);
 });
-if ($("storyCancel")) $("storyCancel").onclick = () => $("cancelBtn").click();
 /* Assistant/capsule entry: ?wf=story3&story=<Darija text> */
 if (preParams.get("wf") === "story3" || preParams.get("story")) {
   const t = preParams.get("story") || "";
   if (t) { $("storyText").value = t.slice(0, 600); $("storySplit").click(); }
+  setVideoMode("story");
   $("storyCard").classList.add("highlight");
   setTimeout(() => $("storyCard").scrollIntoView({behavior:"smooth", block:"start"}), 80);
-  storySay("اختر 3 صور واضغط نفّذ.");
+} else if (preParams.get("wf") === "automontage") {
+  setVideoMode("auto");
+} else if (preWf || preCmd || preCaptionRaw) {
+  setVideoMode("video", true);
+  if (preWf) $("cmd").value = preWf;
+} else {
+  setVideoMode("story");
 }
