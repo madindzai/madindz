@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-18",
- "source": "live-verified snapshot main 204f5c18 + studio 57632f26 (Pages madindz/madindz-studio)",
- "file_count": 160,
- "total_bytes": 1559952,
+ "source": "live-verified snapshot main a49b1209 + studio 57632f26 (Pages madindz/madindz-studio)",
+ "file_count": 166,
+ "total_bytes": 1595996,
  "files": [
   {
    "path": ".gitignore",
@@ -21,13 +21,13 @@
   },
   {
    "path": "CONTEXT.md",
-   "bytes": 61004,
-   "md5": "7fd4286ae9c5ab8109a01205cd6c71e4"
+   "bytes": 63007,
+   "md5": "39c5d1cca720f494db053d8f34b2dba5"
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 114294,
-   "md5": "75f018b8df752f9efc5a194c427795ea"
+   "bytes": 115577,
+   "md5": "97a4c8f3f7d3fee66f38bdea7d19dda6"
   },
   {
    "path": "README.md",
@@ -41,8 +41,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 143595,
-   "md5": "4c69c06b78d8b5f350c53a1dfc1d96be"
+   "bytes": 145476,
+   "md5": "9d47facd24684996f83229870000f7e7"
   },
   {
    "path": "app.css",
@@ -51,8 +51,8 @@
   },
   {
    "path": "app.js",
-   "bytes": 281837,
-   "md5": "ac4f621d397544ca40d7e005b240070d"
+   "bytes": 288070,
+   "md5": "510a6a26398f2707798224f06c3f390d"
   },
   {
    "path": "apple-touch-icon.png",
@@ -203,6 +203,26 @@
    "path": "capsule/test_capsule.py",
    "bytes": 5884,
    "md5": "9c9e51915ecab01bf7632f157a53744c"
+  },
+  {
+   "path": "eval/README.md",
+   "bytes": 1393,
+   "md5": "0aeb0de65897e1db7a9518d2e07cb30d"
+  },
+  {
+   "path": "eval/baseline.json",
+   "bytes": 177,
+   "md5": "bdfcff26aee952f1b608bfdc2a892465"
+  },
+  {
+   "path": "eval/cases.json",
+   "bytes": 12392,
+   "md5": "b83eee9419a6685ca7b638b0edd372b1"
+  },
+  {
+   "path": "eval/run_eval.js",
+   "bytes": 7453,
+   "md5": "96092710a80d2bc5ccd44afffdeb9947"
   },
   {
    "path": "favicon.ico",
@@ -751,13 +771,18 @@
   },
   {
    "path": "tests/test_mesh_genui.js",
-   "bytes": 3585,
-   "md5": "79f26aaa31bbcb3f8e37722f022d4ba9"
+   "bytes": 3679,
+   "md5": "1396526d7663edc3a3607064e12592e4"
   },
   {
    "path": "tests/test_pairing_ux.py",
    "bytes": 3824,
    "md5": "31355dd29a682f4587984203a92d268a"
+  },
+  {
+   "path": "tests/test_structured_eval.js",
+   "bytes": 3135,
+   "md5": "13b89bc2fc1563defef4a90cd5427696"
   },
   {
    "path": "tests/test_workflows.js",

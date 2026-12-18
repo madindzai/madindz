@@ -182,6 +182,41 @@ function openRouterModel(env, task) {
   if (typeof v === "string" && (v === "openrouter/free" || v.endsWith(":free"))) return v;
   return OPENROUTER_MODELS[task] || "openrouter/free";
 }
+// Calibrated complexity routing (original, eval-gated): a deterministic
+// 0-100 score decides simple (fast tier, first result in 1-2s, quota
+// saved) vs complex (strong tier). The threshold is not a guess: the
+// local eval harness (eval/run_eval.js) labels fixed simple/complex
+// cases, measures this scorer against them, and fails the pre-deploy
+// gate if accuracy regresses below eval/baseline.json. Fallback chains
+// and the :free spend guard below are unchanged by the band.
+const COMPLEXITY_THRESHOLD = 28;
+function complexityScore(skill, text, grounded) {
+  const t = String(text || ""), s = normalizeText(t);
+  let score = 0;
+  if (t.length > 700) score += 35;
+  else if (t.length > 350) score += 22;
+  else if (t.length > 160) score += 12;
+  else if (t.length > 80) score += 5;
+  if (["code", "teacher"].includes(skill)) score += 30;
+  else if (skill === "medical") score += 35;
+  else if (skill === "bac") score += 25;
+  else if (["jobs", "admin", "training"].includes(skill)) score += 20;
+  else if (["design", "cinematic", "mesh", "toolconnect", "findskills"]
+      .includes(skill)) score += 12;
+  if (/حلل|قارن|برهن|استنتج|خطه مفصله|بالتفصيل|analyse|compare|démontr|pourquoi.*(et|و)|علاش.*و/.test(s))
+    score += 25;
+  if (/(ثم|بعدها|وبعد|وزيد|ومن بعد|and also|ensuite)/.test(s)) score += 12;
+  if ((t.match(/[؟?]/g) || []).length > 1) score += 8;
+  if (/```|function|debug|stack trace|traceback|exception|خطا في الكود/.test(s))
+    score += 15;
+  if ((t.match(/\d+/g) || []).length >= 4) score += 8;
+  // Grounded factual formatting is safe on the fast tier when short.
+  if (grounded && t.length < 200) score -= 15;
+  if (skill === "chat" && t.trim().length < 40) score -= 10;
+  score = Math.max(0, Math.min(100, score));
+  return { score, threshold: COMPLEXITY_THRESHOLD,
+    band: score >= COMPLEXITY_THRESHOLD ? "complex" : "simple" };
+}
 // Smart model plan: task class decides tier + fallback order. Darija /
 // Arabic writing prefers strong multilingual models; code/reasoning
 // prefers large reasoners; grounded factual stays cold on any tier;
@@ -195,13 +230,15 @@ function modelPlan(skill, text, dialect, grounded) {
       /حلل|قارن|برهن|استنتج|analyse|compare|démontr/.test(normalizeText(t))) task = "reasoning";
   else if (arabic && ["chat", "write", "explain", "translate", "cinematic", "design"].includes(skill)) task = "darija";
   else if (["write", "explain", "translate", "summarize"].includes(skill)) task = skill;
-  const tier = pickModel(skill, t) === FAST_MODEL ? "fast" : "complex";
+  const complexity = complexityScore(skill, t, grounded);
+  const tier = complexity.band === "simple" ? "fast" : "complex";
   const chain = tier === "fast"
     ? ["workers-fast", "groq", "gemini", "openrouter", "nvidia", "sambanova"]
     : task === "darija"
       ? ["openrouter", "gemini", "groq", "workers-70b", "nvidia", "sambanova", "workers-fast"]
       : ["openrouter", "groq", "gemini", "workers-70b", "nvidia", "sambanova", "workers-fast"];
-  return { task, tier, dialect: dialect || null, grounded: Boolean(grounded), chain };
+  return { task, tier, complexity, dialect: dialect || null,
+    grounded: Boolean(grounded), chain };
 }
 
 const SYSTEM =
@@ -233,17 +270,12 @@ const GEN = {
   findskills: { max_tokens: 650, temperature: 0.2 },
   mesh: { max_tokens: 700, temperature: 0.25 },
 };
-const COMPLEX_SKILLS = new Set(["code", "bac", "medical", "teacher", "jobs", "admin", "training"]);
-// Simple/short/chat -> fast 8B; complex, long or reasoning -> 70B.
-// Tool/search answers are grounded formatting, so the fast tier is safe
-// there (cold temperature still applies via genParams).
-function pickModel(skill, text) {
-  const t = String(text || "");
-  if (COMPLEX_SKILLS.has(skill)) return TEXT_MODEL;
-  if (t.length > 700) return TEXT_MODEL;
-  if (/حلل|قارن|برهن|استنتج|خطه مفصله|بالتفصيل|analyse|compare|démontr/.test(normalizeText(t)))
-    return TEXT_MODEL;
-  return FAST_MODEL;
+// Calibrated band decides: simple -> fast 8B (first result fast, quota
+// saved), complex -> 70B. Same scorer as modelPlan, so route/health/
+// chat can never disagree about the tier.
+function pickModel(skill, text, grounded) {
+  return complexityScore(skill, text, grounded).band === "complex"
+    ? TEXT_MODEL : FAST_MODEL;
 }
 function genParams(skill, text, grounded) {
   const g = { ...(GEN[skill] || GEN.chat) };
@@ -2436,6 +2468,9 @@ async function route(request, env, ctx) {
             vision: ["workers-vision", "openrouter-vision", "gemini-vision"],
             transcribe: ["workers-whisper", "groq-whisper"],
             tts_arabic: "browser-voice_no_server_darija" },
+          complexity: { threshold: COMPLEXITY_THRESHOLD,
+            bands: ["simple->fast", "complex->strong"],
+            calibrated_by: "eval/run_eval.js+eval/baseline.json" },
           free_only: true, keys: "worker_secrets_only" },
         d1_memory: Boolean(env.DB),
         smart_memory: { mode: "auto", extraction: "rule-based", background: "queue", recall_cache: Boolean(env.CACHE) },

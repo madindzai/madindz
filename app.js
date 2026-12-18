@@ -670,6 +670,116 @@ function renderPlaceCards(body, data) {
     " المصدر: " + String(data.source || "OpenStreetMap") + ".";
   box.appendChild(note); body.appendChild(box);
 }
+/* ===== Structured outputs: strict schema + one repair + safe reject ==
+   Original lightweight layer for every model/tool-shaped object the UI
+   renders or executes: GenUI cards, verified result cards, loop
+   decisions, capsules. Rules: no model HTML ever (tags stripped, text
+   rendered via textContent), allowlists only, bounded lengths, ONE
+   deterministic repair pass (fences/prose JSON, type coercion, dropping
+   unknown actions), then safe rejection with a Darija reason. Signed
+   capsules are never repaired — any shape problem rejects them, so a
+   fingerprint can never be "fixed" into different content. */
+function structText(v, max) {
+  return String(v == null ? "" : v)
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, max || 300);
+}
+function structJson(raw) {
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw;
+  if (typeof raw !== "string") return null;
+  const s = raw.replace(/```(?:json)?/gi, " ").trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { const j = JSON.parse(s.slice(a, b + 1));
+    return j && typeof j === "object" && !Array.isArray(j) ? j : null;
+  } catch { return null; }
+}
+function structValidate(kind, raw) {
+  const errors = [];
+  let repaired = false;
+  const j = structJson(raw);
+  if (!j) return { ok: false, value: null, repaired,
+    errors: ["ماشي JSON مفهوم"] };
+  if (typeof raw === "string") repaired = true;
+  if (kind === "genui") {
+    const spec = { ...j };
+    if (spec.kind == null) { spec.kind = "genui"; repaired = true; }
+    if (spec.v == null) { spec.v = 1; repaired = true; }
+    if (!Array.isArray(spec.fields)) { spec.fields = []; repaired = true; }
+    if (!Array.isArray(spec.actions) && spec.actions) {
+      spec.actions = [spec.actions]; repaired = true; }
+    spec.title = structText(spec.title, 80);
+    spec.sub = structText(spec.sub, 160);
+    const clean = genuiSanitize(spec);
+    if (!clean) errors.push("بطاقة بلا فعل مسموح");
+    return { ok: !errors.length, value: clean, errors, repaired };
+  }
+  if (kind === "result") {
+    const itemsRaw = j.items || j.headlines || j.lines || [];
+    const items = (Array.isArray(itemsRaw) ? itemsRaw : [itemsRaw])
+      .map(x => structText(x, 220)).filter(Boolean).slice(0, 5);
+    if (j.items == null && items.length) repaired = true;
+    let source = structText(j.source || j.url || "", 300);
+    if (source && !/^https:\/\//i.test(source)) {
+      errors.push("مصدر ماشي https"); source = ""; }
+    if (!items.length) errors.push("نتيجة فارغة");
+    const value = errors.length ? null : { kind: "result",
+      title: structText(j.title, 80) || "النتيجة",
+      items, source, at: structText(j.at, 40) };
+    return { ok: !errors.length, value, errors, repaired };
+  }
+  if (kind === "loop") {
+    const d = { ...j };
+    if (d.done === true || d.action === "done" || d.tool === "done") {
+      const summary = structText(d.summary || d.say || d.message || "", 300);
+      if (!summary) errors.push("done بلا ملخص");
+      return { ok: !errors.length, errors, repaired,
+        value: errors.length ? null : { done: true, summary } };
+    }
+    const tool = structText(d.tool || d.action || d.name || "", 40);
+    if (!LOOP_TIER[tool]) errors.push("أداة ماشي في القائمة المسموحة");
+    let args = d.arguments ?? d.args ?? d.params ?? {};
+    if (typeof args === "string") {
+      const p = structJson(args);
+      if (p) { args = p; repaired = true; }
+      else if (tool === "open_url" || tool === "browser_open")
+        args = { url: structText(args, 300) };
+      else if (tool === "type" || tool === "gui_type")
+        args = { text: structText(args, 500) };
+      else { args = {}; repaired = true; }
+    }
+    if (!args || typeof args !== "object" || Array.isArray(args)) {
+      args = {}; repaired = true; }
+    for (const k of Object.keys(args))
+      if (typeof args[k] === "string") args[k] = structText(args[k], 900);
+    return { ok: !errors.length, errors, repaired,
+      value: errors.length ? null
+        : { say: structText(d.say || d.message || tool, 160),
+            tool, arguments: args } };
+  }
+  if (kind === "capsule") {
+    // Strict, never repaired: shape problems reject the signed capsule.
+    if (j.format !== "madz-capsule/1") errors.push("format غير صالح");
+    if (!/^[a-z0-9_-]{1,40}$/.test(j.id || "")) errors.push("id غير صالح");
+    if (!structText(j.title, 120)) errors.push("title ناقص");
+    if (String(j.title || "").length > 160) errors.push("title طويل بزاف");
+    if (!["safe", "medium", "critical"].includes(j.tier))
+      errors.push("tier غير صالح");
+    if (!["public", "internal", "private", "secret"].includes(j.data_class))
+      errors.push("data_class غير صالح");
+    if (!j.placements || typeof j.placements !== "object" ||
+        !Object.keys(j.placements).length)
+      errors.push("placements فارغة");
+    if (j.steps != null &&
+        (!Array.isArray(j.steps) || j.steps.length < 1 || j.steps.length > 12))
+      errors.push("steps لازم 1-12");
+    if (!/^[0-9a-f]{64}$/.test(j.sha256 || "")) errors.push("بصمة ناقصة");
+    return { ok: !errors.length, value: errors.length ? null : j,
+      errors, repaired: false };
+  }
+  return { ok: false, value: null, repaired,
+    errors: ["نوع مهيكل مجهول"] };
+}
+
 /* ===== Conversational Code-First GenUI + Hybrid Agent Mesh =====
    Code-first: a tiny validated JSON spec -> deterministic DOM cards.
    No eval, no model HTML, no long prompt: fields/chips/buttons only,
@@ -707,7 +817,8 @@ function genuiFill(tpl, vals) {
     (_, k) => String(vals[k] || "").slice(0, 500)).trim();
 }
 function renderGenUI(body, rawSpec) {
-  const spec = genuiSanitize(rawSpec);
+  const checked = structValidate("genui", rawSpec);
+  const spec = checked.ok ? checked.value : null;
   if (!spec) return null;
   const card = document.createElement("section"); card.className = "genui";
   card.setAttribute("aria-label", spec.title);
@@ -2720,7 +2831,10 @@ function loopParseDecision(text, history) {
   const clean = String(text || "").replace(/```(?:json)?/gi, " ").trim();
   for (const cand of loopJsonCandidates(clean)) {
     const j = loopTryJson(cand);
-    const d = j && loopNormalizeDecision(j, history);
+    if (!j) continue;
+    const checked = structValidate("loop", j);
+    if (checked.ok) return checked.value;
+    const d = loopNormalizeDecision(j, history);
     if (d) return d;
   }
   /* Prose completion after a real successful step = safe done, not failure. */
@@ -3232,8 +3346,13 @@ async function bridgeRunGoal(resume) {
   setStatus("⏳ راني نبدأ درك — " + loopTrunc(goal, 60));
   if (state.kind === "open-site") {
     try {
-      const cached = JSON.parse(store.get("madindz-loop-last-news") || "null");
-      if (cached && cached.headlines && cached.headlines.length) {
+      const cachedRaw = JSON.parse(store.get("madindz-loop-last-news") || "null");
+      const cachedCheck = cachedRaw && structValidate("result", cachedRaw);
+      const cached = cachedCheck && cachedCheck.ok
+        ? { headlines: cachedCheck.value.items,
+            source: cachedCheck.value.source, at: cachedCheck.value.at }
+        : null;
+      if (cached && cached.headlines.length) {
         const c = document.createElement("section"); c.className = "genui";
         const h = document.createElement("h3");
         h.textContent = "📰 آخر عناوين محفوظة — راني نحدّثها درك";
@@ -3465,19 +3584,25 @@ async function bridgeRunGoal(resume) {
         fold.append(sum, treeEl);
       }
       const heads = loopHeadlines(state);
-      if (heads.length) {
+      const src0 = loopSourceUrl(state);
+      const resultCard = structValidate("result", {
+        title: "📰 أهم العناوين", items: heads,
+        source: /^https:\/\//i.test(src0 || "") ? src0 : "",
+        at: new Date().toLocaleTimeString("ar-DZ",
+          { hour: "2-digit", minute: "2-digit" }) });
+      if (resultCard.ok) {
         const card = document.createElement("section"); card.className = "genui";
-        const h = document.createElement("h3"); h.textContent = "📰 أهم العناوين";
+        const h = document.createElement("h3");
+        h.textContent = resultCard.value.title;
         const ol = document.createElement("ol");
-        for (const line of heads) {
+        for (const line of resultCard.value.items) {
           const li = document.createElement("li"); li.textContent = line;
           ol.appendChild(li);
         }
         const meta = document.createElement("p"); meta.className = "genuisub";
-        const src = loopSourceUrl(state);
+        const src = resultCard.value.source;
         meta.textContent = "المصدر: " + (src || state.goal) +
-          " · وقت الجلب: " + new Date().toLocaleTimeString("ar-DZ",
-            { hour: "2-digit", minute: "2-digit" });
+          " · وقت الجلب: " + resultCard.value.at;
         card.append(h, ol, meta);
         if (src) {
           const a = document.createElement("a"); a.href = src;
@@ -4448,7 +4573,9 @@ document.querySelectorAll("[data-center]").forEach(b => {
   async function importCapsule(c, source) {
     if (JSON.stringify(c || {}).length > 256 * 1024) {
       status.textContent = "الكبسولة أكبر من 256KB — ترفضت."; return false; }
-    const problems = validate(c);
+    const structCheck = structValidate("capsule", c);
+    const problems = [...new Set(
+      [...structCheck.errors, ...validate(c)])];
     if (problems.length) {
       status.textContent = "كبسولة غير صالحة: " + problems.join("؛ "); return false; }
     if (await fingerprint(c) !== c.sha256) {
