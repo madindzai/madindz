@@ -1217,6 +1217,21 @@ async function handleFeedback(request, env, ctx) {
   return json({ ok: true });
 }
 
+async function handleLoopMetrics(request, env) {
+  // Aggregate anonymous loop metrics only: no goal, no content, no identity.
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!(await rateLimit(request, env, "loop-metrics", 30))) return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  const kinds = ["open-site","open-browser","system","network","disk",
+    "organize","screenshot","model","template"];
+  const kind = kinds.includes(body.kind) ? body.kind : "model";
+  const attempts = Math.min(12, Math.max(0, Number(body.attempts) || 0));
+  const duration = Math.min(300000, Math.max(0, Number(body.durationMs) || 0));
+  analytics(env, "loop_" + kind + (body.local ? "_local" : "_model") +
+    (body.success ? "_ok" : "_fail"), String(attempts), duration);
+  return json({ ok: true });
+}
 async function aiRun(env, model, inputs, opts = {}) {
   // AI Gateway in front (rate-limit/analytics); direct fallback. Cache is
   // opt-in (embeddings only): caching chat would replay one user's answer
@@ -2361,6 +2376,7 @@ async function route(request, env, ctx) {
     "/api/transcribe": handleTranscribe,
     "/api/ingest": handleIngest,
     "/api/feedback": handleFeedback,
+    "/api/loop-metrics": handleLoopMetrics,
     "/api/places": handlePlaces,
   };
   if (url.pathname === "/api/transcribe" && request.method === "OPTIONS")

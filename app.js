@@ -2610,7 +2610,7 @@ async function bridgeScreenshot() {
    -> next step -> verify. Max 8 steps, immediate stop, tier safety:
    safe auto-runs, medium is preview+confirm ON THE PC (bridge-enforced),
    critical tools are never offered to the loop. ===== */
-const LOOP_MAX_STEPS = 8;
+const LOOP_MAX_STEPS = 12;
 const LOOP_TOOLS = {
   safe: ["system_check","network_check","disk_report","screenshot","heartbeat",
     "workspace_list","workspace_search","workspace_read","read_file","search_text",
@@ -2730,6 +2730,273 @@ function loopParseDecision(text, history) {
       verify: { tool: "screenshot", arguments: {} } };
   return null;
 }
+/* LOOP-ENGINE-START — MADINDZ Autonomous Loop Engine (original).
+   Plan -> act -> read result -> replan, until verified goal or safe stop.
+   Deterministic local plans first; the model only for ambiguous goals.
+   Done requires tool evidence, never the model's word alone. */
+const LOOP_TIME_BUDGET_MS = 5 * 60 * 1000;
+function loopNorm(s) {
+  return String(s || "").toLowerCase()
+    .replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
+}
+function loopFingerprint(tool, args, result) {
+  const raw = tool + "|" + JSON.stringify(args || {}) + "|" +
+    String(result || "").slice(0, 200);
+  let h = 5381;
+  for (let i = 0; i < raw.length; i++) h = ((h << 5) + h + raw.charCodeAt(i)) >>> 0;
+  return tool + ":" + h.toString(36);
+}
+function loopClassifyError(message, code) {
+  const m = String(message || "");
+  if (code === -32004 || /رفضت التأكيد|denied|refused confirm/i.test(m))
+    return { kind: "denied", label: "رفض التأكيد", advice: "ما نعاودش نفس الفعل بلا موافقتك." };
+  if (/غير متصل|انقطع|disconnect|websocket|10053|10054|closed/i.test(m))
+    return { kind: "disconnect", label: "انقطاع الجسر", advice: "نحفظ نقطة الاستئناف ونكمل بعد الربط." };
+  if (/مهلة|timeout|فاتت/i.test(m))
+    return { kind: "timeout", label: "انتهت المهلة", advice: "نجرب بديلاً أبسط وأسرع." };
+  if (/غير مسموح|ممنوع|forbidden|allowlist/i.test(m))
+    return { kind: "forbidden", label: "ممنوع بالأمان", advice: "هذا الطريق مسدود، نبدل المسار." };
+  if (/introuvable|not found|WinError 2|ما لقيناش|غير موجود/i.test(m))
+    return { kind: "notfound", label: "ما تلقاش", advice: "نجرب المسار الافتراضي الآمن." };
+  if (/403|التحقق الأمني|turnstile/i.test(m))
+    return { kind: "server", label: "رفض الخادم", advice: "نعاود برمز تحقق جديد مرة وحدة." };
+  if (/JSON|خطوة مفهومة|parse/i.test(m))
+    return { kind: "parse", label: "تخطيط غير مفهوم", advice: "نصحح التخطيط بلا تنفيذ أعمى." };
+  return { kind: "tool", label: "فشل الأداة", advice: "نقرا الخطأ ونبدل الأداة أو المدخلات." };
+}
+function loopKnownUrl(goal) {
+  const g = loopNorm(goal);
+  const explicit = String(goal || "").match(/https?:\/\/[^\s]+/i);
+  if (explicit) return explicit[0].replace(/[).،]+$/, "");
+  const domain = g.match(/\b([a-z0-9-]+\.(?:com|dz|net|org|io|eu\.org))\b/i);
+  if (domain) return "https://" + domain[1];
+  if (/اخبار|أخبار|news|جريده|صحافه/.test(g)) return "https://www.akhbar-el-yom.com/";
+  if (/واد كنيس|ouedkniss/.test(g)) return "https://www.ouedkniss.com/";
+  if (/يوتيوب|youtube/.test(g)) return "https://www.youtube.com/";
+  if (/فيسبوك|facebook/.test(g)) return "https://www.facebook.com/";
+  if (/واتساب|whatsapp/.test(g)) return "https://web.whatsapp.com/";
+  if (/خرائط|maps/.test(g)) return "https://www.google.com/maps";
+  return "";
+}
+function loopGoalPlan(goal) {
+  const g = loopNorm(goal);
+  const compound = /(ثم|بعدها|وبعد|وزيد|واكتب|وارسل|وابعت|وامسح|واحذف)/.test(g);
+  const url = loopKnownUrl(goal);
+  if (/^(افتح|فتح|شغل|open)\s+(المتصفح|متصفح|chrome|edge|كروم)$/.test(g))
+    return { kind: "open-browser", local: true,
+      criteria: [{ id: "browser", label: "المتصفح مفتوح",
+        verifyTool: "screenshot", evidenceTools: ["open_app"] }],
+      queue: [{ say: "نفتح المتصفح", tool: "open_app",
+        arguments: { name: /edge/.test(g) ? "edge" : "chrome" } }] };
+  if (url && /(افتح|فتح|اتصفح|تصفح|شوف|نشوف|زور|اخبار|أخبار|open|browse)/.test(g) && !compound)
+    return { kind: "open-site", local: true,
+      criteria: [{ id: "headlines", label: "العناوين/المحتوى تقرا وتلخص",
+        verifyTool: "screenshot",
+        evidenceTools: ["browser_snapshot", "gui_snapshot"] }],
+      queue: [{ say: "نفتح الموقع في متصفح الجسر باش نقرا محتواه",
+          tool: "browser_open", arguments: { url } },
+        { say: "نقرا العناوين من الصفحة", tool: "browser_snapshot", arguments: {} }] };
+  if (compound) return null;
+  if (/(فحص|شوف|حاله).{0,14}(نظام|حاسوب|جهاز)|system check/.test(g))
+    return { kind: "system", local: true,
+      criteria: [{ id: "system", label: "نتيجة فحص النظام وصلت",
+        evidenceTools: ["system_check"] }],
+      queue: [{ say: "نفحص النظام", tool: "system_check", arguments: {} }] };
+  if (/(فحص|شوف|حاله).{0,14}(شبكه|انترنت|كونيكسيون)|network/.test(g))
+    return { kind: "network", local: true,
+      criteria: [{ id: "network", label: "نتيجة فحص الشبكة وصلت",
+        evidenceTools: ["network_check"] }],
+      queue: [{ say: "نفحص الشبكة", tool: "network_check", arguments: {} }] };
+  if (/(تقرير|مساحه|فحص).{0,14}(قرص|ديسك|disk)|disk report/.test(g))
+    return { kind: "disk", local: true,
+      criteria: [{ id: "disk", label: "تقرير القرص وصل",
+        evidenceTools: ["disk_report"] }],
+      queue: [{ say: "نقرا تقرير القرص", tool: "disk_report", arguments: {} }] };
+  if (/(نظم|رتب|ترتيب|تنظيم).{0,16}تنزيلات|organize downloads/.test(g)) {
+    const execute = /(نفذ|طبق|اكد|execute)/.test(g);
+    const queue = [{ say: "معاينة تنظيم التنزيلات أولاً", tool: "organize_downloads",
+      arguments: { mode: "preview" } }];
+    if (execute) queue.push({ say: "تنفيذ الترتيب بعد المعاينة",
+      tool: "organize_downloads", arguments: { mode: "execute", confirm_execute: true } });
+    return { kind: "organize", local: true,
+      criteria: [{ id: "organize",
+        label: execute ? "الترتيب تنفذ بعد المعاينة" : "معاينة الترتيب وصلت بلا تنفيذ",
+        evidenceTools: ["organize_downloads"] }], queue };
+  }
+  if (/(لقطه|سكرين|صوره).{0,12}(شاشه|حاسوب)|screenshot/.test(g))
+    return { kind: "screenshot", local: true,
+      criteria: [{ id: "shot", label: "لقطة الشاشة وصلت",
+        evidenceTools: ["screenshot"] }],
+      queue: [{ say: "ناخذ لقطة شاشة", tool: "screenshot", arguments: {} }] };
+  return null;
+}
+function loopStateNew(goal, plan, now) {
+  return { v: 2, goal: String(goal || "").slice(0, 600),
+    kind: plan ? plan.kind : "model", local: Boolean(plan && plan.local),
+    criteria: plan ? plan.criteria : [{ id: "goal", label: "دليل أداة يثبت الهدف",
+      verifyTool: "screenshot", evidenceTools: [] }],
+    queue: plan ? plan.queue.slice() : [], records: [], banned: [],
+    step: 0, maxSteps: LOOP_MAX_STEPS, startedAt: now || Date.now(),
+    timeBudgetMs: LOOP_TIME_BUDGET_MS, status: "running",
+    verifyAttempts: 0, replans: 0, nextHint: "" };
+}
+function loopRecord(state, rec) {
+  const out = loopTrunc(rec.stdout || rec.resultText || "", 600);
+  const err = loopTrunc(rec.stderr || rec.error || "", 300);
+  const misleading = rec.ok && /(^|\n)\s*(فشل|خطأ|error|failed|exception)/i.test(out);
+  const r = { step: rec.step, tool: rec.tool, args: rec.args || {},
+    ok: Boolean(rec.ok) && !misleading, misleading: Boolean(misleading),
+    stdout: out, stderr: err,
+    errorKind: rec.ok && !misleading ? "" :
+      loopClassifyError(err || out, rec.code).kind,
+    fp: loopFingerprint(rec.tool, rec.args, out || err), ts: Date.now() };
+  state.records.push(r);
+  if (!r.ok) {
+    const ban = loopFingerprint(rec.tool, rec.args, "");
+    if (!state.banned.includes(ban)) state.banned.push(ban);
+  }
+  return r;
+}
+function loopEvidence(state) {
+  return state.criteria.map(c => {
+    const hit = state.records.find(r => r.ok &&
+      ((c.evidenceTools || []).includes(r.tool) ||
+       (c.verifyTool && r.tool === c.verifyTool && r.step > 0 && r.verified)) &&
+      (r.stdout || r.tool === "screenshot"));
+    return { id: c.id, label: c.label, met: Boolean(hit),
+      evidence: hit ? hit.tool + ": " + loopTrunc(hit.stdout || "دليل بصري", 160) : "" };
+  });
+}
+function loopAllMet(state) { return loopEvidence(state).every(c => c.met); }
+function loopCycle(state) {
+  const fps = state.records.map(r => r.fp);
+  const last = fps[fps.length - 1];
+  if (!last) return false;
+  return fps.filter(f => f === last).length >= 2;
+}
+function loopBudgetStop(state, now) {
+  if (state.step >= state.maxSteps) return "وصلنا سقف الخطوات (" + state.maxSteps + ")";
+  if ((now || Date.now()) - state.startedAt > state.timeBudgetMs)
+    return "وصلنا سقف الوقت (5 دقائق)";
+  const fails = state.records.filter(r => !r.ok).length;
+  if (fails >= 4) return "أربع محاولات فاشلة — نتوقف بأمان";
+  return "";
+}
+function loopReplan(state, failedTool, failedArgs, errorKind) {
+  const url = loopKnownUrl(state.goal);
+  const tried = t => state.records.some(r => r.tool === t && !r.ok);
+  if ((failedTool === "open_app" || failedTool === "browser_open") && url && !tried("open_url"))
+    return { say: "نصحح المسار: نفتح الرابط مباشرة بالمتصفح الافتراضي",
+      tool: "open_url", arguments: { url } };
+  if (failedTool === "open_url" && url && !tried("browser_open"))
+    return { say: "نصحح المسار: نجرب متصفح الجسر", tool: "browser_open",
+      arguments: { url } };
+  if ((failedTool === "browser_open" || failedTool === "open_url") &&
+      /اخبار|أخبار|news/.test(loopNorm(state.goal)) &&
+      !state.records.some(r => r.args && /echoroukonline/.test(r.args.url || "")))
+    return { say: "المصدر الأول تعذر — نجرب مصدر أخبار بديلاً موثوقاً",
+      tool: "browser_open", arguments: { url: "https://www.echoroukonline.com/" } };
+  if (errorKind === "blocked" &&
+      !state.records.some(r => r.args && /echoroukonline/.test(r.args.url || "")))
+    return { say: "الصفحة محظورة/Captcha — نبدل فوراً لمصدر أخبار مفتوح",
+      tool: "browser_open", arguments: { url: "https://www.echoroukonline.com/" } };
+  if (errorKind === "blocked")
+    return { say: "المصدر الثاني محظور — نجرب بحث أخبار مفتوح",
+      tool: "open_url",
+      arguments: { url: "https://news.google.com/search?q=" +
+        encodeURIComponent(state.goal) + "&hl=ar" } };
+  if (failedTool === "screenshot" && !tried("gui_snapshot"))
+    return { say: "نصحح المسار: نقرا الشاشة بعناصرها", tool: "gui_snapshot", arguments: {} };
+  if (failedTool === "gui_snapshot" && !tried("screenshot"))
+    return { say: "نصحح المسار: لقطة شاشة عادية", tool: "screenshot", arguments: {} };
+  if (failedTool === "system_check" && !tried("shell"))
+    return { say: "نصحح المسار: فحص خفيف قراءة فقط", tool: "shell",
+      arguments: { command: "whoami" } };
+  if (failedTool === "network_check" && !tried("shell"))
+    return { say: "نصحح المسار: إعدادات الشبكة قراءة فقط", tool: "shell",
+      arguments: { command: "ipconfig" } };
+  if (errorKind === "forbidden") return null;
+  return null;
+}
+function loopSummary(state, finished) {
+  const ev = loopEvidence(state);
+  const done = state.records.filter(r => r.ok).map(r => r.tool);
+  const met = ev.filter(c => c.met).map(c => c.label);
+  const left = ev.filter(c => !c.met).map(c => c.label);
+  return (finished ? "✅ كمل الهدف بدليل: " : "⏸ توقف آمن. ") +
+    (met.length ? "تحقق: " + met.join("، ") + ". " : "") +
+    (done.length ? "تنفذ: " + [...new Set(done)].join("، ") + ". " : "ما تنفذ والو. ") +
+    (left.length ? "بقى: " + left.join("، ") + ". " : "") +
+    (finished ? "" : "الخطوة الجاية: " +
+      (state.nextHint || "عاود الاستئناف ولا ضيّق الهدف.")) +
+    (loopHeadlines(state).length
+      ? "\n📰 أهم العناوين المقروءة فعلاً:\n- " + loopHeadlines(state).join("\n- ") +
+        "\nالمصدر: " + (loopSourceUrl(state) || state.goal) +
+        " · وقت القراءة: " + new Date().toLocaleTimeString("ar-DZ",
+          { hour: "2-digit", minute: "2-digit" }) : "");
+}
+function loopSourceUrl(state) {
+  const rec = [...state.records].reverse().find(r => r.ok &&
+    ["browser_open", "open_url"].includes(r.tool) && r.args && r.args.url);
+  return rec ? rec.args.url : loopKnownUrl(state.goal);
+}
+function loopHeadlines(state) {
+  const rec = [...state.records].reverse().find(r => r.ok &&
+    ["browser_snapshot", "gui_snapshot"].includes(r.tool) && r.stdout);
+  if (!rec) return [];
+  const seen = new Set(), out = [];
+  for (const raw of String(rec.stdout).split(/\n|\||·/)) {
+    const line = raw.replace(/^\s*[-*•#\d.)\]]+\s*/, "")
+      .replace(/\s+/g, " ").trim();
+    if (line.length < 18 || line.length > 140) continue;
+    if (/^(http|www\.|cookies?|privacy|تسجيل|دخول|اشترك|menu|home)$/i.test(line)) continue;
+    if (!/[\u0600-\u06FFa-zA-Z]{4}/.test(line)) continue;
+    const key = loopNorm(line);
+    if (seen.has(key)) continue;
+    seen.add(key); out.push(line);
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+function loopBlocked(text) {
+  return /captcha|are you human|verify you are human|access denied|cloudflare.*challenge|checking your browser|robot|حظر|تحقق أنك إنسان/i
+    .test(String(text || ""));
+}
+function loopSanitizeValue(v) {
+  return String(v == null ? "" : v)
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "{بريد}")
+    .replace(/(\+?\d[\d\s-]{7,}\d)/g, "{هاتف}")
+    .replace(/[A-Za-z]:\\Users\\[^\\/]+/gi, "{مسار}")
+    .replace(/\/(home|Users)\/[^/\s]+/g, "{مسار}");
+}
+function loopGeneralize(state) {
+  const steps = state.records.filter(r => r.ok).map(r => {
+    const args = {};
+    for (const [k, v] of Object.entries(r.args || {})) {
+      let s = loopSanitizeValue(typeof v === "string" ? v : JSON.stringify(v));
+      if (k === "path" || /مسار|path/i.test(k)) s = "{مسار}";
+      else if (k === "query" || k === "text") s = "{موضوع}";
+      args[k] = s;
+    }
+    return { tool: r.tool, arguments: args };
+  });
+  return { goal: loopSanitizeValue(state.goal)
+      .replace(/(اخبار|أخبار)\s+\S+/g, "$1 {موضوع}"), steps,
+    vars: ["{موضوع}", "{مسار}"] };
+}
+function loopInspectTemplate(tpl) {
+  const raw = JSON.stringify(tpl || {});
+  const bad = /powershell|cmd\.exe|delete_file|shell.*(del|rm|format)|token|secret|password|كلمة السر/i.test(raw);
+  return { ok: !bad, verdict: bad ? "REJECT" : "APPROVE" };
+}
+const LOOP_ENGINE = { loopNorm, loopFingerprint, loopClassifyError, loopKnownUrl,
+  loopGoalPlan, loopStateNew, loopRecord, loopEvidence, loopAllMet, loopCycle,
+  loopBudgetStop, loopReplan, loopSummary, loopHeadlines, loopSourceUrl,
+  loopBlocked, loopSanitizeValue, loopGeneralize, loopInspectTemplate };
+if (typeof window !== "undefined") window.__mdzLoopEngine = LOOP_ENGINE;
+/* LOOP-ENGINE-END */
 async function loopAskModelOnce(prompt, retried) {
   const res = await fetch("/api/chat", { method: "POST",
     headers: { "content-type": "application/json" },
@@ -2755,10 +3022,17 @@ async function loopAskModelOnce(prompt, retried) {
   if (!text) { try { const j = JSON.parse(raw); text = j.reply || j.response || ""; } catch {} }
   return text;
 }
-async function loopAskModel(goal, history) {
+async function loopAskModel(state) {
   const tools = Object.keys(LOOP_TIER).map(t => t + "(" + LOOP_TIER[t] + ")").join(", ");
+  const history = state.records.map(r => r.step + ". " + r.tool + " " +
+    loopTrunc(JSON.stringify(r.args), 140) + " -> " +
+    (r.ok ? "stdout=" + loopTrunc(r.stdout, 500)
+          : "خطأ[" + r.errorKind + "]=" + loopTrunc(r.stderr || r.stdout, 300)));
   const prompt =
-    "أنت وكيل MADINDZ على حاسوب المستخدم (ويندوز). الهدف: " + goal + "\n" +
+    "أنت محرك حلقة MADINDZ على حاسوب المستخدم (ويندوز): تخطيط، تنفيذ، قراءة نتيجة، تصحيح مسار حتى يتحقق الهدف بدليل.\n" +
+    "الهدف: " + state.goal + "\n" +
+    "معايير النجاح: " + state.criteria.map(c => c.label).join("؛ ") + "\n" +
+    "ميزانية باقية: " + Math.max(0, state.maxSteps - state.step) + " خطوات.\n" +
     "الأدوات المسموحة فقط (الاسم والمستوى): " + tools + "\n" +
     "مدخلات شائعة: open_url{url} open_app{name:notepad|calc|explorer|chrome|edge} " +
     "click{x,y} type{text} key{keys} shell{command: dir|echo|whoami|ipconfig فقط} " +
@@ -2766,27 +3040,114 @@ async function loopAskModel(goal, history) {
     "gui_snapshot{} gui_click{x,y normalized 0-1000} gui_type{text} " +
     "workspace_list{path?} read_file{path} search_text{query} write_file{path,content} " +
     "edit_file{path,find,replace} run_python{code} organize_downloads{mode:preview|execute} screenshot{}\n" +
-    "قواعد: خطوة واحدة فقط كل مرة، الأبسط والأكثر أماناً، ابنِ على نتائج الخطوات السابقة (stdout/stderr). " +
-    "هدف أخبار/تصفح/فتح موقع = open_url مباشرة برابط الموقع، ممنوع open_app للمتصفح أولاً. " +
-    "إذا آخر خطوة نجحت وحققت الهدف (مثلاً طلب فتح موقع وانفتح) أجب done فوراً وما تعاودش نفس الأداة. " +
-    "لا تطلب حذفاً ولا كلمات سر ولا إرسال استمارة بلا طلب صريح في الهدف.\n" +
+    "قواعد صارمة: خطوة واحدة فقط، الأبسط والأأمن، ابنِ على stdout/stderr. " +
+    "ممنوع تكرار أداة+مدخلات فشلت قبل (المحظورات: " +
+    (state.banned.join(", ") || "لا شيء") + ")؛ عند فشل بدّل الأداة أو المدخلات واشرح تصحيح المسار في say. " +
+    "هدف أخبار/تصفح/فتح موقع = open_url مباشرة، ممنوع open_app للمتصفح أولاً. " +
+    "لا تعلن done إلا إذا معايير النجاح تحققت بنتيجة أداة سابقة، واذكر أداة تحقق آمنة. " +
+    "لا حذف ولا كلمات سر ولا إرسال استمارة بلا طلب صريح.\n" +
     "أجب JSON فقط بلا شرح وبلا markdown، واحد من شكلين:\n" +
-    "{\"say\":\"جملة دارجة قصيرة واش راح تدير\",\"tool\":\"اسم_الأداة\",\"arguments\":{}}\n" +
+    "{\"say\":\"جملة دارجة قصيرة واش راح تدير ولا كيفاش تصحح المسار\",\"tool\":\"اسم_الأداة\",\"arguments\":{}}\n" +
     "{\"done\":true,\"summary\":\"ملخص دارجة قصير\",\"verify\":{\"tool\":\"screenshot\",\"arguments\":{}}}\n" +
-    "الخطوات السابقة ونتائجها:\n" + (history.length ? history.join("\n") : "(لا شيء بعد — هذه أول خطوة)");
+    "الخطوات السابقة ونتائجها:\n" + (history.length ? history.join("\n") : "(لا شيء بعد)");
   let lastText = "";
   for (let attempt = 1; attempt <= 3; attempt++) {
     const p = attempt === 1 ? prompt : prompt +
       "\n\nجوابك السابق ما كانش JSON صالح: «" + loopTrunc(lastText, 300) + "»\n" +
-      "عاود درك: JSON واحد فقط من الشكلين أعلاه، بلا أي كلمة قبلو ولا بعدو. " +
-      "إذا الهدف تحقق بالخطوات السابقة أجب {\"done\":true,\"summary\":\"تم\",\"verify\":{\"tool\":\"screenshot\",\"arguments\":{}}}";
+      "عاود: JSON واحد فقط من الشكلين، بلا كلمة قبلو ولا بعدو، وبلا تكرار محظور.";
     lastText = await loopAskModelOnce(p);
     const decision = loopParseDecision(lastText, history);
-    if (decision) return decision;
+    if (decision) {
+      if (!decision.done) {
+        const ban = loopFingerprint(decision.tool, decision.arguments, "");
+        if (state.banned.includes(ban)) { lastText = "مكرر محظور: " + decision.tool; continue; }
+      }
+      return decision;
+    }
   }
   const err = new Error("النموذج ما رجّعش خطوة مفهومة بعد 3 محاولات");
   err.loopParseFailed = true;
   throw err;
+}
+function loopSaveState(state) {
+  try {
+    store.set("madindz-loop-state", JSON.stringify({ ...state,
+      records: state.records.slice(-20), queue: state.queue.slice(0, 6) }));
+  } catch {}
+  loopResumeRefresh();
+}
+function loopLoadState() {
+  try {
+    const s = JSON.parse(store.get("madindz-loop-state") || "null");
+    if (s && s.v === 2 && s.goal && ["running", "paused", "denied"].includes(s.status))
+      return s;
+  } catch {}
+  return null;
+}
+function loopResumeRefresh() {
+  const b = document.getElementById("pcResumeLoop");
+  if (!b) return;
+  const s = loopLoadState();
+  b.hidden = !s || loopRunning;
+  if (s) b.textContent = "▶ استأنف: " + loopTrunc(s.goal, 28);
+}
+function loopLearnTemplate(state) {
+  try {
+    const gen = loopGeneralize(state);
+    if (!gen.steps.length) return null;
+    const all = JSON.parse(store.get("madindz-loop-templates") || "[]");
+    const key = loopNorm(state.goal);
+    const prev = (Array.isArray(all) ? all : []).find(t => t.key === key);
+    const successes = (prev && prev.successes ? prev.successes : 0) + 1;
+    const kept = (Array.isArray(all) ? all : []).filter(t => t.key !== key);
+    const tpl = { key, goal: gen.goal, kind: state.kind,
+      criteria: state.criteria, steps: gen.steps, vars: gen.vars,
+      successes, candidate: successes >= 3, ts: Date.now() };
+    kept.unshift(tpl);
+    store.set("madindz-loop-templates", JSON.stringify(kept.slice(0, 20)));
+    return tpl;
+  } catch { return null; }
+}
+function loopTemplatePlan(goal) {
+  try {
+    const all = JSON.parse(store.get("madindz-loop-templates") || "[]");
+    const hit = (Array.isArray(all) ? all : []).find(t => t.key === loopNorm(goal));
+    if (hit && Array.isArray(hit.steps) && hit.steps.length)
+      return { kind: hit.kind || "template", local: true,
+        criteria: hit.criteria, queue: hit.steps.map(s =>
+          ({ say: "قالب محفوظ: " + s.tool, tool: s.tool, arguments: s.arguments })) };
+  } catch {}
+  return null;
+}
+async function loopCapsuleDownload(state) {
+  const steps = state.records.filter(r => r.ok).slice(0, 12);
+  const cap = { format: "madz-capsule/1",
+    id: "loop-" + Date.now().toString(36).slice(-8),
+    title: "حلقة: " + state.goal.slice(0, 60), version: 1,
+    tier: steps.some(r => LOOP_TIER[r.tool] === "medium") ? "medium" : "safe",
+    data_class: "private", trigger: state.goal.slice(0, 200),
+    inputs: [{ name: "goal", type: "text", required: true }],
+    needs: { local_files: true }, resources: { input_mb: 0.1 },
+    placements: { bridge: { kind: "bridge-tool",
+      tool: steps.length ? steps[0].tool : "system_check" } },
+    policy: { allowed: ["bridge"], prefer: "bridge" },
+    payload: { goal: state.goal.slice(0, 400),
+      criteria: state.criteria.map(c => c.label) },
+    steps: steps.map((r, i) => ({ id: "s" + (i + 1), title: r.tool,
+      tier: LOOP_TIER[r.tool] || "safe", data_class: "private",
+      needs: { local_files: true }, depends_on: i ? ["s" + i] : [],
+      placements: { bridge: { kind: "bridge-tool", tool: r.tool } },
+      payload: { arguments: r.args } })) };
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode("madz-capsule-v1\n" + mdzCanonical(cap)));
+  cap.sha256 = [...new Uint8Array(buf)]
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cap, null, 2)],
+    { type: "application/json" }));
+  a.download = cap.id + ".mdz"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  notice("تنزّلت كبسولة الحلقة .mdz مبصومة، بلا خروج بيانات ✅");
 }
 /* Visual step tree for the agentic loop: checking -> waiting confirm
    -> done/failed/stopped, plus Time-Travel Undo (history_undo). */
@@ -2826,89 +3187,207 @@ function makeStepTree(host) {
   }
   return { tree, add };
 }
-async function bridgeRunGoal() {
-  const goal = $("pcGoal").value.trim();
+async function bridgeRunGoal(resume) {
+  const saved = resume === true ? loopLoadState() : null;
+  const goal = saved ? saved.goal : $("pcGoal").value.trim();
   if (!goal) { notice("اكتب المهمة أولاً."); return; }
   if (loopRunning) { notice("الحلقة خدامة درك — وقّفها أولاً إذا تحب تبدل المهمة."); return; }
   if (!window.__mdzBridge || window.__mdzBridge.readyState !== 1 || !window.__mdzBridgeAuthed) {
-    notice("اربط الجسر المحلي أولاً (نزّلو وشغّلو على ويندوز)."); return;
+    notice("اربط الجسر المحلي أولاً (💻 ربط حاسوبي)."); return;
   }
-  const ok = await askConfirm("نبدأ الحلقة الذكية؟",
-    "الهدف: " + goal + "\n\nحتى " + LOOP_MAX_STEPS + " خطوات في شجرة بصرية: جاري الفحص ← في انتظار التأكيد ← تم التنفيذ، مع زر تراجع زمني. " +
-    "🟢 الآمن يتنفذ وحدو · 🟡 المتوسط يطلب تأكيدك على حاسوبك · 🔴 الحرج (حذف) ممنوع في الحلقة. " +
-    "تقدر توقف في أي لحظة بزر «وقّف الحلقة».",
-    "إيه، ابدأ");
-  if (!ok) { notice("ما تنفذ والو: ألغيت الحلقة."); return; }
+  const plan = saved ? null : (loopTemplatePlan(goal) || loopGoalPlan(goal));
+  const state = saved || loopStateNew(goal, plan);
+  if (saved) { state.status = "running"; state.startedAt = Date.now(); }
   loopRunning = true; loopStop = false;
-  $("pcStopLoop").hidden = false; $("pcRun").disabled = true;
-  const d = bubble("bot", "🎯 الهدف: " + goal, null, { system: true });
+  $("pcStopLoop").hidden = false; $("pcRun").disabled = true; loopResumeRefresh();
+  const d = bubble("bot", "🎯 الهدف: " + goal + "\n✔ معيار النجاح: " +
+    state.criteria.map(c => c.label).join("؛ "), null, { system: true });
+  const statusBar = document.createElement("div");
+  statusBar.className = "loopstatus"; statusBar.setAttribute("role", "status");
+  statusBar.textContent = "⏳ راني نبدأ…";
+  d.querySelector(".body").appendChild(statusBar);
+  const steerRow = document.createElement("div"); steerRow.className = "loopsteer";
+  const steerInput = document.createElement("input"); steerInput.type = "text";
+  steerInput.placeholder = "وجّهني أثناء التشغيل… (مثال: ركز على الاقتصاد)";
+  steerInput.setAttribute("aria-label", "توجيه أثناء التشغيل");
+  const steerBtn = document.createElement("button"); steerBtn.type = "button";
+  steerBtn.textContent = "وجّه";
+  window.__mdzLoopSteer = window.__mdzLoopSteer || [];
+  steerBtn.onclick = () => {
+    const note = steerInput.value.trim();
+    if (!note) return;
+    window.__mdzLoopSteer.push(note.slice(0, 200));
+    steerInput.value = "";
+    notice("وصل التوجيه — يتطبق في الدورة الجاية بلا إلغاء ✅");
+  };
+  steerRow.append(steerInput, steerBtn);
+  const steerFold = document.createElement("details");
+  steerFold.className = "loopfold";
+  const steerSum = document.createElement("summary");
+  steerSum.textContent = "وجّه أثناء التشغيل";
+  steerFold.append(steerSum, steerRow);
+  d.querySelector(".body").appendChild(steerFold);
   const tree = makeStepTree(d.querySelector(".body"));
-  const history = [];
-  let acted = false, finished = false, lastSuccess = null;
+  const setStatus = t => { statusBar.textContent = t; };
+  setStatus("⏳ راني نبدأ درك — " + loopTrunc(goal, 60));
+  if (state.kind === "open-site") {
+    try {
+      const cached = JSON.parse(store.get("madindz-loop-last-news") || "null");
+      if (cached && cached.headlines && cached.headlines.length) {
+        const c = document.createElement("section"); c.className = "genui";
+        const h = document.createElement("h3");
+        h.textContent = "📰 آخر عناوين محفوظة — راني نحدّثها درك";
+        const ol = document.createElement("ol");
+        for (const line of cached.headlines.slice(0, 5)) {
+          const li = document.createElement("li"); li.textContent = line;
+          ol.appendChild(li);
+        }
+        const meta = document.createElement("p"); meta.className = "genuisub";
+        meta.textContent = "المصدر: " + (cached.source || "") +
+          " · " + (cached.at || "");
+        c.append(h, ol, meta);
+        d.querySelector(".body").appendChild(c);
+      }
+    } catch {}
+  }
+  let acted = state.records.some(r => r.ok && LOOP_TIER[r.tool] === "medium");
+  let finished = false;
+  const showShot = env => {
+    if (env && env.result && env.result.image) {
+      const img = document.createElement("img");
+      img.src = "data:image/jpeg;base64," + env.result.image;
+      img.alt = "لقطة تحقق"; img.style.maxWidth = "100%";
+      img.style.borderRadius = "12px";
+      d.querySelector(".body").appendChild(img); scrollDown();
+    }
+  };
+  const verifyNow = async (tool, args) => {
+    const vNode = tree.add("🔎 التحقق بـ " + tool, "الدليل قبل إعلان التمام…", "run");
+    state.verifyAttempts++;
+    try {
+      const env = await bridgeRpc(tool, args || {}, 60000);
+      const rec = loopRecord(state, { step: state.step, tool, args: args || {},
+        ok: true, stdout: env.stdout || JSON.stringify(env.result || {}),
+        stderr: env.stderr });
+      rec.verified = true;
+      showShot(env);
+      const good = rec.ok && (env.stdout || (env.result && env.result.image) ||
+        JSON.stringify(env.result || {}).length > 2);
+      vNode.set(good ? "done" : "fail",
+        loopTrunc(env.stdout || JSON.stringify(env.result || {}), 400) ||
+        (good ? "دليل بصري وصل." : "التحقق رجع فارغ — ما نعلنش التمام."));
+      loopSaveState(state);
+      return Boolean(good);
+    } catch (e) {
+      loopRecord(state, { step: state.step, tool, args: args || {},
+        ok: false, error: e.message, code: e.code });
+      vNode.set("fail", "التحقق ما كملش: " + e.message + " — ما نعلنش التمام بلا دليل.");
+      loopSaveState(state);
+      return false;
+    }
+  };
   try {
-    for (let step = 1; step <= LOOP_MAX_STEPS; step++) {
-      if (loopStop) { tree.add("الحلقة", "توقفت بطلبك.", "stop"); break; }
-      const planNode = tree.add("خطوة " + step + "/" + LOOP_MAX_STEPS, "راني نفكر في الخطوة الجاية…", "plan");
-      let decision;
-      try { decision = await loopAskModel(goal, history); }
-      catch (e) {
-        /* Safe done: a successful open/read step already achieved a
-           simple goal and the model then failed to phrase the next step. */
-        const simpleOpen = lastSuccess &&
-          ["open_url", "browser_open", "open_app"].includes(lastSuccess.tool) &&
-          /(افتح|فتح|شوف|نشوف|زور|open)/i.test(goal) &&
-          !/(ثم|بعدها|وامسح|واحذف|واكتب|وارسل|وابعت)/.test(goal);
-        if (e.loopParseFailed && simpleOpen) {
-          planNode.title("الهدف كمل").set("done",
-            "تم: " + lastSuccess.tool + " نجح، وتوقفت بأمان بلا خطوة زائدة.");
-          if (!loopStop) {
-            const vNode = tree.add("🔎 التحقق بـ screenshot", "", "run");
-            try {
-              const env = await bridgeRpc("screenshot", {}, 60000);
-              vNode.set("done", loopTrunc(env.stdout || "لقطة تحقق وصلت.", 400));
-              if (env.result && env.result.image) {
-                const img = document.createElement("img");
-                img.src = "data:image/jpeg;base64," + env.result.image;
-                img.alt = "لقطة تحقق"; img.style.maxWidth = "100%"; img.style.borderRadius = "12px";
-                d.querySelector(".body").appendChild(img); scrollDown();
-              }
-            } catch (ve) { vNode.set("fail", "التحقق ما كملش: " + ve.message); }
+    while (!finished) {
+      if (loopStop) {
+        state.status = "paused"; state.nextHint = "استأنف من زر الاستئناف.";
+        tree.add("الحلقة", loopSummary(state, false), "stop"); break;
+      }
+      const budget = loopBudgetStop(state);
+      if (budget) {
+        state.status = "paused"; state.nextHint = "ضيّق الهدف ولا استأنف بميزانية جديدة.";
+        tree.add("حد آمن", budget + "\n" + loopSummary(state, false), "stop"); break;
+      }
+      if (loopAllMet(state) && state.records.some(r => r.ok)) {
+        const c = state.criteria.find(x => x.verifyTool);
+        if (c && !state.records.some(r => r.verified && r.ok)) {
+          state.step++;
+          if (!await verifyNow(c.verifyTool, {})) {
+            if (state.verifyAttempts >= 2) {
+              state.status = "paused";
+              state.nextHint = "شوف الشاشة بنفسك ولا عاود الاستئناف.";
+              tree.add("بلا دليل كافٍ", loopSummary(state, false), "stop"); break;
+            }
+            continue;
           }
-          finished = true;
-        } else if (e.loopParseFailed && lastSuccess) {
-          planNode.title("توقف آمن").set("stop",
-            "آخر خطوة نجحت (" + lastSuccess.tool + ")، والنموذج ما عطاش خطوة تالية مفهومة — توقفت بلا تنفيذ زائد.");
-          finished = true;
-        } else planNode.set("fail", "التخطيط فشل: " + e.message);
+        }
+        finished = true; state.status = "done";
+        tree.add("الهدف كمل بدليل", loopSummary(state, true), "done");
         break;
       }
-      if (loopStop) { planNode.set("stop", "توقفت بطلبك قبل التنفيذ."); break; }
-      if (decision.done) {
-        planNode.title("الهدف كمل").set("done", loopTrunc(decision.summary || "تم الهدف.", 300));
-        const v = decision.verify || (acted ? { tool: "screenshot", arguments: {} } : null);
-        if (v && LOOP_TIER[v.tool] === "safe" && !loopStop) {
-          const vNode = tree.add("🔎 التحقق بـ " + v.tool, "", "run");
-          try {
-            const env = await bridgeRpc(v.tool, v.arguments || {}, 60000);
-            vNode.set("done", loopTrunc(env.stdout || JSON.stringify(env.result || {}), 400));
-            if (v.tool === "screenshot" && env.result && env.result.image) {
-              const img = document.createElement("img");
-              img.src = "data:image/jpeg;base64," + env.result.image;
-              img.alt = "لقطة تحقق"; img.style.maxWidth = "100%"; img.style.borderRadius = "12px";
-              d.querySelector(".body").appendChild(img); scrollDown();
-            }
-          } catch (e) { vNode.set("fail", "التحقق ما كملش: " + e.message); }
+      const steerNotes = (window.__mdzLoopSteer || []).splice(0);
+      for (const note of steerNotes) {
+        state.goal = (state.goal + " | توجيه: " + note).slice(0, 600);
+        tree.add("🧭 توجيهك وصل", note + " — نعدل المسار بلا إلغاء.", "plan");
+        loopSaveState(state);
+      }
+      state.step++;
+      setStatus("⏳ خطوة " + state.step + "/" + state.maxSteps +
+        " — " + loopTrunc(state.goal, 60));
+      const planNode = tree.add("خطوة " + state.step + "/" + state.maxSteps,
+        state.queue.length ? "خطة محلية فورية…" : "راني نخطط على حساب النتائج السابقة…", "plan");
+      let decision = state.queue.length ? state.queue.shift() : null;
+      if (!decision && state.kind === "open-site" && !loopAllMet(state) &&
+          state.records.some(r => r.ok && ["open_url", "browser_open"].includes(r.tool)) &&
+          !state.records.some(r => r.tool === "gui_snapshot"))
+        decision = { say: "الموقع تفتح — درك نقرا العناوين من الشاشة",
+          tool: "gui_snapshot", arguments: {} };
+      if (!decision) {
+        try { decision = await loopAskModel(state); }
+        catch (e) {
+          const cls = loopClassifyError(e.message, e.code);
+          const lastFail = [...state.records].reverse().find(r => !r.ok);
+          const alt = lastFail && loopReplan(state, lastFail.tool, lastFail.args, cls.kind);
+          if (alt) {
+            state.replans++;
+            planNode.title("🔀 تصحيح مسار").set("plan",
+              "التخطيط تعثر (" + cls.label + ") — " + alt.say);
+            decision = alt;
+          } else {
+            state.status = "paused";
+            state.nextHint = "عاود الاستئناف، ولا اكتب الهدف أضيق.";
+            planNode.set("fail", "التخطيط فشل: " + e.message + "\n" + loopSummary(state, false));
+            break;
+          }
         }
-        finished = true; break;
+      }
+      if (loopStop) { planNode.set("stop", "توقفت بطلبك قبل التنفيذ."); continue; }
+      if (decision.done) {
+        if (loopAllMet(state)) {
+          planNode.title("النموذج يقول كمل").set("plan", "نتحقق بالدليل قبل التصديق…");
+          continue;
+        }
+        const c = state.criteria.find(x => x.verifyTool) ||
+          { verifyTool: "screenshot" };
+        planNode.title("النموذج يقول كمل").set("plan",
+          "بلا دليل كافٍ بعد — نتحقق بـ " + c.verifyTool + " أولاً.");
+        if (state.verifyAttempts >= 2) {
+          state.status = "paused";
+          state.nextHint = "شوف النتيجة بنفسك ولا عاود الاستئناف.";
+          tree.add("ما ثبتش التمام", loopSummary(state, false), "stop"); break;
+        }
+        if (await verifyNow(c.verifyTool, {})) continue;
+        const alt = loopReplan(state, c.verifyTool, {}, "tool");
+        if (alt) state.queue.unshift(alt);
+        continue;
       }
       const tool = String(decision.tool || "");
       const tier = LOOP_TIER[tool];
       if (!tier) {
-        planNode.set("fail", "أداة غير مسموحة في الحلقة: " + (tool || "(فارغة)") + " — توقفت بلا تنفيذ.");
-        break;
+        loopRecord(state, { step: state.step, tool: tool || "(فارغة)", args: {},
+          ok: false, error: "أداة غير مسموحة في الحلقة" });
+        planNode.set("fail", "أداة غير مسموحة: " + (tool || "(فارغة)") +
+          " — ما تنفذ والو، نصحح المسار.");
+        loopSaveState(state); continue;
       }
       const args = (decision.arguments && typeof decision.arguments === "object")
         ? decision.arguments : {};
+      if (state.banned.includes(loopFingerprint(tool, args, ""))) {
+        planNode.title("🔀 تصحيح مسار").set("plan",
+          "نفس الأداة والمدخلات فشلت قبل — ما نعاودهاش، نبدل الطريق.");
+        const alt = loopReplan(state, tool, args, "tool");
+        if (alt) state.queue.unshift(alt);
+        loopSaveState(state); continue;
+      }
       planNode.title((tier === "safe" ? "🟢 " : "🟡 ") + loopTrunc(decision.say || tool, 160))
         .set(tier === "medium" ? "wait" : "run",
           "🔧 " + tool + " " + loopTrunc(JSON.stringify(args), 160) +
@@ -2916,31 +3395,139 @@ async function bridgeRunGoal() {
       let env;
       try { env = await bridgeRpc(tool, args, 120000); }
       catch (e) {
-        const denied = e.code === -32004;
+        const cls = loopClassifyError(e.message, e.code);
+        loopRecord(state, { step: state.step, tool, args, ok: false,
+          error: e.message + ((e.data && e.data.stderr) ? " " + e.data.stderr : ""),
+          code: e.code });
         planNode.set(loopStop ? "stop" : "fail",
-          (loopStop ? "توقفت بطلبك." : (denied ? "رفضت التأكيد" : "فشلت") + " عند " + tool + ": " + e.message));
-        history.push(step + ". " + tool + " -> خطأ: " + loopTrunc(e.message, 200) +
-          ((e.data && e.data.stderr) ? " stderr=" + loopTrunc(e.data.stderr, 200) : ""));
-        if (denied || loopStop) break;
+          (loopStop ? "توقفت بطلبك." :
+            cls.label + " عند " + tool + ": " + e.message + "\n🔀 " + cls.advice));
+        loopSaveState(state);
+        if (cls.kind === "denied") {
+          state.status = "denied";
+          state.nextHint = "إذا بدلت رايك، استأنف ووافق على الحاسوب.";
+          tree.add("توقف باحترام رفضك", loopSummary(state, false), "stop"); break;
+        }
+        if (cls.kind === "disconnect") {
+          state.status = "paused";
+          state.nextHint = "اربط الجسر وعاود الاستئناف — الحالة محفوظة.";
+          tree.add("نقطة استئناف محفوظة", loopSummary(state, false), "stop"); break;
+        }
+        if (loopStop) continue;
+        const alt = loopReplan(state, tool, args, cls.kind);
+        if (alt) { state.replans++; state.queue.unshift(alt); }
         continue;
       }
       if (tier === "medium") acted = true;
-      lastSuccess = { tool, args };
-      const out = loopTrunc(env.stdout || "", 500);
-      const err = loopTrunc(env.stderr || "", 300);
-      planNode.set("done", "📤 " + tool + " (" + (env.tier || tier) + ")" +
-        (out ? "\n" + out : "") + (err ? "\n⚠️ " + err : ""));
-      history.push(step + ". " + tool + " " + loopTrunc(JSON.stringify(args), 160) +
-        " -> stdout=" + loopTrunc(env.stdout || JSON.stringify(env.result || {}), 600) +
-        (env.stderr ? " stderr=" + loopTrunc(env.stderr, 300) : ""));
+      const rec = loopRecord(state, { step: state.step, tool, args, ok: true,
+        stdout: env.stdout || JSON.stringify(env.result || {}), stderr: env.stderr });
+      showShot(env);
+      planNode.set(rec.ok ? "done" : "fail",
+        "📤 " + tool + " (" + (env.tier || tier) + ")" +
+        (rec.stdout ? "\n" + loopTrunc(rec.stdout, 500) : "") +
+        (rec.stderr ? "\n⚠️ " + loopTrunc(rec.stderr, 300) : "") +
+        (rec.misleading ? "\n🔀 النتيجة تقول فشل رغم نجاح النداء — ما نعتمدش عليها، نصحح المسار." : ""));
+      loopSaveState(state);
+      if (rec.ok && ["browser_snapshot", "gui_snapshot"].includes(tool) &&
+          loopBlocked(rec.stdout)) {
+        rec.ok = false; rec.errorKind = "blocked";
+        state.banned.push(loopFingerprint(tool, args, ""));
+        planNode.set("fail", "⛔ الصفحة محظورة ولا Captcha — ما نعاودهاش، نبدل المصدر فوراً.");
+        const altB = loopReplan(state, tool, args, "blocked");
+        if (altB) { state.replans++; state.queue.unshift(altB,
+          { say: "نقرا العناوين من المصدر البديل", tool: "browser_snapshot", arguments: {} }); }
+        loopSaveState(state); continue;
+      }
+      if (loopCycle(state)) {
+        state.banned.push(loopFingerprint(tool, args, ""));
+        const alt = loopReplan(state, tool, args, "tool");
+        tree.add("🔀 دوران مكتشف", "نفس النتيجة تعاودت — نحظر التكرار ونبدل المسار.", "plan");
+        if (alt) { state.replans++; state.queue.unshift(alt); }
+        else if (state.records.filter(r => r.fp === rec.fp).length >= 3) {
+          state.status = "paused"; state.nextHint = "ضيّق الهدف وعاود الاستئناف.";
+          tree.add("توقف ضد الدوران", loopSummary(state, false), "stop"); break;
+        }
+      }
     }
-    if (!finished && !loopStop && history.length >= LOOP_MAX_STEPS)
-      tree.add("حد الخطوات", "وصلنا لحد " + LOOP_MAX_STEPS + " خطوات — إذا الهدف ما كملش، عاود الحلقة بمهمة أضيق.", "stop");
   } finally {
     loopRunning = false;
     $("pcStopLoop").hidden = true; $("pcRun").disabled = false;
+    steerFold.remove();
+    if (finished) {
+      setStatus("✅ كمل الهدف بدليل — النتيجة تحت.");
+      const treeEl = d.querySelector(".steptree");
+      if (treeEl) {
+        const fold = document.createElement("details");
+        fold.className = "loopfold";
+        const sum = document.createElement("summary");
+        sum.textContent = "سجل الخطوات ولقطة التحقق";
+        treeEl.parentNode.insertBefore(fold, treeEl);
+        fold.append(sum, treeEl);
+      }
+      const heads = loopHeadlines(state);
+      if (heads.length) {
+        const card = document.createElement("section"); card.className = "genui";
+        const h = document.createElement("h3"); h.textContent = "📰 أهم العناوين";
+        const ol = document.createElement("ol");
+        for (const line of heads) {
+          const li = document.createElement("li"); li.textContent = line;
+          ol.appendChild(li);
+        }
+        const meta = document.createElement("p"); meta.className = "genuisub";
+        const src = loopSourceUrl(state);
+        meta.textContent = "المصدر: " + (src || state.goal) +
+          " · وقت الجلب: " + new Date().toLocaleTimeString("ar-DZ",
+            { hour: "2-digit", minute: "2-digit" });
+        card.append(h, ol, meta);
+        if (src) {
+          const a = document.createElement("a"); a.href = src;
+          a.target = "_blank"; a.rel = "noopener"; a.textContent = "افتح المصدر";
+          card.appendChild(a);
+        }
+        d.querySelector(".body").appendChild(card);
+        try { store.set("madindz-loop-last-news", JSON.stringify({
+          headlines: heads, source: src || "",
+          at: new Date().toLocaleTimeString("ar-DZ",
+            { hour: "2-digit", minute: "2-digit" }) })); } catch {}
+      }
+      const tpl = loopLearnTemplate(state);
+      if (tpl && tpl.candidate) {
+        const promo = document.createElement("button"); promo.type = "button";
+        promo.textContent = "⭐ رشّح كمهارة (3 نجاحات)";
+        promo.onclick = async () => {
+          const verdict = loopInspectTemplate(tpl);
+          if (!verdict.ok) { notice("المفتش رفض الترشيح: محتوى حساس/خطير."); return; }
+          const yes = await askConfirm("ترشيح مهارة؟",
+            "بعد 3 نجاحات، القالب المعمم بلا بيانات شخصية يقدر يتحفظ ككبسولة محلية. " +
+            "ما كانش رفع تلقائي لـGitHub ولا KV أبداً — المشاركة بقرارك وحدك بعد الفحص.",
+            "إيه، احفظ محلياً");
+          if (yes) loopCapsuleDownload(state);
+        };
+        d.querySelector(".body").appendChild(promo);
+      }
+      if (store.get("madindz-loop-metrics") === "1") {
+        fetch("/api/loop-metrics", { method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ kind: state.kind, attempts: state.step,
+            local: state.local ? 1 : 0,
+            durationMs: Date.now() - state.startedAt, success: 1 }) })
+          .catch(() => {});
+      }
+      try { store.set("madindz-loop-state", ""); } catch {}
+    } else loopSaveState(state);
+    loopResumeRefresh();
+    const bar = document.createElement("div"); bar.className = "stepundo";
+    if (finished) {
+      const capBtn = document.createElement("button"); capBtn.type = "button";
+      capBtn.textContent = "💊 احفظ ككبسولة";
+      capBtn.onclick = () => loopCapsuleDownload(state);
+      bar.appendChild(capBtn);
+      const againBtn = document.createElement("button"); againBtn.type = "button";
+      againBtn.textContent = "🔁 عاود بنقرة";
+      againBtn.onclick = () => { $("pcGoal").value = state.goal; bridgeRunGoal(); };
+      bar.appendChild(againBtn);
+    }
     if (acted) {
-      const bar = document.createElement("div"); bar.className = "stepundo";
       const undoBtn = document.createElement("button"); undoBtn.type = "button";
       undoBtn.textContent = "↩ تراجع";
       undoBtn.onclick = async () => {
@@ -2956,7 +3543,14 @@ async function bridgeRunGoal() {
         } finally { undoBtn.disabled = false; }
       };
       bar.appendChild(undoBtn);
-      d.querySelector(".body").appendChild(bar); scrollDown();
+    }
+    if (bar.children.length) {
+      const advFold = document.createElement("details");
+      advFold.className = "loopfold";
+      const advSum = document.createElement("summary");
+      advSum.textContent = "خيارات متقدمة";
+      advFold.append(advSum, bar);
+      d.querySelector(".body").appendChild(advFold); scrollDown();
     }
   }
 }
@@ -3100,7 +3694,10 @@ function autoPair() {
 autoPair();
 addEventListener("hashchange", autoPair);
 $("pcShot").onclick = bridgeScreenshot;
-$("pcRun").onclick = bridgeRunGoal;
+$("pcRun").onclick = () => bridgeRunGoal();
+const pcResumeBtn = $("pcResumeLoop");
+if (pcResumeBtn) pcResumeBtn.onclick = () => bridgeRunGoal(true);
+loopResumeRefresh();
 $("pcStopLoop").onclick = () => {
   loopStop = true;
   bridgeRejectAll("توقفت الحلقة بطلبك");

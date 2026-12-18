@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-18",
- "source": "live-verified snapshot b08bdd77 (Pages madindz)",
- "file_count": 159,
- "total_bytes": 1503227,
+ "source": "live-verified snapshot main 204f5c18 + studio 57632f26 (Pages madindz/madindz-studio)",
+ "file_count": 160,
+ "total_bytes": 1559952,
  "files": [
   {
    "path": ".gitignore",
@@ -21,13 +21,13 @@
   },
   {
    "path": "CONTEXT.md",
-   "bytes": 53974,
-   "md5": "41586a210672256c46c7a258813a7c3e"
+   "bytes": 61004,
+   "md5": "7fd4286ae9c5ab8109a01205cd6c71e4"
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 113195,
-   "md5": "86c8e94110cd08ccb5a0e2d28d0d84cf"
+   "bytes": 114294,
+   "md5": "75f018b8df752f9efc5a194c427795ea"
   },
   {
    "path": "README.md",
@@ -41,18 +41,18 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 142648,
-   "md5": "30357593c3300691b77179dd2948c771"
+   "bytes": 143595,
+   "md5": "4c69c06b78d8b5f350c53a1dfc1d96be"
   },
   {
    "path": "app.css",
-   "bytes": 57385,
-   "md5": "6c2ffcd86f3b11643c8796f1b5a15f74"
+   "bytes": 57752,
+   "md5": "6cc2c342569575789b16963f1eae43d0"
   },
   {
    "path": "app.js",
-   "bytes": 250530,
-   "md5": "060a944c4b9b75889fe41007fa240ee8"
+   "bytes": 281837,
+   "md5": "ac4f621d397544ca40d7e005b240070d"
   },
   {
    "path": "apple-touch-icon.png",
@@ -216,8 +216,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 34778,
-   "md5": "f534ccdc58ba4f747599e4c81acbe40e"
+   "bytes": 34874,
+   "md5": "d41d334896861014a5497458d9368ca7"
   },
   {
    "path": "madindz-bridge.zip",
@@ -273,6 +273,11 @@
    "path": "sitemap.xml",
    "bytes": 399,
    "md5": "be5e2e15676bf6150e6bf8a61963eaca"
+  },
+  {
+   "path": "skills.json",
+   "bytes": 12087,
+   "md5": "e7b0f22a521ef7b9c35fde21f24203b4"
   },
   {
    "path": "skills/README.md",
@@ -670,11 +675,6 @@
    "md5": "4271893a21ac82eb24e477d70ba8ae0f"
   },
   {
-   "path": "skills.json",
-   "bytes": 12087,
-   "md5": "e7b0f22a521ef7b9c35fde21f24203b4"
-  },
-  {
    "path": "studio/404.css",
    "bytes": 392,
    "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6"
@@ -711,8 +711,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 18642,
-   "md5": "159aac468c526f610d10fbfd690c020f"
+   "bytes": 19153,
+   "md5": "8125e09a097adfa510d4892d4706cdeb"
   },
   {
    "path": "studio/og.png",
@@ -726,13 +726,13 @@
   },
   {
    "path": "studio/studio.css",
-   "bytes": 10884,
-   "md5": "9435662874df87d55ded9742617c00c7"
+   "bytes": 12561,
+   "md5": "e1633fac0bf8ff3bc71da5212835cd5d"
   },
   {
    "path": "studio/studio.js",
-   "bytes": 89429,
-   "md5": "21a40f2e294dd1ab1d4971a2dd1a5bc3"
+   "bytes": 96138,
+   "md5": "4b984d4b3b8c3d70395fa50b7ea295a8"
   },
   {
    "path": "tests/test_agent_safety.py",
@@ -743,6 +743,11 @@
    "path": "tests/test_delete_ux.js",
    "bytes": 2419,
    "md5": "d1597b9d9f703de0c855ce4bdd49adc6"
+  },
+  {
+   "path": "tests/test_loop_engine.js",
+   "bytes": 6982,
+   "md5": "6e5cc6133c1b20f53c062a61be11c939"
   },
   {
    "path": "tests/test_mesh_genui.js",
