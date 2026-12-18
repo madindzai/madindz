@@ -865,3 +865,41 @@ body:has(dialog[open]){overflow:hidden}
 :focus-visible{outline:2px solid color-mix(in srgb,var(--accent,#5b8cff) 80%,#fff);outline-offset:2px}
 .typing i{animation:mdz-shimmer 1.1s ease-in-out infinite alternate}
 @keyframes mdz-shimmer{from{opacity:.35}to{opacity:1}}
+
+/* Owner screenshot polish 2026-12-18: class, eye comfort, lightness.
+   No new function: clearer cards/buttons/spacing/nav/input, calm PC center. */
+[hidden]{display:none!important}
+#thread{padding-bottom:30px;scroll-padding-bottom:26px}
+.msg{content-visibility:visible;contain:none}
+.msg.bot .body{max-height:none;overflow:visible}
+.msg.bot .txt{overflow:visible;line-height:1.78}
+.msg.bot .body,.msg.user .bubble{border-radius:22px}
+aside{background:linear-gradient(180deg,rgba(13,32,66,.97),rgba(7,18,40,.98));border-inline-end:1px solid var(--line)}
+html[data-theme=light] aside{background:linear-gradient(180deg,#e9f0fb,#d9e6f8);border-inline-end:1px solid #b9cde9}
+aside .brand b{letter-spacing:.02em}
+aside .brand small,aside .privnote{color:var(--muted);opacity:1}
+html[data-theme=light] aside .brand small,html[data-theme=light] aside .privnote{color:#3d5a86}
+.hist button{border-radius:13px;color:var(--text)}
+.hist button:hover{background:color-mix(in srgb,var(--blue,#2f5cb8) 14%,transparent)}
+.newchat{box-shadow:0 12px 28px rgba(47,92,184,.32)}
+#mainNav button{color:var(--text);opacity:.82}
+#mainNav button.active{opacity:1}
+#memoryPill,#proToggle{color:var(--text);border-color:color-mix(in srgb,var(--line) 70%,var(--blue,#2f5cb8))}
+#memoryPill .dot,#proToggle .switch{flex:0 0 auto}
+.personabar{gap:8px}
+.personabar button{min-height:44px;padding:9px 15px}
+.composer{border-radius:24px;transition:box-shadow .2s ease,border-color .2s ease}
+.composer:focus-within{border-color:color-mix(in srgb,var(--blue,#2f5cb8) 65%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue,#2f5cb8) 16%,transparent),0 16px 38px rgba(2,8,24,.22)}
+#pcPanel{border-radius:20px}
+#pcPanel.connected .pcBenefit,#pcPanel.connected .pcConnectRow,#pcPanel.connected #pcGuide{display:none}
+#pcPanel .pcGoalRow{gap:9px;align-items:stretch}
+#pcGoal{min-height:50px;font-size:16px;border-radius:15px;padding-inline:15px}
+#pcRun{min-height:50px;border-radius:15px;padding-inline:20px;font-weight:800}
+#pcPanel summary{display:inline-flex;align-items:center;min-height:42px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-weight:700;background:color-mix(in srgb,var(--surface-2,var(--surface)) 88%,transparent)}
+#pcStatus{font-weight:800}
+#pcPanel.connected #pcStatus{color:#0d7a55;border-color:rgba(13,122,85,.45);background:rgba(13,122,85,.10)}
+html:not([data-theme=light]) #pcPanel.connected #pcStatus{color:#5ee0ae}
+.quick button,.taskcard,.card{border-radius:20px}
+button{transition:transform .15s ease,background-color .15s ease,border-color .15s ease,opacity .15s ease}
+button:active{transform:scale(.98)}
+@media(max-width:720px){#pcGoal{flex:1 1 100%}#pcRun{flex:1 1 auto}}

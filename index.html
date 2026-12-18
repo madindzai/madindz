@@ -216,7 +216,6 @@
       </div>
       <div id="pcBody">
         <p class="pcBenefit">كل تحكم الحاسوب هنا، بتأكيدك برك وبلا خروج بياناتك.</p>
-        <div class="pcrow pcCenterRow" role="group" aria-label="أقسام مركز التحكم"><button type="button" data-center="phone">📱 هاتف ↔ حاسوب</button><button type="button" data-center="capsule">💊 كبسولات</button><button type="button" data-center="github">🧩 مهارات وGitHub</button></div>
         <div class="pcrow pcConnectRow">
           <a class="dl" href="/madindz-bridge.zip" download>⬇ نزّل الجسر</a>
           <button type="button" class="primary" id="pcConnect">💻 ربط حاسوبي</button>
@@ -226,11 +225,12 @@
           <button type="button" class="primary" id="pcRun">🤖 ابدأ المهمة</button>
           <button type="button" id="pcStopLoop" hidden>⏹ وقّف الحلقة</button>
           <button type="button" id="pcResumeLoop" hidden>▶ استأنف الحلقة</button>
-          <button type="button" id="pcShot">📸 لقطة شاشة</button>
           <button type="button" id="pcKill" hidden>⛔ إيقاف فوري</button>
         </div>
         <details id="pcMore">
-          <summary>كيفاش نربط؟ · قوالب جاهزة · تفاصيل</summary>
+          <summary>🧰 أدوات وقوالب</summary>
+        <div class="pcrow pcCenterRow" role="group" aria-label="أقسام مركز التحكم"><button type="button" data-center="phone">📱 هاتف ↔ حاسوب</button><button type="button" data-center="capsule">💊 كبسولات</button><button type="button" data-center="github">🧩 مهارات وGitHub</button></div>
+          <div class="pcrow"><button type="button" id="pcShot">📸 لقطة شاشة</button></div>
           <div class="safe" id="pcGuide"><b>1</b> نزّل الجسر وفكّ ضغطو · <b>2</b> شغّل <span dir="ltr">START-MADINDZ-BRIDGE.bat</span> · <b>3</b> اضغط «ربط حاسوبي» ووافق «آه» في النافذة اللي تظهر على حاسوبك — بلا رمز.</div>
           <div class="pcrow pcCodeRow">
             <input type="password" inputmode="numeric" id="pcToken" placeholder="رمز احتياطي (6 أرقام)" aria-label="رمز الاقتران الاحتياطي" autocomplete="one-time-code" maxlength="6">

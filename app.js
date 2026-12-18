@@ -2592,9 +2592,10 @@ function renderPersonasDot() {
   const dot = $("pcDot");
   if (dot) dot.classList.toggle("on", on);
   const kill = $("pcKill");
-  if (kill) kill.hidden = !on;
+  if (kill) kill.hidden = !(on && window.__mdzLoopRunning);
   const panel = $("pcPanel");
   if (panel) panel.classList.toggle("connected", on);
+  if (on) { const more = $("pcMore"); if (more) more.removeAttribute("open"); }
 }
 function bridgeCall(action, params, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -3361,8 +3362,8 @@ async function bridgeRunGoal(resume) {
   const plan = saved ? null : (loopTemplatePlan(goal) || loopGoalPlan(goal));
   const state = saved || loopStateNew(goal, plan);
   if (saved) { state.status = "running"; state.startedAt = Date.now(); }
-  loopRunning = true; loopStop = false;
-  $("pcStopLoop").hidden = false; $("pcRun").disabled = true; loopResumeRefresh();
+  loopRunning = true; loopStop = false; window.__mdzLoopRunning = true;
+  $("pcStopLoop").hidden = false; $("pcKill").hidden = false; $("pcRun").disabled = true; loopResumeRefresh();
   const d = bubble("bot", "🎯 الهدف: " + goal + "\n✔ معيار النجاح: " +
     state.criteria.map(c => c.label).join("؛ "), null, { system: true });
   const statusBar = document.createElement("div");
@@ -3621,8 +3622,8 @@ async function bridgeRunGoal(resume) {
       }
     }
   } finally {
-    loopRunning = false;
-    $("pcStopLoop").hidden = true; $("pcRun").disabled = false;
+    loopRunning = false; window.__mdzLoopRunning = false;
+    $("pcStopLoop").hidden = true; $("pcKill").hidden = true; $("pcRun").disabled = false;
     steerFold.remove();
     if (finished) {
       setStatus("✅ كمل الهدف بدليل — النتيجة تحت.");

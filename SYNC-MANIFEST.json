@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-18",
- "source": "live-verified snapshot main a49b1209 + studio 57632f26 (Pages madindz/madindz-studio)",
- "file_count": 166,
- "total_bytes": 1595996,
+ "source": "live-verified snapshot main b58e123f + studio 57632f26 (Pages madindz/madindz-studio)",
+ "file_count": 165,
+ "total_bytes": 1605611,
  "files": [
   {
    "path": ".gitignore",
@@ -21,8 +21,8 @@
   },
   {
    "path": "CONTEXT.md",
-   "bytes": 63007,
-   "md5": "39c5d1cca720f494db053d8f34b2dba5"
+   "bytes": 65326,
+   "md5": "51f903b4f04a4c6cadbad39b8a57e88b"
   },
   {
    "path": "PRD-System-Spec.md",
@@ -46,13 +46,13 @@
   },
   {
    "path": "app.css",
-   "bytes": 57752,
-   "md5": "6cc2c342569575789b16963f1eae43d0"
+   "bytes": 62303,
+   "md5": "47dbe1c2a83c75f7148267690df81212"
   },
   {
    "path": "app.js",
-   "bytes": 288070,
-   "md5": "510a6a26398f2707798224f06c3f390d"
+   "bytes": 290824,
+   "md5": "71baa52b3d6fd761908da57bd4fc10a7"
   },
   {
    "path": "apple-touch-icon.png",
@@ -236,8 +236,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 34874,
-   "md5": "d41d334896861014a5497458d9368ca7"
+   "bytes": 34865,
+   "md5": "e4d36aac7cc001ab8c78415ccff6cec4"
   },
   {
    "path": "madindz-bridge.zip",
