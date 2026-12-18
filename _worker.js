@@ -353,11 +353,11 @@ function withSecurity(res, request) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) h.set(k, v);
   for (const k of [...h.keys()])
     if (k.startsWith("access-control-")) h.delete(k);
-  /* Single cross-origin exception: studio -> /api/transcribe (Turnstile
+  /* Cross-origin exceptions: studio -> /api/transcribe + /api/story-vision (Turnstile
      still required; origin pinned to our own studio subdomain). */
   try {
     const u = new URL(request.url);
-    if ((u.pathname === "/api/transcribe" || u.pathname === "/api/feature") &&
+    if ((u.pathname === "/api/transcribe" || u.pathname === "/api/story-vision" || u.pathname === "/api/feature") &&
         request.headers.get("origin") === "https://studio.madindz.eu.org") {
       h.set("access-control-allow-origin", "https://studio.madindz.eu.org");
       h.set("access-control-allow-methods", "GET, POST, OPTIONS");
@@ -1675,6 +1675,59 @@ async function readBody(request, maxBytes = MAX_BODY) {
   return { body };
 }
 
+
+// Studio 3-photo intelligence: one downscaled contact sheet from our own
+// studio origin only, Turnstile + rate limit, returns Darija title/scenes.
+// The video itself is still rendered locally; this only writes the text.
+async function handleStoryVision(request, env, ctx) {
+  if (request.headers.get("origin") !== "https://studio.madindz.eu.org")
+    return json({ error: "origin" }, 403);
+  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!(await rateLimit(request, env, "story-vision", 10))) return rateLimited();
+  const { body, error, status } = await readBody(request, 2_500_000);
+  if (error) return json({ error }, status);
+  if (!(await verifyTurnstile(request, env, body.turnstile)))
+    return json({ error: "turnstile" }, 403);
+  const kind = body.kind === "ad" ? "ad" : "video";
+  const image = typeof body.image === "string" &&
+    /^data:image\/(png|jpe?g|webp);base64,/.test(body.image) ? body.image : null;
+  if (!image) return json({ error: "image_type" }, 415);
+  const b64 = image.slice(image.indexOf(",") + 1);
+  if (b64.length > 1_800_000) return json({ error: "image_too_big" }, 413);
+  if (!/^[A-Za-z0-9+/=\\s]+$/.test(b64)) return json({ error: "image_format" }, 400);
+  let bytes;
+  try { bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+  catch { return json({ error: "image_format" }, 400); }
+  const prompt = "هذه صورة مركبة من 3 صور بالترتيب (يسار ليمين). حلّل واش فيها فعلاً بلا اختراع أسعار ولا أسماء ما تبانش. " +
+    (kind === "ad"
+      ? "اصنع إعلان قصير بالدارجة الجزائرية: خطاف، فائدة، دعوة للطلب. "
+      : "اصنع فيديو قصير بالدارجة الجزائرية: بداية تشد، تفصيل، خاتمة. ") +
+    'رجّع JSON فقط بلا شرح: {"title":"عنوان قصير","scenes":["مشهد1","مشهد2","مشهد3"],"badge":"شارة قصيرة أو فارغة"} ' +
+    "كل مشهد جملة وحدة قصيرة بالدارجة تناسب صورته.";
+  let reply = "", provider = "workers-ai";
+  try {
+    const out = await aiRun(env, VISION_MODEL, {
+      prompt, image: [...bytes], max_tokens: 500, temperature: 0.4 });
+    reply = (out && out.response) || "";
+    if (!reply.trim()) throw new Error("vision_empty");
+  } catch {
+    const alt = await visionFallback(env, prompt, image);
+    if (alt) { reply = alt.reply; provider = alt.provider; }
+  }
+  let parsed = null;
+  try {
+    const m = /\{[\s\S]*\}/.exec(reply || "");
+    if (m) parsed = JSON.parse(m[0]);
+  } catch {}
+  const clean = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+  const scenes = Array.isArray(parsed && parsed.scenes)
+    ? parsed.scenes.map(s => clean(s, 120)).filter(Boolean).slice(0, 3) : [];
+  if (scenes.length < 3) return json({ ok: false, error: "vision_unparsed" }, 502);
+  analytics(env, "story_vision", kind, scenes.length);
+  return json({ ok: true, kind, provider,
+    title: clean(parsed.title, 80), scenes, badge: clean(parsed.badge, 40) });
+}
+
 async function handleChat(request, env, ctx) {
   const started = Date.now();
   // Origin pinned to our own site (no CORS * proxy): chat/vision egress
@@ -2699,8 +2752,9 @@ async function route(request, env, ctx) {
     "/api/loop-metrics": handleLoopMetrics,
     "/api/places": handlePlaces,
     "/api/image-gen": handleImageGen,
+    "/api/story-vision": handleStoryVision,
   };
-  if (url.pathname === "/api/transcribe" && request.method === "OPTIONS")
+  if ((url.pathname === "/api/transcribe" || url.pathname === "/api/story-vision") && request.method === "OPTIONS")
     return new Response(null, { status: 204 });
   if (Object.hasOwn(postOnly, url.pathname)) {
     if (request.method !== "POST") return methodNotAllowed("POST");
