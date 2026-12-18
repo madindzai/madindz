@@ -1,0 +1,117 @@
+"use strict";
+/* Fallback continuity: 429/5xx/timeout switches provider, never retries
+   the same provider in one request, cooldown + spend guard, local safe
+   last reply, health status per provider. */
+const fs = require("fs"), assert = require("assert"), path = require("path");
+const worker = fs.readFileSync(path.join(__dirname, "..", "_worker.js"), "utf8");
+function grab(name) {
+  let i = worker.indexOf("function " + name);
+  assert(i >= 0, "missing " + name);
+  if (worker.slice(Math.max(0, i - 6), i) === "async ") i -= 6;
+  let d = 0; const j = worker.indexOf("{", i);
+  for (let k = j; k < worker.length; k++) {
+    if (worker[k] === "{") d++;
+    if (worker[k] === "}" && --d === 0) return worker.slice(i, k + 1);
+  }
+  throw new Error("unbalanced " + name);
+}
+let n = 0; const ok = (c, m) => { assert(c, m); n++; };
+
+// Static contract
+ok(worker.includes('["workers-fast", "groq", "gemini", "openrouter"'),
+   "fast chain complete");
+ok(worker.includes('"workers-70b", "nvidia", "sambanova", "workers-fast"]'),
+   "complex chain ends workers-fast");
+ok(!worker.includes("return env.AI.run(model, inputs);\n  }"),
+   "no same-provider Workers retry");
+ok(worker.includes('providerCooldown.get("openrouter")'),
+   "openrouter cooldown checked");
+ok(worker.includes("local-safe-fallback"), "local safe last reply");
+ok(worker.includes("providers_status: providerStatus(env)"),
+   "health per-provider status");
+ok(worker.includes("fallback_continuity:"), "health continuity note");
+ok(worker.includes('v.endsWith(":free")'), "spend guard free only");
+ok(worker.includes('code: "z-ai/glm-5.3:free"') &&
+   worker.includes('reasoning: "z-ai/glm-5.3:free"'),
+   "GLM-5.3 free first for code/reasoning (catalog verified)");
+ok(!worker.includes('"qwen/qwen3.8-27b:free"'),
+   "qwen free id absent from catalog, not used");
+ok(!/kimi-k3|bonsai/.test(worker.split("OPENROUTER_MODELS")[1].split("};")[0]),
+   "paid Kimi/Bonsai excluded");
+
+// Pure helpers + simulated provider failures
+global.FREE_PROVIDERS = [
+  { id: "groq", key: "GROQ_API_KEY", url: "https://groq.test/v1",
+    caps: ["text"], models: { fast: "g1", complex: "g2" } },
+  { id: "gemini", key: "GEMINI_API_KEY", allow: "MADINDZ_ALLOW_GEMINI_FREE",
+    native: "gemini", caps: ["text"], models: { fast: "m1", complex: "m2" } },
+  { id: "nvidia", key: "NVIDIA_API_KEY", allow: "MADINDZ_ALLOW_PREVIEW_PROVIDERS",
+    url: "https://nvidia.test/v1", caps: ["text"], models: { fast: "n1" } },
+  { id: "sambanova", key: "SAMBANOVA_API_KEY",
+    allow: "MADINDZ_ALLOW_PREVIEW_PROVIDERS",
+    url: "https://samba.test/v1", caps: ["text"], models: { fast: "s1" } },
+];
+global.providerCooldown = new Map();
+global.providerModel = (env, pr, plan) => pr.models[plan.tier] || pr.models.fast;
+global.geminiNativeChat = async () => null; // gemini fails in simulation
+for (const name of ["coolProvider", "providerReady", "providerStatus",
+  "localSafeText", "localSafeStream", "freeProviderChat"]) (0, eval)(grab(name));
+
+const env = { AI: {}, OPENROUTER_API_KEY: "x", CF_AIG_TOKEN: "x",
+  CF_ACCOUNT_ID: "x", GROQ_API_KEY: "x", GEMINI_API_KEY: "x",
+  MADINDZ_ALLOW_GEMINI_FREE: "1" };
+const st = providerStatus(env);
+ok(st.workers === "active" && st.openrouter === "active" &&
+   st.groq === "active" && st.gemini === "active" &&
+   st.nvidia === "ready_waiting_secret_or_allow", "status per provider");
+ok(localSafeText().includes("ما طاحتش"), "local safe Darija, no invention");
+
+const plan = { tier: "fast",
+  chain: ["workers-fast", "groq", "gemini", "openrouter", "nvidia", "sambanova"] };
+const msgs = [{ role: "user", content: "سلام" }];
+const gen = { max_tokens: 10, temperature: 0.5 };
+const sse = body => ({ ok: true, status: 200,
+  body: new Response(body).body, headers: { get: () => null } });
+const fail = status => ({ ok: false, status, body: null,
+  headers: { get: h => h === "retry-after" ? "120" : null } });
+
+(async () => {
+  // Groq 429 -> Gemini fails -> next configured provider would be tried;
+  // here nvidia/samba unconfigured, so null (caller: OpenRouter/local).
+  let calls = [];
+  global.fetchTimeout = async url => { calls.push(url); return fail(429); };
+  let alt = await freeProviderChat(env, msgs, gen, plan);
+  ok(alt === null && calls.length === 1 && calls[0].includes("groq"),
+     "429 switches, no same-provider retry");
+  ok((providerCooldown.get("groq") || 0) > Date.now() + 60000,
+     "429 cooldown honours Retry-After");
+
+  // Groq cooling -> skipped entirely on next request.
+  calls = [];
+  alt = await freeProviderChat(env, msgs, gen, plan);
+  ok(alt === null && calls.length === 0, "cooling provider skipped");
+
+  // Timeout on Groq -> cooled 30s, switches on.
+  providerCooldown.clear(); calls = [];
+  global.fetchTimeout = async url => { calls.push(url);
+    throw new Error("timeout"); };
+  alt = await freeProviderChat(env, msgs, gen, plan);
+  ok(alt === null && calls.length === 1, "timeout switches once");
+  ok((providerCooldown.get("groq") || 0) > Date.now(), "timeout cooldown");
+
+  // 5xx on Groq, Gemini succeeds -> continuity.
+  providerCooldown.clear(); calls = [];
+  global.geminiNativeChat = async () =>
+    ({ stream: new Response("data: {}\n\n").body, provider: "gemini" });
+  global.fetchTimeout = async url => { calls.push(url); return fail(503); };
+  alt = await freeProviderChat(env, msgs, gen, plan);
+  ok(alt && alt.provider === "gemini" && calls.length === 1,
+     "5xx switches to next provider");
+
+  // All fail -> local safe stream still answers (UI never falls).
+  const txt = await new Response(localSafeStream()).text();
+  ok(txt.includes("ما طاحتش") && txt.includes("[DONE]"),
+     "all-fail local safe stream");
+
+  console.log("fallback-continuity " + n + "/" + n + " OK");
+})().catch(e => { console.error(e); process.exit(1); });
