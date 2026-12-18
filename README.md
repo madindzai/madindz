@@ -1,28 +1,22 @@
 # MADINDZ
 
-مساعد ذكي أصلي بالدارجة الجزائرية والتونسية والمغربية والفصحى.
-كتابة وشرح وتلخيص وترجمة وبرمجة، تحضير البكالوريا والتوظيف والإدارة والتعليم والتكوين، صوت وصور وملفات وأدوات فيديو، بأمانة وخصوصية وسرعة.
-
-- الموقع: https://madindz.eu.org/
-- أستوديو الفيديو: https://studio.madindz.eu.org/
-- التواصل: content@madindz.eu.org
-
-## الحالة الحية (2026-12-17)
-
-- بحث حي Tavily: خدام بمصادر مرقمة
-- OpenRouter عبر Cloudflare AI Gateway: خدام (تعدد مزودين + بديل Workers AI)
-- GitHub OAuth: خدام لمزامنة الذاكرة في مستودع خاص `madindz-memory-vault`
-- مهارات رسمية GitHub ← KV: الويبهوك جاهز، `skills.json` في الجذر
-- ذاكرة ذكية تلقائية في الخلفية، RAG، شخصيات ديناميكية، مهمات جاهزة بنقرة
-- أستوديو فيديو FFmpeg في المتصفح، وجسر ويندوز محلي اختياري
+مساعد أصلي بالدارجة الجزائرية والتونسية والمغربية والفصحى.
+الموقع: https://madindz.eu.org — الأستوديو: https://studio.madindz.eu.org
 
 ## البنية
 
-- `index.html` واجهة المحادثة على Cloudflare Pages
-- `_worker.js` واجهة API على Cloudflare Workers مع Workers AI
-- `skills.json` المهارات الرسمية (تتزامن للخادم عند كل push)
-- `studio/` أستوديو فيديو FFmpeg.wasm في نطاق فرعي معزول
-- `bridge/` جسر ويندوز المحلي الاختياري
-- `PRD-System-Spec.md` وثيقة النظام الكاملة
+- الجذر: واجهة الموقع (`index.html` + `app.js` + `app.css`) و`_worker.js` (API على `/api/*`) و`_headers` و`skills.json`.
+- `studio/`: أستوديو الفيديو المحلي (مشروع Pages منفصل `madindz-studio`).
+- `bridge/`: جسر ويندوز المحلي (مصدر؛ `madindz-bridge.zip` في الجذر هو أصل التنزيل المنشور).
+- `skills/` + `capsule/`: مهارات موحدة `madindz-skill/1` وكبسولات `.mdz`.
+- `wrangler.toml`: خريطة نشر بالأسماء فقط — لا قيم سرية أبداً.
+- `SYNC-MANIFEST.json`: أحجام وMD5 لقطة المزامنة.
+- `scripts/audit-sync.py`: تدقيق محلي/حي/GitHub و`/api/skills`.
 
-المبادئ: الأمانة، الخصوصية، السرعة، السهولة أولاً، بلا تقليد.
+## النشر والاسترجاع
+
+1. ناشر واحد في كل مرة، لقطة ثابتة، بالتتابع: Worker ثم Pages الرئيسي ثم الأستوديو.
+2. بعد النشر: تطهير كاش، ثم `scripts/audit-sync.py` وفحص حي متكرر (200 + MD5 + ترويسات).
+3. إن انكسر شيء: rollback فوري لآخر نشر سليم في Cloudflare Pages/Workers، ثم إصلاح محلياً.
+4. دفع `main` هنا يطلق ويبهوك المهارات الموقّع فيحدّث KV من `skills.json` عند نفس الـcommit.
+5. الأسرار في Cloudflare Worker Secrets فقط؛ لا تُكتب في الكود ولا في هذا المستودع.

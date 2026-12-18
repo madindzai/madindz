@@ -1,0 +1,803 @@
+{
+ "generated": "2026-12-18",
+ "source": "live-verified snapshot b08bdd77 (Pages madindz)",
+ "file_count": 159,
+ "total_bytes": 1503227,
+ "files": [
+  {
+   "path": ".gitignore",
+   "bytes": 296,
+   "md5": "f83d0ccf49e314a44131a7f08370aad1"
+  },
+  {
+   "path": "404.css",
+   "bytes": 392,
+   "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6"
+  },
+  {
+   "path": "404.html",
+   "bytes": 797,
+   "md5": "676d758c136843328ab13897a55b3523"
+  },
+  {
+   "path": "CONTEXT.md",
+   "bytes": 53974,
+   "md5": "41586a210672256c46c7a258813a7c3e"
+  },
+  {
+   "path": "PRD-System-Spec.md",
+   "bytes": 113195,
+   "md5": "86c8e94110cd08ccb5a0e2d28d0d84cf"
+  },
+  {
+   "path": "README.md",
+   "bytes": 1652,
+   "md5": "0ef0fb7af83d2eb24b9a110b2deb4f39"
+  },
+  {
+   "path": "_headers",
+   "bytes": 1602,
+   "md5": "ea7fa15a1d06b4612d5d00da7c4576f7"
+  },
+  {
+   "path": "_worker.js",
+   "bytes": 142648,
+   "md5": "30357593c3300691b77179dd2948c771"
+  },
+  {
+   "path": "app.css",
+   "bytes": 57385,
+   "md5": "6c2ffcd86f3b11643c8796f1b5a15f74"
+  },
+  {
+   "path": "app.js",
+   "bytes": 250530,
+   "md5": "060a944c4b9b75889fe41007fa240ee8"
+  },
+  {
+   "path": "apple-touch-icon.png",
+   "bytes": 3366,
+   "md5": "5e27e341e53bee9c6a6306573ad6374f"
+  },
+  {
+   "path": "bridge/MADINDZ-Bridge.spec",
+   "bytes": 686,
+   "md5": "69fb4d90bb007a4abb8f67d40107b96e"
+  },
+  {
+   "path": "bridge/PROTOCOL.md",
+   "bytes": 11349,
+   "md5": "06e81049359cdd4b33001c548bc85293"
+  },
+  {
+   "path": "bridge/README.md",
+   "bytes": 16647,
+   "md5": "37cc1ac9a5357cbdf21819eb4ad8e999"
+  },
+  {
+   "path": "bridge/START-MADINDZ-BRIDGE.bat",
+   "bytes": 2194,
+   "md5": "eb8501fa0df251e710a8fd0ddecebd4e"
+  },
+  {
+   "path": "bridge/bridge_server.py",
+   "bytes": 742,
+   "md5": "825d4e1014461dce9e9d3b2372e956ea"
+  },
+  {
+   "path": "bridge/build_exe.bat",
+   "bytes": 288,
+   "md5": "e8a35ad5461d7e85e2f54668917c2085"
+  },
+  {
+   "path": "bridge/madindz_bridge.py",
+   "bytes": 183486,
+   "md5": "935ca9a1336eac5da36d3fe89aa5d053"
+  },
+  {
+   "path": "bridge/madindz_bridge_tray.pyw",
+   "bytes": 386,
+   "md5": "376ffe152e4606994ede336aa043af60"
+  },
+  {
+   "path": "bridge/requirements.txt",
+   "bytes": 144,
+   "md5": "c60004f3b4ee0d5bc56861c103e04fe3"
+  },
+  {
+   "path": "capsule/PLAN.md",
+   "bytes": 5128,
+   "md5": "8bce01e0821ddf9508ad5fc38642dc13"
+  },
+  {
+   "path": "capsule/SPEC.md",
+   "bytes": 6260,
+   "md5": "3ac689580c3375f93e8eefd4ec8d7e8c"
+  },
+  {
+   "path": "capsule/capsule.js",
+   "bytes": 9840,
+   "md5": "083446815d76cd4906adbd0ce1810e90"
+  },
+  {
+   "path": "capsule/examples/agent-mesh.mdz",
+   "bytes": 1818,
+   "md5": "2ed99f176b45587175cf62af1fdd06a4"
+  },
+  {
+   "path": "capsule/examples/auto-montage.mdz",
+   "bytes": 2686,
+   "md5": "782549b4ae942d06701f83ebc51d9f3e"
+  },
+  {
+   "path": "capsule/examples/auto-shorts.mdz",
+   "bytes": 2161,
+   "md5": "1a666dd15d91b1ad6af28e1dd9f98d89"
+  },
+  {
+   "path": "capsule/examples/before-after.mdz",
+   "bytes": 2141,
+   "md5": "47ffbfd91121ff6375285c8ddf752b4b"
+  },
+  {
+   "path": "capsule/examples/cinematic.mdz",
+   "bytes": 2407,
+   "md5": "016db0d7b9171323b0a84d1f3d42590d"
+  },
+  {
+   "path": "capsule/examples/commerce-ad.mdz",
+   "bytes": 2193,
+   "md5": "ca8513538ba1b2a089fc76e5a3afab3e"
+  },
+  {
+   "path": "capsule/examples/lecture-to-short.mdz",
+   "bytes": 2061,
+   "md5": "da8b5ef3a03ced7b8a120eecf1afc54a"
+  },
+  {
+   "path": "capsule/examples/lesson-summary.mdz",
+   "bytes": 2174,
+   "md5": "306491284e72f1996303ed83587f2da3"
+  },
+  {
+   "path": "capsule/examples/multi-captions.mdz",
+   "bytes": 2175,
+   "md5": "8898db70bb5c958ae97a6e88b6e10efc"
+  },
+  {
+   "path": "capsule/examples/organize-downloads.mdz",
+   "bytes": 549,
+   "md5": "1fda045b8e27132245cccccde40716ed"
+  },
+  {
+   "path": "capsule/examples/research-live.mdz",
+   "bytes": 668,
+   "md5": "59944bfa1c48a2018d412091d268c929"
+  },
+  {
+   "path": "capsule/examples/story-3-pics.mdz",
+   "bytes": 2153,
+   "md5": "01522a6c566751e12a798a3b831a2223"
+  },
+  {
+   "path": "capsule/examples/summarize-private.mdz",
+   "bytes": 841,
+   "md5": "03b560d4c89729324ab363a3c7678e8c"
+  },
+  {
+   "path": "capsule/examples/trim-video.mdz",
+   "bytes": 702,
+   "md5": "6757da7dd66833c174ce899006a1da93"
+  },
+  {
+   "path": "capsule/examples/voice-rhythm.mdz",
+   "bytes": 2185,
+   "md5": "2c68b1fdbc20e1cfa9a85594d5cdf4fb"
+  },
+  {
+   "path": "capsule/madz_capsule.py",
+   "bytes": 14590,
+   "md5": "05f97aeac4b6f04fae91450ab1ff090b"
+  },
+  {
+   "path": "capsule/test_capsule.py",
+   "bytes": 5884,
+   "md5": "9c9e51915ecab01bf7632f157a53744c"
+  },
+  {
+   "path": "favicon.ico",
+   "bytes": 4725,
+   "md5": "a6f454a149d30c15fc1582f99f3bbce5"
+  },
+  {
+   "path": "favicon.svg",
+   "bytes": 254,
+   "md5": "7967b9784a3ae68f0bfd55be005994a6"
+  },
+  {
+   "path": "index.html",
+   "bytes": 34778,
+   "md5": "f534ccdc58ba4f747599e4c81acbe40e"
+  },
+  {
+   "path": "madindz-bridge.zip",
+   "bytes": 69530,
+   "md5": "8cdd9c432d34cbb8e9e11d6ae789d7ab"
+  },
+  {
+   "path": "memory/accounts-status.md",
+   "bytes": 2529,
+   "md5": "3ee6dce8aa7d1667ed2bf041945d2016"
+  },
+  {
+   "path": "memory/architecture.md",
+   "bytes": 13453,
+   "md5": "5b0febf2841cf882dde978ced2cd1aeb"
+  },
+  {
+   "path": "memory/identity.md",
+   "bytes": 2651,
+   "md5": "21de2f74ac6e044238302c124d029b53"
+  },
+  {
+   "path": "memory/roadmap.md",
+   "bytes": 10229,
+   "md5": "84465625e7d7d7b2def40f0bc8b81d0f"
+  },
+  {
+   "path": "memory/rules.md",
+   "bytes": 2880,
+   "md5": "dc5b780e1ed333ec6e620eecf204abc3"
+  },
+  {
+   "path": "memory/verification.md",
+   "bytes": 1858,
+   "md5": "6a2299b82e1381d15777c2b652bf4063"
+  },
+  {
+   "path": "og.png",
+   "bytes": 13144,
+   "md5": "4d31d14961200891b8cf1ef7192fea22"
+  },
+  {
+   "path": "robots.txt",
+   "bytes": 84,
+   "md5": "eea41e2e73bcf4d84ebcc162ff1c1396"
+  },
+  {
+   "path": "scripts/audit-sync.py",
+   "bytes": 3483,
+   "md5": "a0f6e5287996ec79d870dc75d11d1a87"
+  },
+  {
+   "path": "sitemap.xml",
+   "bytes": 399,
+   "md5": "be5e2e15676bf6150e6bf8a61963eaca"
+  },
+  {
+   "path": "skills/README.md",
+   "bytes": 11149,
+   "md5": "feb8279ce06ecf605b7704bf644d6e2c"
+  },
+  {
+   "path": "skills/SPEC.md",
+   "bytes": 3963,
+   "md5": "f69e7df0c9567307a3ace233243c4f50"
+  },
+  {
+   "path": "skills/_template.md",
+   "bytes": 867,
+   "md5": "b610445d3df0bb6a00da3972a88e184d"
+  },
+  {
+   "path": "skills/bridge/audit_tail.md",
+   "bytes": 1204,
+   "md5": "4ff1145b90718c766a3d4dbcc541240e"
+  },
+  {
+   "path": "skills/bridge/browser_click.md",
+   "bytes": 1370,
+   "md5": "5d279df9c31965a6ae3a9039a15d9827"
+  },
+  {
+   "path": "skills/bridge/browser_fill.md",
+   "bytes": 1416,
+   "md5": "bd37e118a527d67d93298e5a31151707"
+  },
+  {
+   "path": "skills/bridge/browser_open.md",
+   "bytes": 1479,
+   "md5": "e65489007433f75a2aa93cab42ab670b"
+  },
+  {
+   "path": "skills/bridge/browser_snapshot.md",
+   "bytes": 1395,
+   "md5": "859021cb60db5a97c2eb2220e3d6cc24"
+  },
+  {
+   "path": "skills/bridge/cleanup_temp_preview.md",
+   "bytes": 1344,
+   "md5": "ba7d4b866923bfae74d5c249a6b65bf9"
+  },
+  {
+   "path": "skills/bridge/click.md",
+   "bytes": 1157,
+   "md5": "ae0ab3c6ab417a257969ef7abb608288"
+  },
+  {
+   "path": "skills/bridge/delete_file.md",
+   "bytes": 1245,
+   "md5": "4c33c0bbacd6bda4b7ab6d999c8f5a51"
+  },
+  {
+   "path": "skills/bridge/disk_report.md",
+   "bytes": 1187,
+   "md5": "515474d490bffed3dcfe396ea60f58b2"
+  },
+  {
+   "path": "skills/bridge/doc_create.md",
+   "bytes": 1356,
+   "md5": "667392ed7f1e25ed7c50198c6c3dd2a8"
+  },
+  {
+   "path": "skills/bridge/doc_edit.md",
+   "bytes": 1395,
+   "md5": "89308875ad83dd64af30c7132a2928f1"
+  },
+  {
+   "path": "skills/bridge/dom.md",
+   "bytes": 1204,
+   "md5": "f7cc2d3284a95948d39861e088d7e82f"
+  },
+  {
+   "path": "skills/bridge/edit_file.md",
+   "bytes": 1203,
+   "md5": "fc523ef657a7050a62175b56cbf748cd"
+  },
+  {
+   "path": "skills/bridge/gui_click.md",
+   "bytes": 1441,
+   "md5": "effaaa46175b844ea93230fef4386dac"
+  },
+  {
+   "path": "skills/bridge/gui_snapshot.md",
+   "bytes": 1413,
+   "md5": "cf3f2dfa9420791f4554fa69d0c68bbe"
+  },
+  {
+   "path": "skills/bridge/gui_type.md",
+   "bytes": 1287,
+   "md5": "b3cb41a9fea9fc32f5d53b33b446592b"
+  },
+  {
+   "path": "skills/bridge/heartbeat.md",
+   "bytes": 1248,
+   "md5": "6542c1b26590296e41c624d023d5aa01"
+  },
+  {
+   "path": "skills/bridge/history_list.md",
+   "bytes": 1466,
+   "md5": "37f4f7ff0a28fcc3d7cb41a456ba3270"
+  },
+  {
+   "path": "skills/bridge/history_snapshot.md",
+   "bytes": 1336,
+   "md5": "3928e746abc93a01508306baebd257d0"
+  },
+  {
+   "path": "skills/bridge/history_undo.md",
+   "bytes": 1931,
+   "md5": "f21e2bee4399f6cc9c3a7efe281024b5"
+  },
+  {
+   "path": "skills/bridge/key.md",
+   "bytes": 1181,
+   "md5": "38efe7ce71c8c2270ddd1597dbaae3a8"
+  },
+  {
+   "path": "skills/bridge/network_check.md",
+   "bytes": 1186,
+   "md5": "1d21004f51f0d9a39035672ada0da9fd"
+  },
+  {
+   "path": "skills/bridge/open_app.md",
+   "bytes": 1251,
+   "md5": "7a9740aece6a434c8ae9810cffe1ef56"
+  },
+  {
+   "path": "skills/bridge/open_url.md",
+   "bytes": 1199,
+   "md5": "726a2b847e9b98fe2158ef65aebecc86"
+  },
+  {
+   "path": "skills/bridge/organize_downloads.md",
+   "bytes": 1380,
+   "md5": "698d6f11d84730433d214b2814e5f832"
+  },
+  {
+   "path": "skills/bridge/project_scaffold.md",
+   "bytes": 1365,
+   "md5": "23332e30d99349b34ee11423ae5884ac"
+  },
+  {
+   "path": "skills/bridge/read_file.md",
+   "bytes": 1359,
+   "md5": "8d06a9b58aeb6cf2703ca7b627aff63f"
+  },
+  {
+   "path": "skills/bridge/remote_status.md",
+   "bytes": 2941,
+   "md5": "aa586c06533b7f9dac4772512795c175"
+  },
+  {
+   "path": "skills/bridge/run_python.md",
+   "bytes": 1279,
+   "md5": "2b798f5a86737eb4e344bad69d41c9a9"
+  },
+  {
+   "path": "skills/bridge/schedule_add.md",
+   "bytes": 1608,
+   "md5": "a309d98b9ab9857c401cff4c7746b651"
+  },
+  {
+   "path": "skills/bridge/schedule_cancel.md",
+   "bytes": 1173,
+   "md5": "44c2516eb2b5518871915a6fbfea4dd6"
+  },
+  {
+   "path": "skills/bridge/schedule_list.md",
+   "bytes": 1253,
+   "md5": "cae004e88bf35539259fd424ac1ba534"
+  },
+  {
+   "path": "skills/bridge/schedule_log.md",
+   "bytes": 1216,
+   "md5": "c069ccc233faf396c7d53d66588593e3"
+  },
+  {
+   "path": "skills/bridge/screenshot.md",
+   "bytes": 1296,
+   "md5": "c86b8b71800bedbdf1c012439bf27856"
+  },
+  {
+   "path": "skills/bridge/search_text.md",
+   "bytes": 1350,
+   "md5": "fa82174967ee5534f03c2565296e10dc"
+  },
+  {
+   "path": "skills/bridge/shell.md",
+   "bytes": 1313,
+   "md5": "2aa6ccfa6c436ed4ea479b5d0b3a013d"
+  },
+  {
+   "path": "skills/bridge/skill_delete.md",
+   "bytes": 1337,
+   "md5": "172197a9c64420f516752b32ed8d333a"
+  },
+  {
+   "path": "skills/bridge/skill_list.md",
+   "bytes": 1432,
+   "md5": "017eaac42a9c0fff1d84b388ef3b355c"
+  },
+  {
+   "path": "skills/bridge/skill_run.md",
+   "bytes": 1536,
+   "md5": "d9bd1b8bb18c06fbb8a05b53faabf073"
+  },
+  {
+   "path": "skills/bridge/skill_save.md",
+   "bytes": 1726,
+   "md5": "9622c746b18e56acd948708b8a8ace77"
+  },
+  {
+   "path": "skills/bridge/system_check.md",
+   "bytes": 1204,
+   "md5": "ae0b385dc2ae8cfd2e16b0be3c887233"
+  },
+  {
+   "path": "skills/bridge/template.md",
+   "bytes": 1283,
+   "md5": "1f703dd2d2e92c956480d1811cb4f4bc"
+  },
+  {
+   "path": "skills/bridge/type.md",
+   "bytes": 1143,
+   "md5": "13005378a744696eff3649352e7b2615"
+  },
+  {
+   "path": "skills/bridge/video_auto_edit.md",
+   "bytes": 1818,
+   "md5": "7ff9168517a8d418651a654bb924ac19"
+  },
+  {
+   "path": "skills/bridge/video_install_ffmpeg.md",
+   "bytes": 1462,
+   "md5": "47b08e7c2697be92365ea7e1bcadf2c4"
+  },
+  {
+   "path": "skills/bridge/video_setup.md",
+   "bytes": 1457,
+   "md5": "94a9233dc61b59bcbd1b5851a8672fd1"
+  },
+  {
+   "path": "skills/bridge/video_status.md",
+   "bytes": 1460,
+   "md5": "816c1aa5db1a228e9abec0de5b39ad8d"
+  },
+  {
+   "path": "skills/bridge/video_style_save.md",
+   "bytes": 1586,
+   "md5": "77964490e9e5ba964f5d7dc5cefb2d04"
+  },
+  {
+   "path": "skills/bridge/voice_command.md",
+   "bytes": 2348,
+   "md5": "cdf7e1c02bd0d29f9c4a075109e2ef97"
+  },
+  {
+   "path": "skills/bridge/workspace_list.md",
+   "bytes": 1224,
+   "md5": "9b4ebad19dba22b5d9506549e70d24e2"
+  },
+  {
+   "path": "skills/bridge/workspace_read.md",
+   "bytes": 1188,
+   "md5": "b65b8fa2f4fa93ce74eb999f72be0804"
+  },
+  {
+   "path": "skills/bridge/workspace_search.md",
+   "bytes": 1224,
+   "md5": "e40ce15fd00055f54554229d5b8b0413"
+  },
+  {
+   "path": "skills/bridge/write_file.md",
+   "bytes": 1211,
+   "md5": "46ad0a2db87f216faf30fa45951d738c"
+  },
+  {
+   "path": "skills/build_index.py",
+   "bytes": 5179,
+   "md5": "c20fc6060b878d15b577be7335c66403"
+  },
+  {
+   "path": "skills/generate_skills_json.py",
+   "bytes": 1370,
+   "md5": "1762a7b1d3f6b9a310de00988e2bea22"
+  },
+  {
+   "path": "skills/index.json",
+   "bytes": 106326,
+   "md5": "57cf8179a991b99de104d21c65de1d10"
+  },
+  {
+   "path": "skills/inspect_skills.py",
+   "bytes": 4281,
+   "md5": "864b25f939e2831eec16a519ba4f6fb7"
+  },
+  {
+   "path": "skills/site/admin.md",
+   "bytes": 1537,
+   "md5": "6895fa381dca3c0f828c2cc0531d1b49"
+  },
+  {
+   "path": "skills/site/bac.md",
+   "bytes": 1725,
+   "md5": "6730753452dff01e59da40e501220aa7"
+  },
+  {
+   "path": "skills/site/chat.md",
+   "bytes": 1027,
+   "md5": "562e8a421a0002407c37a1a1bfeb91ef"
+  },
+  {
+   "path": "skills/site/cinematic.md",
+   "bytes": 3132,
+   "md5": "4dfb3dacc000b37493748b923c24231e"
+  },
+  {
+   "path": "skills/site/code.md",
+   "bytes": 1172,
+   "md5": "515644c7750eba29edd3e9c828c843bb"
+  },
+  {
+   "path": "skills/site/design.md",
+   "bytes": 1718,
+   "md5": "43afd055a979c57e09f47863b8467882"
+  },
+  {
+   "path": "skills/site/explain.md",
+   "bytes": 1046,
+   "md5": "30f6292d0c2313c30e6a9eda186b19fb"
+  },
+  {
+   "path": "skills/site/findskills.md",
+   "bytes": 1950,
+   "md5": "c7847a337f70cc27b4ec8bc88dfffc87"
+  },
+  {
+   "path": "skills/site/image.md",
+   "bytes": 1023,
+   "md5": "6d7de0069a37b14fa3a958c082189358"
+  },
+  {
+   "path": "skills/site/jobs.md",
+   "bytes": 1333,
+   "md5": "f19e428cd0e747810b59f086f48dc497"
+  },
+  {
+   "path": "skills/site/maps.md",
+   "bytes": 1930,
+   "md5": "9193a1136c1c0715c1f59fbc8759d65e"
+  },
+  {
+   "path": "skills/site/medical.md",
+   "bytes": 1311,
+   "md5": "8548c92bc574441a5c0e842821a202d2"
+  },
+  {
+   "path": "skills/site/mesh.md",
+   "bytes": 2271,
+   "md5": "ed331da02e6e9e5117a1cbd2d702b583"
+  },
+  {
+   "path": "skills/site/summarize.md",
+   "bytes": 1055,
+   "md5": "9db933a9ff60dbb67caf70b8c1f95215"
+  },
+  {
+   "path": "skills/site/teacher.md",
+   "bytes": 1333,
+   "md5": "1134d34359254bb9deb4824d9d3b2149"
+  },
+  {
+   "path": "skills/site/toolconnect.md",
+   "bytes": 1821,
+   "md5": "4637d077a9dde54b2e26212af85af494"
+  },
+  {
+   "path": "skills/site/training.md",
+   "bytes": 1141,
+   "md5": "73548157d529f842cd81c2f77fcdae39"
+  },
+  {
+   "path": "skills/site/translate.md",
+   "bytes": 1270,
+   "md5": "d7651bbeccab69d51181c4a1fe5317e3"
+  },
+  {
+   "path": "skills/site/write.md",
+   "bytes": 1108,
+   "md5": "4271893a21ac82eb24e477d70ba8ae0f"
+  },
+  {
+   "path": "skills.json",
+   "bytes": 12087,
+   "md5": "e7b0f22a521ef7b9c35fde21f24203b4"
+  },
+  {
+   "path": "studio/404.css",
+   "bytes": 392,
+   "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6"
+  },
+  {
+   "path": "studio/404.html",
+   "bytes": 791,
+   "md5": "5544535f32bda217acf5acdb5204d568"
+  },
+  {
+   "path": "studio/_headers",
+   "bytes": 129,
+   "md5": "0334f3f949c2b61d1706212c7c28f3a7"
+  },
+  {
+   "path": "studio/_worker.js",
+   "bytes": 2434,
+   "md5": "e729d53a4aea2d38bae214f2f9f968f7"
+  },
+  {
+   "path": "studio/apple-touch-icon.png",
+   "bytes": 3366,
+   "md5": "5e27e341e53bee9c6a6306573ad6374f"
+  },
+  {
+   "path": "studio/favicon.ico",
+   "bytes": 4725,
+   "md5": "a6f454a149d30c15fc1582f99f3bbce5"
+  },
+  {
+   "path": "studio/favicon.svg",
+   "bytes": 254,
+   "md5": "7967b9784a3ae68f0bfd55be005994a6"
+  },
+  {
+   "path": "studio/index.html",
+   "bytes": 18642,
+   "md5": "159aac468c526f610d10fbfd690c020f"
+  },
+  {
+   "path": "studio/og.png",
+   "bytes": 13144,
+   "md5": "4d31d14961200891b8cf1ef7192fea22"
+  },
+  {
+   "path": "studio/robots.txt",
+   "bytes": 68,
+   "md5": "7de9bf74a2ef6b8fb7476dad28f2820a"
+  },
+  {
+   "path": "studio/studio.css",
+   "bytes": 10884,
+   "md5": "9435662874df87d55ded9742617c00c7"
+  },
+  {
+   "path": "studio/studio.js",
+   "bytes": 89429,
+   "md5": "21a40f2e294dd1ab1d4971a2dd1a5bc3"
+  },
+  {
+   "path": "tests/test_agent_safety.py",
+   "bytes": 2763,
+   "md5": "e71baccf1d870163d824ad6a3ccfe763"
+  },
+  {
+   "path": "tests/test_delete_ux.js",
+   "bytes": 2419,
+   "md5": "d1597b9d9f703de0c855ce4bdd49adc6"
+  },
+  {
+   "path": "tests/test_mesh_genui.js",
+   "bytes": 3585,
+   "md5": "79f26aaa31bbcb3f8e37722f022d4ba9"
+  },
+  {
+   "path": "tests/test_pairing_ux.py",
+   "bytes": 3824,
+   "md5": "31355dd29a682f4587984203a92d268a"
+  },
+  {
+   "path": "tests/test_workflows.js",
+   "bytes": 2102,
+   "md5": "5438b61a255fd4a7d9c49a367471d56d"
+  },
+  {
+   "path": "tools/SPEC.md",
+   "bytes": 2055,
+   "md5": "85222ddaca3e0f63467d1acff5445de4"
+  },
+  {
+   "path": "tools/madindz_cli.py",
+   "bytes": 2012,
+   "md5": "8c7513d6bb377d9245a51074caf5ae2b"
+  },
+  {
+   "path": "tools/madindz_core.py",
+   "bytes": 8158,
+   "md5": "93508795e38112b46c7ed8ff9ba6f8a6"
+  },
+  {
+   "path": "tools/madindz_mcp.py",
+   "bytes": 3447,
+   "md5": "4ea7bc5acb6de2727e22b16de8828273"
+  },
+  {
+   "path": "tools/test_madindz_mcp_cli.py",
+   "bytes": 3584,
+   "md5": "5bb92f6970572895b087e94d022ba3f6"
+  },
+  {
+   "path": "tools/test_tool_connect.py",
+   "bytes": 782,
+   "md5": "d7b8011e437864f95f40e2d52fbde1fe"
+  },
+  {
+   "path": "tools/tool_connect.py",
+   "bytes": 4302,
+   "md5": "910d9305b9c209a71204170682bc57cc"
+  },
+  {
+   "path": "wrangler.toml",
+   "bytes": 1373,
+   "md5": "a3f31cae96e1b64ce306e679331ac3b5"
+  }
+ ]
+}

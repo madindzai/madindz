@@ -1,0 +1,25 @@
+# MADINDZ — never commit secrets or runtime state
+.env
+.env.*
+*.env
+.dev.vars
+.dev.vars.*
+*secret*
+*token*
+credentials*
+*.pem
+*.key
+id_rsa*
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+bridge/bridge.log
+bridge/token.txt
+bridge/STOP
+bridge/skills-local/
+STOP
+audit*.jsonl
+*.audit
+.DS_Store
