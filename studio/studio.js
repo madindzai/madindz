@@ -210,6 +210,7 @@ function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.
 function setBar(p){
   const v = Math.max(0, Math.min(100, Math.round(p || 0)));
   bar.style.width = v + "%"; prog.setAttribute("aria-valuenow", String(v));
+  const sb = $("storyBar"); if (sb) sb.style.width = v + "%";
 }
 function setStep(n){
   [1,2,3].forEach(i => {
@@ -870,6 +871,9 @@ function setRunning(on){
   running = on;
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
+  const sr = $("storyRun"); if (sr) sr.disabled = on;
+  const sc = $("storyCancel"); if (sc) sc.hidden = !on;
+  const sp = $("storyProg"); if (sp) sp.hidden = !on;
   $("file").disabled = on;
   document.querySelectorAll("[data-tool]").forEach(b => b.disabled = on);
   /* Theme button stays usable while processing. */
@@ -1370,6 +1374,67 @@ function storyExt(f){
   return ["jpeg","png","webp","gif","bmp","avif"].includes(sub) ? sub : "jpg";
 }
 const storyState = { voiceBlob:null, recorder:null, chunks:[], recTimer:null, outBlob:null, template:null };
+/* Simple-first feedback inside the card itself: one Darija line + at most
+   one fix button. The far step-3 status stays as a mirror. */
+function storySay(m){ const el = $("storyStatus"); if (el) el.textContent = m; status(m); }
+function storyFixBtn(label, fn){
+  const b = $("storyFix"); if (!b) return;
+  if (!label) { b.hidden = true; b.onclick = null; return; }
+  b.textContent = label; b.hidden = false; b.onclick = fn;
+}
+/* Decode + cover-crop + resize BEFORE FFmpeg. Phone photos (4032px, HEIC)
+   fed raw into WASM were the main failure: HEIC bytes renamed .jpg cannot
+   decode, and 1620x2880 zoompan on full-size inputs OOMs/times out on
+   single-thread browsers. Canvas decode handles HEIC where the browser
+   supports it (Safari/iOS); undecodable files get a named, fixable error.
+   Output is a bounded 1215x2160 JPEG (~hundreds of KB) every time. */
+async function storyPrepareImage(file, idx){
+  let bmp = null;
+  try {
+    if (window.createImageBitmap) {
+      try { bmp = await createImageBitmap(file, {imageOrientation:"from-image"}); }
+      catch (e) { bmp = await createImageBitmap(file); }
+    }
+  } catch (e) { bmp = null; }
+  if (!bmp) {
+    bmp = await new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      img.src = url;
+    }).catch(() => null);
+  }
+  const iw = bmp && (bmp.width || bmp.naturalWidth), ih = bmp && (bmp.height || bmp.naturalHeight);
+  if (!iw || !ih) throw new Error("photo" + (idx + 1));
+  const W = 1215, H = 2160, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const scale = Math.max(W / iw, H / ih), dw = iw * scale, dh = ih * scale;
+  x.drawImage(bmp, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  if (bmp.close) bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  if (!blob) throw new Error("photo" + (idx + 1));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function storyBlankPNG(){
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 190;
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+/* Instant result: as soon as 3 photos exist, an animated preview plays
+   in the card (1-2s, no engine load). The heavy render continues behind
+   it with progress — never a frozen empty wait. */
+function storyLivePreview(){
+  const urls = [0,1,2].map(i => $("storyPrev"+i).dataset.url);
+  const box = $("storyPreview");
+  if (!box) return;
+  if (urls.some(u => !u)) { box.hidden = true; return; }
+  urls.forEach((u,i) => { $("storyPv"+i).src = u; });
+  $("storyPvCap").textContent = $("storyText").value.trim().slice(0, 80);
+  box.hidden = false;
+  storySay("هادي المعاينة ✓ اضغط نفّذ ويتصنع الفيديو.");
+}
 function storySplitText(text){
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (!clean) return ["", "", ""];
@@ -1389,8 +1454,9 @@ function storySplitText(text){
   return parts.map(x => x.slice(0, 120));
 }
 function storyScenes(){
+  /* Text is optional: empty means a clean video with no captions. */
   let scenes = [0,1,2].map(i => $("storyScene"+i).value.trim());
-  if (scenes.some(x => !x)) {
+  if (scenes.some(x => !x) && $("storyText").value.trim()) {
     scenes = storySplitText($("storyText").value);
     scenes.forEach((x,i) => { $("storyScene"+i).value = x; });
   }
@@ -1454,7 +1520,11 @@ $("storySplit").onclick = () => {
     const f = e.target.files && e.target.files[0], img = $("storyPrev"+i);
     if (!f) { img.hidden = true; img.removeAttribute("src"); return; }
     if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
-    img.dataset.url = URL.createObjectURL(f); img.src = img.dataset.url; img.hidden = false;
+    img.dataset.url = URL.createObjectURL(f);
+    img.onerror = () => storySay("الصورة " + (i + 1) + " ما تبانش هنا، بصح نجربو نقراوها وقت التنفيذ. إذا فشلت بدّلها.");
+    img.src = img.dataset.url; img.hidden = false;
+    storySay("الصورة " + (i + 1) + " جاهزة ✓");
+    storyLivePreview();
   });
 });
 $("storyRec").onclick = async () => {
@@ -1492,7 +1562,9 @@ $("storyRec").onclick = async () => {
 function compileStoryPlan(plan){
   const fail = m => { throw new Error("plan:" + m); };
   if (!plan || plan.version !== 1) fail("version");
-  const W = 1080, H = 1920, FPS = 30;
+  const lite = plan.quality === "lite";
+  const W = lite ? 720 : 1080, H = lite ? 1280 : 1920, FPS = lite ? 24 : 30;
+  const SW = lite ? 810 : 1215, SH = lite ? 1440 : 2160;
   if (!Array.isArray(plan.scenes) || plan.scenes.length !== 3) fail("scenes");
   const MOTION = {
     "zoom-in": f => "zoompan=z='min(zoom+0.0012,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
@@ -1510,7 +1582,10 @@ function compileStoryPlan(plan){
     const dur = Number(sc.duration);
     if (!(dur >= 1 && dur <= 10)) fail("duration" + i);
     total += dur;
-    args.push("-loop","1","-t",String(dur),"-i",sc.input);
+    /* Single still frame: zoompan d=frames expands it. Looping the input
+       made zoompan generate frames-per-input-frame x looped frames
+       (~87x105) then trim — the main slowness/OOM cause in WASM. */
+    args.push("-i",sc.input);
   });
   plan.scenes.forEach(sc => args.push("-i", sc.caption));
   let next = 6, logoIdx = -1, badgeIdx = -1, audioIdx = -1;
@@ -1542,8 +1617,8 @@ function compileStoryPlan(plan){
   const totalDur = total - transTotal;
   plan.scenes.forEach((sc, i) => {
     const frames = Math.round(Number(sc.duration) * FPS);
-    parts.push("[" + i + ":v]scale=1620:2880:force_original_aspect_ratio=increase," +
-      "crop=1620:2880," + MOTION[sc.motion](frames) +
+    parts.push("[" + i + ":v]scale=" + SW + ":" + SH + ":force_original_aspect_ratio=increase," +
+      "crop=" + SW + ":" + SH + "," + MOTION[sc.motion](frames) +
       ":s=" + W + "x" + H + ":fps=" + FPS + ",trim=duration=" + Number(sc.duration) +
       ",setpts=PTS-STARTPTS,format=yuv420p[v" + i + "]");
     parts.push("[v" + i + "][" + (i + 3) + ":v]overlay=(W-w)/2:H-h-120[s" + i + "]");
@@ -1563,28 +1638,34 @@ function compileStoryPlan(plan){
     parts.push(vlabel + "[logo]overlay=36:36[v]"); vlabel = "[v]";
   }
   parts.push("[" + audioIdx + ":a]aresample=48000,apad,atrim=0:" + totalDur.toFixed(2) +
-    (audio.kind === "user" ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : "") + "[aout]");
+    (audio.kind === "user" && !lite ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : "") + "[aout]");
   args.push("-filter_complex", parts.join(";"), "-map", vlabel, "-map", "[aout]",
-    "-t", totalDur.toFixed(2), "-c:v","libx264","-preset","veryfast","-crf","20",
+    "-t", totalDur.toFixed(2), "-c:v","libx264","-preset", lite ? "ultrafast" : "superfast","-crf", lite ? "24" : "21",
     "-pix_fmt","yuv420p","-c:a","aac","-b:a","128k",
     "-movflags","+faststart","out.mp4");
   return { args, totalDur };
 }
 
-async function runStory(){
+async function runStory(forceLite){
   if (running) return;
   const imgs = [0,1,2].map(i => $("storyImg"+i).files && $("storyImg"+i).files[0]);
-  if (imgs.some(f => !f)) { status("اختر 3 صور أولاً: بداية، تفصيل، دعوة."); $("storyCard").scrollIntoView({behavior:"smooth"}); return; }
+  const missing = imgs.findIndex(f => !f);
+  if (missing >= 0) {
+    storySay("بقات صورة " + (missing + 1) + ". اضغط عليها واخترها، وبعدها نفّذ.");
+    $("storyImg" + missing).focus();
+    $("storyCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
   const logo = $("storyLogo").files && $("storyLogo").files[0];
   const voiceFile = $("storyVoice").files && $("storyVoice").files[0];
-  const voice = voiceFile || storyState.voiceBlob;
-  const all = imgs.concat(logo ? [logo] : [], voice ? [voice] : []);
-  const total = all.reduce((a,f) => a + f.size, 0);
-  if (all.some(f => !f.size) || total > MAX_BYTES) {
-    status("الصور كبيرة بزاف على جهازك. صغّرها ولا اختر صور أخف."); return;
+  let voice = voiceFile || storyState.voiceBlob;
+  if (voice && voice.size > 25 * 1048576) {
+    storySay("الصوت كبير بزاف. اختر صوت أقصر، ولا كمّل بلا صوت.");
+    storyFixBtn("كمّل بلا صوت", () => { $("storyVoice").value = ""; storyState.voiceBlob = null; storyFixBtn(null); runStory(forceLite); });
+    return;
   }
   const scenes = storyScenes();
-  if (!scenes[0]) { status("اكتب جملة بالدارجة ولا عمّر المشاهد الثلاثة."); $("storyText").focus(); return; }
+  storyFixBtn(null);
   const pack = await loadFeaturePack("story-3-pics").catch(() => null);
   const pcfg = (pack && pack.config) || {};
   const RHYTHM = { calm:{dur:4, trans:["fade","fade"]},
@@ -1592,33 +1673,50 @@ async function runStory(){
     fast:{dur:2.5, trans:["slideleft","wipeleft"]} };
   const rhythm = RHYTHM[$("storyRhythm").value] || RHYTHM.balanced;
   let dur = rhythm.dur;
+  const durSel = Number($("storyDur").value);
+  if (durSel && durSel !== 3.5) dur = durSel;
   if (storyState.template === "voicerhythm" && voice) {
     const vd = await probeBlob(voice).catch(() => null);
     if (vd && vd.duration > 3) dur = Math.min(6, Math.max(2, vd.duration / 3));
   }
   if (dur === 3.5 && Number(pcfg.scene_seconds) >= 1 && Number(pcfg.scene_seconds) <= 10)
     dur = Number(pcfg.scene_seconds);
-  cancelled = false; hideResult(); setStep(3); setRunning(true); setBar(0);
+  cancelled = false; hideResult(); setRunning(true); setBar(0);
   const written = [];
+  let ff = null;
   try {
-    const ff = await loadFFmpeg();
+    /* 1) Prepare bounded images first — this is what makes phone photos work. */
+    const prepared = [];
+    for (let i = 0; i < 3; i++) {
+      storySay("راني نجهّز الصورة " + (i + 1) + " من 3…");
+      try { prepared.push(await storyPrepareImage(imgs[i], i)); }
+      catch (e) {
+        storySay("الصورة " + (i + 1) + " ما قدرناش نقراوها. بدّلها بصورة أخرى وعاود.");
+        storyFixBtn("بدّل الصورة " + (i + 1), () => { storyFixBtn(null); $("storyImg" + i).click(); });
+        setRunning(false); return;
+      }
+    }
+    log("story prepared: " + prepared.map(p => Math.round(p.length/1024) + "KB").join("+"));
+    storySay("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
+    ff = await loadFFmpeg();
     if (cancelled) throw new Error("cancelled");
     const { fetchFile } = window.FFmpegUtil;
     const imgNames = [], capNames = [];
     for (let i = 0; i < 3; i++) {
-      const name = "story" + i + "." + storyExt(imgs[i]);
-      await ff.writeFile(name, await fetchFile(imgs[i])); written.push(name);
-      imgNames.push(name);
+      const name = "story" + i + ".jpg";
+      await ff.writeFile(name, prepared[i]); written.push(name); imgNames.push(name);
     }
     for (let i = 0; i < 3; i++) {
       const name = "storycap" + i + ".png";
-      await ff.writeFile(name, await makeTextPNG(scenes[i], 1080, 190, 52));
+      await ff.writeFile(name, scenes[i] ? await makeTextPNG(scenes[i], 1080, 190, 52) : await storyBlankPNG());
       written.push(name); capNames.push(name);
     }
     let logoName = null, voiceName = null;
     if (logo) {
-      logoName = "storylogo." + storyExt(logo);
-      await ff.writeFile(logoName, await fetchFile(logo)); written.push(logoName);
+      try {
+        await ff.writeFile("storylogo.jpg", await storyPrepareImage(logo, 0));
+        logoName = "storylogo.jpg"; written.push(logoName);
+      } catch (e) { log("story logo skipped: undecodable"); }
     }
     if (voice) {
       voiceName = "storyvoice." + (voiceFile ? fileExt(voiceFile) : "webm");
@@ -1635,27 +1733,52 @@ async function runStory(){
       await ff.writeFile(badgeName, await makeTextPNG(badgeText, 720, 130, 48));
       written.push(badgeName);
     }
-    const plan = { version: 1,
+    const mkPlan = (quality, withVoice) => ({ version: 1, quality,
       scenes: imgNames.map((input, i) => ({ input, caption: capNames[i],
         duration: dur, motion: motions[i] || ["zoom-in","zoom-out","pan"][i] })),
       transitions: [{ type: trans[0] || "fade", duration: td },
                     { type: trans[1] || trans[0] || "slideleft", duration: td }],
       logo: logoName ? { input: logoName } : null,
       badge: badgeName ? { input: badgeName } : null,
-      audio: voiceName ? { kind: "user", input: voiceName } : { kind: "silence" } };
-    const compiled = compileStoryPlan(plan);
-    const args = compiled.args;
-    try { await ff.deleteFile("out.mp4"); } catch (e) {}
-    log("storyboard 3 scenes, " + compiled.totalDur.toFixed(1) + "s, voice=" + (voice ? "user" : "silent"));
-    setBar(0); status("راني نصنع Reels في جهازك… 0%");
-    const ret = await ff.exec(args);
-    if (ret !== 0) throw new Error("ffmpeg exit " + ret);
-    const data = await ff.readFile("out.mp4");
-    if (!data || !data.length) throw new Error("empty output");
+      audio: (withVoice && voiceName) ? { kind: "user", input: voiceName } : { kind: "silence" } });
+    /* 2) Attempt ladder: standard -> lite -> lite+silent. The user never
+       has to understand why; each step is announced in one Darija line. */
+    /* Phones/in-app/Safari single-thread: lite first (720x1280) so it
+       finishes; desktop gets 1080x1920 with lite as automatic fallback. */
+    const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
+    const attempts = forceLite || lowTier
+      ? [["lite", true]]
+      : [["std", true], ["lite", true]];
+    if (voiceName) attempts.push(["lite", false]);
+    let data = null, usedQuality = "", usedVoice = true, lastErr = null;
+    for (const [quality, withVoice] of attempts) {
+      if (cancelled) throw new Error("cancelled");
+      const compiled = compileStoryPlan(mkPlan(quality, withVoice));
+      try { await ff.deleteFile("out.mp4"); } catch (e) {}
+      log("story attempt " + quality + " voice=" + (withVoice && voiceName ? "user" : "silent") +
+          " dur=" + compiled.totalDur.toFixed(1) + "s");
+      setBar(0);
+      storySay(quality === "lite"
+        ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
+        : "راني نصنع الفيديو في جهازك…");
+      try {
+        const ret = await ff.exec(compiled.args);
+        if (ret !== 0) throw new Error("ffmpeg exit " + ret);
+        data = await ff.readFile("out.mp4");
+        if (!data || !data.length) throw new Error("empty output");
+        usedQuality = quality; usedVoice = withVoice;
+        break;
+      } catch (e) {
+        lastErr = e; data = null;
+        log("ERROR story attempt " + quality + " " + String(e && e.message || e));
+        if (cancelled) throw e;
+      }
+    }
+    if (!data) throw lastErr || new Error("story failed");
     const blob = new Blob([data], {type:"video/mp4"});
     const check = await probeBlob(blob);
     log("verify story: " + (data.length/1048576).toFixed(2) + "MB, " +
-        check.width + "x" + check.height + ", " + check.duration.toFixed(1) + "s");
+        check.width + "x" + check.height + ", " + check.duration.toFixed(1) + "s, " + usedQuality);
     if (outUrl) URL.revokeObjectURL(outUrl);
     outUrl = URL.createObjectURL(blob);
     $("outCard").hidden = false;
@@ -1665,33 +1788,46 @@ async function runStory(){
     dl.href = outUrl; dl.download = "madindz-story-reels.mp4";
     storyState.outBlob = blob; $("storyShare").hidden = false;
     const theme = document.documentElement.dataset.theme || "dark";
-    const ctx = scenes.join("\n");
+    const ctx = scenes.filter(Boolean).join("\n");
     $("toMainSummary").href = "https://madindz.eu.org/?theme=" + theme +
       "&q=" + encodeURIComponent("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n" + ctx);
     $("toMainTranslate").href = "https://madindz.eu.org/?theme=" + theme +
       "&q=" + encodeURIComponent("ترجم لي هذا النص إلى الفرنسية:\n" + ctx);
-    setAssistantLinks(true);
-    setBar(100); setStep(4);
-    status("الفيديو جاهز ومتحقق منو: 1080x1920، " + compiled.totalDur.toFixed(1) +
-      " ثانية، بلا علامة مائية — نزّلو وانشرو.");
+    setAssistantLinks(!!ctx);
+    setBar(100);
+    storySay("الفيديو جاهز ✓ " + check.width + "x" + check.height + "، " +
+      check.duration.toFixed(0) + " ثوانٍ" +
+      (voiceName && !usedVoice ? " — الصوت ما خدمش، خرج صامتاً." : "") +
+      " نزّلو ولا شاركو من تحت.");
     $("step3").scrollIntoView({behavior:"smooth", block:"center"});
-    for (const name of written.concat(["out.mp4"])) {
-      try { await ff.deleteFile(name); } catch (e) {}
-    }
   } catch (e) {
     const msg = String(e && e.message || e);
     log("ERROR story " + msg);
-    status(cancelled ? "أوقفت المعالجة. تقدر تعاود وقت ما تحب."
-      : "ما قدرناش نصنعو Reels. جرّب صور JPG/PNG أخف وعاود.");
-    setBar(0); setStep(3);
-  } finally { setRunning(false); }
+    if (cancelled) {
+      storySay("أوقفت. الصور باقية، اضغط نفّذ وقت ما تحب.");
+    } else {
+      storySay("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
+      storyFixBtn("عاود بخفيف", () => { storyFixBtn(null); runStory(true); });
+    }
+    setBar(0);
+  } finally {
+    if (ff) for (const name of written.concat(["out.mp4"])) {
+      try { await ff.deleteFile(name); } catch (e) {}
+    }
+    setRunning(false);
+  }
 }
-$("storyRun").onclick = runStory;
+$("storyRun").onclick = () => runStory(false);
+$("storyText").addEventListener("input", () => {
+  const cap = $("storyPvCap");
+  if (cap && !$("storyPreview").hidden) cap.textContent = $("storyText").value.trim().slice(0, 80);
+});
+if ($("storyCancel")) $("storyCancel").onclick = () => $("cancelBtn").click();
 /* Assistant/capsule entry: ?wf=story3&story=<Darija text> */
 if (preParams.get("wf") === "story3" || preParams.get("story")) {
   const t = preParams.get("story") || "";
   if (t) { $("storyText").value = t.slice(0, 600); $("storySplit").click(); }
   $("storyCard").classList.add("highlight");
   setTimeout(() => $("storyCard").scrollIntoView({behavior:"smooth", block:"start"}), 80);
-  status("كبسولة 3 صور جاهزة: اختر الصور، سجّل صوتك إذا حبيت، واصنع Reels.");
+  storySay("اختر 3 صور واضغط نفّذ.");
 }

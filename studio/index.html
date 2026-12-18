@@ -81,47 +81,55 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card storyCard" id="storyCard">
     <h2 class="step"><span class="badge">🎬</span> فيديو من 3 صور</h2>
-    <p class="hint">3 صور + جملة بالدارجة = فيديو عمودي. الصور تبقى في جهازك.</p>
-    <div class="storySteps" aria-label="طريقة الاستعمال"><span><b>1</b> اختر 3 صور</span><span><b>2</b> اكتب جملة</span><span><b>3</b> اضغط اصنع</span></div>
-    <div class="row storyTemplates" role="group" aria-label="قوالب جاهزة">
-      <button type="button" data-story-template="commerce">🛍️ إعلان تجارة</button>
-      <button type="button" data-story-template="beforeafter">↔️ قبل / بعد</button>
-      <button type="button" data-story-template="shorts">⚡ Shorts سريع</button>
-      <button type="button" data-story-template="voicerhythm">🎙️ على إيقاع صوتك</button>
-      <button type="button" data-story-template="multilang">🌍 ترجمة متعددة</button>
-      <button type="button" data-story-template="lesson">📚 ملخص درس</button>
-    </div>
-    <div class="row"><label class="storyDur">الإيقاع
-      <select id="storyRhythm" aria-label="إيقاع الفيديو">
-        <option value="calm">هادئ</option>
-        <option value="balanced" selected>متوازن</option>
-        <option value="fast">سريع</option>
-      </select></label></div>
+    <p class="hint">اختر 3 صور واضغط نفّذ. الصور تبقى في جهازك.</p>
     <div class="storyGrid">
-      <label class="storySlot"><span>1 · البداية</span><input type="file" id="storyImg0" accept="image/*"><img id="storyPrev0" alt="" hidden></label>
-      <label class="storySlot"><span>2 · التفصيل</span><input type="file" id="storyImg1" accept="image/*"><img id="storyPrev1" alt="" hidden></label>
-      <label class="storySlot"><span>3 · الدعوة</span><input type="file" id="storyImg2" accept="image/*"><img id="storyPrev2" alt="" hidden></label>
+      <label class="storySlot"><span>صورة 1</span><input type="file" id="storyImg0" accept="image/*,.heic,.heif"><img id="storyPrev0" alt="" hidden><small>اضغط واختر</small></label>
+      <label class="storySlot"><span>صورة 2</span><input type="file" id="storyImg1" accept="image/*,.heic,.heif"><img id="storyPrev1" alt="" hidden><small>اضغط واختر</small></label>
+      <label class="storySlot"><span>صورة 3</span><input type="file" id="storyImg2" accept="image/*,.heic,.heif"><img id="storyPrev2" alt="" hidden><small>اضغط واختر</small></label>
     </div>
-    <textarea id="storyText" maxlength="600" aria-label="قصتك بالدارجة" placeholder="مثلا: ديرلي إعلان سريع لهاد الصباط، راهو متوفر والتوصيل 58 ولاية"></textarea>
-    <div class="row">
-      <button type="button" id="storySplit">قسّم 3 مشاهد</button>
+    <div class="storyPreview" id="storyPreview" hidden aria-label="معاينة الفيديو">
+      <img id="storyPv0" alt=""><img id="storyPv1" alt=""><img id="storyPv2" alt="">
+      <span id="storyPvCap"></span>
+    </div>
+    <textarea id="storyText" maxlength="600" rows="2" aria-label="جملة اختيارية بالدارجة" placeholder="جملة اختيارية… مثلا: هذا الصباط وصل، التوصيل 58 ولاية"></textarea>
+    <button type="button" class="primary runBig" id="storyRun">نفّذ</button>
+    <button type="button" class="cancelBtn" id="storyCancel" hidden>وقّف</button>
+    <div class="prog storyProg" id="storyProg" hidden><i id="storyBar"></i></div>
+    <p class="hint storyStatus" id="storyStatus" role="status" aria-live="polite"></p>
+    <button type="button" id="storyFix" hidden></button>
+    <details id="storyMore">
+      <summary>تعديل اختياري</summary>
+      <div class="row storyTemplates" role="group" aria-label="قوالب جاهزة">
+        <button type="button" data-story-template="commerce">🛍️ إعلان تجارة</button>
+        <button type="button" data-story-template="beforeafter">↔️ قبل / بعد</button>
+        <button type="button" data-story-template="shorts">⚡ Shorts سريع</button>
+        <button type="button" data-story-template="voicerhythm">🎙️ على إيقاع صوتك</button>
+        <button type="button" data-story-template="multilang">🌍 ترجمة متعددة</button>
+        <button type="button" data-story-template="lesson">📚 ملخص درس</button>
+      </div>
+      <div class="row"><label class="storyDur">الإيقاع
+        <select id="storyRhythm" aria-label="إيقاع الفيديو">
+          <option value="calm">هادئ</option>
+          <option value="balanced" selected>متوازن</option>
+          <option value="fast">سريع</option>
+        </select></label>
       <label class="storyDur">كل مشهد
         <select id="storyDur" aria-label="مدة كل مشهد"><option value="3">3 ثوانٍ</option><option value="3.5" selected>3.5 ثوانٍ</option><option value="4">4 ثوانٍ</option></select>
-      </label>
-    </div>
-    <input type="text" id="storyBadge" maxlength="40" aria-label="شارة اختيارية" placeholder="شارة اختيارية: مثلا توصيل 58 ولاية">
-    <div class="storyScenes">
-      <input type="text" id="storyScene0" maxlength="120" aria-label="نص المشهد الأول" placeholder="المشهد 1">
-      <input type="text" id="storyScene1" maxlength="120" aria-label="نص المشهد الثاني" placeholder="المشهد 2">
-      <input type="text" id="storyScene2" maxlength="120" aria-label="نص المشهد الثالث" placeholder="المشهد 3">
-    </div>
-    <div class="row storyOpts">
-      <label class="storyFile">شعار اختياري<input type="file" id="storyLogo" accept="image/*"></label>
-      <label class="storyFile">صوتك اختياري<input type="file" id="storyVoice" accept="audio/*"></label>
-      <button type="button" id="storyRec">🎙️ سجّل صوتك</button>
-    </div>
-    <p class="hint storyNote">الصوت: سجّل بصوتك ولا اختر ملف. ما كانش صوت دارجة خادمي، فبلا صوت يخرج الفيديو صامتاً.</p>
-    <button type="button" class="primary runBig" id="storyRun">اصنع الفيديو درك</button>
+      </label></div>
+      <div class="row"><button type="button" id="storySplit">قسّم 3 مشاهد</button></div>
+      <input type="text" id="storyBadge" maxlength="40" aria-label="شارة اختيارية" placeholder="شارة اختيارية: مثلا توصيل 58 ولاية">
+      <div class="storyScenes">
+        <input type="text" id="storyScene0" maxlength="120" aria-label="نص المشهد الأول" placeholder="المشهد 1">
+        <input type="text" id="storyScene1" maxlength="120" aria-label="نص المشهد الثاني" placeholder="المشهد 2">
+        <input type="text" id="storyScene2" maxlength="120" aria-label="نص المشهد الثالث" placeholder="المشهد 3">
+      </div>
+      <div class="row storyOpts">
+        <label class="storyFile">شعار اختياري<input type="file" id="storyLogo" accept="image/*,.heic,.heif"></label>
+        <label class="storyFile">صوتك اختياري<input type="file" id="storyVoice" accept="audio/*"></label>
+        <button type="button" id="storyRec">🎙️ سجّل صوتك</button>
+      </div>
+      <p class="hint storyNote">بلا صوت يخرج الفيديو صامتاً. ما كانش صوت دارجة خادمي.</p>
+    </details>
   </section>
 
   <section class="card active" id="step1">

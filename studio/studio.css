@@ -122,3 +122,25 @@ input[type=text],textarea{border-radius:var(--r-md);padding:12px 16px}
 
 .storyTemplates button{flex:1 1 30%;min-height:52px;font-weight:800}
 #storyBadge{width:100%;margin-top:12px}
+
+/* Story simple-first: 3 big slots + one optional line + one run button.
+   Everything else lives folded in «تعديل اختياري». */
+.storySlot{min-height:150px;align-content:center}
+.storySlot small{color:var(--muted,#9db4d4);font-weight:600}
+.storySlot input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.storySlot{position:relative}
+.storySlot:has(img:not([hidden])) small{display:none}
+#storyText{width:100%;margin:10px 0}
+#storyMore{margin-top:14px;border:1px solid var(--border);border-radius:14px;padding:10px 14px}
+#storyMore summary{cursor:pointer;font-weight:800;padding:6px 0}
+.storyStatus{min-height:1.4em;margin-top:10px;font-weight:700}
+.storyProg{margin-top:12px}
+#storyFix{margin-top:8px;font-weight:800}
+@media(max-width:560px){.storyGrid{grid-template-columns:repeat(3,1fr);gap:8px}.storySlot{min-height:120px;padding:8px}.storySlot img{aspect-ratio:9/16}}
+.storyPreview{position:relative;width:min(240px,70vw);aspect-ratio:9/16;margin:12px auto;border-radius:18px;overflow:hidden;background:#000}
+.storyPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:storyCycle 9s infinite}
+.storyPreview img:nth-child(2){animation-delay:3s}
+.storyPreview img:nth-child(3){animation-delay:6s}
+.storyPreview span{position:absolute;left:10px;right:10px;bottom:14px;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+@keyframes storyCycle{0%{opacity:0;transform:scale(1)}4%{opacity:1}33%{opacity:1;transform:scale(1.08)}37%{opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.storyPreview img{animation:none}.storyPreview img:first-child{opacity:1}}
