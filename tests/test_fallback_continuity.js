@@ -27,9 +27,7 @@ ok(!worker.includes("return env.AI.run(model, inputs);\n  }"),
 ok(worker.includes('providerCooldown.get("openrouter")'),
    "openrouter cooldown checked");
 ok(worker.includes("local-safe-fallback"), "local safe last reply");
-ok(worker.includes("providers_status: providerStatus(env)"),
-   "health per-provider status");
-ok(worker.includes("fallback_continuity:"), "health continuity note");
+ok(worker.includes("Public health is deliberately small"), "health does not expose provider map");
 ok(worker.includes('v.endsWith(":free")'), "spend guard free only");
 ok(worker.includes('code: "z-ai/glm-5.3:free"') &&
    worker.includes('reasoning: "z-ai/glm-5.3:free"'),

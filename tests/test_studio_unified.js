@@ -11,7 +11,7 @@ ok((html.match(/class="primary runBig"/g)||[]).length===1,'one execute button');
 ok(!html.includes('id="storyRun"')&&!html.includes('id="storyStatus"')&&!html.includes('id="storyFix"'),'no duplicate story run/status/fix');
 ok((html.match(/id="status"/g)||[]).length===1&&(html.match(/id="fixBtn"/g)||[]).length===1&&(html.match(/id="prog"/g)||[]).length===1,'one status/fix/progress');
 ok(html.includes('id="storyShare"')&&html.includes('شارك النتيجة'),'unified share');
-ok(js.includes('resultState.blob = blob; resultState.name = dl.download'),'video result shareable');
+ok(js.includes('function publishResult(blob, name, mime, url)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
 ok(js.includes('photoCount > 0')&&js.includes('runStory(false)'),'execute follows actual photos, never demands video');
 ok(js.includes('storyAutoText')&&js.includes('/api/story-vision'),'vision writes scenes when no text');
 ok(js.includes('تحليل الصور ما كملش، درنا نصاً عاماً وكملنا'),'vision failure fallback continues');
@@ -22,12 +22,12 @@ const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 ok(new Set(ids).size===ids.length,'unique ids '+ids.length);
 // every tool button has a command mapping (no dead tool)
 const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
-const mapBlock=js.slice(js.indexOf('const map = {trim:'),js.indexOf('};',js.indexOf('const map = {trim:')));
+const mapBlock=js.slice(js.indexOf('const map = {'),js.indexOf('};',js.indexOf('const map = {')));
 for(const t of tools) ok(new RegExp('\\b'+t+':').test(mapBlock),'tool mapped '+t);
 const templates=[...html.matchAll(/data-story-template="([^"]+)"/g)].map(m=>m[1]);
 ok(templates.length===6,'6 story templates visible');
 ok((html.match(/data-story-kind=/g)||[]).length===2,'ad/video one-click choice');
-ok(js.includes('اصنع الإعلان')&&js.includes('madindz-ad.mp4'),'ad execute/result naming');
+ok(js.includes('اصنع الإعلان')&&js.includes('madindz-ad-3-photos.mp4'),'ad execute/result naming');
 ok(js.includes('Choosing a')&&js.includes('never overwrites'),'user sentence preserved');
 // extract pure command builder + story compiler
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
