@@ -538,8 +538,7 @@ $('exportBtn').addEventListener('click',async e=>{e.stopImmediatePropagation();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  a.download='madindz-data.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  toast(server?'⬇️ تصدّرت بياناتك (محلي + ذاكرة الخادم).':'⬇️ تصدّرت بياناتك المحلية — الخادم ما جاوبش.');},true);
-$('wipeBtn').addEventListener('click',()=>{if($('wipeBtn').classList.contains('armed')){
- fetch('/api/memory',{method:'DELETE'}).catch(()=>{});}},true);
+/* wipe server DELETE handled once, awaited, in madindz.js */
 /* Studio real on-device tools */
 async function enhancePhoto(file,text=''){checkStudioImage(file,STUDIO_LIMITS.imageBytes,'الصورة');const bmp=await createImageBitmap(file);try{
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');

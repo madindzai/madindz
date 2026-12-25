@@ -14,7 +14,7 @@ const CHAT_KEY='madindz-real-chat-v1',CONSENT_KEY='madindz-memory-consent';
 try{for(const store of [localStorage,sessionStorage]){
  for(const k of Object.keys(store))
   if(/token|secret|api[-_]?key|password/i.test(k))store.removeItem(k);}}catch(e){}
-let conversation=[],busy=false,abortCtl=null,consentAsked=false;
+let conversation=[],busy=false,abortCtl=null,consentAsked=false;const sendQueue=[];
 let deviceId='';try{deviceId=localStorage.getItem('madindz-device')||''}catch(e){}
 if(!/^[a-zA-Z0-9_-]{16,64}$/.test(deviceId)){
   deviceId=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):
@@ -388,7 +388,8 @@ async function ask(q,opts){
     }
   }finally{clearTimeout(timer);busy=false;abortCtl=null;
     document.body.classList.remove('speaking');
-    $('send').hidden=false;$('stop').hidden=true;}
+    $('send').hidden=false;$('stop').hidden=true;
+    const next=sendQueue.shift();if(next)setTimeout(()=>ask(next.q,{files:next.files,inputMode:next.inputMode}),0);}
 }
 /* One pipeline, written or spoken: يكتب ولا يهدر، يفهم ويطبق كيفكيف.
    Voice only changes how the reply is shaped (short, speakable). */
@@ -397,11 +398,18 @@ function send(q,opts){
   if(!q&&!pendingFiles.length){toast('اكتب حاجة ولا ارفع ملف قبل ما تبعث.');inp.focus();return}
   const files=pendingFiles;pendingFiles=[];renderPending();
   inp.value='';document.body.classList.remove('typing');
+  try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
+  if(busy){sendQueue.push({q,files,inputMode:opts&&opts.inputMode});
+    toast('⏳ رسالتك في قائمة الانتظار ('+sendQueue.length+') — تتبعث وحدها كي يكمل الرد.');return}
   ask(q,{files,inputMode:opts&&opts.inputMode});
 }
 window.MADINDZSend=send;
 on('stop',()=>{if(abortCtl)abortCtl.abort()});
 on('newChat',()=>{
+  if((conversation.length||inp.value.trim()||pendingFiles.length||sendQueue.length)&&
+     !confirm('محادثة جديدة؟ القديمة تتمسح من هذا الجهاز وما ترجعش.'))return;
+  sendQueue.length=0;
+  try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
   if(busy&&abortCtl)abortCtl.abort();
   conversation=[];lastIdea='';msgs.innerHTML='';inp.value='';
   pendingFiles=[];renderPending();persistChat();
@@ -551,7 +559,7 @@ let wipeArm=false,wipeT,wipeLeft=0;
 function wipeDisarm(){$('wipeBtn').classList.remove('armed');$('wipeCount').hidden=true;
   $('wipeTitle').textContent='امسح الذاكرة نهائياً';
   $('wipeDesc').textContent='مسح كامل وما يترجعش — اضغط مرتين للتأكيد';}
-on('wipeBtn',()=>{
+on('wipeBtn',async()=>{
   if(!wipeArm){wipeArm=true;wipeLeft=10;
     $('wipeBtn').classList.add('armed');$('wipeCount').hidden=false;
     $('wipeTitle').textContent='⚠️ متأكد؟ اضغط مرة أخرى للمسح النهائي';
@@ -563,18 +571,22 @@ on('wipeBtn',()=>{
     toast('⚠️ اضغط مرة أخرى في 10 ثواني باش تمسح نهائياً.');
     return}
   wipeArm=false;clearInterval(wipeT);wipeDisarm();
+  let serverOk=false,serverMsg='';
+  try{const r=await fetch('/api/memory',{method:'DELETE'});
+    serverOk=r.ok;if(!r.ok)serverMsg='الخادم رد '+r.status;
+  }catch(e){serverMsg='ما وصلناش للخادم';}
   msgs.innerHTML='';lastIdea='';inp.value='';memoryOn=false;confirmSave=true;
   conversation=[];consentAsked=false;
   try{for(const k of [CHAT_KEY,CONSENT_KEY,'madindz-service-memory',
     'madindz-memories-local','madindz-proactive-audit','madindz-payload-draft',
-    'madindz-oneclick-draft','madindz-conversations-v1','madindz-active-conv'])
+    'madindz-oneclick-draft','madindz-conversations-v1','madindz-active-conv','madindz-draft-v1'])
     localStorage.removeItem(k)}catch(e){}
   $('swMemory').setAttribute('aria-checked','false');
   $('swConfirm').setAttribute('aria-checked','true');
   $('hero').style.display='';$('chips').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
-  toast('🗑️ تمسحت الذاكرة والمحادثة — والذاكرة ولات موقوفة.')});
+  toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'⚠️ تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
 
 /* ===== v7: eye, tiles, panels, drag, focus trap, persistence ===== */
 function eyeGreet(which){document.querySelectorAll('.lens').forEach(l=>{l.classList.remove('blinknow');void l.offsetWidth;l.classList.add('blinknow')});

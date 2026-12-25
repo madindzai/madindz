@@ -32,7 +32,10 @@ const otp=async(path,body)=>{const r=await fetch(path,{method:'POST',
     if(r.ok)setTimeout(()=>location.reload(),600)}
    catch{$('otpMsg').textContent='تعذر الاتصال، عاود.'}};}
  fetch('/api/auth/me').then(r=>r.json()).then(d=>{
-  if(d.user&&d.user.role==='owner')
-   document.querySelectorAll('[data-owner-only]').forEach(el=>{el.hidden=false});
- }).catch(()=>{});
+  const val=$('accountVal');
+  if(d.user){if(val)val.textContent=d.user.name||d.user.email||'مسجّل';
+   if(d.user.role==='owner')
+    document.querySelectorAll('[data-owner-only]').forEach(el=>{el.hidden=false});
+  }else if(val)val.textContent='ضيف';
+ }).catch(()=>{const val=$('accountVal');if(val)val.textContent='ضيف — ما تأكدش';});
 })();

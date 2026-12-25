@@ -24,6 +24,7 @@ document.addEventListener('input',e=>{const t=e.target;
   t.addEventListener('input',fire)}},true);
 /* Lazy extras: idle time, or immediately when user opens settings/chats. */
 const idle=window.requestIdleCallback?cb=>requestIdleCallback(cb,{timeout:3000}):cb=>setTimeout(cb,1500);
-idle(()=>loadExtras().catch(()=>{}));
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-open-settings],[data-open-chats],#settingsBtn,#chatsBtn'))loadExtras().catch(()=>{})},true);
+const extrasFail=()=>{if(window.__extrasFailed)return;window.__extrasFailed=true;if(typeof window.toast==='function')window.toast('⚠️ بعض الإضافات (محادثات/ذاكرة/قراءة الردود) ما تحملتش — الأساسي خدام، عاود التحميل.');};
+idle(()=>loadExtras().catch(extrasFail));
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-open-settings],[data-open-chats],#settingsBtn,#chatsBtn'))loadExtras().catch(extrasFail)},true);
 })();
