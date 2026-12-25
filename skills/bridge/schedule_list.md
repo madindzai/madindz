@@ -4,8 +4,14 @@ title: قائمة المهام المجدولة
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: d52830f116f8c01f82f67dc3dfc96856b9cb59fcf6dcc2a7ab0b1d3ec6a998b1
+sha256: 2b1f4487275501a32004ebbbd266e0cdeec414ccb76e4e58329b0d4ee5c20c0e
 ---
 
 # قائمة المهام المجدولة (`schedule_list`)
@@ -25,3 +31,8 @@ sha256: d52830f116f8c01f82f67dc3dfc96856b9cb59fcf6dcc2a7ab0b1d3ec6a998b1
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

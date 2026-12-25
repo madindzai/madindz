@@ -4,8 +4,14 @@ title: حذف مهارة محلية
 kind: bridge
 tier: critical
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: bb82427413ae9def9cae50a48816ed879361985e1bc10209024033be77e2c96a
+sha256: 46def6a3a903424882a7defc19efacde71d15effa169ac6780dd5a0bb23d5c71
 ---
 
 # حذف مهارة محلية (`skill_delete`)
@@ -26,3 +32,8 @@ sha256: bb82427413ae9def9cae50a48816ed879361985e1bc10209024033be77e2c96a
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

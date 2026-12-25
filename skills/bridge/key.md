@@ -4,8 +4,14 @@ title: مفتاح
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 916c3a94939ed60cad4ce2ad5dd0ecb1c20ceef9a80e219e4b2f8d686f8a7df6
+sha256: 473bb281d687ccab3cd0d17dd8e374f72e8dbffae5b22b68ba00029658d0d2bf
 ---
 
 # مفتاح (`key`)
@@ -26,3 +32,8 @@ sha256: 916c3a94939ed60cad4ce2ad5dd0ecb1c20ceef9a80e219e4b2f8d686f8a7df6
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

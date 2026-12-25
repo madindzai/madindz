@@ -4,8 +4,14 @@ title: فتح متصفح CDP
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 7f2831d1568f6294987cf3e9c56575600ca62d5f88a2a89f5cdd1dbb05799ce6
+sha256: f509c516fbcfcfae97310dbfdbb111b9075eac31b621a4b22dcdb92896a6692c
 ---
 
 # فتح متصفح CDP (`browser_open`)
@@ -26,3 +32,8 @@ sha256: 7f2831d1568f6294987cf3e9c56575600ca62d5f88a2a89f5cdd1dbb05799ce6
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

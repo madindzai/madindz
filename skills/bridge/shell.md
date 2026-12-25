@@ -4,8 +4,14 @@ title: أوامر قراءة فقط
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 3bb28c326e51890e29cc219ac90a32521b696fcb3a06824eab124f7970756014
+sha256: d5e6409ece78a9348f86f257da4dca089be131fddd38470e6c0593cc31a0bc25
 ---
 
 # أوامر قراءة فقط (`shell`)
@@ -26,3 +32,8 @@ sha256: 3bb28c326e51890e29cc219ac90a32521b696fcb3a06824eab124f7970756014
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

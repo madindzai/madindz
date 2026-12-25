@@ -4,8 +4,14 @@ title: نقر GUI Vision
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 67e074a143c24a54cda22f9e159855807707d221f78d005b985b1b06ad186f70
+sha256: abc4d698241c93e0fe1b009a64c8722a4511541b0e3426768f488d591d2591d2
 ---
 
 # نقر GUI Vision (`gui_click`)
@@ -26,3 +32,8 @@ sha256: 67e074a143c24a54cda22f9e159855807707d221f78d005b985b1b06ad186f70
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

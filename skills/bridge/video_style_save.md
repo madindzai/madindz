@@ -4,8 +4,14 @@ title: حفظ ستايل الإلهام
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: ff6a603fe241464f63b3e87de0a266248771a31f31b07ef2127c5182e7a631af
+sha256: 57fe30d2fbeda2f927529a275b5ca49f61af773f52c13ed4cb709d63095f3b19
 ---
 
 # حفظ ستايل الإلهام (`video_style_save`)
@@ -26,3 +32,8 @@ sha256: ff6a603fe241464f63b3e87de0a266248771a31f31b07ef2127c5182e7a631af
 - الفيديو لا يغادر الجهاز؛ مجلد العمل داخل المجلد الرئيسي فقط.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

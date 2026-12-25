@@ -4,8 +4,14 @@ title: تشغيل مهارة محلية
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 3fac7badfec863b3a5b0c4dec673c6b23c2b546ecf7e1b150e7233a5c8df8da0
+sha256: 4635d74b9e3e0ede706d1d0f3d889bf7fb6d89255147fe937d289dd0f9dffa02
 ---
 
 # تشغيل مهارة محلية (`skill_run`)
@@ -26,3 +32,8 @@ sha256: 3fac7badfec863b3a5b0c4dec673c6b23c2b546ecf7e1b150e7233a5c8df8da0
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

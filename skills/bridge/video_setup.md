@@ -4,8 +4,14 @@ title: تجهيز المونتاج (مرة واحدة)
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: f93b689568242aaf7f916fd70cdc1b7da2f04410d77be8689ca29e10a19e2199
+sha256: 5904df66b266cac8fc1adaa1ec46ea5ec38f48c1aa8c97cfbd2d97b999fdfea4
 ---
 
 # تجهيز المونتاج (مرة واحدة) (`video_setup`)
@@ -26,3 +32,8 @@ sha256: f93b689568242aaf7f916fd70cdc1b7da2f04410d77be8689ca29e10a19e2199
 - الفيديو لا يغادر الجهاز؛ مجلد العمل داخل المجلد الرئيسي فقط.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

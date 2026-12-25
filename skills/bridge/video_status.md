@@ -4,8 +4,14 @@ title: حالة المونتاج الآلي
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: acb7e8ba739066c3491587d093aad758c415048c6f500123e553b66d7489f4a5
+sha256: 0743ac73b428100e606a089e7cde81365e4f3d99e273a7a5b295c885515d787d
 ---
 
 # حالة المونتاج الآلي (`video_status`)
@@ -26,3 +32,8 @@ sha256: acb7e8ba739066c3491587d093aad758c415048c6f500123e553b66d7489f4a5
 - الفيديو لا يغادر الجهاز؛ مجلد العمل داخل المجلد الرئيسي فقط.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

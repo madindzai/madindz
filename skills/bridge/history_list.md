@@ -4,8 +4,14 @@ title: سجل التراجع الزمني
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: cc14af49d1078b56246f8cf0659df796e0457e02bf4e1800dfd1b3bf67dd8264
+sha256: d29d2037d1b9fe2a92570323e74cb15a94e466d3a8935f45aa6c73fc4c2210d9
 ---
 
 # سجل التراجع الزمني (`history_list`)
@@ -25,3 +31,8 @@ sha256: cc14af49d1078b56246f8cf0659df796e0457e02bf4e1800dfd1b3bf67dd8264
 - اقتران 6 أرقام + أصل مسموح + قائمة سماح + سجل تدقيق؛ Registry وcmd/powershell خارج القائمة مرفوضة دائماً ولا يلغيها تأكيد.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

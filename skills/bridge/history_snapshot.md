@@ -4,8 +4,14 @@ title: لقطة يدوية قبل التعديل
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: c8bcfb78d9f8b4ab70c83d21282eafb1fb11c727ff9f71029d91edc79477e5db
+sha256: 525b847c384876387ffe8b0c54956816123c42444d5d9ce62c44769e787171b4
 ---
 
 # لقطة يدوية قبل التعديل (`history_snapshot`)
@@ -25,3 +31,8 @@ sha256: c8bcfb78d9f8b4ab70c83d21282eafb1fb11c727ff9f71029d91edc79477e5db
 - اقتران 6 أرقام + أصل مسموح + قائمة سماح + سجل تدقيق؛ Registry وcmd/powershell خارج القائمة مرفوضة دائماً ولا يلغيها تأكيد.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

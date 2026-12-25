@@ -4,8 +4,14 @@ title: إنشاء ملف عمل
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: d14a95d0447b9f48204fb138bcf25e445a339e49f199258fbbb32a3e5c84f09a
+sha256: 5d4fb74455a27de451240f74e1dc60b720027c3e7b2fa30f7bce1222cbccba4b
 ---
 
 # إنشاء ملف عمل (`write_file`)
@@ -26,3 +32,8 @@ sha256: d14a95d0447b9f48204fb138bcf25e445a339e49f199258fbbb32a3e5c84f09a
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

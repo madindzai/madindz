@@ -4,8 +4,14 @@ title: ملء استمارة CDP
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 1589a8ddf21e0563bc2ea1738127e10daf82ca342bddc8915ecf05acaee2513b
+sha256: 1d93b606cdda4fa7a9b4fb01ee25252822ae8d2843690a98bdc909548695b25d
 ---
 
 # ملء استمارة CDP (`browser_fill`)
@@ -26,3 +32,8 @@ sha256: 1589a8ddf21e0563bc2ea1738127e10daf82ca342bddc8915ecf05acaee2513b
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

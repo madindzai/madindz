@@ -4,8 +4,14 @@ title: تعديل ملف عمل
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: df2808341229b996f433029b23aeb85d505d1040aa291808c1a6d263ff0b6561
+sha256: 6189d69b1bfac0dc15aa7566c6859b58cb41419cdbd5bd865b7182ea73f51d0e
 ---
 
 # تعديل ملف عمل (`edit_file`)
@@ -26,3 +32,8 @@ sha256: df2808341229b996f433029b23aeb85d505d1040aa291808c1a6d263ff0b6561
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

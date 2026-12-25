@@ -4,8 +4,14 @@ title: فتح تطبيق
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 4375249565f058975b8010adee8f2789a330ed5e5dbf7507a81ffcd04fdeff71
+sha256: a3eba2b9f7c1ce5c715966229552a2d4ed2501895e30d319352308351adcf953
 ---
 
 # فتح تطبيق (`open_app`)
@@ -26,3 +32,8 @@ sha256: 4375249565f058975b8010adee8f2789a330ed5e5dbf7507a81ffcd04fdeff71
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

@@ -4,8 +4,14 @@ title: حذف ملف عمل
 kind: bridge
 tier: critical
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: f200cabf350613f4b673768fe8864d95b01d02228dd5c42f22e6a3e5a86fb5be
+sha256: e1abf657f392c77729795b051d8f5630256e166be06ce37e336b427d5a5b95eb
 ---
 
 # حذف ملف عمل (`delete_file`)
@@ -26,3 +32,8 @@ sha256: f200cabf350613f4b673768fe8864d95b01d02228dd5c42f22e6a3e5a86fb5be
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

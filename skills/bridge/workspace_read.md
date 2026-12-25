@@ -4,8 +4,14 @@ title: قراءة ملف عمل
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: cc4b93e11b7b52a641d5c4a8af5d2b9eca4fa7133d7460aa0a48a959734f43d2
+sha256: 5ff5f5a6f23c0dff05f348dc8bac38a9aedfffea26ef4358d594aa5fb91525d9
 ---
 
 # قراءة ملف عمل (`workspace_read`)
@@ -26,3 +32,8 @@ sha256: cc4b93e11b7b52a641d5c4a8af5d2b9eca4fa7133d7460aa0a48a959734f43d2
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

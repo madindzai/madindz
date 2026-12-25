@@ -4,8 +4,14 @@ title: نقر عنصر CDP
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 4b8de53a32d4d0b45967f068b662a2bf4afb6982219a9cda3cd4353228bcebf6
+sha256: 2f710ed1d945a3265f1982eccc84da5d08976fca7785b5f30acee69a73974296
 ---
 
 # نقر عنصر CDP (`browser_click`)
@@ -26,3 +32,8 @@ sha256: 4b8de53a32d4d0b45967f068b662a2bf4afb6982219a9cda3cd4353228bcebf6
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

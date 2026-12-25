@@ -4,8 +4,14 @@ title: حالة الجسر الهجين هاتف→حاسوب
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: eb434d22033b0af866a5b2435aea54e375164d6b18a6336fa539cd7d95a2f529
+sha256: c53fb628a99215f69848caddc37a5864f282ae88c57def02f414d9ac56784c0c
 ---
 
 # حالة الجسر الهجين هاتف→حاسوب (`remote_status`)
@@ -27,3 +33,8 @@ sha256: eb434d22033b0af866a5b2435aea54e375164d6b18a6336fa539cd7d95a2f529
 - نفس Wi-Fi أفضل (مرشحات host بلا STUN/TURN — خصوصية وZero Egress؛ عبر شبكات مختلفة قد لا يتصل). لا أسرار في أي ملف.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

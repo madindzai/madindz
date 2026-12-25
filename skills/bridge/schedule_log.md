@@ -4,8 +4,14 @@ title: سجل الجدولة
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 5026240cb571cb20920986b8084d404e0e0ac840f0246c0348d073fb1dcee9a2
+sha256: 0d630bb334807e2feac1338e9ca0b1618e0aaa2b18b7e00b89272fb253ea92a2
 ---
 
 # سجل الجدولة (`schedule_log`)
@@ -25,3 +31,8 @@ sha256: 5026240cb571cb20920986b8084d404e0e0ac840f0246c0348d073fb1dcee9a2
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

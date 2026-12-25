@@ -4,8 +4,14 @@ title: بحث في مجلد العمل
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: c489575c411acdd9afe6f0cebaf2fd91d38cf3f3f8962a50a74a17821241903d
+sha256: 28ec12a11ac411bca52cbdd3fd05fef18a93c08add33dd571642a36c3c299116
 ---
 
 # بحث في مجلد العمل (`workspace_search`)
@@ -26,3 +32,8 @@ sha256: c489575c411acdd9afe6f0cebaf2fd91d38cf3f3f8962a50a74a17821241903d
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
