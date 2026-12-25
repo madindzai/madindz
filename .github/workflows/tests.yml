@@ -1,0 +1,32 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: YAML parser
+        run: >-
+          pip install --only-binary=:all: "PyYAML==6.0.2" --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476
+      - name: Syntax
+        run: |
+          find . -path ./.git -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
+          python3 -m compileall -q bridge scripts tests
+          python3 -c "import pathlib,yaml; [yaml.safe_load(p.read_text()) for p in pathlib.Path('.github').rglob('*.yml')]"
+      - name: JavaScript tests
+        run: |
+          for f in tests/*.js; do node "$f"; done
+      - name: Python tests
+        run: |
+          for f in tests/*.py; do python3 "$f"; done
