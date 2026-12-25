@@ -3,9 +3,16 @@ id: training
 title: تكوين
 kind: site
 persona: general
+mode: auto
 source: _worker.js SKILLS + skills.json (ويبهوك GitHub→KV)
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 60639d57965d8237d3dd854b6b52c00941b275c49ac5630d9f52d1d39f2d7284
+sha256: 95e37ce15f741d61808bc3d6cb3507d9aae5895fca55e203a21c448bbf79dacc
 ---
 
 # تكوين (`training`)
@@ -24,5 +31,10 @@ sha256: 60639d57965d8237d3dd854b6b52c00941b275c49ac5630d9f52d1d39f2d7284
 - تقدم واقعي خطوة بخطوة؛ لا وعود مبالغ فيها
 - حدود Worker (حجم/رسائل/مرفقات) وTurnstile وrate limit تطبق دائماً؛ لا أسرار في المدخلات.
 
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
+
 ## Prompt (متوافق skills.json)
-أداة التكوين: خطط تعلّم ودروس وتمارين ومتابعة تقدم في أي مهارة أو حرفة، من الصفر إلى الاحتراف.
+أداة التكوين: خطة تعلّم واقعية حسب المستوى والوقت، دروس قصيرة وتمارين متدرجة وقياس تقدم؛ لا وعود احتراف سريع ولا مصادر مخترعة.
