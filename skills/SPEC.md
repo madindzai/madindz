@@ -16,6 +16,13 @@ persona: general        # site فقط
 tier: medium            # bridge/bridge-local: safe|medium|critical
 trigger: حضرني للباك    # اختياري: عبارة صوتية
 source: <المنفّذ>
+mode: auto            # site: auto|human
+license: Apache-2.0
+origin: unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
 sha256: <بصمة التحقق — تُولَّد، لا تُكتب يدوياً>
 ---
@@ -25,6 +32,7 @@ sha256: <بصمة التحقق — تُولَّد، لا تُكتب يدوياً
 ## الأوامر المسموحة
 ## المدخلات المطلوبة
 ## شروط الأمان
+## الحوكمة
 ## Prompt (متوافق skills.json)   <!-- site فقط -->
 ```
 
