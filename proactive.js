@@ -316,7 +316,7 @@ async function runPlan(path,idea){
  const nx=card.querySelector('[data-pro-nextbox]');
  nx.innerHTML='<p class="proLbl">الخطوة الجاية؟</p>'+p.next.map(n=>'<button type="button" data-pro-next="'+esc(n)+'">'+esc(n)+'</button>').join('');
  nx.querySelectorAll('[data-pro-next]').forEach(b=>b.onclick=()=>{
-  inp.value=b.dataset.proNext+' — '+idea;inp.focus();
+  inp.value=b.dataset.proNext+' — '+idea;window.MADINDZSyncComposer?.();inp.focus();
   if(window.toast)toast('راجعة في الشات — ابعثها ولا عدّلها.')});
  scroll();return card}
 /* actionable typed idea -> plan in chat instead of plain reply */
@@ -325,7 +325,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='send')return;
  if(document.querySelector('#pending .chip'))return;
  const q=(inp.value||'').trim();const path=detect(q);if(!path)return;
  e.stopPropagation();e.preventDefault();inp.value='';userSay(q);startPlan(path,q)},true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target!==inp)return;
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.target!==inp)return;
  if(document.querySelector('#pending .chip'))return;
  const q=(inp.value||'').trim();const path=detect(q);if(!path)return;
  e.stopPropagation();e.preventDefault();inp.value='';userSay(q);startPlan(path,q)},true);

@@ -28,16 +28,16 @@ function syncActive(){if(document.hidden)return;
     c.title=(msgs.find(m=>m.role==='user')?.content||'محادثة').slice(0,60);save(CONV_KEY,convs);renderConvs();}}
 setInterval(syncActive,2500);
 const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openChats';
-btn.setAttribute('aria-label','محادثاتي');btn.textContent='📚';
+btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true">📚</span><span class="btnLbl">محادثاتي</span>';btn.classList.add('labeled');
 $('newChat').before(btn);
 const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';
-sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('aria-label','محادثاتي');
+sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
 sheet.innerHTML=`<div class="gripwrap" data-grip><div class="grip"></div></div>
 <nav class="passbar" aria-label="التمرير بين الأماكن">
 <button type="button" data-pass="chat" aria-pressed="false">💬 المحادثة<small>يفهم</small></button>
 <button type="button" data-pass="sheetChats" aria-pressed="true">📚 محادثاتي<small>محفوظة هنا</small></button>
 <button type="button" data-pass="sheetSettings" aria-pressed="false">⚙ الإعدادات<small>تنظّم الكل</small></button></nav>
-<h3>📚 محادثاتي</h3>
+<h3 id="chatsTitle">📚 محادثاتي</h3>
 <p class="lead">محفوظة على هذا الجهاز. الحساب والمزامنة بين الأجهزة قريباً — اليوم انقل بالتصدير والاستيراد من الإعدادات.</p>
 <label class="srch">🔍 <input id="convSearch" type="search" placeholder="ابحث في محادثاتك…" aria-label="ابحث في محادثاتك"></label>
 <label class="chk"><input type="checkbox" id="showArchived"> بيّن المؤرشفة</label>
@@ -196,10 +196,10 @@ sec.innerHTML=`
  <button type="button" class="srow" id="voiceTest"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="tx"><b>جرّب الصوت</b><span>سلام، أنا MADINDZ ونفهمك بالدارجة</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tx"><b>صوت جزائري (بيتا)</b><span id="ttsState">نتحقق من التهيئة…</span></span>
   <button type="button" class="switch" id="swTtsDarija" data-feature="voice.tts" role="switch" aria-checked="${vp.ttsDarija!==false}" aria-label="صوت جزائري بيتا"></button></div>
- <label class="srow col"><span class="tx"><b>الصوت الجزائري</b><span>إياد ولا رتاج — إذا ما جاوبش نقولك قبل ما نقرا بصوت المتصفح</span></span>
+ <label class="srow col"><span class="tx"><b>الصوت الجزائري</b><span>صوت جزائري للقراءة — إذا ما جاوبش نقولك قبل ما نقرا بصوت المتصفح</span></span>
   <select id="edgeVoicePick" aria-label="اختيار الصوت الجزائري">
-   <option value="ar-DZ-IsmaelNeural">إياد (رجل)</option>
-   <option value="ar-DZ-AminaNeural">رتاج (مرا)</option></select></label>
+   <option value="ar-DZ-IsmaelNeural">صوت رجل جزائري</option>
+   <option value="ar-DZ-AminaNeural">صوت مرا جزائرية</option></select></label>
 </div>
 <p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
 <div class="setcard">

@@ -45,7 +45,7 @@ document.addEventListener('madindz:context',render);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const btn=document.createElement('button');
 btn.type='button';btn.className='tool';btn.id='voiceMode';btn.dataset.feature='voice.mode';
-btn.setAttribute('aria-label','محادثة صوتية متتابعة بالدارجة');
+btn.setAttribute('aria-label','محادثة صوتية متتابعة بالدارجة');btn.title='محادثة صوتية بالدارجة';
 btn.setAttribute('aria-pressed','false');
 btn.innerHTML='<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>';
 const mic=$('mic');if(mic)mic.after(btn);
@@ -74,7 +74,7 @@ function listen(){
  let final='';
  rec.onresult=e=>{let interim='';
   for(const r of e.results)(r.isFinal?final+=r[0].transcript:interim+=r[0].transcript);
-  inp.value=(final||interim).trim();};
+  inp.value=(final||interim).trim();window.MADINDZSyncComposer?.();};
  rec.onerror=e=>{if(on&&e.error!=='aborted'&&e.error!=='no-speech')stop(
   '🎙️ الميكروفون محبوس ولا ما سمعتكش — وقّفنا وضع الصوت.');
   else if(on&&e.error==='no-speech')setTimeout(listen,400);};

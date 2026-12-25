@@ -81,8 +81,13 @@ let pendingFiles=[];
    direct token call invalidates the prewarm (reset kills the old token),
    and ask() retries ONCE with a fresh token after a 403 turnstile. */
 let tsId=null,tsPending=null,tsQueue=Promise.resolve();
+function setTurnstileStatus(text,state){const el=$('turnstileStatus');if(!el)return;
+  el.hidden=!text;el.textContent=text||'';el.dataset.state=state||'';}
+window.MADINDZTurnstileStatus=setTurnstileStatus;
+function cancelTurnstileWait(){if(tsPending)tsPending('');tsBox(false);}
 function tsBox(show){const b=$('turnstileBox');
-  if(b)b.classList.toggle('ts-show',!!show);}
+  if(b)b.classList.toggle('ts-show',!!show);
+  if(show)setTurnstileStatus('🛡️ التحقق الأمني يحتاج ضغطة منك في الصندوق اللي بان — كمّلها باش يتبعث طلبك.','interactive');}
 function tsLoadScript(){
   return new Promise(resolve=>{
     if(window.turnstile)return resolve(true);
@@ -294,13 +299,19 @@ async function ask(q,opts){
   }
   busy=true;document.body.classList.add('speaking');
   $('send').hidden=true;$('stop').hidden=false;
-  const wait=add('bot','MADINDZ','راني نفكر…');
+  const wait=add('bot','MADINDZ','🛡️ التحقق الأمني يخدم… ومن بعد نفكر في جوابك.');
+  setTurnstileStatus('🛡️ التحقق الأمني يخدم… استنى ثواني، فكرتك محفوظة هنا.','checking');
   let answer='',stopped=false;
   abortCtl=new AbortController();
   const timer=setTimeout(()=>abortCtl.abort(),90000);
   try{
     const [att,tsToken]=await Promise.all([readAttachments(files),
       takeTurnstile()]);
+    if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');
+    if(tsToken){setTurnstileStatus('✅ كمل التحقق الأمني — راني نفكر في جوابك.','ok');
+      setMsgText(wait._txt,'راني نفكر…',true);
+      setTimeout(()=>{const el=$('turnstileStatus');if(el&&el.dataset.state==='ok')setTurnstileStatus('');},1800);}
+    else setTurnstileStatus('🛡️ التحقق الأمني ما كملش من أول مرة — نعاودو مرة وحدة بتحقق جديد.','retry');
     const history=conversation.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
     const last=history[history.length-1];
     last.content=((autoImprove?'[حسّن الفكرة قبل الرد، النبرة: '+tone+']\n':'[النبرة: '+tone+']\n')
@@ -310,7 +321,8 @@ async function ask(q,opts){
        visitor. turnstile-not-configured never retries (server state). */
     let res=null;
     for(let attempt=0;attempt<2;attempt++){
-      const tok=attempt===0?tsToken:await turnstileToken();
+      const tok=attempt===0?tsToken:await (setTurnstileStatus('🛡️ نعاودو التحقق الأمني مرة وحدة… فكرتك محفوظة.','retry'),turnstileToken());
+      if(attempt&&tok)setTurnstileStatus('✅ كمل التحقق الأمني — راني نفكر في جوابك.','ok');
       res=await fetch('/api/chat',{method:'POST',
         headers:{'content-type':'application/json'},signal:abortCtl.signal,
         body:JSON.stringify({skill:'chat',persona:tech?'tech':'general',messages:history,
@@ -388,7 +400,7 @@ async function ask(q,opts){
     }
   }finally{clearTimeout(timer);busy=false;abortCtl=null;
     document.body.classList.remove('speaking');
-    $('send').hidden=false;$('stop').hidden=true;
+    $('send').hidden=false;$('stop').hidden=true;syncComposer();
     const next=sendQueue.shift();if(next)setTimeout(()=>ask(next.q,{files:next.files,inputMode:next.inputMode}),0);}
 }
 /* One pipeline, written or spoken: يكتب ولا يهدر، يفهم ويطبق كيفكيف.
@@ -397,14 +409,14 @@ function send(q,opts){
   q=(q||inp.value).trim();
   if(!q&&!pendingFiles.length){toast('اكتب حاجة ولا ارفع ملف قبل ما تبعث.');inp.focus();return}
   const files=pendingFiles;pendingFiles=[];renderPending();
-  inp.value='';document.body.classList.remove('typing');
+  inp.value='';document.body.classList.remove('typing');syncComposer();
   try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
   if(busy){sendQueue.push({q,files,inputMode:opts&&opts.inputMode});
     toast('⏳ رسالتك في قائمة الانتظار ('+sendQueue.length+') — تتبعث وحدها كي يكمل الرد.');return}
   ask(q,{files,inputMode:opts&&opts.inputMode});
 }
 window.MADINDZSend=send;
-on('stop',()=>{if(abortCtl)abortCtl.abort()});
+on('stop',()=>{cancelTurnstileWait();setTurnstileStatus('⏹ وقّفت التحقق والرد بطلبك — فكرتك باقية في المحادثة.','stopped');if(abortCtl)abortCtl.abort()});
 on('newChat',()=>{
   if((conversation.length||inp.value.trim()||pendingFiles.length||sendQueue.length)&&
      !confirm('محادثة جديدة؟ القديمة تتمسح من هذا الجهاز وما ترجعش.'))return;
@@ -415,7 +427,7 @@ on('newChat',()=>{
   pendingFiles=[];renderPending();persistChat();
   $('hero').style.display='';$('chips').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
-  carry();toast('✚ محادثة جديدة — القديمة تمسحت من هذا الجهاز.');inp.focus();});
+  carry();syncComposer();toast('✚ محادثة جديدة — القديمة تمسحت من هذا الجهاز.');inp.focus();});
 function restoreChat(){
   let s=null;try{s=JSON.parse(localStorage.getItem(CHAT_KEY)||'null')}catch(e){}
   if(!s||!Array.isArray(s.msgs)||!s.msgs.length)return;
@@ -431,10 +443,17 @@ function restoreChat(){
     else{const text=m.content,q=lastQ;
       const d=add('bot','MADINDZ',text);setActs(d,botActs(()=>text,q));}});
 }
+function syncComposer(){const sendBtn=$('send');if(!sendBtn)return;
+  const has=!!inp.value.trim()||pendingFiles.length>0;
+  sendBtn.disabled=!has;sendBtn.setAttribute('aria-disabled',String(!has));
+  document.body.classList.toggle('has-text',!!inp.value.trim());
+  inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,132)+'px';
+  inp.style.overflowY=inp.scrollHeight>132?'auto':'hidden';}
+window.MADINDZSyncComposer=syncComposer;
 on('send',()=>send());
-inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 inp.addEventListener('focus',()=>{document.body.classList.add('typing');prewarmTurnstile();});
-inp.addEventListener('input',()=>{document.body.classList.add('typing');document.body.classList.toggle('has-text',!!inp.value.trim());if(inp.value.trim())prewarmTurnstile();});
+inp.addEventListener('input',()=>{document.body.classList.add('typing');syncComposer();if(inp.value.trim())prewarmTurnstile();});
 inp.addEventListener('blur',()=>document.body.classList.remove('typing'));
 document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>send(b.dataset.q));
 document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{
@@ -465,15 +484,18 @@ function openSheet(id){if(id==='chat'){closeSheets();chat.scrollTo({top:chat.scr
   if(ae&&ae!==document.body&&!ae.closest('.sheet'))returnFocus=ae;
   openId=id;$(id).style.zIndex=10+(++zTop%8);
   sheets.forEach(s=>{const el=$(s);if(!el)return;const on=s===id;el.classList.toggle('show',on);
+    el.setAttribute('role','dialog');el.setAttribute('aria-modal',String(on));
     if(on){el.removeAttribute('inert');el.setAttribute('aria-hidden','false');}
     else{el.setAttribute('inert','');el.setAttribute('aria-hidden','true');}});
+  document.querySelectorAll('header,main,.composer').forEach(el=>el.setAttribute('inert',''));
   $('scrim').classList.add('show');markPlace(id);
   if(window.__madindzSheetOpened)try{window.__madindzSheetOpened(id)}catch(e){}
   document.querySelectorAll('[data-pass]').forEach(b=>{if(b.closest('.passbar'))b.setAttribute('aria-pressed',String(b.dataset.pass===id))});
   const first=$(id).querySelector('.passbar button[aria-pressed=true]')||$(id).querySelector('button');
   if(first)setTimeout(()=>first.focus({preventScroll:true}),60);}
 function closeSheets(){const was=openId;openId=null;
-  sheets.forEach(s=>{const el=$(s);if(!el)return;el.classList.remove('show');el.style.transform='';el.setAttribute('inert','');el.setAttribute('aria-hidden','true');});
+  sheets.forEach(s=>{const el=$(s);if(!el)return;el.classList.remove('show');el.style.transform='';el.setAttribute('inert','');el.setAttribute('aria-hidden','true');el.setAttribute('aria-modal','false');});
+  document.querySelectorAll('header,main,.composer').forEach(el=>el.removeAttribute('inert'));
   $('scrim').classList.remove('show');markPlace(null);
   if(lastIdea)$('ctx').classList.add('show');
   if(was&&returnFocus&&document.contains(returnFocus))returnFocus.focus({preventScroll:true});}
@@ -499,9 +521,12 @@ setInterval(()=>{if(!document.hidden&&Date.now()-lastMove>2600&&!document.body.c
   look((Math.random()*2-1)*.8,(Math.random()*2-1)*.55)},2800);
 
 /* ===== v6: settings apply everywhere + strong mutual pass ===== */
-document.querySelectorAll('[title]').forEach(el=>el.removeAttribute('title'));
-let toastT;function toast(t){const el=$('toast');const settingsOpen=(function(){var e=document.getElementById('sheetSettings');return !!(e&&e.classList.contains('show'))})();if(settingsOpen&&!/^(⚠️|🗑️|الذاكرة تحتاج)/.test(t)){el.classList.remove('show');return}el.textContent=t;el.classList.add('show');
-  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
+let toastT;function toast(t){const el=$('toast');
+  const settingsOpen=!!document.querySelector('#sheetSettings.show');
+  if(settingsOpen){const st=$('settingsStatus');if(st){st.hidden=false;st.textContent=t;}}
+  el.textContent=t;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
+window.toast=toast;
 /* Pass directly between places — chat stays underneath, idea travels */
 document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
   const to=b.dataset.pass;
@@ -527,9 +552,7 @@ bindSwitch('swMemory',on=>{
     toast('الذاكرة تحتاج موافقتك أولاً — جاوب في المحادثة.');return}
   memoryOn=on;
   toast(on?'الذاكرة خدامة: نص برك، وبموافقتك.':'الذاكرة موقوفة — ما يتحفظ والو.')});
-bindSwitch('swConfirm',on=>{confirmSave=true;
-  $('swConfirm').setAttribute('aria-checked','true');
-  toast('✅ الموافقة قبل الحفظ قاعدة ثابتة — ما تتنحاش.')});
+confirmSave=true; /* locked rule, not a switch: approval before saving always */
 /* Mode + tone in settings stay in sync with the chat (one setting, everywhere) */
 function syncMode(){$('setNormal').setAttribute('aria-pressed',String(!tech));
   $('setTech').setAttribute('aria-pressed',String(tech))}
@@ -582,7 +605,6 @@ on('wipeBtn',async()=>{
     'madindz-oneclick-draft','madindz-conversations-v1','madindz-active-conv','madindz-draft-v1'])
     localStorage.removeItem(k)}catch(e){}
   $('swMemory').setAttribute('aria-checked','false');
-  $('swConfirm').setAttribute('aria-checked','true');
   $('hero').style.display='';$('chips').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
@@ -601,8 +623,11 @@ on('eyeHeader',()=>eyeGreet('header'));
 document.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{
   const sheet=t.closest('.sheet');
   sheet.querySelectorAll('[data-tile]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
-  lastIdea=t.dataset.idea;inp.value=t.dataset.idea;carry();
-  toast('اخترت «'+t.querySelector('b').textContent+'» — الفكرة تمر معاك، وحتى حاجة ما تتنشر بلا موافقتك.');});
+  const typed=inp.value.trim();
+  if(!typed||typed===lastIdea){lastIdea=t.dataset.idea;inp.value=t.dataset.idea;}
+  else lastIdea=typed;
+  carry();syncComposer();
+  toast('اخترت «'+t.querySelector('b').textContent+'» — '+(typed&&typed!==t.dataset.idea?'فكرتك المكتوبة بقات كما هي، ما تبدلتش.':'الفكرة تمر معاك.')+' وحتى حاجة ما تتنشر بلا موافقتك.');});
 /* Settings panels: real in-sheet, one at a time */
 function bindPanel(btnId,panelId){const btn=$(btnId),panel=$(panelId);
   btn.onclick=()=>{const open=panel.hidden;
@@ -629,10 +654,11 @@ document.querySelectorAll('[data-grip]').forEach(g=>{
 /* Focus trap: Tab stays inside the open sheet */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||!openId)return;const sheet=$(openId);
-  const f=[...sheet.querySelectorAll('button:not([disabled]),input,[tabindex]')]
-    .filter(el=>el.offsetParent!==null&&!el.closest('[hidden]'));
+  const f=[...sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),audio[controls],video[controls],[contenteditable="true"],[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>!el.closest('[hidden],[inert]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
   if(!f.length)return;const first=f[0],last=f[f.length-1];
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  if(!f.includes(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus();}
+  else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
 /* Persistence: light theme + large font (and friends) survive reload */
 const PREF_KEY='madindz-v7-prefs';
@@ -649,7 +675,7 @@ function restorePrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(PREF_KE
   if(typeof p.autoImprove==='boolean'){autoImprove=p.autoImprove;$('swImprove').setAttribute('aria-checked',String(p.autoImprove));}
   if(typeof p.carryOn==='boolean'){carryOn=p.carryOn;$('swCarry').setAttribute('aria-checked',String(p.carryOn));}
   if(typeof p.memoryOn==='boolean'){memoryOn=p.memoryOn&&memoryConsent()==='yes';$('swMemory').setAttribute('aria-checked',String(memoryOn));}
-  if(typeof p.confirmSave==='boolean'){confirmSave=p.confirmSave;$('swConfirm').setAttribute('aria-checked',String(p.confirmSave));}
+  confirmSave=true; /* old saved false can never unlock the rule */
   if(p.tone){tone=p.tone;document.querySelectorAll('.tones button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tone===tone)));syncTone();}
   if(typeof p.tech==='boolean')setMode(p.tech);
   carry();}
@@ -665,6 +691,7 @@ document.addEventListener('click',()=>setTimeout(savePrefs,0));
    analysed or uploaded — the chip only carries the name into the chat. */
 function renderPending(){
   document.body.classList.toggle('has-files',!!pendingFiles.length);
+  if(typeof syncComposer==='function')syncComposer();
   const box=$('pending');box.innerHTML='';box.hidden=!pendingFiles.length;
   pendingFiles.forEach((f,i)=>{
     const chip=document.createElement('span');chip.className='chip';
@@ -700,7 +727,7 @@ if(!SR){
     micBtn.setAttribute('aria-pressed','false');};
   rec.onresult=e=>{let interim='',final='';
     for(const r of e.results)(r.isFinal?final+=r[0].transcript:interim+=r[0].transcript);
-    inp.value=(base+' '+final+interim).trim();
+    inp.value=(base+' '+final+interim).trim();syncComposer();
     document.body.classList.add('typing');};
   rec.onend=stopMic;
   rec.onerror=e=>{stopMic();
@@ -716,5 +743,5 @@ if(!SR){
   };
 }
 /* Boot guard marker: boot.js watchdog heals the phone if this never runs. */
-if(inp.value.trim())document.body.classList.add('has-text');
+syncComposer();setInterval(()=>{if(document.activeElement!==inp)syncComposer()},700);
 window.__madindzBooted=true;

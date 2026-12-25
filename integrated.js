@@ -506,18 +506,20 @@ $('fileInput').addEventListener('change',e=>{const f=[...e.target.files].find(x=
 /* mic: /api/voice Whisper direct (no R2), WebSpeech fallback */
 let recorder=null,chunks=[];
 function setMic(on,label){const m=$('mic');m.classList.toggle('live',!!on);
- m.setAttribute('aria-pressed',String(!!on));m.textContent=on?'⏹️':'🎙️';
+ m.setAttribute('aria-pressed',String(!!on));
+ const lbl=$('micLbl');if(lbl)lbl.textContent=on?'وقّف':'صوت';
+ m.title=on?'وقّف التسجيل':'اكتب بصوتك بالدارجة';
  m.setAttribute('aria-label',label||(on?'راني نسمعك — اضغط باش توقف':'اكتب بصوتك بالدارجة'));
  document.body.classList.toggle('listening',!!on);}
 function cleanTranscript(t){return String(t||'').replace(/\s+/g,' ').trim()}
 function applyTranscript(t){const q=cleanTranscript(t);if(!q)return;
  if(window.MADINDZDynamic&&window.MADINDZDynamic.voiceOn&&window.MADINDZSend){
   window.MADINDZSend(q,{inputMode:'voice'});return}
- $('inp').value=q;toast('🎙️ ولّى صوتك نص — راجع وابعت.');}
+ $('inp').value=q;window.MADINDZSyncComposer?.();toast('🎙️ ولّى صوتك نص — راجع وابعت.');}
 function speechFallback(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast('🎙️ الصوت ما يخدمش في هذا المتصفح — اكتب بيدك.');return}
  const rec=new SR();rec.lang=lang==='fr'?'fr-FR':lang==='en'?'en-US':'ar-DZ';rec.interimResults=true;
- rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('inp').value=cleanTranscript(s)};
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;$('inp').value=cleanTranscript(s);window.MADINDZSyncComposer?.()};
  rec.onend=()=>setMic(false);rec.onerror=e=>{setMic(false);toast(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')?'🎙️ الميكروفون محبوس: اسمح بيه من قفل العنوان وعاود.':'🎙️ ما سمعتكش مليح، قرّب وعاود.');};try{rec.start();setMic(true);toast('🎙️ راني نسمعك… تكلّم.');}catch(_){setMic(false);toast('🎙️ ما قدرناش نشغّلو الميكروفون.')}}
 $('mic').onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -686,7 +688,7 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
  '<label>بطاقة اقتباس — محتوى تثقيفي ولا خيري <input type="text" id="studioQuote" maxlength="220" placeholder="اكتب جملة وحدة…"></label>'+
  '<button type="button" id="studioQuoteBtn">اصنع بطاقة الاقتباس</button>'+
  '<div id="studioOut" role="status"></div>';
- sheet.appendChild(d);
+ sheet.insertBefore(d,sheet.querySelector('.primary'));
  let studioUrl=null;
  const out=(blob,name,opts={})=>{if(studioUrl&&studioUrl!==window.__studioPreview)URL.revokeObjectURL(studioUrl);
   const url=URL.createObjectURL(blob);studioUrl=url;
@@ -760,18 +762,37 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
  d.className='panel toolForm posterForm';d.innerHTML='<p><b>Poster بموافقتك</b> — تخطيط، نشر، ورد، وحتى حاجة ما تتنشر ولا تترد بلا ما توافق.</p>'+
  '<p id="posterModeLine">وضع اختبار افتراضي: النشر تجريبي (dry-run) حتى تفعّل الحقيقي بضغطة صريحة.</p>'+
  '<button type="button" id="posterModeBtn">فعّل النشر الحقيقي</button>'+
- '<label>النص <textarea id="posterCaption" rows="3"></textarea></label>'+
- '<label>الجدولة <input type="datetime-local" id="posterWhen"></label>'+
- '<label>واتساب الطلبيات <input id="posterWa" inputmode="tel" placeholder="+213…"></label>'+
+ '<label>النص <textarea id="posterCaption" rows="3" aria-describedby="posterReadyHint"></textarea></label>'+
+ '<label>الجدولة (اختيارية — خليها فارغة للنشر درك) <input type="datetime-local" id="posterWhen"></label>'+
+ '<label>واتساب الطلبيات <input id="posterWa" inputmode="tel" autocomplete="tel" placeholder="+213…" aria-describedby="posterWaNote posterReadyHint"></label>'+
+ '<p class="posterWaNote" id="posterWaNote">رقم واتساب يتحفظ على جهازك برك باش ما تعاودش تكتبو، وما يتبعث غير مع طلب النشر بموافقتك. <button type="button" id="posterWaClear">امسح الرقم من الجهاز</button></p>'+
  '<label><input type="checkbox" id="posterApprove"> نوافق على النشر</label>'+
- '<button type="button" id="posterPublish">انشر بموافقتي</button><div id="posterOut"></div>';
- sheet.appendChild(d);
+ '<p class="posterReadyHint" id="posterReadyHint" role="status" aria-live="polite"></p>'+
+ '<button type="button" id="posterPublish" disabled>انشر بموافقتي</button><div id="posterOut" role="status"></div>';
+ sheet.insertBefore(d,sheet.querySelector('.primary'));
  const wa=$('posterWa');
  try{wa.value=localStorage.getItem('madindz-poster-wa')||''}catch(e){}
  wa.addEventListener('input',()=>{try{const v=wa.value.trim();
    if(v)localStorage.setItem('madindz-poster-wa',v);
-   else localStorage.removeItem('madindz-poster-wa')}catch(e){}});
- prefillPosterFields();
+   else localStorage.removeItem('madindz-poster-wa')}catch(e){}posterReady();});
+ const validWa=v=>{const d=String(v||'').replace(/\D/g,'');
+   return /^(?:213|00213|0)?[5-7]\d{8}$/.test(d)};
+ function posterReady(){const missing=[];
+   if($('posterCaption').value.trim().length<3)missing.push('اكتب نص المنشور');
+   if(!validWa(wa.value))missing.push('اكتب رقم واتساب صحيح للطلبيات');
+   const when=$('posterWhen').value;
+   if(when&&(!(new Date(when).getTime()>Date.now()+60000)))missing.push('الجدولة لازم تكون في المستقبل ولا خليها فارغة للنشر درك');
+   if(!$('posterApprove').checked)missing.push('وافق على النشر');
+   const btn=$('posterPublish');btn.disabled=missing.length>0;
+   btn.setAttribute('aria-disabled',String(missing.length>0));
+   $('posterReadyHint').textContent=missing.length?'باش يخدم زر النشر: '+missing.join('، ')+'.':'واجد — راجع مليح، ومن بعد اضغط «انشر بموافقتي».';
+   return missing;}
+ window.MADINDZPosterReady=posterReady;
+ ['posterCaption','posterWhen','posterApprove'].forEach(id=>{
+   $(id).addEventListener('input',posterReady);$(id).addEventListener('change',posterReady);});
+ $('posterWaClear').onclick=()=>{wa.value='';try{localStorage.removeItem('madindz-poster-wa')}catch(e){}
+   posterReady();toast('تمسح رقم واتساب من هذا الجهاز.');wa.focus();};
+ prefillPosterFields();posterReady();
  const modeBtn=$('posterModeBtn'),modeLine=$('posterModeLine');
  const showMode=m=>{modeLine.textContent=m==='live'
   ?'النشر الحقيقي مفعّل بضغطتك — وكل منشور يبقى بموافقة صريحة، والرد يدوي بموافقتك.'
@@ -781,6 +802,7 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
  fetch('/api/poster/mode').then(r=>r.json()).then(d=>showMode(d.mode==='live'?'live':'sandbox'))
   .catch(()=>showMode('sandbox'));
  modeBtn.onclick=async()=>{const next=modeBtn.dataset.mode==='live'?'sandbox':'live';
+  if(next==='live'&&!confirm('تفعيل النشر الحقيقي؟ من بعد، كل منشور يبقى يحتاج موافقتك الصريحة، بصح الضغطة على «انشر بموافقتي» تولي نشرًا حقيقيًا ماشي تجربة.'))return;
   modeBtn.disabled=true;
   try{const r=await fetch('/api/poster/mode',{method:'POST',
     headers:{'content-type':'application/json'},body:JSON.stringify({mode:next})});
@@ -788,7 +810,9 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    showMode(d.mode);toast(d.note||'تبدل الوضع');}
   catch(e){toast('ما تبدلش الوضع درك — بقى وضع الاختبار، عاود بعد شوية.')}
   modeBtn.disabled=false};
- $('posterPublish').onclick=async()=>{if(!$('posterApprove').checked){toast('⚠️ وافق أولاً — بلا موافقة ما يتنشر والو.');return}
+ $('posterPublish').onclick=async()=>{const missing=posterReady();
+  if(missing.length){toast('⚠️ ما زال: '+missing.join('، ')+' — ما تنشر والو.');return}
+  $('posterPublish').disabled=true;
   const contract=madindzPayload('poster',{source:'poster',approvalState:'approved',
    caption:$('posterCaption').value||$('inp').value,
    scheduleAt:$('posterWhen').value||null,language:lang});
@@ -818,7 +842,8 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    $('posterOut').innerHTML='✅ '+(data.scheduled?'تجدولت':'تنشرت')+(payload.whatsapp?
      ' — الطلبيات: <a target="_blank" rel="noopener" href="https://wa.me/'+payload.whatsapp.replace(/\D/g,'')+'">واتساب</a>':'');
    toast('✅ Poster كمل — والصورة المؤقتة تحذفت فوراً.');}
-  catch(e){toast(/not-configured/.test(e.message)?'النشر مزال ما تربطش من جهة الموقع — ما تنشر والو.':'🛍️ النشر ما كملش درك — ما تنشر والو، عاود بعد شوية.')}};}
+  catch(e){toast(/not-configured/.test(e.message)?'النشر مزال ما تربطش من جهة الموقع — ما تنشر والو.':'🛍️ النشر ما كملش درك — ما تنشر والو، عاود بعد شوية.')}
+  finally{$('posterApprove').checked=false;posterReady();}}};
 
 /* One-click real: photo/idea -> enhance -> caption+hashtags+labelled best
    time -> ONE approval tap -> queued/scheduled -> status. No extra writing.
@@ -1069,6 +1094,7 @@ function prefillPosterFields(){
   if(!wa){const m=(idea+' '+(capEl?.value||'')).match(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/);
    if(m)wa=m[0].replace(/[ .-]/g,'');}
   if(wa)waEl.value=wa;}
+ window.MADINDZPosterReady?.();
 }
 window.MADINDZPrefillPoster=prefillPosterFields;
 async function ensurePosterForIdea(){injectSheetPosters();
@@ -1315,8 +1341,11 @@ async function runToolTile(tile){
   toolStatus(sheetId,'<p><b>🗓️ المسودة واجدة للموافقة</b></p><p>'+note+
    ' الوقت مقترح وموسوم. راجع النص، وافق، واضغط «انشر بموافقتي».</p>'+
    (plan?.reason?'<p>'+ocEsc(plan.reason)+'</p>':''));
+  window.MADINDZPosterReady?.();
   $('posterTools')?.scrollIntoView({behavior:'smooth',block:'center'});
-  $('posterApprove')?.focus({preventScroll:true});return;}
+  const focusEl=!$('posterCaption')?.value.trim()?$('posterCaption'):
+    !$('posterWa')?.value.trim()?$('posterWa'):$('posterApprove');
+  focusEl?.focus({preventScroll:true});return;}
  if(tool==='poster.orders'){
   const wa=($('posterWa')?.value||'').replace(/\D/g,'');
   const text=encodeURIComponent(plan?.whatsapp_text||('سلام، حاب نطلب: '+toolIdea(tile)));

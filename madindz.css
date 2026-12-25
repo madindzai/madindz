@@ -687,3 +687,51 @@ label.chk,.chk{min-height:48px;cursor:pointer}
 .convRow>button{min-width:44px;min-height:44px}
 .convRow>button .icSvg{width:20px;height:20px;display:block;margin:auto}
 .srow input[type=file]{max-width:100%;box-sizing:border-box}
+
+/* UI/settings audit fixes: labels, One-Click, balanced nav, composer, dialog */
+.oneClick{display:flex;flex-wrap:wrap}
+.oneClick .ocText{flex:1 1 220px}
+.oneClick .todayLink{flex:1 1 100%;justify-content:center}
+.passbar{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.passbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0}
+.passbar button small{display:block;font-size:10.5px}
+.iconbtn.labeled,.composer .tool.labeled,.composer .send.labeled{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.iconbtn.labeled{width:54px;height:54px;padding:4px 2px}
+.btnLbl{font-size:10px;font-weight:800;white-space:nowrap}
+.places.optional button{display:inline-flex;flex-direction:column;align-items:center;gap:1px;opacity:.92}
+.places.optional button span{display:block;font-size:11px}
+.composer .row{align-items:flex-end}
+.composer .tool.labeled,.composer .send.labeled{flex:0 0 52px;width:52px;height:54px;min-height:54px;border-radius:18px}
+.composer #inp{resize:none;overflow-y:hidden;line-height:1.55;font-family:inherit;max-height:132px}
+body:not(.has-text) #send{visibility:visible}
+#send:disabled{opacity:.42;filter:grayscale(.35);cursor:not-allowed;box-shadow:none}
+.turnstileStatus{margin-top:8px;padding:8px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:13px;line-height:1.6}
+.turnstileStatus[data-state="interactive"]{border-color:#e2497f;background:rgba(226,73,127,.14)}
+.turnstileStatus[data-state="ok"]{border-color:rgba(11,157,110,.65)}
+body.light .turnstileStatus{background:rgba(27,23,56,.06)}
+.settingsStatus{position:sticky;top:76px;z-index:7;margin:0 0 12px;padding:11px 13px;border-radius:14px;border:1px solid rgba(226,73,127,.55);background:rgba(36,29,82,.96);color:#fff;font-size:14px;line-height:1.65;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+body.light .settingsStatus{background:#fff;color:#1b1738}
+.lockedRule{flex:none;padding:8px 11px;border-radius:999px;border:1px solid rgba(11,157,110,.65);background:rgba(11,157,110,.14);font-size:12.5px;font-weight:800;white-space:nowrap}
+#sheetStudio.show,#sheetPlatform.show{display:flex;flex-direction:column}
+#sheetStudio .gripwrap,#sheetPlatform .gripwrap{order:0}
+#sheetStudio .passbar,#sheetPlatform .passbar{order:1}
+#sheetStudio h3,#sheetPlatform h3{order:2}
+#sheetStudio .lead,#sheetPlatform .lead{order:3}
+#sheetStudio .carry,#sheetPlatform .carry{order:4}
+#sheetStudio .sheetPoster,#sheetPlatform .sheetPoster{order:5}
+#sheetStudio .livePrev,#sheetPlatform .livePrev{order:6}
+#sheetStudio .tiles,#sheetPlatform .tiles{order:7}
+#sheetStudio .toolStatus,#sheetPlatform .toolStatus{order:8}
+#sheetStudio .toolForm,#sheetPlatform .toolForm{order:9}
+#sheetStudio .primary,#sheetPlatform .primary{order:10;margin-top:12px}
+#sheetStudio .ghost,#sheetPlatform .ghost{order:11}
+.posterWaNote,.posterReadyHint{font-size:13.5px;line-height:1.7;margin:0}
+.posterWaNote button{min-height:44px;border-radius:11px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;padding:6px 10px;cursor:pointer}
+#posterPublish:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:420px){
+ .iconbtn.labeled{width:50px;height:52px}
+ .composer .tool.labeled,.composer .send.labeled{flex-basis:48px;width:48px}
+ .passbar button{font-size:12px;padding-inline:1px}
+ .passbar button small{font-size:9.5px}
+}
+@media(max-width:340px){.brand .sub{display:none}.btnLbl{font-size:9px}}

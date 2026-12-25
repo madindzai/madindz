@@ -13,7 +13,7 @@ function showBanner(text,action,label){banner.textContent='';const s=document.cr
  banner.hidden=false;}
 const hideBanner=()=>{banner.hidden=true;banner.textContent='';};
 /* Draft survives reload / accidental back / browser kill. Text only. */
-if(!inp.value&&safeGet()){inp.value=safeGet();document.body.classList.add('typing');}
+if(!inp.value&&safeGet()){inp.value=safeGet();document.body.classList.add('typing');window.MADINDZSyncComposer?.();}
 let draftTimer=0;
 const saveDraft=()=>{clearTimeout(draftTimer);draftTimer=setTimeout(()=>safeSet(inp.value.trim()),120);};
 inp.addEventListener('input',saveDraft);
@@ -48,7 +48,7 @@ document.addEventListener('click',e=>{
 },true);
 /* Keyboard: IME composition Enter must not send; offline Enter keeps draft. */
 inp.addEventListener('keydown',e=>{
- if(e.key!=='Enter')return;
+ if(e.key!=='Enter'||e.shiftKey)return;
  if(e.isComposing||e.keyCode===229){e.stopImmediatePropagation();return;}
  if(!navigator.onLine){e.preventDefault();e.stopImmediatePropagation();safeSet(inp.value.trim());
   showBanner('📴 ما كاش اتصال — فكرتك محفوظة هنا، ابعثها كي يرجع النت.');}

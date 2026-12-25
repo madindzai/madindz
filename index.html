@@ -38,8 +38,8 @@
     <button type="button" id="mNormal" aria-pressed="true">عادي</button>
     <button type="button" id="mTech" aria-pressed="false">تقني</button>
   </div>
-  <button type="button" class="iconbtn" id="newChat" aria-label="محادثة جديدة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button type="button" class="iconbtn" id="openSettings" aria-label="الإعدادات"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+  <button type="button" class="iconbtn labeled" id="newChat" aria-label="محادثة جديدة" title="محادثة جديدة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btnLbl">جديدة</span></button>
+  <button type="button" class="iconbtn labeled" id="openSettings" aria-label="الإعدادات" title="الإعدادات"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg><span class="btnLbl">الإعدادات</span></button>
 </header>
 
 <main id="chat" aria-live="polite">
@@ -66,8 +66,8 @@
   <!-- الأماكن في البطاقات: كل بطاقة تشير لمكانها، بلا شريط سفلي -->
   <div class="places optional" id="places" role="group" aria-label="أماكن اختيارية"><span class="optLbl">حاب تخدم وحدك؟ اختياري:</span>
     <button type="button" id="placeChat" class="here" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><b>المحادثة</b><span>اكتب هنا</span></button>
-    <button type="button" id="placeStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>Studio</b></button>
-    <button type="button" id="placePoster" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b>Poster</b></button>
+    <button type="button" id="placeStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>Studio</b><span>صور وفيديو على جهازك</span></button>
+    <button type="button" id="placePoster" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b>Poster</b><span>منشورات وطلبيات بموافقتك</span></button>
   </div>
   <div id="msgs"></div>
 </main>
@@ -75,12 +75,13 @@
 <div class="composer"><div class="card">
   <div class="pending" id="pending" hidden></div>
   <div class="row">
-    <button type="button" class="tool" id="attach" data-feature="upload" aria-label="ارفع ملف ولا صورة في المحادثة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L15 8.2"/></svg></button>
-    <button type="button" class="tool" id="mic" data-feature="voice.mic" aria-label="اكتب بصوتك بالدارجة" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <input id="inp" placeholder="اكتب ولا تكلّم بالدارجة…" aria-label="فكرتك" autocomplete="off">
-    <button type="button" class="send" id="stop" aria-label="وقّف الرد" hidden>⏹</button>
-    <button type="button" class="send" id="send" aria-label="ابعت"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+    <button type="button" class="tool labeled" id="attach" data-feature="upload" aria-label="ارفع ملف ولا صورة في المحادثة" title="ارفع ملف ولا صورة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L15 8.2"/></svg><span class="btnLbl">ارفع</span></button>
+    <button type="button" class="tool labeled" id="mic" data-feature="voice.mic" aria-label="اكتب بصوتك بالدارجة" title="اكتب بصوتك بالدارجة" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="btnLbl" id="micLbl">صوت</span></button>
+    <textarea id="inp" rows="1" placeholder="اكتب ولا تكلّم بالدارجة…" aria-label="فكرتك" autocomplete="off"></textarea>
+    <button type="button" class="send labeled" id="stop" aria-label="وقّف الرد" title="وقّف الرد" hidden><span aria-hidden="true">⏹</span><span class="btnLbl">وقّف</span></button>
+    <button type="button" class="send labeled" id="send" aria-label="ابعت" title="ابعت" disabled><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><span class="btnLbl">ابعت</span></button>
   </div>
+  <div class="turnstileStatus" id="turnstileStatus" role="status" aria-live="polite" hidden></div>
   <input type="file" id="fileInput" hidden multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.zip">
 
 </div></div>
@@ -88,13 +89,13 @@
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<section class="sheet" id="sheetStudio" inert aria-hidden="true" aria-label="Studio">
+<section class="sheet" id="sheetStudio" inert aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="studioTitle">
   <div class="gripwrap" data-grip><div class="grip"></div></div><nav class="passbar" aria-label="التمرير بين الأماكن">
-    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
-    <button type="button" data-pass="sheetStudio" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
-    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
-  </nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg> Studio</h3>
-  <p class="lead">المعالجة على جهازك، بلا رفع.</p>
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة<small>يفهمك</small></button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio<small>صور وفيديو</small></button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster<small>منشور وطلبيات</small></button>
+  <button type="button" data-pass="sheetSettings" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>الإعدادات<small>تنظّم الكل</small></button></nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg> <span id="studioTitle">Studio — صور وفيديو</span></h3>
+  <p class="lead">Studio يصنع الصور والفيديو على جهازك، بلا رفع.</p>
   <div class="carry" id="carryStudio"><b>—</b></div><figure class="livePrev"><canvas id="studioCanvas" width="540" height="675" aria-label="معاينة حية"></canvas><figcaption id="studioPrevCap">معاينة حية</figcaption></figure>
     <div class="tiles">
     <button type="button" class="tile" data-tile aria-pressed="false" aria-label="فيديو من 3 صور" data-tool="studio.video3" data-idea="فيديو قصير من 3 صور على منتجي"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>فيديو من 3 صور</b><span>احكي قصتك في جملة وخيّر تصاورك</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -106,13 +107,13 @@
   <button type="button" class="ghost" data-close>ارجع للمحادثة</button>
 </section>
 
-<section class="sheet" id="sheetPlatform" inert aria-hidden="true" aria-label="Poster">
+<section class="sheet" id="sheetPlatform" inert aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="posterTitle">
   <div class="gripwrap" data-grip><div class="grip"></div></div><nav class="passbar" aria-label="التمرير بين الأماكن">
-    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
-    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
-    <button type="button" data-pass="sheetPlatform" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
-  </nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg> Poster</h3>
-  <p class="lead">حتى حاجة ما تتنشر بلا موافقتك.</p>
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة<small>يفهمك</small></button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio<small>صور وفيديو</small></button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster<small>منشور وطلبيات</small></button>
+  <button type="button" data-pass="sheetSettings" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>الإعدادات<small>تنظّم الكل</small></button></nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg> <span id="posterTitle">Poster — منشورات وطلبيات</span></h3>
+  <p class="lead">Poster يجهّز المنشورات والطلبيات، وحتى حاجة ما تتنشر بلا موافقتك.</p>
   <button type="button" class="ghost" data-feature="poster.fb-ig" disabled>نشر فيسبوك/إنستغرام</button>
   <div class="carry" id="carryPlatform"><b>—</b></div><figure class="livePrev"><canvas id="posterCanvas" width="540" height="675" aria-label="معاينة المنشور"></canvas><figcaption id="posterPrevCap">معاينة المنشور</figcaption></figure>
     <div class="tiles">
@@ -125,17 +126,18 @@
   <button type="button" class="ghost" data-close>ارجع للمحادثة</button>
 </section>
 
-<section class="sheet" id="sheetSettings" inert aria-hidden="true" aria-label="الإعدادات">
+<section class="sheet" id="sheetSettings" inert aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="settingsTitle">
   <div class="gripwrap" data-grip><div class="grip"></div></div>
   <nav class="passbar" aria-label="التمرير بين الأماكن">
-    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
-    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
-    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
-  </nav>
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة<small>يفهمك</small></button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio<small>صور وفيديو</small></button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster<small>منشور وطلبيات</small></button>
+  <button type="button" data-pass="sheetSettings" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>الإعدادات<small>تنظّم الكل</small></button></nav>
   <div class="sethead">
-    <div><h3 style="margin:0">الإعدادات</h3>
+    <div><h3 id="settingsTitle" style="margin:0">الإعدادات</h3>
     <p class="lead" style="margin:2px 0 0">كل إعداد يخدم الكل.</p></div>
   </div>
+  <div class="settingsStatus" id="settingsStatus" role="status" aria-live="polite" hidden></div>
 
   <p class="setsec">الواجهة</p>
   <div class="setcard">
@@ -218,7 +220,7 @@
     <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>الذاكرة الذكية</b><span>نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات</span></span>
       <button type="button" class="switch" id="swMemory" data-feature="memory" role="switch" aria-checked="false" aria-label="الذاكرة الذكية"></button></div>
     <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><span class="tx"><b>موافقة قبل الحفظ</b><span>ما يتحفظ حتى شيء بلا ما تقول إيه</span></span>
-      <button type="button" class="switch" id="swConfirm" role="switch" aria-checked="true" aria-label="موافقة قبل الحفظ"></button></div>
+      <span class="lockedRule" id="confirmRule" role="note" aria-label="موافقة قبل الحفظ: قاعدة ثابتة مقفلة">قاعدة ثابتة</span></div>
     <button type="button" class="srow" id="exportBtn"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span><span class="tx"><b>صدّر بياناتي</b><span>ملف واحد على جهازك، في أي وقت</span></span><span class="chev" aria-hidden="true">‹</span></button>
     <button type="button" class="srow danger" id="wipeBtn" aria-label="امسح الذاكرة نهائياً — اضغط مرتين للتأكيد"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span class="tx"><b id="wipeTitle">امسح الذاكرة نهائياً</b><span id="wipeDesc">مسح كامل وما يترجعش — اضغط مرتين للتأكيد</span></span><span class="val" id="wipeCount" hidden></span><span class="chev" aria-hidden="true">‹</span></button>
     <div class="panel cleared" id="clearedNote" hidden><p><b>تمسحت الذاكرة.</b> المحادثة والفكرة راحوا من هنا، والذاكرة ولات موقوفة. المظهر وحجم الخط بقاو كيما خيّرتهم.</p></div>
