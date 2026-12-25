@@ -2,15 +2,19 @@
 # Secrets live exclusively in Cloudflare Worker Secrets.
 # Pages projects (Direct Upload today): madindz (madindz.eu.org),
 # madindz-studio (studio.madindz.eu.org, source in studio/).
-# This file describes the API Worker so a future Git-based deploy
-# reproduces the same shape. IDs are filled from the Cloudflare
+# WARNING 2026-12-25: _worker.js here is stale and does NOT match the
+# live Worker (missing /api/auth/google/start and /api/voice; old CSP).
+# Do not deploy the Worker from this snapshot. This file is a names-only
+# deployment map until the live Worker source is recovered without secrets. IDs are filled from the Cloudflare
 # dashboard at deploy time; keep_bindings preserves live bindings.
 
 name = "madindz-api"
 main = "_worker.js"
-compatibility_date = "2026-12-18"
+compatibility_date = "2026-12-01"
 workers_dev = false
 
+# Live zone had no Worker route returned in the 2026-12-25 inventory;
+# verify the actual /api/* owner in Cloudflare before enabling this route.
 routes = [
   { pattern = "madindz.eu.org/api/*", zone_name = "madindz.eu.org" },
 ]
@@ -35,9 +39,18 @@ index_name = "madindz-memory"
 binding = "JOBS"
 queue = "madindz-jobs"
 
+[[queues.consumers]]
+queue = "madindz-jobs"
+max_batch_size = 10
+max_retries = 3
+max_wait_time_ms = 5000
+
+[triggers]
+crons = ["17 3 * * *"]
+
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
-dataset = "madindz"
+dataset = "madindz_events"
 
 # Secret NAMES expected in Worker Secrets (values never in git):
 # TURNSTILE_SECRET, SESSION_SECRET, GITHUB_CLIENT_ID,
@@ -45,3 +58,5 @@ dataset = "madindz"
 # OPENROUTER_API_KEY, CF_AIG_TOKEN, CF_ACCOUNT_ID
 # Optional, owner-entered only: GROQ_API_KEY, GEMINI_API_KEY,
 # NVIDIA_API_KEY, SAMBANOVA_API_KEY, SERPAPI_API_KEY
+
+# Live binding documented 2026-12-25: Durable Object REMOTE_ROOMS (class/namespace IDs stay in Cloudflare, never in git).

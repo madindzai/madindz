@@ -1,351 +1,260 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MADINDZ — مساعد ذكي بالدارجة لكل يوم</title>
-<meta name="description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية والتونسية والمغربية والفصحى لكل المستخدمين: كتابة وشرح وتلخيص وترجمة وبرمجة ومحتوى وفيديو، إدارة وتوظيف وتعليم وتكوين ومنها تحضير البكالوريا كميزة، صوت وصور وملفات ومساحة خاصة، بأمانة وخصوصية وسرعة.">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta name="author" content="MADINDZ">
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MADINDZ — مساعد ذكي بالدارجة</title>
+<meta name="description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية: اكتب لي إعلان بالدارجة، لخّص لي نص، ترجم لي بالدارجة، صوّر صورة وحدة وانشر منشور محلك بموافقتك — بلا حساب للتجربة.">
+<meta name="keywords" content="مساعد ذكي بالدارجة, اكتب لي إعلان بالدارجة, مساعد ذكاء اصطناعي جزائري, ترجمة بالدارجة, منشورات المحل, assistant IA en darija, écrire une annonce en darija, traduire en darija, publier pour mon magasin, AI assistant in Algerian Darija, write an ad in Darija">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/favicon.ico?v=2026u" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2026u"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2026u"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2026u"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2026u">
+
+<link rel="stylesheet" href="madindz.css?v=2026d23j"><link rel="stylesheet" href="resilience.css?v=2026d23j"><meta name="theme-color" content="#14112a">
 <link rel="canonical" href="https://madindz.eu.org/">
-<link rel="preconnect" href="https://challenges.cloudflare.com">
-<link rel="alternate" hreflang="ar-DZ" href="https://madindz.eu.org/">
-<link rel="alternate" hreflang="ar-TN" href="https://madindz.eu.org/">
-<link rel="alternate" hreflang="ar-MA" href="https://madindz.eu.org/">
-<link rel="alternate" hreflang="ar" href="https://madindz.eu.org/">
-<link rel="alternate" hreflang="x-default" href="https://madindz.eu.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MADINDZ">
-<meta property="og:title" content="MADINDZ — مساعد ذكي بالدارجة لكل يوم">
-<meta property="og:description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية والتونسية والمغربية والفصحى لكل المستخدمين: كتابة وشرح وتلخيص وترجمة وبرمجة ومحتوى وفيديو، إدارة وتوظيف وتعليم وتكوين ومنها تحضير البكالوريا كميزة، صوت وصور وملفات ومساحة خاصة، بأمانة وخصوصية وسرعة.">
-<meta property="og:url" content="https://madindz.eu.org/">
 <meta property="og:locale" content="ar_DZ">
-<meta property="og:image" content="https://madindz.eu.org/og.png">
+<meta property="og:title" content="MADINDZ — مساعد ذكي بالدارجة">
+<meta property="og:description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية: اكتب لي إعلان بالدارجة، لخّص لي نص، ترجم لي بالدارجة، صوّر صورة وحدة وانشر منشور محلك بموافقتك — بلا حساب للتجربة.">
+<meta property="og:url" content="https://madindz.eu.org/">
+<meta property="og:image" content="https://madindz.eu.org/og.png?v=2026s">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MADINDZ — مساعدك الذكي بالدارجة">
-<meta property="og:image:type" content="image/png">
-<meta property="og:locale:alternate" content="ar_TN">
-<meta property="og:locale:alternate" content="ar_MA">
+<meta property="og:image:alt" content="MADINDZ · مساعد ذكي بالدارجة، اكتب ولا تكلّم">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://madindz.eu.org/og.png">
-<meta name="twitter:title" content="MADINDZ — مساعد ذكي بالدارجة لكل يوم">
-<meta name="twitter:image:alt" content="MADINDZ — مساعدك الذكي بالدارجة">
-<meta name="twitter:description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية والتونسية والمغربية والفصحى لكل المستخدمين: كتابة وشرح وتلخيص وترجمة وبرمجة ومحتوى وفيديو، إدارة وتوظيف وتعليم وتكوين ومنها تحضير البكالوريا كميزة، صوت وصور وملفات ومساحة خاصة، بأمانة وخصوصية وسرعة.">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "MADINDZ", "alternateName": "MDZ", "url": "https://madindz.eu.org/", "description": "MADINDZ مساعد ذكي بالدارجة الجزائرية والتونسية والمغربية والفصحى لكل المستخدمين: كتابة وشرح وتلخيص وترجمة وبرمجة ومحتوى وفيديو، إدارة وتوظيف وتعليم وتكوين ومنها تحضير البكالوريا كميزة، صوت وصور وملفات ومساحة خاصة، بأمانة وخصوصية وسرعة.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "ar-TN", "ar-MA", "ar"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "contactPoint": {"@type": "ContactPoint", "email": "content@madindz.eu.org", "contactType": "customer support", "availableLanguage": ["ar", "fr"]}, "featureList": ["مساعد عام بالدارجة الجزائرية والتونسية والمغربية", "كتابة وتلخيص وترجمة وشرح", "برمجة ومحتوى وفيديو بلا رفع", "ذاكرة ذكية ومساحة خاصة بلا حساب", "خرائط ذكية بلا GPS", "وضع محترفين اختياري للوكيل والجسر والكبسولات", "إدارة وتوظيف وتعليم ومنها البكالوريا كميزة"], "isAccessibleForFree": true, "browserRequirements": "Requires JavaScript", "audience": {"@type": "Audience", "audienceType": "كل المستخدمين في الجزائر والمغرب العربي"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MADINDZ", "alternateName": "MDZ", "url": "https://madindz.eu.org/", "logo": "https://madindz.eu.org/og.png", "email": "content@madindz.eu.org", "contactPoint": {"@type": "ContactPoint", "email": "content@madindz.eu.org", "contactType": "customer support", "availableLanguage": ["ar", "fr"]}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar-DZ", "mainEntity": [{"@type": "Question", "name": "واش هو MADINDZ؟", "acceptedAnswer": {"@type": "Answer", "text": "MADINDZ مساعد ذكي أصلي يفهم الدارجة الجزائرية والتونسية والمغربية والفصحى، ويجاوبك بنفس لغتك ولهجتك."}}, {"@type": "Question", "name": "واش يقدر يدير؟", "acceptedAnswer": {"@type": "Answer", "text": "يعاونك في الكتابة والشرح والتلخيص والترجمة والبرمجة والمحتوى، والإدارة والتوظيف والتعليم والتكوين ومنها البكالوريا كميزة، وزيد مواقيت الصلاة والطقس والقرآن والأخبار."}}, {"@type": "Question", "name": "نقدر نتكلم بصوتي؟", "acceptedAnswer": {"@type": "Answer", "text": "إيه، اضغط على الميكروفون وتكلّم بالدارجة، وكلامك يتكتب وحدو. وتقدر تسمع الرد بصوت من زر «اسمع الرد»."}}, {"@type": "Question", "name": "نقدر نبعث صورة ولا ملف؟", "acceptedAnswer": {"@type": "Answer", "text": "إيه، ابعث صورة للتحليل، ولا ملف نصي للتلخيص، ولا تسجيل صوتي يتفرّغ نصاً ويتلخّص."}}, {"@type": "Question", "name": "واش هي الذاكرة؟", "acceptedAnswer": {"@type": "Answer", "text": "الذاكرة الذكية خدامة تلقائياً بمعرّف جهاز مجهول، بلا حساب ولا اسم: نحفظ غير معلومات مفيدة كيما تفضيلاتك ودراستك وخدمتك باش نعاونك خير، والمعالجة تتم في الخلفية. تقدر توقفها ولا تمسحها بنقرة وحدة من القائمة الجانبية."}}, {"@type": "Question", "name": "وين نلقى أدوات الفيديو؟", "acceptedAnswer": {"@type": "Answer", "text": "أدوات قص الفيديو وضغطه واستخراج الصوت منه في studio.madindz.eu.org."}}, {"@type": "Question", "name": "كيفاش نتواصل معاكم؟", "acceptedAnswer": {"@type": "Answer", "text": "ابعث بريد إلى content@madindz.eu.org ونرد عليك."}}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MADINDZ", "alternateName": "MDZ", "url": "https://madindz.eu.org/", "inLanguage": ["ar-DZ", "ar-TN", "ar-MA", "ar"], "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/"}}</script>
-<meta name="theme-color" id="themeColor" content="#081426">
-<script>try{document.documentElement.classList.add("js");var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("madindz-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.getElementById("themeColor").content=t==="light"?"#e8eef7":"#081426";}}catch(e){}</script>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/app.css">
-</head>
-<body>
+<meta name="twitter:title" content="MADINDZ — مساعد ذكي بالدارجة">
+<meta name="twitter:description" content="MADINDZ مساعد ذكي بالدارجة الجزائرية: اكتب لي إعلان بالدارجة، لخّص لي نص، ترجم لي بالدارجة، صوّر صورة وحدة وانشر منشور محلك بموافقتك — بلا حساب للتجربة.">
+<meta name="twitter:image" content="https://madindz.eu.org/og.png?v=2026s">
+<meta name="twitter:image:alt" content="MADINDZ · مساعد ذكي بالدارجة، اكتب ولا تكلّم">
+<link rel="preconnect" href="https://challenges.cloudflare.com">
+<link rel="preconnect" href="https://studio.madindz.eu.org">
+<link rel="dns-prefetch" href="https://clouddz-social.onrender.com">
+<link rel="preload" href="madindz.css?v=2026d23j" as="style">
+<link rel="preload" href="madindz.js?v=2026d23j" as="script">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MADINDZ","url":"https://madindz.eu.org/","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":["ar-DZ","fr","en"],"description":"مساعد ذكي بالدارجة الجزائرية: إعلانات ومنشورات وطلبات واتساب بموافقة التاجر.","offers":{"@type":"Offer","price":"0","priceCurrency":"DZD","description":"بيتا مجانية للتجربة"}}</script>
+</head><body>
 
-<!-- Modern icon set -->
-<svg class="icon-sprite" width="0" height="0" aria-hidden="true">
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></symbol>
-  <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
-  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-attach" viewBox="0 0 24 24"><path d="m20 12.5-8.2 8.2a5.5 5.5 0 0 1-7.8-7.8L12 5a3.7 3.7 0 0 1 5.2 5.2l-7.8 7.8a1.85 1.85 0 0 1-2.6-2.6L14 8.2"/></symbol>
-  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 3L17 12l3 3"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-  <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
-  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.8 0 3 1.2 3 3l-.6 3H20l-1.2 7.2A2 2 0 0 1 16.8 19H7"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 7c1.8 0 3-1.2 3-3l-.6-3H20l-1.2-7.2A2 2 0 0 0 16.8 5H7"/></symbol>
-  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m12 4 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></symbol>
-  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5 18 6M6 18l-1.5 1.5"/></symbol>
-  <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2M7 9h7M7 13h7M7 17h4"/></symbol>
-  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2c0 4-2.5 7.5-5.5 9.5M6 9.5c1.2 2.6 3.4 4.8 6 6"/><path d="m13 20 4.5-10L22 20M14.8 16h5.4"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/></symbol>
-</svg>
-
-<aside id="side" aria-label="المحادثات">
-  <div class="brand">
-    <span class="mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="mdzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f83e3"/><stop offset=".55" stop-color="#2f5cb8"/><stop offset="1" stop-color="#173a7d"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="26" fill="url(#mdzg)"/><rect x="4" y="4" width="92" height="92" rx="26" fill="none" stroke="rgba(190,214,255,.45)" stroke-width="2"/><text x="50" y="63" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="800" letter-spacing="1" fill="#eef3fc">MDZ</text></svg></span>
-    <span><b>MADINDZ</b><small>مساعدك بالدارجة</small></span>
+<header>
+  <button type="button" class="logoBtn" id="eyeHeader" aria-label="MADINDZ — ارجع للمحادثة"><img src="icon-192.png" alt="" width="36" height="36"></button>
+  <div class="brand"><h1><span class="g">MADINDZ</span></h1><div class="sub"><span class="nowrap">قلب واحد</span> <span class="nowrap">يفهم كل واحد</span></div></div>
+  <div class="mode" role="group" aria-label="الوضع" data-owner-only hidden>
+    <button type="button" id="mNormal" aria-pressed="true">عادي</button>
+    <button type="button" id="mTech" aria-pressed="false">تقني</button>
   </div>
-  <button class="newchat" id="newChat"><svg class="ic"><use href="#i-plus"/></svg>محادثة جديدة</button>
-  <nav class="hist" id="hist" aria-label="سجل المحادثات"></nav>
-  <div class="sidefoot">
-    <section class="memorybox" aria-labelledby="memoryTitle">
-      <p class="memorytitle" id="memoryTitle">الذاكرة الذكية</p>
-      <p class="privnote">نحفظ غير المفيد. بلا حساب.</p>
-      <button type="button" class="memorybtn" id="memoryBtn" aria-pressed="true" aria-label="إيقاف الذاكرة الذكية، وهي خدامة درك"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span id="memoryLabel">إيقاف الذاكرة</span><span class="memorystate" id="memoryState">خدامة</span></button>
-      <button type="button" class="memorybtn danger" id="memoryDeleteBtn" aria-label="امسح ذاكرة المساحة الحالية"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>امسح الذاكرة</button>
-      <button type="button" id="themeBtn"><svg class="ic" aria-hidden="true"><use href="#i-theme"/></svg>بدّل المظهر</button>
-      <p class="privnote">المساحة: كل وحدة وحدها.</p>
-      <div class="wsrow">
-        <select id="wsSelect" aria-label="مساحة المشروع">
-          <option value="general">عام</option><option value="code">برمجة</option>
-          <option value="content">محتوى</option><option value="custom">مساحة خاصة…</option>
-        </select>
-      </div>
-      <div class="wsrow" id="wsCustomRow" hidden>
-        <input type="text" id="wsCustomName" maxlength="40" placeholder="مثال: مشروعي" aria-label="اسم المساحة الخاصة">
-        <button type="button" id="wsCustomApply" aria-label="فعّل المساحة الخاصة">فعّل</button>
-      </div>
-      <details class="setfold">
-        <summary>نقل ومشاركة</summary>
-      <div class="wsrow">
-        <button type="button" id="wsExport" aria-label="صدّر المساحة">⬇ صدّر</button>
-        <button type="button" id="wsImport" aria-label="استورد مساحة">⬆ استورد</button>
-        <input type="file" id="wsImportFile" hidden accept=".json,application/json" aria-label="ملف استيراد المساحة">
-      </div>
-      <p class="privnote" id="vecStatus">ذاكرة محلية في جهازك…</p>
-      <div class="wsrow"><button type="button" id="vecRebuild" aria-label="ابنِ الذاكرة المحلية">ابنِ الذاكرة</button></div>
-            <div class="wsrow">
-        <button type="button" id="packShare" aria-label="شارك حزمة برابط">🔗 شارك برابط</button>
-        <button type="button" id="packSend" aria-label="ابعث لجهاز آخر">📲 ابعث لجهاز</button>
-        <button type="button" id="packRecv" aria-label="استقبل من جهاز آخر">📥 استقبل</button>
-      </div>
-      <div class="wsrow" id="packRow" hidden>
-        <textarea id="packCode" rows="3" aria-label="رمز الاقتران أو رابط الحزمة" placeholder="الصق رمز الاقتران هنا…"></textarea>
-        <button type="button" id="packCopy" aria-label="انسخ رمز الاقتران">انسخ</button>
-        <button type="button" id="packGo" aria-label="تأكيد خطوة الاقتران">تأكيد</button>
-      </div>
-      <p class="privnote" id="packStatus" role="status"></p>
-      </details>
-      <details class="advtools" id="advTools" hidden>
-        <summary>أدوات متقدمة</summary>
-      <p class="privnote" id="skillsStatus">المهارات الرسمية…</p>
-      <div class="wsrow">
-        <select id="skillShareSel" aria-label="اختر مهارة للمشاركة"></select>
-        <button type="button" id="skillShareBtn" aria-label="شارك مهارة برابط">🧩 شارك مهارة</button>
-      </div>
-      <p class="privnote" id="skillShareStatus" role="status"></p>
-      <p class="privnote" id="ghStatus">مزامنة GitHub…</p>
-      <div class="wsrow">
-        <button type="button" id="ghConnect" hidden aria-label="مزامنة الذاكرة عبر GitHub">مزامنة GitHub</button>
-        <button type="button" id="ghPush" hidden aria-label="ارفع الذاكرة إلى GitHub">⬆ ارفع</button>
-        <button type="button" id="ghPull" hidden aria-label="نزّل الذاكرة من GitHub">⬇ نزّل</button>
-        <button type="button" id="ghLogout" hidden aria-label="فصل حساب GitHub">فصل</button>
-      </div>
-      <p class="privnote"><b>📱↔💻 الجسر الهجين — تحكّم من هاتفك</b> <span class="bridgeChip">نفس الوكيل التقني</span><br>نفس الوكيل عن بُعد. التأكيد على الحاسوب.</p>
-      <div class="wsrow">
-        <button type="button" id="phoneHost" aria-label="استقبل أوامر الهاتف على الحاسوب">💻 استقبل الهاتف</button>
-        <button type="button" id="phoneJoin" aria-label="اربط الهاتف بحاسوبي">📱 اربط حاسوبي</button>
-        <button type="button" id="phoneStop" hidden aria-label="وقّف ربط الهاتف والحاسوب">⛔ وقّف</button>
-      </div>
-      <div class="wsrow" id="phoneRow" hidden>
-        <textarea id="phoneCode" rows="3" aria-label="رمز اقتران الهاتف والحاسوب" placeholder="الصق رمز الاقتران هنا…"></textarea>
-        <button type="button" id="phoneCopy" aria-label="انسخ رمز الاقتران">انسخ</button>
-        <button type="button" id="phoneGo" aria-label="تأكيد خطوة الاقتران">تأكيد</button>
-      </div>
-      <div class="wsrow" id="phoneCmds" hidden>
-        <button type="button" id="phoneVoice" aria-label="تكلّم بالدارجة للتحكم في الحاسوب">🎙️ تكلّم</button>
-        <button type="button" data-pcmd="system_check">🩺 فحص النظام</button>
-        <button type="button" data-pcmd="network_check">🌐 فحص الشبكة</button>
-        <button type="button" data-pcmd="disk_report">💽 فحص القرص</button>
-        <button type="button" data-pcmd="screenshot">📸 لقطة شاشة</button>
-        <button type="button" data-pcmd="organize_downloads">🗂 تنظيم التنزيلات</button>
-        <button type="button" data-pcmd="heartbeat">💓 النبض</button>
-      </div>
-      <p class="privnote" id="phoneStatus" role="status"></p>
-      <p class="privnote phoneNetWarn" id="phoneNetWarn" role="alert" hidden></p>
-      <div class="safe" id="phoneOut" hidden></div>
-      <p class="privnote"><b>💊 كبسولة .mdz</b> — أخف تنفيذ آمن.</p>
-      <div class="wsrow">
-        <button type="button" id="capsuleImportBtn" aria-label="استورد كبسولة .mdz">💊 استورد</button>
-        <button type="button" id="capsuleExampleBtn">جرّب مثال</button>
-        <input type="file" id="capsuleFile" accept=".mdz,application/json" hidden aria-label="اختر ملف كبسولة">
-      </div>
-      <div id="capsuleCard" hidden>
-        <p class="privnote" id="capsuleInfo" role="status"></p>
-        <div id="capsuleInputs"></div>
-        <div class="wsrow">
-          <button type="button" class="primary" id="capsuleRunBtn">▶ نفّذ بأمان</button>
-          <button type="button" id="capsuleShareBtn">🔗 شارك برابط</button>
-          <button type="button" id="capsuleClearBtn" aria-label="امسح الكبسولة الحالية">امسح</button>
-        </div>
-      </div>
-      <p class="privnote" id="capsuleStatus" role="status"></p>
+  <button type="button" class="iconbtn" id="newChat" aria-label="محادثة جديدة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" class="iconbtn" id="openSettings" aria-label="الإعدادات"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+</header>
 
-      <button type="button" id="studioBtn" aria-label="أستوديو الفيديو، بدون رفع: الفيديو يبقى في جهازك"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>أستوديو الفيديو<span class="studioBadge" aria-hidden="true">بدون رفع</span></button>
-      <a href="mailto:content@madindz.eu.org" aria-label="تواصل بالبريد content@madindz.eu.org"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>تواصل</a>
-      </details>
-      <details class="dangerzone">
-        <summary>منطقة الخطر</summary>
-        <p class="privnote">مسح نهائي لكل المحادثات وذاكرة كل المساحات. ما يترجعش.</p>
-        <button type="button" class="clearall" id="clearBtn" aria-label="امسح كل المحادثات والذاكرة"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>امسح الكل</button>
-      </details>
-    </section>
+<main id="chat" aria-live="polite">
+  <div class="hero" id="hero">
+    <span class="badge">بيتا</span>
+    <h2>سلام! واش تخدم؟</h2>
+    <p>قولي برك بكلامك الطبيعي، نفهمك ونجهّز النتيجة هنا.</p>
   </div>
-<button type="button" id="settingsBtn" aria-haspopup="dialog">⚙ الإعدادات</button>
-</aside>
 
-<button type="button" id="sideScrim" hidden aria-label="سكّر القائمة"></button>
-<main>
-  <header>
-    <button class="iconbtn" id="menuBtn" aria-label="افتح ولا سكّر القائمة" aria-controls="side" aria-expanded="true"><svg class="ic"><use href="#i-menu"/></svg></button>
-    <h1 class="name">MADINDZ <span class="tag">مساعدك بالدارجة</span></h1>
-    <button type="button" id="memoryPill" aria-haspopup="dialog" aria-label="الذاكرة الذكية، افتح الإعدادات"><span class="memdot" aria-hidden="true"></span><span id="memoryPillText">الذاكرة خدامة</span></button>
-    <button type="button" id="proToggle" aria-pressed="false" aria-label="ربط حاسوب ويندوز: مركز تحكم الحاسوب والجسر الهجين والكبسولات ومزامنة GitHub" title="💻 ربط ويندوز · مركز تحكم الحاسوب · هاتف · كبسولات"><span aria-hidden="true">💻</span><span>حاسوبي</span><span class="switch" aria-hidden="true"><i></i></span></button>
-    <button type="button" id="newChatTop" aria-label="محادثة جديدة"><svg class="ic"><use href="#i-plus"/></svg>جديدة</button>
-  </header>
+  <div class="oneClick" id="oneClick">
+    <div class="ocText"><b><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg> وان-كليك</b><span>صورة ولا فكرة، وانت توافق.</span></div>
+    <button type="button" id="ocStart" data-primary="chat" data-feature="one-click"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ابدا</button>
+    <a class="todayLink" id="todayLink" href="/today">واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل</a>
+    <input type="file" id="ocFile" hidden accept="image/*" capture="environment">
+  </div>
 
-  <div id="thread" role="log" aria-live="off" aria-label="المحادثة"><div class="wrap" id="wrap">
+  <div class="ctx" id="ctx"><span>كمّل وين حبست.</span><button type="button" id="ctxBtn">كمّل من هنا</button></div>
+  <div class="chips" id="chips">
+    <button type="button" data-q="عندي سلعة للبيع، عاونّي نبيعها"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h15l-1.5 12h-12z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b>عندي سلعة للبيع</b><span>منشور جاهز من صورة</span></button>
+    <button type="button" data-q="حاب نصنع صورة ولا فيديو"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2-5h16l-2 5M8 4l2 5M13 4l2 5M18 4l2 5"/></svg><b>نصنع صورة ولا فيديو</b><span>هنا في الشات</span></button>
+    <button type="button" data-q="عاونّي نكتب حاجة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><b>نكتب حاجة</b><span>إعلان · رسالة · نص</span></button>
+    <button type="button" data-q="اشرح لي ببساطة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2H9c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/></svg><b>اشرح لي</b><span>ببساطة وبمثال</span></button>
+  </div>
+  <!-- الأماكن في البطاقات: كل بطاقة تشير لمكانها، بلا شريط سفلي -->
+  <div class="places optional" id="places" role="group" aria-label="أماكن اختيارية"><span class="optLbl">حاب تخدم وحدك؟ اختياري:</span>
+    <button type="button" id="placeChat" class="here" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><b>المحادثة</b><span>اكتب هنا</span></button>
+    <button type="button" id="placeStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>Studio</b></button>
+    <button type="button" id="placePoster" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b>Poster</b></button>
+  </div>
+  <div id="msgs"></div>
+</main>
+
+<div class="composer"><div class="card">
+  <div class="pending" id="pending" hidden></div>
+  <div class="row">
+    <button type="button" class="tool" id="attach" data-feature="upload" aria-label="ارفع ملف ولا صورة في المحادثة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L15 8.2"/></svg></button>
+    <button type="button" class="tool" id="mic" data-feature="voice.mic" aria-label="اكتب بصوتك بالدارجة" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <input id="inp" placeholder="اكتب ولا تكلّم بالدارجة…" aria-label="فكرتك" autocomplete="off">
+    <button type="button" class="send" id="stop" aria-label="وقّف الرد" hidden>⏹</button>
+    <button type="button" class="send" id="send" aria-label="ابعت"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </div>
+  <input type="file" id="fileInput" hidden multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.zip">
 
 </div></div>
 
-  <footer>
-    <div id="tplSuggest" hidden></div>
-    <nav class="personabar" id="personaBar" aria-label="الشخصيات الذكية"></nav>
-    <p id="personaRole" aria-live="polite"></p>
-    <section id="pcPanel" hidden aria-label="مركز تحكم الحاسوب المحلي">
-      <div class="pcHead">
-        <span class="pcTitleWrap"><b>💻 مركز تحكم الحاسوب</b><small class="pcSub">وكيل · هاتف · كبسولات — مكان واحد <span class="bridgeChip">تأكيدك أولاً</span></small></span>
-        <span id="pcStatus" role="status">غير متصل</span>
-        <button type="button" id="pcToggle" aria-expanded="true" aria-controls="pcBody" aria-label="طيّ لوحة الوكيل التقني">طيّ ▴</button>
-      </div>
-      <div id="pcBody">
-        <p class="pcBenefit">كل تحكم الحاسوب هنا، بتأكيدك برك وبلا خروج بياناتك.</p>
-        <div class="pcrow pcConnectRow">
-          <a class="dl" href="/madindz-bridge.zip" download>⬇ نزّل الجسر</a>
-          <button type="button" class="primary" id="pcConnect">💻 ربط حاسوبي</button>
-        </div>
-        <div class="pcrow pcGoalRow">
-          <input type="text" id="pcGoal" placeholder="واش يدير؟ مثال: افتح واد كنيس" aria-label="مهمة على الحاسوب">
-          <button type="button" class="primary" id="pcRun">🤖 ابدأ المهمة</button>
-          <button type="button" id="pcStopLoop" hidden>⏹ وقّف الحلقة</button>
-          <button type="button" id="pcResumeLoop" hidden>▶ استأنف الحلقة</button>
-          <button type="button" id="pcKill" hidden>⛔ إيقاف فوري</button>
-        </div>
-        <details id="pcMore">
-          <summary>🧰 أدوات وقوالب</summary>
-        <div class="pcrow pcCenterRow" role="group" aria-label="أقسام مركز التحكم"><button type="button" data-center="phone">📱 هاتف ↔ حاسوب</button><button type="button" data-center="capsule">💊 كبسولات</button><button type="button" data-center="github">🧩 مهارات وGitHub</button></div>
-          <div class="pcrow"><button type="button" id="pcShot">📸 لقطة شاشة</button></div>
-          <div class="safe" id="pcGuide"><b>1</b> نزّل الجسر وفكّ ضغطو · <b>2</b> شغّل <span dir="ltr">START-MADINDZ-BRIDGE.bat</span> · <b>3</b> اضغط «ربط حاسوبي» ووافق «آه» في النافذة اللي تظهر على حاسوبك — بلا رمز.</div>
-          <div class="pcrow pcCodeRow">
-            <input type="password" inputmode="numeric" id="pcToken" placeholder="رمز احتياطي (6 أرقام)" aria-label="رمز الاقتران الاحتياطي" autocomplete="one-time-code" maxlength="6">
-            <button type="button" id="pcConnectCode">ربط برمز</button>
-          </div>
-          <div class="pcrow" role="group" aria-label="قوالب جاهزة على الحاسوب">
-            <button type="button" data-tpl="system_check">🩺 فحص النظام</button>
-            <button type="button" data-tpl="organize_downloads">🗂 تنظيم التنزيلات</button>
-            <button type="button" data-tpl="disk_report">💽 تقرير القرص</button>
-            <button type="button" data-tpl="network_check">🌐 فحص الشبكة</button>
-            <button type="button" data-tpl="cleanup_temp_preview">🧹 تنظيف المؤقتات</button>
-            <button type="button" data-tpl="audit_tail">🧾 سجل العمليات</button>
-          </div>
-          <p class="safe">محلي <span dir="ltr">ws://127.0.0.1:8765</span> · تأكيد مزدوج. Chrome/Edge خير.</p>
-          <details id="pcVmPlan">
-            <summary>🛡 تصميم قادم: آلة افتراضية</summary>
-            <div class="pcVmFlow" aria-label="مخطط التنفيذ الآمن القادم">
-              <span>الموقع يتواصل فقط</span><i aria-hidden="true">←</i>
-              <span>الجسر يؤكد</span><i aria-hidden="true">←</i>
-              <span>VM تنفذ</span><i aria-hidden="true">←</i>
-              <span>النتيجة ترجع</span>
-            </div>
-            <p class="safe">تصميم قادم، ماشي جاهز للتنفيذ درك. صوت دارجة، معاينة جافة بعناصر مرقمة، وبوابة أمان قبل إرسال/حذف/دفع/كلمة سر — خلف الجسر وبتأكيدك.</p>
-          </details>
-        </details>
-      </div>
-    </section>
-    <div class="composer">
-      <div class="atts" id="attPreview" aria-label="المرفقات"></div>
-      <div class="row">
-        <button class="round tool" id="attach" aria-label="زيد صورة ولا ملف" title="زيد صورة ولا ملف"><svg class="ic"><use href="#i-attach"/></svg></button>
-        <input type="file" id="fileInput" hidden multiple aria-label="اختر صورة أو ملف"
-               accept="image/png,image/jpeg,image/gif,image/webp,.svg,.bmp,.heic,.heif,.mp3,.wav,.m4a,.ogg,.webm,.mp4,.mov,.pdf,.zip,.txt,.md,.doc,.docx,.xls,.xlsx,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.php,.rb,.go,.rs,.sh,.yml,.yaml,.toml,.xml,.sql">
-        <button class="round mic" id="mic" aria-label="اكتب بصوتك" title="اكتب بصوتك"><svg class="ic"><use href="#i-mic"/></svg></button>
-        <textarea id="input" rows="1" dir="auto" maxlength="8000" placeholder="اكتب بالدارجة… ولا تكلّم" aria-label="اكتب رسالتك"></textarea>
-        <button class="round send" id="send" disabled aria-label="إرسال"><svg class="ic"><use href="#i-send"/></svg></button>
-      </div>
-    </div>
-    <p id="safetyBadge" title="الذاكرة المحلية في متصفحك وأوامر الجسر على حاسوبك ما يغادروش جهازك. الذاكرة الذكية تقدر توقفها ولا تمسحها من الإعدادات.">🔒 ذاكرة جهازك وأوامر حاسوبك ما يغادروش جهازك · تأكيد قبل التنفيذ، والحرج مزدوج</p>
-    <div id="notice" role="status" aria-live="polite"></div>
-  </footer>
-<details id="staticIntro" class="static-info">
-    <summary>الخدمات والأسئلة الشائعة</summary>
-    <div class="static-body">
-      <h2>MADINDZ — مساعدك الذكي بالدارجة الجزائرية والتونسية والمغربية</h2>
-      <p>MADINDZ مساعد ذكي أصلي يفهم الدارجة الجزائرية والتونسية والمغربية والفصحى، ويجاوبك بنفس لهجتك. اكتب، تكلّم بصوتك، ولا ابعث صورة ولا ملف — والباقي عليه.</p>
-      <div class="static-grid">
-        <div>
-          <h3>الخدمات</h3>
-          <ul>
-            <li>كتابة النصوص والرسائل والإعلانات والمنشورات</li>
-            <li>شرح المواضيع ببساطة وبالدارجة</li>
-            <li>تلخيص النصوص والملفات والتسجيلات</li>
-            <li>ترجمة بين العربية والفرنسية والإنجليزية</li>
-            <li>برمجة وكتابة الكود وتصحيح الأخطاء</li>
-            <li>تحليل الصور والجواب على ما فيها</li>
-            <li>كتابة بالصوت بالدارجة وسماع الرد صوتياً</li>
-          </ul>
-        </div>
-        <div>
-          <h3>المجالات</h3>
-          <ul>
-            <li>الإدارة: طلبات ورسائل رسمية ووثائق</li>
-            <li>التوظيف: سيرة ذاتية ورسالة تحفيزية ومقابلة عمل</li>
-            <li>التعليم والتكوين: شرح ودروس وتمارين، ومنها البكالوريا كميزة عند الطلب</li>
-            <li>معلومات صحية عامة واضحة</li>
-            <li>التكوين: خطط تعلّم لأي مهارة ولا حرفة</li>
-            <li>مواقيت الصلاة والطقس والقرآن وأخبار الجزائر</li>
-          </ul>
-        </div>
-      </div>
-      <h3>أسئلة شائعة</h3>
-        <h4>واش هو MADINDZ؟</h4>
-        <p>MADINDZ مساعد ذكي أصلي يفهم الدارجة الجزائرية والتونسية والمغربية والفصحى، ويجاوبك بنفس لغتك ولهجتك.</p>
-        <h4>واش يقدر يدير؟</h4>
-        <p>يعاونك في الكتابة والشرح والتلخيص والترجمة والبرمجة والمحتوى، والإدارة والتوظيف والتعليم والتكوين ومنها البكالوريا كميزة، وزيد مواقيت الصلاة والطقس والقرآن والأخبار.</p>
-        <h4>نقدر نتكلم بصوتي؟</h4>
-        <p>إيه، اضغط على الميكروفون وتكلّم بالدارجة، وكلامك يتكتب وحدو. وتقدر تسمع الرد بصوت من زر «اسمع الرد».</p>
-        <h4>نقدر نبعث صورة ولا ملف؟</h4>
-        <p>إيه، ابعث صورة للتحليل، ولا ملف نصي للتلخيص، ولا تسجيل صوتي يتفرّغ نصاً ويتلخّص.</p>
-        <h4>واش هي الذاكرة؟</h4>
-        <p>الذاكرة الذكية خدامة تلقائياً بمعرّف جهاز مجهول، بلا حساب ولا اسم: نحفظ غير معلومات مفيدة كيما تفضيلاتك ودراستك وخدمتك باش نعاونك خير، والمعالجة تتم في الخلفية. تقدر توقفها ولا تمسحها بنقرة وحدة من القائمة الجانبية.</p>
-        <h4>وين نلقى أدوات الفيديو؟</h4>
-        <p>أدوات قص الفيديو وضغطه واستخراج الصوت منه في studio.madindz.eu.org.</p>
-        <h4>كيفاش نتواصل معاكم؟</h4>
-        <p>ابعث بريد إلى content@madindz.eu.org ونرد عليك.</p>
-      <h3>أدوات الفيديو والتواصل</h3>
-      <p>لقص الفيديو وضغطه واستخراج الصوت منه، ادخل إلى <a href="https://studio.madindz.eu.org/">studio.madindz.eu.org</a>.</p>
-      <p>للتواصل والاقتراحات: <a href="mailto:content@madindz.eu.org">content@madindz.eu.org</a></p>
-      <noscript><p>المحادثة تحتاج JavaScript: فعّله في متصفحك باش تبدأ تتكلم مع MADINDZ. هذا التعريف يبقى مقروءاً بلا JavaScript.</p></noscript>
-    </div>
-  </details>
-<div id="turnstileBox" aria-hidden="true"></div>
-  <nav id="mainNav" aria-label="التنقل الرئيسي">
-    <button type="button" data-nav="chat" class="active"><span aria-hidden="true">💬</span>محادثة</button>
-    <button type="button" data-nav="tasks"><span aria-hidden="true">🧩</span>مهمات</button>
-    <button type="button" data-nav="studio"><span aria-hidden="true">🎬</span>أستوديو</button>
-    <button type="button" data-nav="pc"><span aria-hidden="true">💻</span>حاسوبي</button>
-    <button type="button" data-nav="settings"><span aria-hidden="true">⚙</span>إعدادات</button>
-  </nav>
-</main>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status"></div>
 
-<dialog id="settingsOverlay" class="mdzdialog" aria-label="الإعدادات"><div class="settingsbox"><h2>الإعدادات</h2><div id="settingsSlot"></div><button type="button" id="settingsClose">سكّر</button></div></dialog>
-<dialog id="confirmOverlay" class="mdzdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-  <div class="confirmbox">
-    <h2 id="confirmTitle">تأكيد المسح</h2>
-    <p id="confirmText"></p>
-    <div class="confirmacts">
-      <button type="button" id="confirmCancel">إلغاء</button>
-      <button type="button" id="confirmOk">امسح نهائياً</button>
+<section class="sheet" id="sheetStudio" inert aria-hidden="true" aria-label="Studio">
+  <div class="gripwrap" data-grip><div class="grip"></div></div><nav class="passbar" aria-label="التمرير بين الأماكن">
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
+  </nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg> Studio</h3>
+  <p class="lead">المعالجة على جهازك، بلا رفع.</p>
+  <div class="carry" id="carryStudio"><b>—</b></div><figure class="livePrev"><canvas id="studioCanvas" width="540" height="675" aria-label="معاينة حية"></canvas><figcaption id="studioPrevCap">معاينة حية</figcaption></figure>
+    <div class="tiles">
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="فيديو من 3 صور" data-tool="studio.video3" data-idea="فيديو قصير من 3 صور على منتجي"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>فيديو من 3 صور</b><span>احكي قصتك في جملة وخيّر تصاورك</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="قص فيديو 9:16" data-tool="studio.edit-video" data-idea="نقص فيديو 9:16، بلا صوت أصلي"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8L20 19M8.5 16.2L20 5"/></svg><b>قص فيديو 9:16</b><span>بلا صوت أصلي</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="مونتاج من صور" data-tool="studio.auto-montage" data-idea="مونتاج من صور: فيديو 9:16 على جهازي، بلا صوت"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><b>مونتاج من صور</b><span>حتى 8 صور، بلا صوت</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="صورة وحدة" data-tool="studio.clean-photo" data-idea="صورة وحدة محسّنة بخلفية نظيفة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg><b>صورة وحدة</b><span>تحسين وخلفية نظيفة بضغطة</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+  </div>
+  <button type="button" class="primary" data-primary="studio" data-pass="sheetPlatform">ابعثها لـ Poster ←</button>
+  <button type="button" class="ghost" data-close>ارجع للمحادثة</button>
+</section>
+
+<section class="sheet" id="sheetPlatform" inert aria-hidden="true" aria-label="Poster">
+  <div class="gripwrap" data-grip><div class="grip"></div></div><nav class="passbar" aria-label="التمرير بين الأماكن">
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="true"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
+  </nav><h3><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg> Poster</h3>
+  <p class="lead">حتى حاجة ما تتنشر بلا موافقتك.</p>
+  <button type="button" class="ghost" data-feature="poster.fb-ig" disabled>نشر فيسبوك/إنستغرام</button>
+  <div class="carry" id="carryPlatform"><b>—</b></div><figure class="livePrev"><canvas id="posterCanvas" width="540" height="675" aria-label="معاينة المنشور"></canvas><figcaption id="posterPrevCap">معاينة المنشور</figcaption></figure>
+    <div class="tiles">
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="صوّر، صمّم، انشر" data-tool="poster.publish" data-idea="منشور جاهز من صورة وحدة، بموافقتي قبل النشر"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>صوّر وانشر</b><span>صوّر، راجع، وافق</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="الطلبيات" data-tool="poster.orders" data-idea="الطلب يروح لواتساب محلي"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><b>الطلبيات</b><span>الطلب يروح لواتساب المحل</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="الجدولة" data-tool="poster.schedule" data-idea="جدولة في أحسن وقت مقترح وموسوم"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>الجدولة</b><span>أحسن وقت مقترح وموسوم</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <button type="button" class="tile" data-tile aria-pressed="false" aria-label="صفحة محلك" data-tool="poster.shop-page" data-idea="صفحة محل تليق بخدمتي"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 6l1-3h16l1 3c0 2-1.5 3-3 3-1 0-2-.5-2.5-1.2C15 8.5 13.6 9 12 9s-3-.5-3.5-1.2C8 8.5 7 9 6 9 4.5 9 3 8 3 6z"/></svg><b>صفحة محلك</b><span>واجهة تليق بخدمتك</span><span class="soon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>
+  </div>
+  <button type="button" class="primary" data-primary="poster" data-pass="sheetStudio">رجّعها لـ Studio ←</button>
+  <button type="button" class="ghost" data-close>ارجع للمحادثة</button>
+</section>
+
+<section class="sheet" id="sheetSettings" inert aria-hidden="true" aria-label="الإعدادات">
+  <div class="gripwrap" data-grip><div class="grip"></div></div>
+  <nav class="passbar" aria-label="التمرير بين الأماكن">
+    <button type="button" data-pass="chat" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>المحادثة</button>
+    <button type="button" data-pass="sheetStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>Studio</button>
+    <button type="button" data-pass="sheetPlatform" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Poster</button>
+  </nav>
+  <div class="sethead">
+    <div><h3 style="margin:0">الإعدادات</h3>
+    <p class="lead" style="margin:2px 0 0">كل إعداد يخدم الكل.</p></div>
+  </div>
+
+  <p class="setsec">الواجهة</p>
+  <div class="setcard">
+    <div class="srow"><span class="ic" id="themeIcon"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></span><span class="tx"><b>المظهر</b><span>داكن هو الأصل، والفاتح خفيف على العين في النهار</span></span>
+      <button type="button" class="switch" id="swTheme" role="switch" aria-checked="false" aria-label="المظهر الفاتح"></button></div>
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span><span class="tx"><b>حجم الخط</b><span>يكبّر كلام المحادثة برك، بلا ما يكسر الشكل</span></span>
+      <button type="button" class="switch" id="swFont" role="switch" aria-checked="false" aria-label="خط كبير"></button></div>
+    <button type="button" class="srow" id="langBtn" aria-expanded="false" aria-controls="panelLang"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span><span class="tx"><b>لغة الواجهة والرد</b><span>الرد دائماً بلغتك ولهجتك</span></span><span class="val" id="langVal">دارجة</span><span class="chev" aria-hidden="true">‹</span></button>
+    <div class="panel" id="panelLang" hidden>
+      <p>الدارجة / العربية خدامة درك هنا. الفرنسية والإنجليزية خدامين: الواجهة والرد يتبدلوا ويتحفظ اختيارك.</p>
+      <div class="seg" role="group" aria-label="اختيار اللغة">
+        <button type="button" data-lang="دارجة" aria-pressed="true">دارجة ✓</button>
+        <button type="button" data-lang="Français" aria-pressed="false">Français</button>
+        <button type="button" data-lang="English" aria-pressed="false">English</button>
+      </div>
     </div>
   </div>
-</dialog>
 
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script>document.currentScript.previousElementSibling.addEventListener("error",function(){window.__mdzTsFailed=1});</script>
-<script src="/app.js"></script>
-</body>
-</html>
+  <p class="setsec">الصوت</p>
+  <div class="setcard">
+    <div class="srow"><span class="tx"><b>صوت MADINDZ الثابت</b><span>عينة وحدة معتمدة، ما تتبدلش في الدردشة</span></span><span class="val">ثابت</span></div>
+    <div class="panel"><audio controls preload="none" src="voice-madindz.mp3" aria-label="عينة صوت MADINDZ المعتمدة"></audio></div>
+  </div>
+
+  <p class="setsec">المساعد</p>
+  <div class="setcard">
+    <div class="srow" data-owner-only hidden><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tx"><b>الوضع</b><span>نفس المحادثة، التقني يشرح خطوة بخطوة برك</span></span></div>
+    <div class="seg" role="group" aria-label="الوضع" data-owner-only hidden>
+      <button type="button" id="setNormal" aria-pressed="true">عادي</button>
+      <button type="button" id="setTech" aria-pressed="false">تقني</button></div>
+    <div class="srow" data-owner-only hidden><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="tx"><b>النبرة الافتراضية</b><span>تتطبق في المحادثة وتمر مع المسودة لـ Poster</span></span></div>
+    <div class="seg" role="group" aria-label="النبرة الافتراضية" data-owner-only hidden>
+      <button type="button" data-settone="رسمي" aria-pressed="false">رسمي</button>
+      <button type="button" data-settone="ودي" aria-pressed="true">ودي</button>
+      <button type="button" data-settone="تسويقي" aria-pressed="false">تسويقي</button></div>
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><span class="tx"><b>التحسين التلقائي</b><span>نحسّن الفكرة قبل ما تشوف النتيجة</span></span>
+      <button type="button" class="switch" id="swImprove" role="switch" aria-checked="true" aria-label="التحسين التلقائي"></button></div>
+  </div>
+
+  <p class="setsec" data-owner-only hidden>الجسر التقني — آخر مرحلة</p>
+  <div class="setcard bridgeCard" id="bridgeCard" data-owner-only hidden>
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c3-6 13-6 16 0M4 17v3M20 17v3M8 14.5V20M16 14.5V20M12 13.5V20"/></svg></span><span class="tx"><b>الجسر</b><span data-feature-note="bridge"></span></span><span class="val" id="bridgeState">غير مربوط</span></div>
+    <ol class="bridgeSteps">
+      <li><b>1 · تقول</b><span>واش حاب يدير في جهازك، بجملة واضحة</span></li>
+      <li><b>2 · تشوف</b><span>الفعل بالضبط وخطورتو، قبل أي تنفيذ</span></li>
+      <li><b>3 · توافق</b><span>ولا ترفض — كل فعل وحدو، موافقة وحدة ما تغطيش الجاي</span></li>
+    </ol>
+    <div class="bridgeDemo">
+      <label>جرّب الخطة برك — ما يتنفذ والو
+        <select id="bridgeKind" aria-label="نوع الفعل">
+          <option value="open-app">افتح تطبيق</option>
+          <option value="open-link">افتح رابط</option>
+          <option value="type-text">اكتب نص</option>
+          <option value="tap">اضغط زر</option>
+          <option value="send-message">ابعث رسالة</option>
+          <option value="publish">انشر</option>
+          <option value="file-move">حرّك ملف</option>
+        </select>
+        <input id="bridgeText" maxlength="300" placeholder="مثال: افتح تطبيق الصور">
+      </label>
+      <button type="button" class="primaryBtn" id="bridgePlanBtn">جهّز الخطة</button>
+      <div id="bridgePlan" role="status"></div>
+      <div class="seg" id="bridgeDecide" hidden>
+        <button type="button" id="bridgeApprove">نوافق على هاد الفعل</button>
+        <button type="button" id="bridgeReject">نرفض</button>
+      </div>
+      <p class="bridgeNote">السر والدراهم والمسح والتثبيت ما يمرّوش في الجسر أبداً. زر الإيقاف يحبس كلش فوراً.</p>
+      <button type="button" class="ghost" id="bridgeKill">وقّف الجسر</button>
+    </div>
+  </div>
+
+  <p class="setsec">التمرير والدعم المتبادل</p>
+  <div class="setcard">
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><span class="tx"><b>الفكرة تمر معاك</b><span>النص والنبرة والوضع يمشيوا معاك بين الأماكن</span></span>
+      <button type="button" class="switch" id="swCarry" role="switch" aria-checked="true" aria-label="الفكرة تمر معاك"></button></div>
+  </div>
+
+  <p class="setsec">الذاكرة والخصوصية</p>
+  <div class="setcard">
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>الذاكرة الذكية</b><span>نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات</span></span>
+      <button type="button" class="switch" id="swMemory" data-feature="memory" role="switch" aria-checked="false" aria-label="الذاكرة الذكية"></button></div>
+    <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><span class="tx"><b>موافقة قبل الحفظ</b><span>ما يتحفظ حتى شيء بلا ما تقول إيه</span></span>
+      <button type="button" class="switch" id="swConfirm" role="switch" aria-checked="true" aria-label="موافقة قبل الحفظ"></button></div>
+    <button type="button" class="srow" id="exportBtn"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span><span class="tx"><b>صدّر بياناتي</b><span>ملف واحد على جهازك، في أي وقت</span></span><span class="chev" aria-hidden="true">‹</span></button>
+    <button type="button" class="srow danger" id="wipeBtn" aria-label="امسح الذاكرة نهائياً — اضغط مرتين للتأكيد"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span class="tx"><b id="wipeTitle">امسح الذاكرة نهائياً</b><span id="wipeDesc">مسح كامل وما يترجعش — اضغط مرتين للتأكيد</span></span><span class="val" id="wipeCount" hidden></span><span class="chev" aria-hidden="true">‹</span></button>
+    <div class="panel cleared" id="clearedNote" hidden><p><b>تمسحت الذاكرة.</b> المحادثة والفكرة راحوا من هنا، والذاكرة ولات موقوفة. المظهر وحجم الخط بقاو كيما خيّرتهم.</p></div>
+  </div>
+
+  <p class="setsec">الحساب والحفظ</p>
+  <div class="setcard">
+    <button type="button" class="srow" id="accountBtn" aria-expanded="false" aria-controls="panelAccount"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span class="tx"><b>الحساب</b><span>بلا حساب للتجربة — الحساب غير للحفظ</span></span><span class="val">ضيف</span><span class="chev" aria-hidden="true">‹</span></button>
+        <div class="panel" id="panelAccount" hidden>
+      <p><b>راك ضيف.</b> كلش خدام بلا حساب. رسالتك تروح للذكاء باش يجاوبك، والذاكرة ما تحفظ غير النص وبموافقتك.</p>
+      <p>الحساب غير للحفظ والمزامنة بين أجهزتك — ماشي شرط للتجربة.</p>
+      <a class="ghost btnLink" id="googleBtn" data-feature="auth.google" href="/api/auth/google/start">الدخول بـ Google</a>
+      <form id="regForm"><label>الاسم<input id="regName" autocomplete="name"></label>
+      <label>البريد<input id="regEmail" type="email" required autocomplete="email" dir="ltr"></label>
+      <label><input id="regConsent" type="checkbox" required> موافق على حفظ بريدي للحساب برك</label>
+      <button type="submit" class="primaryBtn" data-primary="account" data-feature="auth.email">ادخل برابط البريد</button><p id="regMsg" role="status"></p>
+      <p id="regNote">بلا كلمة سر: يوصلك رابط دخول لبريدك، يخلص في 15 دقيقة. الذاكرة نص برك وبموافقتك.</p></form>
+      <form id="otpForm"><label>الهاتف / واتساب<input id="otpPhone" type="tel" autocomplete="tel" dir="ltr" placeholder="05 / 06 / 07 …"></label>
+      <label><input id="otpConsent" type="checkbox"> موافق تبعثولي رمز دخول</label>
+      <button type="submit" class="ghost" id="otpStart" data-feature="auth.phone-otp" disabled>ابعث رمز واتساب</button>
+      <label>الرمز<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
+      <button type="button" class="ghost" id="otpVerify" data-feature="auth.phone-otp" disabled>ادخل بالرمز</button>
+      <p id="otpMsg" role="status">الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.</p></form>
+    </div>
+    <button type="button" class="srow" id="guideBtn" aria-expanded="false" aria-controls="panelGuide"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></svg></span><span class="tx"><b>الدليل والخصوصية</b><span>كيفاه يخدم، وواش يتحفظ وواش لا</span></span><span class="chev" aria-hidden="true">‹</span></button>
+    <div class="panel" id="panelGuide" hidden>
+      <p><b>كيفاه يخدم:</b> اكتب فكرة في سطر واحد، نحسّنها قبل النتيجة، وتمر معاك بين المحادثة وStudio وPoster. حتى حاجة ما تتنشر بلا موافقتك الصريحة.</p>
+      <p><b>الخصوصية والذاكرة:</b> الذاكرة نص برك وبموافقتك قبل الحفظ — لا صور لا فيديوهات تتحفظ. الإعدادات والمحادثة على جهازك، وتقدر تصدّرها ولا تمسح الذاكرة في أي وقت من هنا.</p>
+      <p><b>الاستقلال:</b> MADINDZ أداة مساعدة مستقلة غير تابعة لشركة Meta أو TikTok. <a href="/data-deletion.html">حذف بيانات حسابك</a> — صفحة واضحة فيها فصل الحسابات ومسح الذاكرة وطلب الحذف الكامل.</p>
+      <p><b>البيتا بصراحة:</b> المحادثة والميك والرفع والذاكرة مربوطين بالخدمات. Studio على جهازك وPoster بالموافقة والجدولة، وحتى حاجة ما تتنشر بلا موافقتك. <span data-feature-note="poster.fb-ig"></span>. <span data-feature-note="auth.phone-otp"></span>.</p>
+    </div>
+  </div>
+
+  <button type="button" class="ghost" data-close>سكّر — ارجع للمحادثة</button>
+</section>
+
+<div id="turnstileBox" class="turnstileBox" aria-label="التحقق الأمني"></div>
+<script>(function(){var V='2026d23j';window.__madindzInlineWatchdog=V;setTimeout(function(){if(window.__madindzBooted)return;if(document.getElementById('bootFallback'))return;var box=document.createElement('div');box.id='bootFallback';box.className='bootFallback';box.setAttribute('role','alert');var txt=document.createElement('div');txt.textContent='المحادثة ما بداتش: الملفات ما وصلتش ولا تعلّقت في الشبكة. اضغط الزر، نمسحو الكاش القديم ونعاودو التحميل — بياناتك ما تتمسش.';var btn=document.createElement('button');btn.type='button';btn.textContent='عاود التحميل';btn.onclick=function(){btn.disabled=true;try{if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})})}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}setTimeout(function(){location.replace(location.pathname+'?fresh='+Date.now())},600)};box.appendChild(txt);box.appendChild(btn);document.body.appendChild(box)},6000)})();</script>
+<script src="boot.js?v=2026d23j" defer></script><script src="madindz.js?v=2026d23j" defer></script><script src="integrated.js?v=2026d23j" defer></script><script src="hybrid.js?v=2026d23j" defer></script><script src="auth.js?v=2026d23j" defer></script><script src="resilience.js?v=2026d23j" defer></script><script src="proactive.js?v=2026d23j" defer></script><script src="dynamic-voice.js?v=2026d23j" defer></script></body></html>
