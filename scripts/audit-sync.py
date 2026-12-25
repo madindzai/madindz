@@ -8,8 +8,22 @@ import argparse, hashlib, json, pathlib, sys, urllib.request
 
 LIVE = {
     "index.html": "https://madindz.eu.org/?audit=1",
-    "app.js": "https://madindz.eu.org/app.js?audit=1",
-    "app.css": "https://madindz.eu.org/app.css?audit=1",
+    "madindz.js": "https://madindz.eu.org/madindz.js?audit=1",
+    "madindz.css": "https://madindz.eu.org/madindz.css?audit=1",
+    "boot.js": "https://madindz.eu.org/boot.js?audit=1",
+    "integrated.js": "https://madindz.eu.org/integrated.js?audit=1",
+    "hybrid.js": "https://madindz.eu.org/hybrid.js?audit=1",
+    "auth.js": "https://madindz.eu.org/auth.js?audit=1",
+    "resilience.js": "https://madindz.eu.org/resilience.js?audit=1",
+    "resilience.css": "https://madindz.eu.org/resilience.css?audit=1",
+    "proactive.js": "https://madindz.eu.org/proactive.js?audit=1",
+    "dynamic-voice.js": "https://madindz.eu.org/dynamic-voice.js?audit=1",
+    "manifest.webmanifest": "https://madindz.eu.org/manifest.webmanifest?audit=1",
+    "icon-192.png": "https://madindz.eu.org/icon-192.png?audit=1",
+    "favicon-16.png": "https://madindz.eu.org/favicon-16.png?audit=1",
+    "favicon-32.png": "https://madindz.eu.org/favicon-32.png?audit=1",
+    "data-deletion.html": "https://madindz.eu.org/data-deletion.html?audit=1",
+    "today.html": "https://madindz.eu.org/today?audit=1",
     "skills.json": "https://madindz.eu.org/skills.json?audit=1",
     "madindz-bridge.zip": "https://madindz.eu.org/madindz-bridge.zip?audit=1",
     "robots.txt": "https://madindz.eu.org/robots.txt?audit=1",
@@ -53,13 +67,14 @@ def main():
             state, live = f"ERR {e}", b""
         if state != "MATCH": bad += 1
         print(f"live   {rel:24s} local={len(local)} {md5(local)[:12]} live={len(live)} {md5(live)[:12] if live else '-'} {state}")
-    for rel in ["index.html", "app.js", "app.css", "skills.json", "_worker.js"]:
+    for rel in ["index.html", "madindz.js", "madindz.css", "boot.js", "integrated.js", "hybrid.js", "auth.js", "resilience.js", "proactive.js", "dynamic-voice.js", "skills.json", "_worker.js"]:
         local = (repo / rel).read_bytes()
         try:
             gh = fetch(GH_RAW + rel)
             state = "MATCH" if gh == local else "DIFF"
         except Exception as e:
             state, gh = f"ERR {e}", b""
+        if state != "MATCH": bad += 1
         print(f"github {rel:24s} local={len(local)} {md5(local)[:12]} gh={len(gh)} {md5(gh)[:12] if gh else '-'} {state}")
     local_skills = json.loads((repo / "skills.json").read_text(encoding="utf-8")).get("skills", [])
     try:
@@ -69,7 +84,7 @@ def main():
               f"{'MATCH' if len(kv) == len(local_skills) else 'DIFF (push main to refresh KV via webhook)'}")
     except Exception as e:
         print("skills ERR", e); bad += 1
-    print("RESULT", "OK" if bad == 0 else f"{bad} live diffs")
+    print("RESULT", "OK" if bad == 0 else f"{bad} diffs")
     return 1 if bad else 0
 
 if __name__ == "__main__":
