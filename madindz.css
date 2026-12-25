@@ -1,0 +1,689 @@
+
+*{box-sizing:border-box}html,body{height:100%}
+:root{--bento-gap:10px;--bento-radius:18px;--bg:#14112a;--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb 55%,#e2497f);--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(640px 340px at 88% -8%,rgba(226,73,127,.38),transparent 60%),radial-gradient(640px 420px at -12% 108%,rgba(11,94,215,.45),transparent 60%),radial-gradient(420px 260px at 50% 40%,rgba(123,77,219,.16),transparent 65%)}
+/* ===== Poster identity header ===== */
+header{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);backdrop-filter:blur(10px);z-index:5}
+.brand h1{margin:0;font-size:21px;letter-spacing:1.5px;direction:ltr;text-align:right}
+.brand h1 .g{background:linear-gradient(90deg,#4da3ff,#b18cff,#ff7ab0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .sub{font-size:12px;opacity:.78;margin-top:1px}
+.mode{margin-inline-start:auto;display:flex;border:1px solid rgba(255,255,255,.32);border-radius:999px;overflow:hidden;flex:none}
+.mode button{min-height:44px;padding:8px 16px;border:0;background:transparent;color:#fff;font-size:15px;cursor:pointer;font-family:inherit}
+.mode button[aria-pressed=true]{background:var(--grad);font-weight:800}
+.iconbtn{width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:var(--glass);color:#fff;font-size:20px;cursor:pointer;flex:none}
+/* ===== The living eye — تتحرك كأنها تكلمك ===== */
+.lens{position:relative;width:48px;height:48px;border-radius:50%;flex:none;overflow:hidden;background:conic-gradient(from 210deg,#0b5ed7,#7b4ddb,#e2497f,#0b5ed7);box-shadow:0 0 26px rgba(123,77,219,.65);display:grid;place-items:center}
+.lens .ball{position:relative;width:58%;height:58%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#b18cff,#0b5ed7 58%,#0a1030);border:3px solid #fff;display:grid;place-items:center;transition:transform .22s ease;will-change:transform}
+.lens .pupil{width:44%;height:44%;border-radius:50%;background:#07051a;position:relative}
+.lens .pupil::after{content:"";position:absolute;top:14%;inset-inline-start:16%;width:34%;height:34%;border-radius:50%;background:#fff}
+.lens .lid{position:absolute;inset:0;background:linear-gradient(180deg,#241d52,#14112a);transform:scaleY(0);transform-origin:top;pointer-events:none;animation:blink 4.8s ease-in-out infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}97%{transform:scaleY(0)}}
+@keyframes eyeTalk{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-3px) scale(1.05)}60%{transform:translateY(2px) scale(.98)}}
+@keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(226,73,127,.55),0 0 30px rgba(123,77,219,.7)}100%{box-shadow:0 0 0 22px rgba(226,73,127,0),0 0 30px rgba(123,77,219,.7)}}
+body.speaking .lens{animation:eyeTalk .55s ease-in-out infinite,ringPulse .9s ease-out infinite}
+body.typing .lens .ball{transform:translateY(16%)!important}
+@media(prefers-reduced-motion:reduce){.lens,.lens .lid,body.speaking .lens{animation:none}.lens .ball{transition:none}}
+/* ===== Chat is always the interface ===== */
+main{position:relative;flex:1;overflow-y:auto;padding:14px 14px 8px;max-width:760px;width:100%;margin:0 auto;scroll-behavior:smooth}
+.hero{text-align:center;padding:10px 8px 4px}
+.hero .lens{width:88px;height:88px;margin:0 auto 10px}
+.hero h2{margin:4px 0;font-size:27px;line-height:1.5}
+.hero p{margin:0 auto;max-width:440px;opacity:.88;line-height:1.85;font-size:15px}
+.badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);padding:5px 13px;border-radius:999px;font-size:12.5px;margin-bottom:10px}
+.msg{max-width:90%;padding:12px 15px;border-radius:19px;line-height:1.85;margin:0 0 12px;white-space:pre-wrap;font-size:16px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.me{margin-inline-start:auto;background:linear-gradient(135deg,#0b5ed7,#7b4ddb);border-end-end-radius:6px}
+.msg.bot{background:var(--glass);border:1px solid var(--line);border-end-start-radius:6px}
+.msg .tag{display:block;font-size:12px;opacity:.72;margin-bottom:4px}
+.msg .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.msg .acts button{min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;padding:7px 13px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.msg .acts button.go{background:var(--grad);border:0;font-weight:800}
+/* ===== Smart place pointers — in the cards, NOT a bottom bar =====
+   كل مكان يشير لمكانه: المحادثة هنا، Studio يفتح فوقها، Poster يفتح فوقها.
+   Sticky at the top of the chat so the keyboard never covers them and
+   the phone shape never breaks. After the first message they shrink
+   to a slim pointer row and stay reachable. */
+.places{position:sticky;top:6px;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px;padding:7px;border-radius:21px;background:rgba(20,17,42,.72);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 14px 38px rgba(0,0,0,.4)}
+.places button{min-height:74px;border-radius:16px;border:1px solid var(--line);background:var(--glass);color:#fff;padding:10px 8px;cursor:pointer;text-align:center;line-height:1.45;font-family:inherit;transition:transform .15s ease,border-color .15s ease}
+.places button:active{transform:scale(.97)}
+.places button b{display:block;font-size:16px}
+.places button span{display:block;opacity:.78;font-size:11.5px;margin-top:2px}
+.places button .to{display:block;margin-top:5px;font-size:11px;font-weight:800;color:#ff9ec4}
+.places button.here{background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(123,77,219,.45)}
+.places button.here .to{color:#fff}
+.places.compact button{min-height:48px;padding:6px 6px}
+.places.compact button b{font-size:14px;display:inline}
+.places.compact button span,.places.compact button .to{display:none}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 16px}
+.chips button{min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--glass);color:#fff;padding:10px 13px;font-size:14.5px;cursor:pointer;text-align:right;line-height:1.55;font-family:inherit;/*perf: no per-chip blur*/}
+.chips button b{display:block;font-size:15.5px}.chips button span{opacity:.75;font-size:12.5px}
+.ctx{display:none;align-items:center;gap:9px;background:rgba(123,77,219,.2);border:1px solid rgba(255,255,255,.24);border-radius:15px;padding:10px 13px;margin-bottom:12px;font-size:14px;line-height:1.65}
+.ctx.show{display:flex}.ctx button{margin-inline-start:auto;min-height:44px;border:0;border-radius:11px;padding:8px 15px;background:var(--grad);color:#fff;font-weight:800;cursor:pointer;flex:none;font-family:inherit}
+/* ===== Composer — now the true bottom, keyboard-friendly ===== */
+.composer{position:relative;padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-width:760px;width:100%;margin:0 auto;z-index:5}
+.composer .card{border:1px solid rgba(255,255,255,.22);border-radius:23px;background:rgba(20,17,42,.78);backdrop-filter:blur(12px);padding:11px;box-shadow:0 -10px 38px rgba(0,0,0,.45)}
+.row{display:flex;gap:8px}
+input{flex:1;min-height:54px;border-radius:17px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;padding:12px 15px;font-size:16px;min-width:0;font-family:inherit}
+input::placeholder{color:rgba(255,255,255,.55)}
+.send{width:58px;min-height:54px;border:0;border-radius:17px;background:var(--grad);color:#fff;font-size:21px;cursor:pointer;flex:none;box-shadow:0 8px 22px rgba(123,77,219,.45)}
+.tool{width:48px;min-height:54px;border-radius:17px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;flex:none;font-family:inherit}
+.tool.live{background:#e2497f;border-color:#e2497f;box-shadow:0 0 0 4px rgba(226,73,127,.25)}
+.pending{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.pending[hidden]{display:none}
+.pending .chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:36px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(123,77,219,.22);font-size:13px}
+.pending .chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.pending .chip button{border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px;min-width:28px;min-height:28px}
+body.light .tool{color:#14112a;background:rgba(20,17,42,.06);border-color:rgba(20,17,42,.25)}
+body.light .pending .chip{color:#14112a}
+.note{font-size:12px;opacity:.66;margin-top:8px;line-height:1.65;text-align:center}
+/* ===== Slide-over sheets (chat stays underneath) ===== */
+.scrim{position:fixed;inset:0;background:rgba(5,4,20,.55);opacity:0;pointer-events:none;transition:opacity .28s;z-index:8}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;z-index:9;max-height:86dvh;overflow-y:auto;background:linear-gradient(170deg,#1d1840,#14112a);border-top:1px solid rgba(255,255,255,.25);border-radius:26px 26px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.9,.35,1);max-width:760px;margin:0 auto;box-shadow:0 -18px 60px rgba(0,0,0,.55)}
+.sheet.show{transform:none}
+.sheet .grip{width:46px;height:5px;border-radius:99px;background:rgba(255,255,255,.35);margin:0 auto 14px}
+.sheet h3{margin:0 0 4px;font-size:21px}.sheet .lead{opacity:.82;line-height:1.75;font-size:14.5px;margin:0 0 14px}
+.carry{background:rgba(123,77,219,.2);border:1px dashed rgba(255,255,255,.4);border-radius:15px;padding:12px 14px;line-height:1.75;font-size:15px;margin-bottom:14px}
+.carry b{color:#ff9ec4}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{border:1px solid var(--line);background:var(--glass);border-radius:17px;padding:15px;min-height:88px}
+.tile b{display:block;font-size:16px;margin-bottom:4px}.tile span{opacity:.78;font-size:13px;line-height:1.65}
+.sheet .primary{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--grad);color:#fff;font-size:16.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.sheet .ghost{width:100%;min-height:52px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:15px;cursor:pointer;margin-top:9px;font-family:inherit}
+.setgroup{border:1px solid var(--line);border-radius:17px;padding:13px 15px;margin-bottom:11px;background:var(--glass)}
+.setgroup h4{margin:0 0 9px;font-size:15.5px}
+.setrow{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px}
+.setrow .end{margin-inline-start:auto;opacity:.8;font-size:13.5px}
+.setrow button{min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;padding:7px 14px;cursor:pointer;font-family:inherit;font-size:14px}
+.setrow button.danger{border-color:rgba(226,73,127,.7);color:#ff9ec4}
+@media(min-width:720px){.chips{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(3,1fr)}}
+:focus-visible{outline:3px solid #ff7ab0;outline-offset:2px}
+
+/* ===== v6: CloudDZ-style organized settings + strong mutual pass ===== */
+:root{--fs:16px}
+.msg{font-size:var(--fs)}
+body.large{--fs:18px}
+/* Pass pills inside every sheet: تمرير مباشر بلا رجوع للمحادثة */
+.passbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 14px;padding:6px;border-radius:17px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.passbar button{min-height:48px;border-radius:12px;border:1px solid transparent;background:transparent;color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.35;padding:6px 2px}
+.passbar button small{display:block;font-size:10.5px;font-weight:400;opacity:.75}
+.passbar button[aria-pressed=true]{background:var(--grad);box-shadow:0 6px 18px rgba(123,77,219,.45)}
+.support{display:flex;gap:8px;align-items:center;background:rgba(11,94,215,.16);border:1px solid rgba(255,255,255,.2);border-radius:15px;padding:11px 13px;margin-bottom:14px;font-size:13.5px;line-height:1.7}
+.support b{color:#ff9ec4;white-space:nowrap}
+.sheet.show{will-change:transform}
+.sheet.show{transition:transform .34s cubic-bezier(.32,.9,.35,1)}
+/* Settings like CloudDZ: grouped cards, icon + title + desc + control */
+.sethead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sethead .lens{width:44px;height:44px}
+.setsec{margin:16px 0 8px;font-size:13px;font-weight:800;letter-spacing:.4px;opacity:.72;display:flex;align-items:center;gap:8px}
+.setsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.setcard{border:1px solid var(--line);border-radius:19px;background:var(--glass);overflow:hidden;margin-bottom:6px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.09);color:#fff;text-align:right;font-family:inherit}
+.srow:last-child{border-bottom:0}
+button.srow{cursor:pointer}button.srow:active{background:rgba(255,255,255,.07)}
+.srow .ic{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+.srow .tx{flex:1;min-width:0}.srow .tx b{display:block;font-size:15.5px;line-height:1.45}
+.srow .tx span{display:block;font-size:12.5px;opacity:.72;line-height:1.55}
+.srow .chev{opacity:.55;font-size:18px;flex:none}
+.srow .val{flex:none;font-size:13px;font-weight:800;color:#ff9ec4}
+.switch{flex:none;width:56px;height:34px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);position:relative;cursor:pointer;padding:0}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s ease}
+.switch[aria-checked=true]{background:var(--grad);border-color:transparent}
+.switch[aria-checked=true]::after{transform:translateX(-22px)}
+.seg{display:flex;gap:6px;padding:10px 14px 14px}
+.seg button{flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:14.5px;cursor:pointer;font-family:inherit}
+.seg button[aria-pressed=true]{background:var(--grad);border-color:transparent;font-weight:800}
+.srow.danger .tx b{color:#ff9ec4}
+.toast{position:fixed;inset-inline:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:linear-gradient(135deg,#241d52,#1d1840);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.7;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;transform:translateY(14px);pointer-events:none;transition:.28s ease}
+.toast.show{opacity:1;transform:none}
+/* Light appearance (settings actually apply) */
+body.light{--bg:#f3f0ff;--glass:rgba(27,23,56,.06);--line:rgba(27,23,56,.16);color:#1b1738}
+body.light .sheet{background:linear-gradient(170deg,#ffffff,#f3f0ff);color:#1b1738}
+body.light .places{background:rgba(255,255,255,.78)}
+body.light .composer .card{background:rgba(255,255,255,.85)}
+body.light input{background:rgba(27,23,56,.06);color:#1b1738;border-color:rgba(27,23,56,.25)}
+body.light input::placeholder{color:rgba(27,23,56,.5)}
+body.light .places button.here,body.light .passbar button[aria-pressed=true],body.light .seg button[aria-pressed=true],body.light .mode button[aria-pressed=true]{color:#fff}
+body.light .mode button{color:#1b1738}
+body.light .msg.me{color:#fff}
+body.light .toast{color:#fff}
+@media(max-width:380px){.passbar button{font-size:12px}.passbar button small{display:none}}
+.lens,.eye{filter:drop-shadow(0 0 18px rgba(123,77,219,.35));opacity:.96}
+/* ===== v7 fixes ===== */
+.nowrap{white-space:nowrap}
+.brand{flex:1 1 auto;min-width:0}
+.brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+@media(max-width:420px){.brand h1{font-size:18px}.brand .sub{font-size:11px}.mode button{padding:8px 11px;font-size:14px}header{gap:8px;padding:10px}}
+/* Eye: clickable, smaller hero (cards above fold), never a black disc, not washed in light */
+button.lens{padding:0;border:0;cursor:pointer;font-family:inherit;appearance:none;-webkit-appearance:none}
+button.lens .ball{display:grid}.lens .ball span{display:block}
+.lens .pupil{margin:auto}
+.hero{padding:4px 8px 0}.hero .lens{width:58px;height:58px;margin:0 auto 6px}
+.hero h2{font-size:24px;margin:2px 0}.hero p{font-size:14.5px;line-height:1.7}
+.badge{margin-bottom:7px}
+.lens{background:conic-gradient(from 210deg,#0b5ed7,#7b4ddb,#e2497f,#0b5ed7)}
+.lens .lid{background:linear-gradient(180deg,#7b4ddb,#4a2f9e)}
+body.light .lens{box-shadow:0 0 0 2px rgba(27,23,56,.18),0 8px 24px rgba(123,77,219,.45)}
+body.light .lens .ball{border-color:#fff;box-shadow:inset 0 0 0 2px rgba(27,23,56,.25)}
+body.light .lens .lid{background:linear-gradient(180deg,#b18cff,#7b4ddb)}
+.lens.blinknow .lid{animation:blinkOnce .45s ease-in-out 1}
+@keyframes blinkOnce{0%,100%{transform:scaleY(0)}45%,60%{transform:scaleY(1)}}
+.sethead .lens{width:38px;height:38px;flex:none}
+.sethead>div{min-width:0}
+/* Toast: top, small, never over sheet actions/titles, auto-dismiss */
+.toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;font-size:13.5px;padding:10px 14px;max-width:min(520px,calc(100vw - 32px))}
+body.light .toast{background:#fff;color:#1b1738;border-color:rgba(27,23,56,.35);box-shadow:0 14px 40px rgba(27,23,56,.25)}
+body.light header{background:rgba(255,255,255,.72);border-bottom-color:rgba(27,23,56,.16)}
+body.light .badge{background:rgba(27,23,56,.07);border-color:rgba(27,23,56,.28)}
+/* Pink AA on light */
+body.light .places button .to,body.light .carry b,body.light .srow .val,body.light .srow.danger .tx b{color:#9d0f4f}
+body.light .support{background:rgba(123,77,219,.12);border-color:rgba(27,23,56,.2)}
+.support{flex-direction:column;align-items:flex-start;gap:5px}
+.support b{display:inline-block;padding:3px 11px;border-radius:999px;background:rgba(226,73,127,.22);border:1px solid rgba(255,158,196,.55);white-space:nowrap}
+body.light .support b{color:#8f0c47;background:rgba(226,73,127,.14);border-color:rgba(157,15,79,.5)}
+body.light .carry{background:rgba(123,77,219,.1);border-color:rgba(27,23,56,.35)}
+/* Switch off-knob + close border visible in light */
+.switch::after{box-shadow:0 1px 5px rgba(0,0,0,.45);border:2px solid rgba(20,17,42,.35)}
+body.light .switch{background:rgba(27,23,56,.14);border-color:rgba(27,23,56,.45)}
+body.light .switch::after{background:#fff;border-color:rgba(27,23,56,.55)}
+body.light .switch[aria-checked=true]{background:var(--grad)}
+body.light .sheet .ghost{border-color:rgba(27,23,56,.5);background:rgba(255,255,255,.6)}
+body.light .iconbtn,body.light .mode{border-color:rgba(27,23,56,.4)}
+body.light .chips button,body.light .places button,body.light .tile{border-color:rgba(27,23,56,.25)}
+/* Sheet: sticky grip + sticky place nav, drag, no selection while dragging */
+.sheet{max-height:82dvh;padding-top:8px;overscroll-behavior:contain}
+.gripwrap{position:sticky;top:-8px;z-index:7;min-height:36px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(180deg,#1d1840 70%,transparent);margin:0 -6px}
+body.light .gripwrap{background:linear-gradient(180deg,#fff 70%,transparent)}
+.gripwrap .grip{margin:0}
+body.light .gripwrap .grip{background:rgba(27,23,56,.4)}
+.sheet.dragging{transition:none;user-select:none;-webkit-user-select:none}
+.sheet.dragging *{user-select:none!important;-webkit-user-select:none!important}
+.passbar{position:sticky;top:30px;z-index:6;background:rgba(29,24,64,.92);backdrop-filter:blur(10px)}
+body.light .passbar{background:rgba(255,255,255,.92)}
+/* Tiles are real buttons */
+button.tile{width:100%;text-align:right;color:inherit;font-family:inherit;cursor:pointer;min-height:96px}
+button.tile:active{transform:scale(.98)}
+button.tile[aria-pressed=true]{border-color:#e2497f;box-shadow:0 0 0 2px rgba(226,73,127,.5)}
+.tile .soon{display:inline-block;margin-top:7px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(226,73,127,.2);border:1px solid rgba(255,158,196,.5);color:#ff9ec4;opacity:1}
+body.light .tile{color:#1b1738}
+body.light .tile .soon{color:#8f0c47;background:rgba(226,73,127,.12);border-color:rgba(157,15,79,.45)}
+/* Settings panels + armed wipe + RTL chevron at inline-end (left in RTL) */
+.panel{padding:12px 14px 14px;border-top:1px dashed var(--line);font-size:14px;line-height:1.75}
+.panel p{margin:0 0 9px}.panel .seg{padding:0}
+.panel .ghost{width:100%;min-height:48px;border-radius:13px;border:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;opacity:.75}
+.panel.cleared{background:rgba(11,94,215,.14)}
+.srow .chev{margin-inline-start:2px}
+.srow.armed{background:rgba(226,73,127,.18);box-shadow:inset 0 0 0 2px rgba(226,73,127,.75)}
+.srow.armed .tx b{color:#ff9ec4}
+body.light .srow.armed .tx b{color:#8f0c47}
+#wipeCount{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #ff7ab0;outline-offset:2px}
+body.light :focus-visible{outline-color:#9d0f4f}
+.toast{bottom:72px!important}
+.badge{position:static!important}
+textarea{white-space:pre-wrap!important;word-break:break-word}
+.sheet-nav{position:sticky;top:0}
+@media(max-width:600px){.composer{position:relative!important}.chat{padding-bottom:16px!important}}
+.badge{position:static!important;display:inline-block}
+.toast{max-width:90vw!important}
+.toast{position:fixed!important;bottom:80px!important;left:50%!important;transform:translateX(-50%)!important;max-width:90vw!important;z-index:99}
+.toast{height:auto!important;min-height:0!important}
+/* toast must not stretch top-to-bottom */
+.toast{top:auto!important;right:auto!important;width:max-content!important}
+.toast{bottom:196px!important}
+
+/* real-chat slice */
+.msg.err{border-color:rgba(226,73,127,.65)}
+.msg.consent{border-color:rgba(123,77,219,.7)}
+.pending .chip .thumb{width:34px;height:34px;object-fit:cover;border-radius:9px;flex:none}
+#stop{background:linear-gradient(135deg,#e2497f,#7b4ddb)}
+.send[hidden]{display:none}
+
+/* integrated: toast never covers screen */
+.toast{position:fixed!important;top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translate(-50%,14px)!important;width:max-content!important;max-width:min(92vw,520px)!important;height:auto!important;min-height:0!important;max-height:22vh!important;overflow:auto!important;z-index:99!important}
+.toast.show{transform:translate(-50%,0)!important}
+html[dir=ltr] body{text-align:left} html[dir=ltr] .row{direction:ltr}
+.consentChip{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.consentChip button{min-height:44px}
+
+/* extras: conversations/memories/account/voice */
+.srch{display:flex;gap:8px;align-items:center;margin:10px 0}.srch input{flex:1;min-height:48px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.convRow{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.convRow>button{min-width:44px;min-height:48px;border-radius:12px}
+.convOpen{flex:1;text-align:start;display:flex;flex-direction:column;gap:2px;padding:10px 12px;min-height:48px}
+.convOpen span{opacity:.75;font-size:13px}
+.convRow.active .convOpen{outline:2px solid #7b4ddb}
+.srow.col{flex-direction:column;align-items:stretch;gap:8px}
+.srow.col input,.srow.col select{min-height:48px;width:100%}
+.linkCode{font-size:22px;letter-spacing:3px}
+.memEdit{flex:1;min-height:48px}
+@media(max-width:480px){header{gap:6px;padding:8px}.iconbtn{width:44px;height:44px}
+ .mode button{padding:8px 9px;font-size:13px}.brand h1{font-size:16px;letter-spacing:.5px}
+ .brand .sub{display:none}.lens{flex:none}}
+
+/* screenshot fixes 2026-12-20: sticky nav never covers welcome, desktop scrollbar/overflow, mic/upload visible */
+html,body{overflow-x:clip;max-width:100%}
+main{overflow-x:hidden;scrollbar-gutter:stable;scroll-padding-top:76px}
+.places{position:relative;top:auto}
+.places.compact{position:sticky;top:6px;background:rgba(20,17,42,.94)}
+body.light .places.compact{background:rgba(255,255,255,.94)}
+.hero,.ctx,.chips{scroll-margin-top:84px}
+.composer .row{align-items:stretch;min-width:0}
+.composer .tool{display:grid;place-items:center;flex:0 0 48px;visibility:visible;opacity:1}
+.composer #inp{flex:1 1 auto;min-width:0}
+@media(min-width:900px){
+ main,.composer{max-width:860px}
+ header{padding-inline:max(14px,calc((100vw - 860px)/2 + 14px))}
+ main{scrollbar-width:thin;scrollbar-color:rgba(123,77,219,.65) transparent}
+ main::-webkit-scrollbar{width:8px}
+ main::-webkit-scrollbar-thumb{background:rgba(123,77,219,.65);border-radius:99px}
+ main::-webkit-scrollbar-track{background:transparent}
+}
+@media(max-width:420px){.composer .tool{flex-basis:44px;width:44px}.send{width:52px}}
+
+/* Preview browser defects 2026-12-20: forms, toast, scrollbar, LTR, mic */
+.toolForm{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.toolForm label{display:grid;gap:6px;min-width:0;font-size:14px;line-height:1.6}
+.toolForm input,.toolForm textarea,.toolForm select{width:100%;min-width:0;max-width:100%;min-height:48px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit;padding:10px 12px;font-family:inherit;font-size:16px}
+.toolForm input[type=file]{padding:12px;overflow:hidden;text-overflow:ellipsis}
+.toolForm input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:#e2497f}
+.posterForm label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:48px}
+.toolForm button{min-height:50px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-weight:800;font-family:inherit;cursor:pointer;padding:10px 16px}
+.toolForm button:disabled{opacity:.55}
+#studioOut,#posterOut{min-width:0;overflow-wrap:anywhere;line-height:1.7}
+#studioOut a{color:#ff9ec4;font-weight:800}
+@media(min-width:640px){.toolForm{grid-template-columns:1fr 1fr}.toolForm>p,.toolForm>button,.toolForm>#studioOut,.toolForm>#posterOut{grid-column:1/-1}}
+body.light .toolForm input,body.light .toolForm textarea{background:rgba(27,23,56,.06);color:#1b1738}
+.tiles{grid-template-columns:1fr 1fr}
+@media(max-width:420px){.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px;min-height:88px}}
+/* toast: top under header, never over send/composer */
+.toast{top:calc(76px + env(safe-area-inset-top))!important;bottom:auto!important;pointer-events:none!important}
+/* scrollbar everywhere, thin + brand */
+main,.sheet{scrollbar-width:thin;scrollbar-color:rgba(123,77,219,.65) transparent}
+main::-webkit-scrollbar,.sheet::-webkit-scrollbar{width:8px;height:8px}
+main::-webkit-scrollbar-thumb,.sheet::-webkit-scrollbar-thumb{background:rgba(123,77,219,.65);border-radius:99px}
+main::-webkit-scrollbar-track,.sheet::-webkit-scrollbar-track{background:transparent}
+/* mic listening */
+body.listening #mic{animation:ringPulse .9s ease-out infinite}
+.uploadStatus{flex-basis:100%;font-size:13px;opacity:.9;padding:4px 2px}
+.consentChip button:disabled{opacity:.55}
+/* full LTR */
+html[dir=ltr] .brand h1{text-align:left}
+html[dir=ltr] .srow,html[dir=ltr] .chips button,html[dir=ltr] button.tile,html[dir=ltr] .msg{text-align:left}
+html[dir=ltr] .srow .chev{transform:scaleX(-1)}
+html[dir=ltr] .switch[aria-checked=true]::after{transform:translateX(22px)}
+html[dir=ltr] .send{transform:scaleX(-1)}
+html[dir=ltr] #stop{transform:none}
+html[dir=ltr] input,html[dir=ltr] textarea{text-align:left}
+
+/* settings pressed-state fix: no tooltip/rectangle overlay on tap */
+button{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none!important;box-shadow:none}
+:focus-visible{outline:2px solid #ff7ab0;outline-offset:2px}
+body.light :focus-visible{outline-color:#9d0f4f}
+#sheetSettings button:active{transform:scale(.985);opacity:.92}
+#sheetSettings .passbar button[aria-pressed=true],#sheetSettings .seg button[aria-pressed=true]{box-shadow:none}
+#sheetSettings .switch:active{transform:none;opacity:1}
+@media(prefers-reduced-motion:reduce){#sheetSettings button:active{transform:none}}
+
+/* one-click real flow */
+.oneClick{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,rgba(11,94,215,.20),rgba(123,77,219,.18),rgba(226,73,127,.16))}
+.ocText{display:grid;gap:4px;min-width:0}.ocText b{font-size:17px}.ocText span{font-size:13.5px;line-height:1.6;opacity:.92}
+#ocStart{flex:0 0 auto;min-height:56px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:800 15px inherit;padding:10px 16px;cursor:pointer}
+.ocCard{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.06)}
+body.light .ocCard{background:rgba(27,23,56,.05)}
+.ocCard img{width:100%;max-height:340px;object-fit:cover;border-radius:14px}
+.ocCard textarea{width:100%;min-height:96px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit;padding:10px 12px;font:inherit;line-height:1.7}
+body.light .ocCard textarea{background:rgba(27,23,56,.06);color:#1b1738}
+.ocMeta{font-size:13.5px;line-height:1.7;opacity:.95}.ocStatus{font-weight:800;line-height:1.7}
+.ocActions{display:flex;gap:10px;flex-wrap:wrap}.ocActions button{min-height:52px;border-radius:14px;font:800 15px inherit;padding:10px 16px;cursor:pointer}
+.ocApprove{flex:1;border:0;background:var(--grad);color:#fff}.ocUndo{border:1px solid var(--line);background:transparent;color:inherit}
+.ocActions button:disabled{opacity:.55}
+@media(max-width:520px){.oneClick{align-items:stretch;flex-direction:column}#ocStart{width:100%}}
+.ocStatus{font-size:15px}.ocCard,.oneClick{scroll-margin-bottom:230px}
+
+/* ===== Button system 2026-12-20: تنظيم في كل زر =====
+   One primary per screen (gradient), secondary glass/ghost, danger pink,
+   every touch target >=44px, grouped order: nav -> choice -> primary -> back. */
+button{min-height:44px;font-family:inherit}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btnLink,.panel .ghost{display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none}
+.primaryBtn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;font-size:15.5px;cursor:pointer;padding:10px 16px}
+#regForm{display:grid;gap:10px;margin-top:12px}
+#regForm label{display:grid;gap:6px;font-size:14px}
+#regForm label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px}
+#regForm input{min-height:48px}
+#regForm input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:#e2497f;flex:none}
+/* switches: 44px touch height, knob centred */
+.switch{width:60px;height:44px;min-height:44px}
+.switch::after{top:7px;inset-inline-start:6px;width:28px;height:28px}
+.switch[aria-checked=true]::after{transform:translateX(-26px)}
+html[dir=ltr] .switch[aria-checked=true]::after{transform:translateX(26px)}
+/* pending file chip remove = full touch target */
+.pending .chip{min-height:48px;padding:2px 6px 2px 12px}
+.pending .chip button{min-width:44px;min-height:44px;border-radius:50%}
+/* sheet grip drag area */
+.gripwrap{min-height:44px}
+/* header icon group stays one row on phone */
+header .iconbtn{flex:none}
+@media(max-width:480px){header{gap:6px}.mode button{padding:8px 10px}}
+/* message actions: one primary (copy) + secondaries, wrap clean */
+.msg .acts button{min-width:44px}
+/* dynamic result actions */
+#studioOut{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#studioOut a,#studioOut button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border-radius:13px;font-weight:800}
+#studioOut a{border:1px solid var(--line);text-decoration:none}
+#studioOut button{border:0;background:var(--grad);color:#fff;cursor:pointer}
+.consentChip button{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.consentChip button:first-of-type{background:var(--grad);border:0;color:#fff}
+.ocActions #ocTextOnly{min-height:48px;border-radius:12px;padding:10px 16px;cursor:pointer}
+/* conversations/dashboard/memory rows: icon actions 44+ */
+.convRow>button,.memSave,.memCancel{min-width:44px;min-height:48px;cursor:pointer}
+.chk{min-height:44px}
+label.chk input[type=checkbox],.chk input[type=checkbox]{width:24px;height:24px;accent-color:#e2497f;flex:none}
+/* file/select/range rows */
+.srow input[type=file]{min-height:48px}
+input[type=range]{min-height:44px}
+@media(max-width:480px){header{gap:5px;padding:8px}.brand h1{font-size:15px;letter-spacing:.5px}.mode button{padding:8px 9px;font-size:13px}.iconbtn{width:44px;height:44px}}
+
+/* Audit simplicity: one obvious action first screen (phone) */
+@media(max-width:640px){
+ .hero{padding:2px 8px 0}.hero .lens{width:44px;height:44px;margin:0 auto 4px}
+ .hero h2{font-size:23px}.hero p{font-size:14px;line-height:1.6}
+ .badge{font-size:11.5px;padding:4px 10px;margin-bottom:5px}
+ .oneClick{margin:10px 0 8px;padding:12px}
+ #ocStart{min-height:56px;font-size:16px}
+ .places{margin:6px 0;padding:5px;gap:6px}
+ .places button{min-height:48px;padding:6px 4px}
+ .places button span{display:none}.places button b{font-size:14px}
+ .chips{display:flex;overflow-x:auto;gap:7px;margin:4px 0 10px;padding-bottom:2px;scrollbar-width:none}
+ .chips button{flex:0 0 auto;min-height:44px;padding:8px 12px}
+ .chips button span{display:none}.chips button b{font-size:14px}
+ .composer{padding-top:6px}.composer .card{padding:9px}
+}
+
+@media(max-width:640px){.places button .to{display:none}header .mode{display:none}.brand .sub{display:none}}
+
+/* Screenshot defects 2026-12-20 late: markdown, composer cover, light AA */
+html,body{height:100dvh}
+main{min-height:0;padding-bottom:28px;scroll-padding-bottom:28px}
+.msg{scroll-margin-bottom:28px;overflow-wrap:anywhere}
+.msg .txt{display:block;white-space:normal}
+.mdP{margin:0 0 8px}.mdP:last-child{margin-bottom:0}
+.mdH{margin:10px 0 6px;line-height:1.5;font-size:1.08em}
+.mdList{margin:4px 0 8px;padding-inline-start:22px}
+.mdList li{margin:3px 0}
+.msg code{background:rgba(127,127,180,.25);border-radius:6px;padding:1px 6px;font-size:.92em}
+.composer{flex:none;position:relative;z-index:6}
+.ocMedia{margin-top:2px}
+.ocDl{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;padding:10px 16px;font-weight:800;text-decoration:none;border:1px solid var(--line);color:inherit}
+.ocCard img{object-fit:contain;background:#14112a}
+/* Light theme: every muted text readable (AA), no washed labels */
+body.light{color:#171331}
+body.light .places button span,body.light .chips button span,body.light .sheet .lead,
+body.light .tile span,body.light .srow .tx span,body.light .passbar button small,
+body.light .ocText span,body.light .ocMeta,body.light .msg .tag,body.light .setsec{
+ color:#37315c;opacity:1}
+body.light .msg.bot{background:rgba(255,255,255,.88);border-color:rgba(27,23,56,.3);color:#171331}
+body.light .badge{background:#fff;border-color:rgba(27,23,56,.4);color:#37315c}
+body.light input::placeholder{color:rgba(27,23,56,.72)}
+body.light .ocCard{background:#fff;border-color:rgba(27,23,56,.3)}
+body.light .oneClick{background:linear-gradient(135deg,rgba(11,94,215,.14),rgba(123,77,219,.14),rgba(226,73,127,.12));border-color:rgba(27,23,56,.3)}
+body.light .composer .card{background:rgba(255,255,255,.96);border-color:rgba(27,23,56,.32)}
+body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff}
+body.light .msg .acts button.go{color:#fff}
+body.light a{color:#7a0c3f}
+
+/* Screenshot defects 2026-12-20 night: tiles, places cover, sheet poster */
+button.tile{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-height:112px}
+.tile>b{margin:0}.tile>span{display:block;overflow-wrap:anywhere}
+.tile .soon{align-self:flex-start;margin-top:auto}
+.places,.places.compact{position:relative;top:auto;z-index:1}
+main{scroll-padding-top:12px}
+.sheet{scroll-padding-top:92px}
+.passbar{top:0}
+.sheetPoster{display:grid;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.06)}
+body.light .sheetPoster{background:#fff;border-color:rgba(27,23,56,.3)}
+.sheetPoster img{width:100%;max-height:420px;object-fit:contain;border-radius:13px;background:#14112a}
+.sheetPoster p{margin:0;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.sheetPoster .ocDl{justify-self:start}
+
+/* Top separation 2026-12-20 night: nothing stuck/overlapping at top */
+header{margin-bottom:2px}
+main{padding-top:16px}
+.hero{margin-bottom:14px}
+.oneClick{position:relative;top:auto;z-index:1;margin:0 0 14px}
+#ocHost{margin:0 0 14px}#ocHost:empty{margin:0}
+.places{margin:0 0 14px}
+.chips{margin:0 0 16px}
+.ctx{margin:0 0 14px}
+.sheet .gripwrap{margin-bottom:6px}
+.passbar{margin-bottom:16px}
+.sheet h3{margin-top:2px}
+.carry{margin-bottom:14px}.support{margin-bottom:14px}
+@media(max-width:640px){main{padding-top:12px}.hero{margin-bottom:10px}.oneClick{margin-bottom:10px}.places{margin-bottom:10px}}
+.toolStatus{margin-top:12px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.05)}
+body.light .toolStatus{background:#fff}
+.toolStatus a{color:inherit;font-weight:800}
+.toolForm input:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
+
+/* Strong appearance 2026-12-21: polished, still one-click simple */
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(226,73,127,.28),transparent 62%),radial-gradient(900px 560px at -15% 110%,rgba(11,94,215,.34),transparent 62%),linear-gradient(180deg,#171331,#100d24 55%,#14112a)}
+header{backdrop-filter:blur(16px) saturate(1.25);border-bottom:1px solid rgba(255,255,255,.1)}
+.hero{position:relative;padding:18px 14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));box-shadow:0 22px 55px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.16);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--grad)}
+.hero .lens{width:64px;height:64px;box-shadow:0 0 0 6px rgba(123,77,219,.16),0 0 38px rgba(226,73,127,.42)}
+.hero h2{font-size:26px;letter-spacing:-.2px}
+.oneClick{border-radius:22px;padding:16px;box-shadow:0 18px 44px rgba(11,94,215,.24),inset 0 1px 0 rgba(255,255,255,.18)}
+.places{border-radius:22px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.32)}
+.places button{border-radius:17px}
+.chips button,.tile,.setcard,.sheetPoster{box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.composer .card{border-radius:24px;box-shadow:0 -14px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+body.light{background:radial-gradient(900px 520px at 85% -10%,rgba(226,73,127,.16),transparent 62%),radial-gradient(900px 560px at -15% 110%,rgba(11,94,215,.16),transparent 62%),linear-gradient(180deg,#fbf9ff,#f1edff)}
+body.light .hero{background:linear-gradient(160deg,#fff,rgba(255,255,255,.72));border-color:rgba(27,23,56,.16);box-shadow:0 20px 48px rgba(74,47,158,.16)}
+body.light header{border-bottom-color:rgba(27,23,56,.12)}
+@media(max-width:640px){.hero{padding:14px 12px 13px;border-radius:22px}.hero .lens{width:54px;height:54px}.hero h2{font-size:23px}.oneClick{padding:13px}}
+@media(prefers-reduced-motion:reduce){.lens,.hero .lens{animation:none!important}}
+
+/* proactive chat-first: welcome/plan/stream/next/shared inside chat */
+.proChoices{display:grid;gap:8px;margin-top:10px}
+.proChoices button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:inherit;font:700 15px inherit;padding:10px 14px;text-align:start;cursor:pointer;overflow-wrap:anywhere}
+.proChoices button.go{background:var(--grad);color:#fff;border:0}
+body.light .proChoices button{background:#fff;color:#1b1738}
+body.light .proChoices button.go{color:#fff}
+.proSteps{margin:8px 0;padding-inline-start:22px;line-height:1.9}
+.proLbl{display:grid;gap:6px;font-size:14px}
+.proLbl textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:inherit;padding:10px;font:inherit}
+body.light .proLbl textarea{background:rgba(27,23,56,.06);color:#1b1738}
+.proStream{display:grid;gap:10px;margin-top:12px}
+.proStep{overflow-wrap:anywhere}.proResult .proStep p{margin:0 0 6px}
+.proImg{width:100%;max-height:360px;object-fit:contain;background:#14112a;border-radius:12px}
+.proFrame{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;background:#14112a}
+.proDoc{white-space:pre-wrap;font:inherit;line-height:1.8}
+.proTags{opacity:.85}.proMeta{font-size:14px;opacity:.85}
+.proDl{display:inline-flex;align-items:center;min-height:44px;padding:7px 13px;border-radius:11px;border:1px solid var(--line);color:inherit;text-decoration:none}
+.proBanner{background:var(--grad);color:#fff;border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:10px}
+.msg.proWelcome,.msg.proPlan,.msg.proShared{max-width:96%}
+.proIco{width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px;flex:none}
+.proPrimary{margin-top:10px}.proPrimary .acts button{min-height:48px;width:100%}
+.proMore{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.proMore summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px;opacity:.8;list-style:none}
+.proMore summary::-webkit-details-marker{display:none}
+.proMore[open] summary .proIco{transform:rotate(180deg)}
+.proAudit{font-size:12px;opacity:.7;padding-inline-start:18px;line-height:1.7;overflow-wrap:anywhere}
+.proResult .acts button,.proResult .proDl{display:inline-flex;align-items:center;gap:2px}
+
+/* minimalist: line SVG icons, live preview, short copy */
+.icSvg{width:20px;height:20px;flex:none;vertical-align:-4px}
+.places .icSvg,.passbar .icSvg{width:18px;height:18px}
+.tile .icSvg{width:24px;height:24px;color:var(--acc,#7b4ddb)}
+.tile .soon .icSvg{width:16px;height:16px}
+.iconbtn .icSvg,.tool .icSvg,.send .icSvg{width:20px;height:20px}
+.livePrev{margin:10px 0;text-align:center}
+.livePrev canvas{width:min(100%,300px);aspect-ratio:4/5;height:auto;border-radius:16px;border:1px solid var(--line);background:#14112a}
+.livePrev figcaption{font-size:13px;opacity:.8;margin-top:6px}
+.sheet .lead{margin:4px 0 8px}
+
+#voiceMode.live{color:#fff;background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f)}
+
+/* Phase1 simple chat-first + Bento tokens */
+.oneClick{display:none}
+.places.optional{position:static;grid-template-columns:1fr 1fr;gap:var(--bento-gap);background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0;margin:0 0 14px}
+.places.optional .optLbl{grid-column:1/-1;font-size:12.5px;opacity:.7;text-align:center}
+.places.optional #placeChat{display:none}
+.places.optional button{min-height:48px;border-radius:var(--bento-radius);padding:6px}
+.places.optional button b{display:inline;font-size:14px}.places.optional button span{display:inline;margin-inline-start:6px}
+.chips{gap:var(--bento-gap)}.chips button{border-radius:var(--bento-radius);min-height:64px}
+.tiles{gap:var(--bento-gap)}.tile{border-radius:var(--bento-radius)}
+.note{display:none}
+
+/* Phase1.1 spacious bottom (owner phone 21 Dec): wide pill like a chat app */
+.composer{padding:8px 10px calc(12px + env(safe-area-inset-bottom))}
+.composer .card{border-radius:28px;padding:8px}
+.composer .row{gap:6px;align-items:center}
+.composer .tool{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:50%;border-color:transparent;background:rgba(255,255,255,.07)}
+.composer .send{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:50%}
+.composer #inp{flex:1 1 auto;min-width:0;min-height:48px;border:0;background:transparent;padding:10px 6px;font-size:16px}
+.composer #inp:focus{outline:none}
+.composer .card:focus-within{border-color:rgba(226,73,127,.65)}
+main{padding-bottom:18px;scroll-padding-bottom:18px}
+body.keyboard-open .composer{padding-bottom:8px}
+body.keyboard-open main{padding-bottom:10px}
+body.light .composer .tool{background:rgba(27,23,56,.06)}
+body.light .composer #inp{background:transparent}
+@media(max-width:380px){.composer{padding-inline:8px}.composer .tool,.composer .send{flex-basis:46px;width:46px;height:46px;min-height:46px}}
+
+/* Phase1.1 de-crowd (owner screenshot): spacious like Muse chat */
+#voiceMode{display:none!important}
+.places.optional{display:flex;justify-content:center;gap:14px;margin:0 0 10px}
+.places.optional .optLbl{display:none}
+.places.optional button{min-height:44px;border:0;background:transparent;box-shadow:none;padding:6px 4px;opacity:.75;font-size:13px}
+.places.optional button .icSvg{display:none}
+.places.optional button span{display:none}
+.chips{grid-template-columns:1fr 1fr;gap:var(--bento-gap)}
+.chips button{min-height:52px;padding:8px 12px}
+.chips button b{font-size:14.5px}.chips button span{font-size:12px}
+body:not(.has-text) #send{visibility:hidden}
+.hero{padding:10px 12px}
+
+/* Phase 1.2 (owner 21 Dec): no listening bar; chat expanded and clear.
+   Voice state lives on the mic button pulse only. */
+main{flex:1 1 auto;min-height:0;width:100%;max-width:860px;padding:18px 16px 20px}
+#msgs{display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;margin:0;padding:14px 17px;font-size:16.5px;line-height:1.9;border-radius:20px}
+.msg.me{align-self:flex-start}
+.msg.bot{align-self:flex-end;width:fit-content;max-width:94%}
+body.listening #mic{animation:ringPulse .9s ease-out infinite;color:#fff;background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f)}
+@media(max-width:600px){main{padding:14px 12px 16px}.msg{max-width:92%;padding:13px 15px}.msg.bot{max-width:96%}}
+
+/* modern line icons: one stroke everywhere */
+.srow .ic .icSvg{width:21px;height:21px}
+.chips .icSvg{width:22px;height:22px}
+
+/* phase1.3 calm: small logo, no eye, simple pass */
+.logoBtn{width:44px;height:44px;border:0;background:none;padding:4px;cursor:pointer;flex:none}
+.logoBtn img{width:36px;height:36px;display:block;border-radius:10px}
+.hero{padding-top:18px}
+.passbar button{min-height:48px}
+
+.composer .row #inp{flex:1;min-width:0}
+
+/* Phase 1.4 strict simplification: text reply, small icon actions */
+.msg .acts{gap:2px;margin-top:4px}
+.msg .acts button.iconAct{width:44px;height:44px;min-height:44px;padding:10px;border:0;background:transparent;opacity:.75;border-radius:50%}
+.msg .acts button.iconAct:hover,.msg .acts button.iconAct:focus-visible{opacity:1;background:rgba(255,255,255,.08)}
+.msg .acts button.iconAct svg{width:20px;height:20px;display:block}
+body.light .msg .acts button.iconAct{background:transparent}
+.msg.consent .acts button{min-height:44px}
+
+.siteCard{margin-top:10px}.siteFrame{width:100%;height:420px;border:1px solid var(--line);border-radius:18px;background:#14112a}
+
+.featureState{display:inline-block;margin-top:7px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(226,73,127,.2);border:1px solid rgba(255,158,196,.5);color:#ff9ec4}
+body.light .featureState{color:#8f0c47;background:rgba(226,73,127,.12);border-color:rgba(157,15,79,.45)}
+button[disabled]{opacity:.55}
+
+/* 22 Dec dead-image guard: a closed scrim/sheet must NEVER cover the
+   chat (transparent overlay = site looks like a picture, no tap works),
+   even where transform/inset-inline/dvh are unsupported (old WebView).
+   The Android accessibility button in owner screenshots is a small
+   system overlay at the edge only - this guards OUR overlays. */
+[hidden]{display:none!important}
+.scrim:not(.show){opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+.sheet{left:0;right:0;max-height:86%}
+.sheet:not(.show){pointer-events:none!important;visibility:hidden}
+.sheet.show{visibility:visible}
+.bootFallback{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:200;background:#241d52;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:14px;font-size:15px;line-height:1.7;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.bootFallback button{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:13px;background:linear-gradient(135deg,#0b5ed7,#7b4ddb 55%,#e2497f);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+
+.sheet{transition:transform .32s cubic-bezier(.32,.9,.35,1),visibility 0s .32s}
+.sheet.show{transition:transform .32s cubic-bezier(.32,.9,.35,1),visibility 0s}
+
+/* Bridge card: modern simple Bento, one primary action, 44px taps */
+.bridgeSteps{list-style:none;margin:0;padding:4px 14px 10px;display:grid;gap:var(--bento-gap)}
+.bridgeSteps li{border:1px solid var(--line);border-radius:var(--bento-radius);padding:10px 12px;display:grid;gap:2px}
+.bridgeSteps span{opacity:.82;font-size:13.5px}
+.bridgeDemo{padding:0 14px 14px;display:grid;gap:10px}
+.bridgeDemo label{display:grid;gap:8px;font-size:14px}
+.bridgeDemo select,.bridgeDemo input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:10px 12px;font-family:inherit;font-size:16px;width:100%;box-sizing:border-box}
+.bridgeDemo .seg{padding:0}
+.bridgeDemo .seg button{min-height:48px}
+.bridgeNote{margin:0;font-size:13px;opacity:.82}
+#bridgePlan{font-size:14.5px;line-height:1.7}
+#bridgeKill{min-height:48px}
+
+/* Turnstile: interaction-only. Fixed + pointer-events none until the
+   widget itself asks for a tap (.ts-show), then visible above composer.
+   Never display:none/hidden: an interactive check must be tappable. */
+.turnstileBox{position:fixed;inset-inline-end:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.turnstileBox.ts-show{opacity:1;pointer-events:auto;background:rgba(20,17,42,.94);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+body.light .turnstileBox.ts-show{background:rgba(255,255,255,.96)}
+
+/* defect audit 22 Dec eve: native mockup preview (explicit contrast
+   both themes), video card, send visible with attachments */
+.sitePrev{display:grid;gap:10px;background:#14112a;color:#fff;border:1px solid #4a3f8f;border-radius:18px;padding:12px;margin-top:10px}
+.siteHero{background:#2a1e5c;color:#fff;border-top:4px solid #e2497f;border-radius:14px;padding:16px}
+.siteHero h4{margin:0 0 8px;font-size:21px;line-height:1.5;color:#fff;overflow-wrap:anywhere}
+.sitePrev p{margin:0;color:#e8e4ff;line-height:1.75}
+.siteCta{display:inline-block;margin-top:12px;background:#fff;color:#14112a;border-radius:12px;padding:10px 16px;font-weight:800}
+.siteRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.siteBox{background:#241d52;color:#fff;border:1px solid #4a3f8f;border-radius:14px;padding:14px}
+.siteBox b{display:block;margin-bottom:6px;color:#fff}
+@media(max-width:380px){.siteRow{grid-template-columns:1fr}}
+.proVideo{width:100%;max-height:420px;aspect-ratio:9/16;object-fit:contain;background:#14112a;border-radius:12px}
+body.has-files #send{visibility:visible}
+body.light .proMeta,body.light .places.optional button{color:#37315c;opacity:1}
+
+/* owner phone crowded details: compact, one glance */
+.proMore .proChoices{gap:6px}.proMore .proChoices button{min-height:44px;padding:8px 12px;font-size:13.5px;border-radius:11px}
+.proMore .acts button{min-height:44px;padding:6px 10px;font-size:13px}
+.proMore .proSteps{margin:6px 0;padding-inline-start:18px;font-size:13.5px;line-height:1.6}
+.proMore textarea{min-height:44px}
+
+/* Studio quality + settings cleanup (23 Dec) */
+.todayLink{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;text-decoration:none}
+.studioNote{font-size:14px;line-height:1.7;opacity:.92}
+.aiLabel{font-size:13.5px;line-height:1.7}
+.aiLabel[data-ai-label="ai"]{border:1px solid rgba(255,158,196,.55);border-radius:12px;padding:8px 12px}
+.passbar button.activityPass,#placeStudio.activityPass,#placePoster.activityPass{box-shadow:inset 0 -3px 0 var(--activity,#e2497f)}
+.toolForm input[type=text]{font-size:16px}
+@media(max-width:380px){.todayLink{width:100%;justify-content:center}}
+
+.panel a{color:#ffb3d1;text-decoration:underline;text-underline-offset:3px}
+body.light .panel a{color:#8f0c47}
+/* quality 23 Dec: every settings select 16px, no phone zoom */
+.srow select{font-size:16px;font-family:inherit;min-height:48px}
+
+/* owner screenshots 23 Dec 04:22: settings quality, same shape */
+.setsec .icSvg{width:18px;height:18px;flex:none}
+#extrasSettings{margin-top:6px}
+#sheetSettings .setcard{margin-bottom:4px}
+#regForm,#otpForm{display:grid;gap:10px;margin-top:12px}
+#regForm label,#otpForm label{display:grid;gap:6px;font-size:14px;font-weight:700}
+#regForm label:has(>input[type=checkbox]),#otpForm label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+#regForm input:not([type=checkbox]),#otpForm input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;padding:10px 14px;font-family:inherit;font-size:16px}
+#regForm input[type=checkbox],#otpForm input[type=checkbox],label.chk input[type=checkbox],.chk input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#e2497f;cursor:pointer}
+label.chk,.chk{min-height:48px;cursor:pointer}
+.convRow>button{min-width:44px;min-height:44px}
+.convRow>button .icSvg{width:20px;height:20px;display:block;margin:auto}
+.srow input[type=file]{max-width:100%;box-sizing:border-box}
