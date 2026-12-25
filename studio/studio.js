@@ -1,5 +1,187 @@
 "use strict";
 const $ = id => document.getElementById(id);
+/* Language: Arabic/Darija first, clear saved FR/EN choice. User media and
+   typed text are never rewritten when the interface language changes. */
+const MDZ_LANGS = ["ar", "fr", "en"];
+let MDZ_LANG = (() => { try {
+  const q = new URLSearchParams(location.search).get("lang");
+  const s = q || localStorage.getItem("madindz-lang") || "ar";
+  return MDZ_LANGS.includes(s) ? s : "ar";
+} catch { return "ar"; } })();
+const mdzPick = (ar, fr, en) => MDZ_LANG === "fr" ? fr : MDZ_LANG === "en" ? en : ar;
+const MDZ_UI_TEXT = {
+  "أدوات الفيديو":["Outils vidéo","Video tools"],
+  "الفيديو يبقى في جهازك":["Ta vidéo reste sur ton appareil","Your video stays on your device"],
+  "المظهر":["Thème","Theme"], "المظهر الداكن":["Thème sombre","Dark theme"],
+  "المظهر الفاتح":["Thème clair","Light theme"],
+  "رجوع للمساعد":["Retour à l’assistant","Back to assistant"],
+  "وصلتك الترجمة — اختر ونفّذ":["Sous-titres reçus — choisis et lance","Captions received — choose and run"],
+  "👁 عاين النص":["👁 Voir le texte","👁 Preview text"],
+  "افتح في Chrome":["Ouvrir dans Chrome","Open in Chrome"],
+  "انسخ الرابط":["Copier le lien","Copy link"], "كمّل هنا":["Continuer ici","Continue here"],
+  "🎬 فيديو من 3 صور":["🎬 Vidéo de 3 photos","🎬 3-photo video"],
+  "🎞️ عدّل فيديو":["🎞️ Modifier une vidéo","🎞️ Edit a video"],
+  "⚡ مونتاج آلي":["⚡ Montage auto","⚡ Auto montage"],
+  "المصدر":["Source","Source"], "العمل":["Travail","Work"], "النتيجة":["Résultat","Result"],
+  "خير 3 تصاور، وبعدها اصنع من تحت.":["Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below."],
+  "خير 3 تصاور":["Choisis 3 photos","Choose 3 photos"],
+  "احكي قصتك في جملة، وخير تصاورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.":["Raconte ton histoire en une phrase et choisis tes photos ici sans envoyer aucun fichier. Sans phrase, un petit aperçu est analysé une fois; la vidéo est créée sur ton appareil.","Tell your story in one sentence and choose your photos here without uploading any file. With no sentence, a small preview is analyzed once; the video is made on your device."],
+  "📣 إعلان":["📣 Pub","📣 Ad"], "🎬 فيديو":["🎬 Vidéo","🎬 Video"],
+  "تصويرة 1":["Photo 1","Photo 1"], "تصويرة 2":["Photo 2","Photo 2"], "تصويرة 3":["Photo 3","Photo 3"],
+  "اضغط وخير":["Touche pour choisir","Tap to choose"],
+  "قوالب جاهزة":["Modèles prêts","Ready templates"],
+  "🛍️ إعلان منتج":["🛍️ Pub produit","🛍️ Product ad"],
+  "↔️ قبل وبعد":["↔️ Avant / après","↔️ Before / after"],
+  "⚡ فكرة سريعة":["⚡ Idée rapide","⚡ Quick idea"],
+  "🎙️ بصوتك":["🎙️ Avec ta voix","🎙️ With your voice"],
+  "📚 درس في نقاط":["📚 Cours en points","📚 Lesson in points"],
+  "صوت وترجمة وتعديل اختياري":["Voix, sous-titres et réglages optionnels","Optional voice, captions and edits"],
+  "الإيقاع":["Rythme","Rhythm"], "هادئ":["Calme","Calm"], "متوازن":["Équilibré","Balanced"],
+  "سريع":["Rapide","Fast"], "كل مشهد":["Chaque scène","Each scene"],
+  "3 ثوانٍ":["3 secondes","3 seconds"], "3.5 ثوانٍ":["3,5 secondes","3.5 seconds"],
+  "4 ثوانٍ":["4 secondes","4 seconds"], "قسّم 3 مشاهد":["Diviser en 3 scènes","Split into 3 scenes"],
+  "شعار اختياري":["Logo optionnel","Optional logo"], "صوتك اختياري":["Ta voix, optionnel","Your voice, optional"],
+  "🎙️ سجّل صوتك":["🎙️ Enregistrer ta voix","🎙️ Record your voice"],
+  "🎙️ عاود التسجيل":["🎙️ Réenregistrer","🎙️ Record again"],
+  "⏹ وقّف التسجيل":["⏹ Arrêter l’enregistrement","⏹ Stop recording"],
+  "بلا صوت يخرج الفيديو صامتاً. ما كانش صوت دارجة خادمي.":["Sans voix, la vidéo sort silencieuse. Aucune voix darija serveur n’est promise.","Without voice, the video is silent. No server Darija voice is promised."],
+  "اختر الفيديو":["Choisis la vidéo","Choose the video"],
+  "حتى 8 مقاطع، والخدمة في جهازك.":["Jusqu’à 8 clips, traités sur ton appareil.","Up to 8 clips, processed on your device."],
+  "اسحب الفيديو وطيّحو هنا":["Glisse la vidéo ici","Drag the video here"],
+  "طيّح الفيديو هنا 👇":["Dépose la vidéo ici 👇","Drop the video here 👇"],
+  "ولا اضغط للاختيار من الجهاز":["ou touche pour choisir sur l’appareil","or tap to choose from your device"],
+  "اختر ملف من الجهاز":["Choisir un fichier","Choose a file"],
+  "المقاطع الخفيفة أسرع وأأمن.":["Les clips légers sont plus rapides et sûrs.","Light clips are faster and safer."],
+  "ما زال ما اخترت حتى ملف":["Aucun fichier choisi pour l’instant","No file chosen yet"],
+  "🧠 تحليل ذكي":["🧠 Analyse intelligente","🧠 Smart analysis"],
+  "راني نحلّل…":["Analyse en cours…","Analyzing…"],
+  "📚 ملخص":["📚 Résumé","📚 Summary"], "🌍 ترجمة":["🌍 Sous-titres","🌍 Captions"],
+  "⚡ مونتاج":["⚡ Montage","⚡ Montage"],
+  "إطارات صغيرة تتحلل مرة وحدة باش نقترح، والفيديو يبقى في جهازك.":["De petites images sont analysées une fois pour proposer; la vidéo reste sur ton appareil.","Small frames are analyzed once to suggest; the video stays on your device."],
+  "⚡ المونتاج الآلي: حذف الصمت + قالب 9:16 في مرة وحدة. الترجمة اختيارية في الخطوة 2.":["⚡ Montage auto : silences retirés + format 9:16 en une fois. Sous-titres optionnels à l’étape 2.","⚡ Auto montage: silence cut + 9:16 in one pass. Captions are optional in step 2."],
+  "قول واش تحب":["Dis ce que tu veux","Say what you want"],
+  "اكتب كما تهدر، ولا خير أداة.":["Écris comme tu parles, ou choisis un outil.","Type as you speak, or choose a tool."],
+  "أساسي":["Essentiel","Basics"], "قص":["Couper","Trim"], "ثانية":["secondes","seconds"],
+  "ضغط":["Compresser","Compress"], "استخراج الصوت":["Extraire l’audio","Extract audio"],
+  "تصغير":["Réduire","Resize"], "تحويل WebM":["Convertir en WebM","Convert to WebM"],
+  "تحويل GIF":["Convertir en GIF","Convert to GIF"], "صورة مصغرة":["Miniature","Thumbnail"],
+  "مونتاج":["Montage","Editing"], "حذف الصمت":["Retirer les silences","Remove silence"],
+  "دمج المقاطع":["Fusionner les clips","Merge clips"],
+  "ترجمة محروقة":["Sous-titres gravés","Burned captions"],
+  "فرّغ واحرق":["Transcrire et graver","Transcribe and burn"],
+  "مراجعة":["Révision","Review"], "بلا وجه":["Sans visage","Faceless"],
+  "ترجمة فرنسية":["Sous-titres français","French captions"],
+  "ترجمة إنجليزية":["Sous-titres anglais","English captions"],
+  "تنظيف الصوت":["Nettoyer l’audio","Clean audio"],
+  "قالب TikTok":["Modèle TikTok","TikTok template"], "قالب Shorts":["Modèle Shorts","Shorts template"],
+  "خلفية ضبابية":["Fond flou","Blurred background"], "قالب YouTube":["Modèle YouTube","YouTube template"],
+  "مربع":["Carré","Square"], "إضافات المصممين":["Options créatives","Creative extras"],
+  "علامة مائية":["Filigrane","Watermark"], "عنوان":["Titre","Title"],
+  "سرعة":["Vitesse","Speed"], "بطيء":["Lent","Slow"], "عكس الفيديو":["Inverser la vidéo","Reverse video"],
+  "فلتر ألوان":["Filtre couleur","Color filter"], "أبيض وأسود":["Noir et blanc","Black and white"],
+  "تلاشي":["Fondu","Fade"], "تدوير":["Pivoter","Rotate"], "قلب مرآة":["Miroir","Mirror"],
+  "كتم الصوت":["Couper le son","Mute"], "نص الترجمة والعنوان":["Sous-titres et titre","Captions and title"],
+  "الصق الترجمة، ولا «فرّغ واحرق». الفيديو يبقى عندك.":["Colle les sous-titres, ou « Transcrire et graver ». La vidéo reste chez toi.","Paste captions, or use “Transcribe and burn”. The video stays with you."],
+  "صحّح بالدارجة قبل الحرق":["Corriger en darija avant de graver","Correct Darija before burning"],
+  "استورد SRT":["Importer SRT","Import SRT"], "نزّل SRT":["Télécharger SRT","Download SRT"],
+  "نفّذ ونزّل النتيجة":["Lancer et télécharger","Run and download"],
+  "المحرك يتحمّل مع «نفّذ» برك.":["Le moteur se charge seulement au lancement.","The engine loads only when you run."],
+  "نفّذ":["Lancer","Run"], "اصنع الإعلان":["Créer la pub","Create ad"],
+  "اصنع الفيديو":["Créer la vidéo","Create video"], "وقّف":["Arrêter","Stop"],
+  "جاهز":["Prêt","Ready"], "جاهز.":["Prêt.","Ready."],
+  "⬇ نزّل الفيديو":["⬇ Télécharger la vidéo","⬇ Download video"],
+  "⬇ نزّل النتيجة":["⬇ Télécharger le résultat","⬇ Download result"],
+  "شارك النتيجة":["Partager le résultat","Share result"],
+  "لخّص في المساعد":["Résumer dans l’assistant","Summarize in assistant"],
+  "ترجم في المساعد":["Traduire dans l’assistant","Translate in assistant"],
+  "سجل المعالجة":["Journal de traitement","Processing log"],
+  "اختر 3 صور واضغط «نفّذ» من تحت.":["Choisis 3 photos, puis lance ci-dessous.","Choose 3 photos, then run below."],
+  "اختر الفيديو واضغط «نفّذ» من تحت.":["Choisis la vidéo, puis lance ci-dessous.","Choose the video, then run below."],
+  "اختر الفيديو أولاً.":["Choisis d’abord la vidéo.","Choose the video first."],
+  "اختر الفيديو أولاً في الخطوة 1":["Choisis d’abord la vidéo à l’étape 1","Choose the video first in step 1"],
+  "اختر فيديو":["Choisis une vidéo","Choose a video"],
+  "العملية مختارة، اضغط «نفّذ» في الخطوة 3":["Outil choisi, lance à l’étape 3","Tool selected, run in step 3"],
+  "أوقفت المعالجة.":["Traitement arrêté.","Processing stopped."],
+  "أوقفت المعالجة. تقدر تعاود وقت ما تحب.":["Traitement arrêté. Tu peux recommencer quand tu veux.","Processing stopped. You can try again anytime."],
+  "عاود المحاولة":["Réessayer","Try again"], "عاود بخفيف":["Réessayer en léger","Retry lighter"],
+  "عاود تحميل المحرك":["Recharger le moteur","Reload engine"],
+  "تنسخ ✓ الصقو في Chrome":["Copié ✓ colle-le dans Chrome","Copied ✓ paste it in Chrome"],
+  /* Attributes */
+  "التنقل":["Navigation","Navigation"], "تبديل المظهر":["Changer le thème","Change theme"],
+  "مسار الفيديو الموحد":["Parcours vidéo unifié","Unified video flow"],
+  "اختر نوع العمل":["Choisir le type de travail","Choose work type"],
+  "خطوات العمل":["Étapes","Steps"], "إعلان ولا فيديو":["Pub ou vidéo","Ad or video"],
+  "معاينة الفيديو":["Aperçu vidéo","Video preview"],
+  "جملة اختيارية بالدارجة":["Phrase optionnelle","Optional sentence"],
+  "جملة اختيارية… مثلا: هذا الصباط جديد، السعر والمدينة نكتبهم أنا":["Phrase optionnelle… Ex. : nouvelles chaussures; j’écrirai le prix et la ville","Optional sentence… E.g. new shoes; I will add price and city"],
+  "إيقاع الفيديو":["Rythme de la vidéo","Video rhythm"], "مدة كل مشهد":["Durée de chaque scène","Each scene duration"],
+  "شارة اختيارية":["Badge optionnel","Optional badge"],
+  "شارة اختيارية: اكتبها كما تحب":["Badge optionnel : écris-le comme tu veux","Optional badge: write it your way"],
+  "نص المشهد الأول":["Texte de la première scène","First scene text"], "المشهد 1":["Scène 1","Scene 1"],
+  "نص المشهد الثاني":["Texte de la deuxième scène","Second scene text"], "المشهد 2":["Scène 2","Scene 2"],
+  "نص المشهد الثالث":["Texte de la troisième scène","Third scene text"], "المشهد 3":["Scène 3","Scene 3"],
+  "اختر ملف فيديو أو صوت من الجهاز، أو عدة مقاطع للدمج":["Choisir une vidéo ou un audio, ou plusieurs clips à fusionner","Choose a video or audio file, or several clips to merge"],
+  "نتيجة مقترحة بنقرة":["Résultat proposé en un toucher","One-tap suggested result"],
+  "طلبك بالدارجة":["Ta demande","Your request"],
+  "مثلا: قص من 5 ل 20 ثانية / ضغط / حول Shorts 9:16":["Ex. : couper de 5 à 20 secondes / compresser / Shorts 9:16","E.g. trim 5 to 20 seconds / compress / Shorts 9:16"],
+  "ترجمة على الفيديو":["Sous-titres sur la vidéo","Captions on video"],
+  "فرّغ واحرق الترجمة":["Transcrire et graver les sous-titres","Transcribe and burn captions"],
+  "محاضرة ومراجعة 9:16":["Cours et révision 9:16","Lecture and 9:16 review"],
+  "محتوى بلا وجه":["Contenu sans visage","Faceless content"],
+  "عنوان على الفيديو":["Titre sur la vidéo","Title on video"],
+  "تلاشي دخول وخروج":["Fondu d’entrée et de sortie","Fade in and out"],
+  "اختر ملف ترجمة SRT من الجهاز":["Choisir un fichier SRT","Choose an SRT file"],
+  "نص الترجمة":["Texte des sous-titres","Caption text"],
+  "نص الترجمة هنا…":["Sous-titres ici…","Captions here…"],
+  "نص العنوان أو العلامة المائية":["Titre ou filigrane","Title or watermark"],
+  "العنوان ولا العلامة المائية، مثلا: MADINDZ":["Titre ou filigrane, ex. : MADINDZ","Title or watermark, e.g. MADINDZ"],
+  "تقدم المعالجة":["Progression du traitement","Processing progress"]
+};
+const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
+function mdzTranslateValue(v) {
+  const key = String(v || "").trim(), hit = MDZ_UI_TEXT[key];
+  if (!hit || MDZ_LANG === "ar") return v;
+  return String(v).replace(key, hit[MDZ_LANG === "fr" ? 0 : 1]);
+}
+function mdzTranslateTree(root) {
+  root = root || document.body; if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const parent = node.parentElement; if (!parent) continue;
+    if (parent.closest("script,style,textarea,#log,#langSelect")) continue;
+    if (!mdzOrigText.has(node)) mdzOrigText.set(node, node.nodeValue);
+    const original = mdzOrigText.get(node), key = String(original || "").trim();
+    const hit = MDZ_UI_TEXT[key];
+    node.nodeValue = hit && MDZ_LANG !== "ar"
+      ? String(original).replace(key, hit[MDZ_LANG === "fr" ? 0 : 1]) : original;
+  }
+  const els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[aria-label],[title]") : [];
+  els.forEach(el => {
+    if (el.id === "langSelect") return;
+    let saved = mdzOrigAttr.get(el);
+    if (!saved) { saved = {}; mdzOrigAttr.set(el, saved); }
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      if (!el.hasAttribute(attr)) continue;
+      if (!(attr in saved)) saved[attr] = el.getAttribute(attr);
+      el.setAttribute(attr, mdzTranslateValue(saved[attr]));
+    }
+  });
+}
+function mdzApplyLanguage(next, announce) {
+  if (MDZ_LANGS.includes(next)) MDZ_LANG = next;
+  try { localStorage.setItem("madindz-lang", MDZ_LANG); } catch {}
+  document.documentElement.lang = MDZ_LANG;
+  document.documentElement.dir = MDZ_LANG === "ar" ? "rtl" : "ltr";
+  document.title = mdzPick("MDZ Studio — أدوات الفيديو", "MDZ Studio — outils vidéo", "MDZ Studio — video tools");
+  const sel = $("langSelect"); if (sel) sel.value = MDZ_LANG;
+  mdzTranslateTree(document.body);
+  if (typeof applyTheme === "function") applyTheme(document.documentElement.dataset.theme);
+  if (typeof setVideoMode === "function" && typeof videoMode !== "undefined")
+    setVideoMode(videoMode, true);
+  if (announce && typeof status === "function")
+    status(mdzPick("اللغة: العربية", "Langue : français", "Language: English"));
+}
 const logEl = $("log"), statusEl = $("status"), bar = $("bar"), prog = $("prog");
 let file = null, files = [], meta = {duration:0, width:0, height:0};
 let ffmpeg = null, loading = null, running = false, cancelled = false;
@@ -57,8 +239,8 @@ function applyTheme(t){
   const theme = t === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("madindz-theme", theme); } catch (e) {}
-  $("backBtn").href = "https://madindz.eu.org/?theme=" + theme;
-  $("themeBtn").textContent = theme === "light" ? "المظهر الداكن" : "المظهر الفاتح";
+  $("backBtn").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme;
+  $("themeBtn").textContent = theme === "light" ? mdzPick("المظهر الداكن","Thème sombre","Dark theme") : mdzPick("المظهر الفاتح","Thème clair","Light theme");
   $("themeColor").content = theme === "light" ? "#e9f0fb" : "#081426";
 }
 applyTheme(document.documentElement.dataset.theme);
@@ -81,19 +263,33 @@ applyTheme(document.documentElement.dataset.theme);
         "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
         encodeURIComponent(location.href) + ";end";
     }
-    show("راك داخل متصفح " + IN_APP + " الداخلي",
-      "المعالجة تقدر تثقل ولا التحميل يتعطل هنا. الأحسن تفتح الرابط في " +
-      (IS_IOS ? "Safari ولا Chrome من قائمة المشاركة" : "Chrome") +
-      " — ولا كمّل هنا، الأستوديو يخدم عادي.",
+    show(mdzPick("راك داخل متصفح " + IN_APP + " الداخلي",
+        "Tu es dans le navigateur intégré " + IN_APP,
+        "You are in the " + IN_APP + " in-app browser"),
+      mdzPick("المعالجة تقدر تثقل ولا التحميل يتعطل هنا. الأحسن تفتح الرابط في " +
+        (IS_IOS ? "Safari ولا Chrome من قائمة المشاركة" : "Chrome") +
+        " — ولا كمّل هنا، الأستوديو يخدم عادي.",
+        "Le traitement peut ralentir ou le téléchargement échouer ici. Ouvre plutôt le lien dans " +
+        (IS_IOS ? "Safari ou Chrome depuis le menu Partager" : "Chrome") +
+        " — ou continue ici, le Studio fonctionne.",
+        "Processing may slow down or downloads may fail here. Better open the link in " +
+        (IS_IOS ? "Safari or Chrome from the Share menu" : "Chrome") +
+        " — or continue here, Studio still works."),
       android);
   } else if (IS_IOS && !isolated) {
-    show("متصفحك يخدم بمحرك خفيف",
-      "Safari ما يدعمش تعدد الخيوط هنا، المعالجة تخدم عادي بصح أبطأ شوية. جرّب مقاطع قصيرة لنتيجة أسرع.",
+    show(mdzPick("متصفحك يخدم بمحرك خفيف","Ton navigateur utilise le moteur léger","Your browser uses the light engine"),
+      mdzPick("Safari ما يدعمش تعدد الخيوط هنا، المعالجة تخدم عادي بصح أبطأ شوية. جرّب مقاطع قصيرة لنتيجة أسرع.",
+        "Safari ne prend pas en charge le multithread ici; ça fonctionne, un peu plus lentement. Essaie des clips courts.",
+        "Safari does not support multithreading here; it works, a bit slower. Try short clips."),
       false);
   } else if (TIER.name === "low") {
-    show("جهازك خفيف، نعاونوك",
-      "المعالجة في ذاكرة المتصفح: الأحسن مقاطع تحت " + TIER.softMB +
-      " ميغا. القص والضغط والتصغير يخففو بزاف قبل العمليات الثقيلة.",
+    show(mdzPick("جهازك خفيف، نعاونوك","Appareil léger, on t’aide","Light device, we will help"),
+      mdzPick("المعالجة في ذاكرة المتصفح: الأحسن مقاطع تحت " + TIER.softMB +
+        " ميغا. القص والضغط والتصغير يخففو بزاف قبل العمليات الثقيلة.",
+        "Traitement dans la mémoire du navigateur : clips sous " + TIER.softMB +
+        " Mo de préférence. Couper, compresser et réduire aident avant les gros traitements.",
+        "Processing uses browser memory: clips under " + TIER.softMB +
+        " MB work best. Trim, compress and resize help before heavy work."),
       false);
   }
   $("envDismiss").onclick = () => { $("envBanner").hidden = true; };
@@ -105,10 +301,12 @@ applyTheme(document.documentElement.dataset.theme);
       t.select(); try { document.execCommand("copy"); } catch (e2) {}
       t.remove();
     }
-    $("envCopyLink").textContent = "تنسخ ✓ الصقو في Chrome";
+    $("envCopyLink").textContent = mdzTranslateValue("تنسخ ✓ الصقو في Chrome");
   };
-  $("ramNote").textContent = "حد ذاكرة جهازك (RAM): الأحسن تحت " + TIER.softMB +
-    " ميغا، والحد الأقصى " + TIER.hardMB + " ميغا. فوق الأحسن يجيك تنبيه قبل البدء، والقص ولا التصغير يخففو المعالجة.";
+  $("ramNote").textContent = mdzPick(
+    "ذاكرة جهازك: الأحسن تحت " + TIER.softMB + " ميغا، والحد " + TIER.hardMB + " ميغا.",
+    "Mémoire de ton appareil : sous " + TIER.softMB + " Mo de préférence, limite " + TIER.hardMB + " Mo.",
+    "Your device memory: under " + TIER.softMB + " MB works best, limit " + TIER.hardMB + " MB.");
   log("env: inApp=" + (IN_APP || "no") + " ios=" + IS_IOS + " mobile=" + !!IS_MOBILE +
       " tier=" + TIER.name + " soft=" + TIER.softMB + "MB hard=" + TIER.hardMB + "MB" +
       " isolated=" + !!isolated);
@@ -159,8 +357,12 @@ if (preCaptionRaw) {
     $("step2").classList.add("highlight");
     if ($("cmd").value === "ترجمة على الفيديو") selectCaptionsTool();
     $("assistantBannerSub").textContent = norm.timed
-      ? norm.count + " مقطع موقّت جاهز في الخطوة 2، والنص يقدر يتعدّل قبل التنفيذ."
-      : "النص جاهز في الخطوة 2، ويقدر يتعدّل قبل التنفيذ.";
+      ? mdzPick(norm.count + " مقطع موقّت جاهز في الخطوة 2، والنص يقدر يتعدّل قبل التنفيذ.",
+          norm.count + " segments synchronisés prêts à l’étape 2, modifiables avant lancement.",
+          norm.count + " timed segments ready in step 2, editable before running.")
+      : mdzPick("النص جاهز في الخطوة 2، ويقدر يتعدّل قبل التنفيذ.",
+          "Texte prêt à l’étape 2, modifiable avant lancement.",
+          "Text ready in step 2, editable before running.");
     /* Visual confirmation: first two lines right in the banner, so the
        user sees the caption arrived without scrolling to step 2. Timing
        brackets are stripped for display only; the box keeps them. */
@@ -207,7 +409,51 @@ function log(m){
   if (logEl.textContent.length > 20000) logEl.textContent = logEl.textContent.slice(-12000);
   logEl.scrollTop = logEl.scrollHeight;
 }
-function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.textContent = m; }
+function mdzStatusText(m){
+  const t = String(m || ""), exact = mdzTranslateValue(t);
+  if (exact !== t || MDZ_LANG === "ar") return exact;
+  const fr = MDZ_LANG === "fr";
+  const rules = [
+    [/^الصورة (\d) جاهزة ✓$/, x => fr ? "Photo " + x[1] + " prête ✓" : "Photo " + x[1] + " ready ✓"],
+    [/^بقات صورة (\d)\./, x => fr ? "Il manque la photo " + x[1] + ". Touche-la, choisis-la, puis lance." : "Photo " + x[1] + " is missing. Tap it, choose it, then run."],
+    [/^راني نعالج… (\d+)%$/, x => fr ? "Traitement… " + x[1] + "%" : "Processing… " + x[1] + "%"],
+    [/^كملت ومتحقق منها(.*)$/, x => (fr ? "Terminé et vérifié" : "Done and verified") + x[1].replace("ثانية", fr ? "secondes" : "seconds").replace("النتيجة جاهزة", fr ? "résultat prêt" : "result ready")],
+    [/^بدأ تنزيل (.+) ✓/, x => fr ? "Téléchargement commencé : " + x[1] + " ✓ Si tu ne le vois pas, touche « Partager le résultat »." : "Download started: " + x[1] + " ✓ If you cannot see it, tap “Share result”."],
+  ];
+  for (const [re, fn] of rules) { const x = re.exec(t); if (x) return fn(x); }
+  const known = {
+    "التنزيل ما لقاش الفيديو. عاود التنفيذ، والنتيجة تظهر هنا مع زر التنزيل.":["Téléchargement introuvable. Relance; le résultat et son bouton apparaîtront ici.","Download could not find the video. Run again; the result and download button will appear here."],
+    "التنزيل تعطل في هذا المتصفح. جرّب «شارك النتيجة» ولا افتح الأستوديو في Chrome.":["Téléchargement bloqué dans ce navigateur. Essaie « Partager le résultat » ou ouvre le Studio dans Chrome.","Download failed in this browser. Try “Share result” or open Studio in Chrome."],
+    "مونتاج مختار ✓ اضغط «نفّذ» من تحت.":["Montage choisi ✓ lance ci-dessous.","Montage selected ✓ run below."],
+    "إعلان مختار ✓ اختر 3 صور واضغط «اصنع الإعلان» من تحت.":["Pub choisie ✓ choisis 3 photos, puis « Créer la pub ».","Ad selected ✓ choose 3 photos, then “Create ad”."],
+    "فيديو مختار ✓ اختر 3 صور واضغط «نفّذ» من تحت.":["Vidéo choisie ✓ choisis 3 photos, puis lance.","Video selected ✓ choose 3 photos, then run."],
+    "البطاقة جاهزة: بدّل الكلمات، اختر 3 صور، واضغط اصنع.":["Modèle prêt : change les mots, choisis 3 photos, puis crée.","Template ready: change the words, choose 3 photos, then create."],
+    "سجّل صوتك أولاً، وبعدها اختر 3 صور واضغط اصنع — المشاهد على إيقاعك.":["Enregistre ta voix, choisis 3 photos, puis crée — les scènes suivent ton rythme.","Record your voice, choose 3 photos, then create — scenes follow your rhythm."],
+    "تشاركت النتيجة. بالتوفيق!":["Résultat partagé. Bonne chance !","Result shared. Good luck!"],
+    "المشاركة المباشرة ما تخدمش هنا. نزّل النتيجة وشاركها من جهازك.":["Partage direct indisponible ici. Télécharge puis partage depuis ton appareil.","Direct sharing is unavailable here. Download, then share from your device."],
+    "المشاركة ما كملتش. النتيجة باقية عندك، نزّلها وشاركها يدوياً.":["Partage interrompu. Le résultat est toujours là; télécharge-le et partage-le manuellement.","Sharing did not finish. Your result is still here; download and share it manually."],
+    "اكتب جملة بالدارجة أولاً، وبعدها قسّمها.":["Écris d’abord une phrase, puis divise-la.","Write a sentence first, then split it."],
+    "تقسمت لثلاثة مشاهد. عدّل أي مشهد إذا حبيت، وبعدها اصنع Reels.":["Divisé en 3 scènes. Modifie si tu veux, puis crée.","Split into 3 scenes. Edit if you like, then create."],
+    "التسجيل ما يخدمش في هذا المتصفح. اختر ملف صوت ولا كمّل صامتاً.":["Enregistrement indisponible ici. Choisis un audio ou continue sans voix.","Recording is unavailable here. Choose an audio file or continue silently."],
+    "تسجل صوتك في جهازك. اصنع Reels درك.":["Ta voix est sur ton appareil. Crée maintenant.","Your voice is on your device. Create now."],
+    "راني نسجل… اهدر بالدارجة، أقصى حد 15 ثانية.":["Enregistrement… parle, 15 secondes max.","Recording… speak, 15 seconds max."],
+    "الميكروفون ترفض ولا ما كانش. اسمح بيه من المتصفح، ولا اختر ملف صوت، ولا كمّل صامتاً.":["Micro refusé ou absent. Autorise-le, choisis un audio, ou continue sans voix.","Microphone denied or missing. Allow it, choose audio, or continue silently."],
+    "راني نفهم الصور ونكتب المشاهد…":["Je lis les photos et j’écris les scènes…","Reading the photos and writing scenes…"],
+    "تحليل الصور ما كملش، درنا نصاً عاماً وكملنا بلا ما نوقفوك.":["Analyse photo interrompue; texte général utilisé et création poursuivie.","Photo analysis did not finish; general text was used and creation continued."],
+    "راني نصنع الفيديو في جهازك…":["Création de la vidéo sur ton appareil…","Creating the video on your device…"],
+    "راني نصنع الفيديو بخفيف باش يكمل في جهازك…":["Création légère pour finir sur ton appareil…","Creating in light mode to finish on your device…"],
+    "أوقفت. الصور باقية، اضغط نفّذ وقت ما تحب.":["Arrêté. Tes photos sont toujours là; relance quand tu veux.","Stopped. Your photos are still here; run again anytime."],
+    "محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، الصور باقية وما تحتاجش تعاود ترفعها.":["Moteur vidéo non chargé depuis les deux sources. Vérifie la connexion et réessaie; tes photos sont toujours là.","Video engine did not load from either source. Check connection and retry; your photos are still here."],
+    "ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.":["La vidéo n’a pas fini sur ton appareil. Réessaie en léger.","The video did not finish on your device. Retry lighter."],
+    "اكتب واش تحب في الخطوة 2، ولا اختر عملية جاهزة.":["Écris ta demande à l’étape 2, ou choisis un outil.","Type your request in step 2, or choose a tool."],
+    "افتح «نص الترجمة والعنوان» في الخطوة 2 والصق نص الترجمة، وبعدها نفّذ.":["Ouvre « Sous-titres et titre » à l’étape 2, colle les sous-titres, puis lance.","Open “Captions and title” in step 2, paste captions, then run."],
+    "اكتب العنوان في «نص الترجمة والعنوان» في الخطوة 2، وبعدها نفّذ.":["Écris le titre dans « Sous-titres et titre » à l’étape 2, puis lance.","Write the title in “Captions and title” in step 2, then run."],
+    "ما فهمتش الطلب. جرّب: «قص من 5 ل 20»، «حذف الصمت»، «دمج المقاطع»، «ترجمة على الفيديو»، «توحيد الصوت»، «قالب TikTok»، «سرعة 2x»، «ضغط».":["Demande non comprise. Essaie : « couper de 5 à 20 », « retirer les silences », « fusionner », « sous-titres », « nettoyer l’audio », « modèle TikTok », « vitesse 2x », « compresser ».","Request not understood. Try: “trim 5 to 20”, “remove silence”, “merge clips”, “captions”, “clean audio”, “TikTok template”, “speed 2x”, “compress”."],
+  };
+  const hit = known[t];
+  return hit ? hit[fr ? 0 : 1] : t;
+}
+function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.textContent = mdzStatusText(m); }
 function setBar(p){
   const v = Math.max(0, Math.min(100, Math.round(p || 0)));
   bar.style.width = v + "%"; prog.setAttribute("aria-valuenow", String(v));
@@ -216,6 +462,35 @@ function setBar(p){
    whichever tool the user picked. */
 let videoMode = "story";
 const resultState = { blob:null, name:"madindz-result.mp4", mime:"video/mp4" };
+function publishResult(blob, name, mime, url){
+  resultState.blob = blob; resultState.name = name; resultState.mime = mime;
+  const dl = $("download");
+  dl.href = url; dl.download = name;
+  dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو") : mdzTranslateValue("⬇ نزّل النتيجة");
+  $("resultName").textContent = name;
+  $("storyShare").hidden = false;
+  $("outCard").hidden = false;
+}
+function downloadResult(){
+  if (!resultState.blob || !resultState.blob.size) {
+    status("التنزيل ما لقاش الفيديو. عاود التنفيذ، والنتيجة تظهر هنا مع زر التنزيل.");
+    showFix("عاود التنفيذ", () => $("runCmd").click());
+    return false;
+  }
+  try {
+    const url = URL.createObjectURL(resultState.blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = resultState.name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status("بدأ تنزيل " + resultState.name + " ✓ إذا ما بانش في جهازك، اضغط «شارك النتيجة».");
+    return true;
+  } catch (e) {
+    status("التنزيل تعطل في هذا المتصفح. جرّب «شارك النتيجة» ولا افتح الأستوديو في Chrome.");
+    showFix(mdzTranslateValue("شارك النتيجة"), () => $("storyShare").click());
+    return false;
+  }
+}
 function setFlowStep(n){
   [1,2,3].forEach(i => {
     const el = $("flowStep"+i); if (!el) return;
@@ -227,7 +502,7 @@ function setFlowStep(n){
 function showFix(label, fn){
   const b = $("fixBtn"); if (!b) return;
   if (!label) { b.hidden = true; b.onclick = null; return; }
-  b.textContent = label; b.hidden = false;
+  b.textContent = mdzStatusText(label); b.hidden = false;
   b.onclick = () => { showFix(null); if (fn) fn(); };
 }
 function setVideoMode(mode, keepResult){
@@ -243,19 +518,19 @@ function setVideoMode(mode, keepResult){
   $("step2").hidden = mode === "story";
   $("step2").classList.toggle("autoOnly", mode === "auto");
   $("autoNote").hidden = mode !== "auto";
-  $("step2Title").textContent = mode === "auto" ? "ترجمة اختيارية" : "قول واش تحب بالدارجة";
+  $("step2Title").textContent = mode === "auto" ? mdzPick("ترجمة اختيارية","Sous-titres optionnels","Optional captions") : mdzPick("قول واش تحب","Dis ce que tu veux","Say what you want");
   if (mode === "auto") { $("cmd").value = "مونتاج آلي"; $("captionBox").open = false; }
   $("flowHint").textContent = mode === "story"
-    ? "اختر 3 صور، وبعدها نفّذ من تحت. كل شيء يبقى في جهازك."
+    ? mdzPick("خير 3 تصاور، وبعدها اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
     : mode === "auto"
-    ? "اختر فيديو، والباقي آلي: حذف صمت وقالب 9:16. الترجمة اختيارية."
-    : "اختر فيديو، قول واش تحب بالدارجة ولا اختر أداة، وبعدها نفّذ.";
-  $("runCmd").textContent = mode === "story" && storyState && storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ";
+    ? mdzPick("خير فيديو، والباقي آلي: حذف صمت وقالب 9:16.","Choisis une vidéo; silences et 9:16 sont automatiques.","Choose a video; silence cut and 9:16 are automatic.")
+    : mdzPick("خير فيديو، قول واش تحب ولا خير أداة.","Choisis une vidéo, dis ce que tu veux ou prends un outil.","Choose a video, say what you want or pick a tool.");
+  $("runCmd").textContent = mode === "story" && storyState ? mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو") : mdzTranslateValue("نفّذ");
   if (!keepResult) hideResult();
   showFix(null); setBar(0); setFlowStep(1);
-  status(mode === "story" ? "اختر 3 صور واضغط «نفّذ» من تحت."
-    : mode === "auto" ? "اختر الفيديو واضغط «نفّذ» من تحت."
-    : "اختر الفيديو أولاً.");
+  status(mode === "story" ? mdzPick("خير 3 تصاور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
+    : mode === "auto" ? mdzTranslateValue("اختر الفيديو واضغط «نفّذ» من تحت.")
+    : mdzTranslateValue("اختر الفيديو أولاً."));
 }
 document.querySelectorAll("[data-video-mode]").forEach(b =>
   b.onclick = () => { if (!running) setVideoMode(b.dataset.videoMode); });
@@ -288,7 +563,7 @@ function hideResult(){
     const el = $(id); el.hidden = true; el.removeAttribute("src");
   });
   $("download").removeAttribute("href");
-  resultState.blob = null;
+  resultState.blob = null; $("resultName").textContent = "";
   const sh = $("storyShare"); if (sh) sh.hidden = true;
   setAssistantLinks(false);
 }
@@ -464,19 +739,73 @@ document.addEventListener("paste", e => {
   if (f && f.length) pickFiles(f);
 });
 window.addEventListener("beforeunload", e => { if (running) e.preventDefault(); });
+/* FFmpeg engine sources: same pinned npm packages from two trusted CDNs.
+   jsDelivr first, unpkg only if the first source/import fails. Core is
+   aligned with @ffmpeg/ffmpeg 0.12.10 (official usage docs), replacing the
+   older 0.12.6 core that could surface as "failed to import ffmpeg-core.js".
+   Scripts keep SRI; fetched worker/core/wasm bytes pass pinned SHA-384 before
+   Cache API storage or blob execution, so a truncated/HTML cache entry can
+   never poison every later attempt. */
+const ENGINE_SOURCES = (() => {
+  const hash = (globalThis.document?.querySelector('meta[name="mdz-r2-assets"]')?.content || "").trim();
+  return [
+    ...(/^[a-f0-9]{64}$/.test(hash)
+      ? [{name:"MADINDZ R2", base:"/engine/" + hash + "/"}]
+      : []),
+    {name:"jsDelivr", base:"https://cdn.jsdelivr.net/npm/"},
+    {name:"unpkg", base:"https://unpkg.com/"},
+  ];
+})();
+const ENGINE_CACHE = "mdz-ffmpeg-core-0.12.10-v3";
+const ENGINE_HASHES = {
+  "@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js":
+    "FbQ8Kru8R64sYInfholnDBqLYOCaBYZ4dig9JygFkoVZfRBndt7WQJo6CSCeono9",
+  "@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js":
+    "sKfkiFtvUk+vexk+0EUhEh366190/4WpgUAsUvaxEfyg7+E1Zt5Y5hrsU808g8Q9",
+  "@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.wasm":
+    "U1VDhkPYrM3wTCT4/vjSpSsKqG/UjljYrYCI4hBSJ02svbCkxuCi6U6u/peg5vpW",
+  "@ffmpeg/core-mt@0.12.10/dist/umd/ffmpeg-core.js":
+    "91GpZ3Ow5AIa5wmICIKrQaOAmJPc0sPFNaeuZKtD1Dx7Xr/F8kfGZHM++VOj308v",
+  "@ffmpeg/core-mt@0.12.10/dist/umd/ffmpeg-core.wasm":
+    "IXnr5PE2UFcQ5DvI5LyubPqmMF46EkyIMlbdn4CNQR1iQ8/2irEkyhDFnVDxv4f/",
+  "@ffmpeg/core-mt@0.12.10/dist/umd/ffmpeg-core.worker.js":
+    "h19AXK35916sCbdJrzAeYw2kl/zEt4B6PTy94TTPup7kgO7r/7mwb43Orcu+xTW1",
+};
+async function verifyEngineHash(path, bytes){
+  const expected = ENGINE_HASHES[path];
+  if (!expected || !globalThis.crypto?.subtle) return false;
+  const digest = await crypto.subtle.digest("SHA-384", bytes);
+  let bin = "";
+  for (const b of new Uint8Array(digest)) bin += String.fromCharCode(b);
+  return btoa(bin) === expected;
+}
+function engineURL(source, path){ return source.base + path; }
 function loadScript(src, integrity){
   return new Promise((resolve, reject) => {
     const el = document.createElement("script");
     el.src = src;
-    /* CORS mode: satisfies COEP require-corp even if the CDN ever drops its
-       Cross-Origin-Resource-Policy header (jsDelivr sends CORP: cross-origin
-       today, verified live). SRI pins the exact pinned-version bytes. */
+    /* CORS mode satisfies COEP require-corp; SRI pins exact package bytes. */
     el.crossOrigin = "anonymous";
+    el.referrerPolicy = "no-referrer";
     if (integrity) el.integrity = integrity;
     el.onload = resolve;
-    el.onerror = () => reject(new Error("load " + src));
+    el.onerror = () => { el.remove(); reject(new Error("load " + src)); };
     document.head.appendChild(el);
   });
+}
+async function loadEngineScript(path, integrity){
+  let lastErr = null;
+  for (const source of ENGINE_SOURCES) {
+    try {
+      await loadScript(engineURL(source, path), integrity);
+      log("engine script ready: " + path.split("/").pop() + " via " + source.name);
+      return;
+    } catch (e) {
+      lastErr = e;
+      log("engine script failed via " + source.name + ": " + path);
+    }
+  }
+  throw new Error("ffmpeg-engine-load:script:" + path + ":" + (lastErr && lastErr.message || lastErr));
 }
 let engineCachedParts = 0, engineTotalParts = 0;
 function engineProgress(pct){
@@ -486,10 +815,6 @@ function engineProgress(pct){
     ? "جاري تحضير المحرك من ذاكرة جهازك " + v + "%… بلا تحميل جديد"
     : "جاري تحضير المحرك " + v + "%… يتحمّل أول مرة ويتخزن في جهازك، ما تسكّرش الصفحة");
 }
-/* FFmpeg core (~31MB wasm) cached in Cache API after first load, versioned
-   by core version; old mdz-ffmpeg-* caches cleaned. Any Cache API failure
-   (in-app browser, quota, private mode) falls back to plain network. */
-const ENGINE_CACHE = "mdz-ffmpeg-core-0.12.6-v1";
 async function engineCache(){
   if (!("caches" in window)) return null;
   try {
@@ -499,26 +824,23 @@ async function engineCache(){
     return await caches.open(ENGINE_CACHE);
   } catch (e) { return null; }
 }
-async function fetchBlobURL(url, mime, onBytes){
-  engineTotalParts++;
-  let res = null, cache = await engineCache();
-  if (cache) {
-    try { res = await cache.match(url); } catch (e) { res = null; }
-    if (res) { engineCachedParts++; log("engine cache hit: " + url.split("/").pop()); }
+function validateEnginePart(kind, bytes){
+  if (!bytes || !bytes.length) return false;
+  if (kind === "wasm") {
+    return bytes.length > 1000000 &&
+      bytes[0] === 0x00 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d;
   }
-  if (!res) {
-    res = await fetch(url);
-    if (!res.ok) throw new Error("load " + url);
-    if (cache) {
-      try { await cache.put(url, res.clone()); log("engine cached: " + url.split("/").pop()); }
-      catch (e) { log("engine cache put failed (quota?): " + (e && e.message)); }
-    }
-  }
+  const head = new TextDecoder().decode(bytes.subarray(0, Math.min(bytes.length, 262144))).trimStart();
+  if (!head || head[0] === "<") return false;
+  if (kind === "core") return bytes.length > 50000 && head.includes("createFFmpegCore");
+  return bytes.length > 1000;
+}
+async function readEngineResponse(res, onBytes){
   const total = Number(res.headers.get("content-length")) || 0;
   if (!res.body || !res.body.getReader) {
-    const buf = await res.arrayBuffer();
+    const buf = new Uint8Array(await res.arrayBuffer());
     if (onBytes) onBytes(buf.byteLength, total || buf.byteLength);
-    return URL.createObjectURL(new Blob([buf], {type: mime}));
+    return buf;
   }
   const reader = res.body.getReader(), chunks = [];
   let got = 0;
@@ -528,34 +850,77 @@ async function fetchBlobURL(url, mime, onBytes){
     chunks.push(value); got += value.length;
     if (onBytes) onBytes(got, total);
   }
-  return URL.createObjectURL(new Blob(chunks, {type: mime}));
+  const bytes = new Uint8Array(got);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  return bytes;
+}
+async function fetchBlobURL(path, mime, kind, onBytes){
+  engineTotalParts++;
+  const cacheKey = engineURL(ENGINE_SOURCES[0], path);
+  const cache = await engineCache();
+  if (cache) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
+        const bytes = await readEngineResponse(cached, onBytes);
+        if (validateEnginePart(kind, bytes) &&
+            await verifyEngineHash(path, bytes)) {
+          engineCachedParts++;
+          log("engine cache hit: " + path.split("/").pop());
+          return URL.createObjectURL(new Blob([bytes], {type:mime}));
+        }
+        await cache.delete(cacheKey);
+        log("engine cache invalid, refetching: " + path.split("/").pop());
+      }
+    } catch (e) { log("engine cache read failed: " + (e && e.message)); }
+  }
+  let lastErr = null;
+  for (const source of ENGINE_SOURCES) {
+    const url = engineURL(source, path);
+    try {
+      const res = await fetch(url, {mode:"cors", credentials:"omit", cache:"reload", referrerPolicy:"no-referrer", integrity:"sha384-" + ENGINE_HASHES[path]});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bytes = await readEngineResponse(res, onBytes);
+      if (!validateEnginePart(kind, bytes) ||
+          !(await verifyEngineHash(path, bytes)))
+        throw new Error("invalid " + kind + " bytes " + bytes.length);
+      if (cache) {
+        try {
+          await cache.put(cacheKey, new Response(bytes, {headers:{"content-type":mime}}));
+          log("engine cached: " + path.split("/").pop());
+        } catch (e) { log("engine cache put failed (quota?): " + (e && e.message)); }
+      }
+      log("engine part ready: " + path.split("/").pop() + " via " + source.name);
+      return URL.createObjectURL(new Blob([bytes], {type:mime}));
+    } catch (e) {
+      lastErr = e;
+      log("engine part failed via " + source.name + ": " + path + " " + (e && e.message || e));
+    }
+  }
+  throw new Error("ffmpeg-engine-load:" + kind + ":" + path + ":" + (lastErr && lastErr.message || lastErr));
 }
 async function loadFFmpeg(){
   if (ffmpeg) return ffmpeg;
   if (loading) return loading;
   loading = (async () => {
+    engineCachedParts = 0; engineTotalParts = 0;
     engineProgress(2);
-    const ffBase = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
     await Promise.all([
-      loadScript(ffBase + "/ffmpeg.js",
+      loadEngineScript("@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js",
         "sha384-HJcOheArWWImG8iIDY0pbuK4nyRXZYGkzfaCq+ghw2CcjBlDShKWGpC9sTL42Lcu"),
-      loadScript("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js",
+      loadEngineScript("@ffmpeg/util@0.12.1/dist/umd/index.js",
         "sha384-77TSno5UBOIFbP0dHjJN2umKfrf22jDQ8tKw2BfJqKvoJfUsWnmtW6a5LlkDVdNu"),
     ]);
     engineProgress(12);
-    if (!window.FFmpegWASM || !window.FFmpegUtil) throw new Error("ffmpeg globals missing");
+    if (!window.FFmpegWASM || !window.FFmpegUtil) throw new Error("ffmpeg-engine-load:globals missing");
     const { FFmpeg } = window.FFmpegWASM;
-    /* Multi-thread core (@ffmpeg/core-mt + SharedArrayBuffer) when the page
-       is cross-origin isolated (COOP same-origin + COEP require-corp are set
-       by studio/_worker.js); single-thread core as automatic fallback.
-       CRITICAL: without classWorkerURL, @ffmpeg/ffmpeg builds its Worker from
-       the cross-origin CDN URL and browsers throw SecurityError — workers
-       must be same-origin, so class/core/wasm/worker all go through blob:. */
+    /* Multi-thread core when cross-origin isolated (COOP+COEP), otherwise
+       single-thread. Class/core/wasm/pthread all run from validated blob:
+       URLs because Workers must be same-origin. */
     const isolated = window.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined";
     const tryCore = async mt => {
-      const coreBase = "https://cdn.jsdelivr.net/npm/@ffmpeg/" +
-        (mt ? "core-mt" : "core") + "@0.12.6/dist/umd";
-      /* Real byte progress: the ~31MB wasm dominates (12% -> 92%). */
+      const corePath = "@ffmpeg/" + (mt ? "core-mt" : "core") + "@0.12.10/dist/umd";
       const parts = {};
       const onPart = name => (got, total) => {
         parts[name] = [got, total];
@@ -564,11 +929,11 @@ async function loadFFmpeg(){
         if (t > 0) engineProgress(12 + 80 * Math.min(1, g / t));
       };
       const jobs = [
-        fetchBlobURL(ffBase + "/814.ffmpeg.js", "text/javascript", onPart("worker")),
-        fetchBlobURL(coreBase + "/ffmpeg-core.js", "text/javascript", onPart("core")),
-        fetchBlobURL(coreBase + "/ffmpeg-core.wasm", "application/wasm", onPart("wasm")),
+        fetchBlobURL("@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js", "text/javascript", "worker", onPart("worker")),
+        fetchBlobURL(corePath + "/ffmpeg-core.js", "text/javascript", "core", onPart("core")),
+        fetchBlobURL(corePath + "/ffmpeg-core.wasm", "application/wasm", "wasm", onPart("wasm")),
       ];
-      if (mt) jobs.push(fetchBlobURL(coreBase + "/ffmpeg-core.worker.js", "text/javascript", onPart("pthread")));
+      if (mt) jobs.push(fetchBlobURL(corePath + "/ffmpeg-core.worker.js", "text/javascript", "pthread", onPart("pthread")));
       const [classWorkerURL, coreURL, wasmURL, workerURL] = await Promise.all(jobs);
       engineProgress(94);
       const ff = new FFmpeg();
@@ -578,8 +943,18 @@ async function loadFFmpeg(){
         setBar(v);
         if (running) status("راني نعالج… " + v + "%");
       });
-      await ff.load(mt ? { classWorkerURL, coreURL, wasmURL, workerURL }
-                       : { classWorkerURL, coreURL, wasmURL });
+      let timer = null;
+      try {
+        await Promise.race([
+          ff.load(mt ? { classWorkerURL, coreURL, wasmURL, workerURL }
+                     : { classWorkerURL, coreURL, wasmURL }),
+          new Promise((_, reject) => { timer = setTimeout(
+            () => reject(new Error("ffmpeg-engine-load:import timeout")), 60000); }),
+        ]);
+      } catch (e) {
+        try { ff.terminate(); } catch (_) {}
+        throw e;
+      } finally { if (timer) clearTimeout(timer); }
       return ff;
     };
     let ff, mode;
@@ -587,11 +962,10 @@ async function loadFFmpeg(){
       try { ff = await tryCore(true); mode = "multi-thread"; }
       catch (e) {
         log("multi-thread core failed, falling back: " + (e && e.message));
+        status("المحرك السريع ما تحمّلش، نعاود بمحرك خفيف من مصدر آخر…");
         ff = await tryCore(false); mode = "single-thread (fallback)";
       }
     } else {
-      /* Safari/iOS + in-app browsers: no SharedArrayBuffer — single-thread
-         core automatically, with a clear Darija note (slower, not broken). */
       log("no SharedArrayBuffer/crossOriginIsolated: single-thread engine");
       status("متصفحك ما يدعمش تعدد الخيوط، نخدم بمحرك خفيف — أبطأ شوية بصح يكمل عادي…");
       ff = await tryCore(false); mode = "single-thread (not isolated)";
@@ -837,10 +1211,10 @@ function buildCommand(text, input, opts){
      "-movflags","+faststart","out.mp4"]), out:"out.mp4", mime:"video/mp4" });
   const crf = (c, v) => { c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", String(v)); return c; };
   if (!t) return { error:"اكتب واش تحب في الخطوة 2، ولا اختر عملية جاهزة." };
-  const wantsAudio = /استخرج|استخراج|الصوت|audio|mp3|son\b/.test(t);
+  const wantsAudio = /استخرج|استخراج|الصوت|audio|mp3|son\b|extraire.*(audio|son)|extract.*audio/.test(t);
   /* --- Montage expansion (checked before trim/audio so words like صوت
          in «توحيد الصوت» are never read as plain extraction) --- */
-  if (/دمج|اجمع المقاطع|merge|join/.test(t)) {
+  if (/دمج|اجمع المقاطع|merge|join|fusionner|combiner/.test(t)) {
     const inputs = opts.inputs || [];
     if (inputs.length < 2)
       return { error:"للدمج اختر زوج مقاطع ولا أكثر في الخطوة 1 (اضغط Ctrl وانت تختار)، وبعدها «دمج المقاطع»." };
@@ -859,42 +1233,42 @@ function buildCommand(text, input, opts){
       "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4");
     return { args, out:"out.mp4", mime:"video/mp4", multi:true };
   }
-  if (/مونتاج آلي|مونتاج الي|auto.?montage/.test(t))
+  if (/مونتاج آلي|مونتاج الي|auto.?montage|montage auto/.test(t))
     /* Auto-montage in browser: silence cut + 9:16 in one pass. Captions
        stay the autocap flow (timing) or the bridge Footage Raw pipeline. */
     return { silence:true, vertical:true,
              overlay:(opts.captionText && opts.captionText.trim())
                ? {kind:"captions", vertical:true} : null,
              out:"out.mp4", mime:"video/mp4" };
-  if (/حذف الصمت|احذف الصمت|الصمت|السكات|silence/.test(t))
+  if (/حذف الصمت|احذف الصمت|الصمت|السكات|silence|retirer les silences|remove silence/.test(t))
     return { silence:true, out:"out.mp4", mime:"video/mp4" };
-  if (/فرغ واحرق|فرّغ واحرق|autocap/.test(t))
+  if (/فرغ واحرق|فرّغ واحرق|autocap|transcrire et graver|transcribe and burn/.test(t))
     return { autocap:{mode:"captions"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/محاضرة|ملخص.*مراجعة|مراجعة.*9|lecture/.test(t))
+  if (/محاضرة|ملخص.*مراجعة|مراجعة.*9|lecture|révision vidéo|video review/.test(t))
     return { autocap:{mode:"lecture"}, overlay:{kind:"captions", vertical:true}, out:"out.mp4", mime:"video/mp4" };
-  if (/بلا وجه|faceless|تعليق صوتي/.test(t))
+  if (/بلا وجه|faceless|تعليق صوتي|sans visage/.test(t))
     return { autocap:{mode:"faceless"}, overlay:{kind:"captions", vertical:true}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة فرنسية|فرنسية محروقة|capfr/.test(t))
+  if (/ترجمة فرنسية|فرنسية محروقة|capfr|sous-titres français|french captions/.test(t))
     return { autocap:{mode:"translate", to:"fr"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة انجليزية|ترجمة إنجليزية|انجليزية محروقة|capen/.test(t))
+  if (/ترجمة انجليزية|ترجمة إنجليزية|انجليزية محروقة|capen|sous-titres anglais|english captions/.test(t))
     return { autocap:{mode:"translate", to:"en"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة|كابشن|caption|subtitle|sous-titre/.test(t)) {
+  if (/ترجمة|كابشن|caption|subtitle|sous-titres?/.test(t)) {
     if (!opts.captionText || !opts.captionText.trim())
       return { error:"افتح «نص الترجمة والعنوان» في الخطوة 2 والصق نص الترجمة، وبعدها نفّذ." };
     return { overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
   }
-  if (/علامة مائية|واترمارك|watermark|شعار/.test(t))
+  if (/علامة مائية|واترمارك|watermark|شعار|filigrane/.test(t))
     return { overlay:{kind:"watermark", text:(opts.overlayText || "").trim() || "MADINDZ"},
              out:"out.mp4", mime:"video/mp4" };
-  if (/عنوان|title/.test(t)) {
+  if (/عنوان|title|titre/.test(t)) {
     if (!opts.overlayText || !opts.overlayText.trim())
       return { error:"اكتب العنوان في «نص الترجمة والعنوان» في الخطوة 2، وبعدها نفّذ." };
     return { overlay:{kind:"title", text:opts.overlayText.trim()},
              out:"out.mp4", mime:"video/mp4" };
   }
-  if (/توحيد الصوت|تنظيف الصوت|نظف الصوت|ضجيج|loudnorm|normalize/.test(t))
+  if (/توحيد الصوت|تنظيف الصوت|نظف الصوت|ضجيج|loudnorm|normalize|nettoyer l’audio|clean audio/.test(t))
     return crf(mp4(["-af","highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11"]), 20);
-  if (/كتم|بلا صوت|احذف الصوت|mute/.test(t))
+  if (/كتم|بلا صوت|احذف الصوت|mute|couper le son/.test(t))
     return { args:["-i",input,"-an","-c:v","libx264","-preset","veryfast","-crf","20",
       "-pix_fmt","yuv420p","-movflags","+faststart","out.mp4"],
       out:"out.mp4", mime:"video/mp4" };
@@ -904,7 +1278,7 @@ function buildCommand(text, input, opts){
     /* TikTok template: 9:16 cover-crop + loudness clean + fades. */
     return crf(mp4(["-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" + fadeVf(),
       "-af","highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11"]), 20);
-  if (/خلفية ضبابية|ضبابية|blur/.test(t))
+  if (/خلفية ضبابية|ضبابية|blur|fond flou|blurred background/.test(t))
     return { args:["-i",input,"-filter_complex",
       "[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40[bg];" +
       "[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]",
@@ -913,30 +1287,30 @@ function buildCommand(text, input, opts){
       out:"out.mp4", mime:"video/mp4" };
   if (/يوتيوب|youtube|16\s*[:\/]\s*9/.test(t))
     return crf(mp4(["-vf","scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1"]), 20);
-  if (/مربع|1\s*[:\/]\s*1|square/.test(t))
+  if (/مربع|1\s*[:\/]\s*1|square|carré/.test(t))
     return crf(mp4(["-vf","scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,setsar=1"]), 20);
-  if (/سرعة|speed|بطيء|slow/.test(t)) {
+  if (/سرعة|speed|بطيء|slow|vitesse|lent/.test(t)) {
     const m = /([\d]+(?:[.,]\d+)?)\s*x/.exec(t);
-    let f = m ? Number(m[1].replace(",", ".")) : (/بطيء|slow/.test(t) ? 0.5 : 2);
+    let f = m ? Number(m[1].replace(",", ".")) : (/بطيء|slow|lent/.test(t) ? 0.5 : 2);
     if (!(f >= 0.25 && f <= 4)) return { error:"السرعة بين 0.25x و4x، مثلا «سرعة 2x»." };
     return crf(mp4(["-vf","setpts=PTS/" + f, "-af","atempo=" + f]), 20);
   }
-  if (/عكس|reverse/.test(t))
+  if (/عكس|reverse|inverser/.test(t))
     return crf(mp4(["-vf","reverse","-af","areverse"]), 20);
-  if (/ابيض واسود|أبيض وأسود|bw|noir/.test(t))
+  if (/ابيض واسود|أبيض وأسود|bw|noir|black and white/.test(t))
     return crf(mp4(["-vf","hue=s=0,eq=contrast=1.05"]), 20);
-  if (/فلتر|الوان|ألوان|filter|vivid/.test(t))
+  if (/فلتر|الوان|ألوان|filter|vivid|filtre couleur|color filter/.test(t))
     return crf(mp4(["-vf","eq=saturation=1.35:contrast=1.08:brightness=0.02,unsharp=5:5:0.6"]), 20);
-  if (/تلاشي|fade/.test(t)) {
+  if (/تلاشي|fade|fondu/.test(t)) {
     if (!(opts.duration > 2)) return { error:"التلاشي يحتاج فيديو أطول من ثانيتين." };
     return crf(mp4(["-vf","fade=t=in:st=0:d=0.5,fade=t=out:st=" +
       (opts.duration - 0.5).toFixed(2) + ":d=0.5"]), 20);
   }
-  if (/تدوير|دوّر|دور الفيديو|rotate/.test(t))
+  if (/تدوير|دوّر|دور الفيديو|rotate|pivoter/.test(t))
     return crf(mp4(["-vf","transpose=1"]), 20);
-  if (/قلب|مرآة|مراة|flip|mirror/.test(t))
+  if (/قلب|مرآة|مراة|flip|mirror|miroir/.test(t))
     return crf(mp4(["-vf","hflip"]), 20);
-  if (/صورة مصغرة|مصغرة|thumbnail|لقطة/.test(t)) {
+  if (/صورة مصغرة|مصغرة|thumbnail|لقطة|miniature/.test(t)) {
     const at = opts.duration > 2 ? (opts.duration / 2).toFixed(2) : "0.5";
     return { args:["-ss",at,"-i",input,"-frames:v","1","-q:v","2","out.jpg"],
              out:"out.jpg", mime:"image/jpeg" };
@@ -945,7 +1319,7 @@ function buildCommand(text, input, opts){
      Checked before trim/resize so "9:16" is never read as a time/height;
      an optional trim range in the same command still applies. */
   if (/shorts|شورتس|9\s*[:\/]\s*16|عمودي|ريلز|reels|تيك\s*توك|tiktok/.test(t)) {
-    const range = /من\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
+    const range = /من\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|à|a|to|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
     let seek = [];
     if (range) {
       const a = timeVal(range[1]), b = timeVal(range[2]);
@@ -958,13 +1332,13 @@ function buildCommand(text, input, opts){
     return c;
   }
   /* Trim first: "قص الصوت من 5 ل 20" is a trim, not a plain extraction. */
-  if (/قص|اقطع|قطع|trim|coupe|couper/.test(t) || /من\s*[\d:]+\s*(ل|إلى|الى|حتى|-)/.test(t)) {
-    const range = /([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
+  if (/قص|اقطع|قطع|trim|coupe|couper/.test(t) || /(?:من|de|from)\s*[\d:]+\s*(?:ل|إلى|الى|حتى|à|a|to|-)/.test(t)) {
+    const range = /([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|à|a|to|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
     const times = (t.match(/\d+(?::\d{1,2}){1,2}|\d+(?:[.,]\d+)?/g) || []).map(timeVal);
     let start, end = null;
     if (range) { start = timeVal(range[1]); end = timeVal(range[2]); }
     else if (times.length >= 2) { start = times[0]; end = times[1]; }
-    else if (times.length === 1 && /من/.test(t)) start = times[0];
+    else if (times.length === 1 && /(?:من|de|from)/.test(t)) start = times[0];
     else if (times.length === 1) { start = 0; end = times[0]; }
     else { start = 0; end = 15; }
     if (!(start >= 0) || (end !== null && !(end > start)))
@@ -993,19 +1367,19 @@ function buildCommand(text, input, opts){
       "-deadline","realtime","-cpu-used","5","-c:a","libopus","-b:a","96k","out.webm"],
       out:"out.webm", mime:"video/webm" };
   const height = [2160,1440,1080,720,480,360,240].find(v => t.includes(String(v)));
-  if (height || /تصغير|صغر(?!\s*الحجم)|الأبعاد|الابعاد|resize/.test(t)) {
+  if (height || /تصغير|صغر(?!\s*الحجم)|الأبعاد|الابعاد|resize|réduire à|resize to/.test(t)) {
     const h = height || 720;
     /* min(h,ih): "تصغير" must never upscale a smaller video. */
     const c = mp4(["-vf", "scale=-2:min(" + h + "\\,ih)"]);
     c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "23");
     return c;
   }
-  if (/ضغط|صغر\s*الحجم|قلل\s*الحجم|compress|rédui|redui/.test(t)) {
+  if (/ضغط|صغر\s*الحجم|قلل\s*الحجم|compress|compresser/.test(t)) {
     const c = mp4([]);
     c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "28");
     return c;
   }
-  if (/mp4|حول|تحويل|convert/.test(t)) {
+  if (/mp4|حول|تحويل|convert|convertir/.test(t)) {
     const bad = /\b(avi|mov|mkv|wmv|flv)\b/.exec(t);
     if (bad) return { error:"التحويل لـ " + bad[1].toUpperCase() + " ما كانش. المتاح: MP4 وWebM وGIF وMP3." };
     const c = mp4([]);
@@ -1419,19 +1793,17 @@ async function run(text){
     if (isImg) $("outImg").src = outUrl;
     else if (isAud) $("outAudio").src = outUrl;
     else $("outVideo").src = outUrl;
-    const dl = $("download");
     const base = (file.name.replace(/\.[^.]+$/, "") || "video").slice(0, 40);
-    dl.href = outUrl;
-    dl.download = base + "-madindz." + cmd.out.split(".").pop();
-    resultState.blob = blob; resultState.name = dl.download; resultState.mime = cmd.mime;
-    $("storyShare").hidden = false;
+    publishResult(blob, base + "-madindz." + cmd.out.split(".").pop(), cmd.mime, outUrl);
     const capText = $("captionText").value.replace(/\[\d+(?:\.\d+)?-\d+(?:\.\d+)?\]\s*/g, "").trim();
     const theme = document.documentElement.dataset.theme || "dark";
     const ctx = capText ? capText.slice(0, 1500) : ("فيديو: " + file.name);
-    $("toMainSummary").href = "https://madindz.eu.org/?theme=" + theme +
-      "&q=" + encodeURIComponent("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n" + ctx);
-    $("toMainTranslate").href = "https://madindz.eu.org/?theme=" + theme +
-      "&q=" + encodeURIComponent("ترجم لي هذا النص إلى الفرنسية:\n" + ctx);
+    $("toMainSummary").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
+      "&q=" + encodeURIComponent(mdzPick("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n",
+        "Résume ce texte en points courts :\n", "Summarize this text in short points:\n") + ctx);
+    $("toMainTranslate").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
+      "&q=" + encodeURIComponent(mdzPick("ترجم لي هذا النص إلى الفرنسية:\n",
+        "Traduis ce texte en arabe/darija :\n", "Translate this text to French:\n") + ctx);
     setAssistantLinks(true);
     setBar(100);
     status("كملت ومتحقق منها" +
@@ -1460,8 +1832,8 @@ async function run(text){
     else if (msg === "transcribe-empty") status("ما سمعتش كلام واضح في الصوت.");
     else {
       log("ERROR " + msg);
-      status(/load |globals|fetch|network/i.test(msg)
-        ? "ما قدرتش نحمّل محرك الفيديو. شوف الاتصال وعاود."
+      status(/ffmpeg-engine-load|failed to import|load |globals|fetch|network/i.test(msg)
+        ? "محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود المحاولة، الصور والملف باقيين."
         : "صرا مشكل في المعالجة (يمكن الملف ما فيهش صوت ولا الصيغة ما تتدعمش)، شوف السجل.");
       showFix("عاود المحاولة", () => run(text));
     }
@@ -1487,24 +1859,43 @@ $("cmd").addEventListener("input", () =>
     b.classList.remove("selected"); b.setAttribute("aria-pressed", "false");
   }));
 document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
-  const map = {trim:"قص من 0 ل 15", compress:"ضغط الفيديو", audio:"استخرج الصوت mp3",
-               resize:"صغر ل 720", webm:"حول webm", gif:"حول gif", thumb:"صورة مصغرة",
-               silence:"حذف الصمت", merge:"دمج المقاطع", captions:"ترجمة على الفيديو",
-               autocap:"فرغ واحرق الترجمة", lecture:"محاضرة ملخص مراجعة 9:16",
-               faceless:"محتوى بلا وجه", capfr:"ترجمة فرنسية محروقة",
-               capen:"ترجمة انجليزية محروقة",
-               loud:"توحيد وتنظيف الصوت", tiktok:"قالب tiktok", shorts:"حول shorts 9:16",
-               blurbg:"خلفية ضبابية 9:16", youtube:"قالب youtube 16:9", square:"مربع 1:1",
-               watermark:"علامة مائية", title:"عنوان على الفيديو", speed2:"سرعة 2x",
-               slow:"بطيء 0.5x", reverse:"عكس الفيديو", filter:"فلتر ألوان",
-               bw:"أبيض وأسود", fade:"تلاشي", rotate:"تدوير", flip:"قلب مرآة",
-               mute:"كتم الصوت"};
+  const map = {
+    trim:mdzPick("قص من 0 ل 15","Couper de 0 à 15","Trim 0 to 15"),
+    compress:mdzPick("ضغط الفيديو","Compresser la vidéo","Compress video"),
+    audio:mdzPick("استخرج الصوت mp3","Extraire l’audio mp3","Extract audio mp3"),
+    resize:mdzPick("صغر ل 720","Réduire à 720","Resize to 720"),
+    webm:mdzPick("حول webm","Convertir en webm","Convert to webm"),
+    gif:mdzPick("حول gif","Convertir en gif","Convert to gif"),
+    thumb:mdzPick("صورة مصغرة","Miniature","Thumbnail"),
+    silence:mdzPick("حذف الصمت","Retirer les silences","Remove silence"),
+    merge:mdzPick("دمج المقاطع","Fusionner les clips","Merge clips"),
+    captions:mdzPick("ترجمة على الفيديو","Sous-titres sur la vidéo","Captions on video"),
+    autocap:mdzPick("فرغ واحرق الترجمة","Transcrire et graver","Transcribe and burn"),
+    lecture:mdzPick("محاضرة ملخص مراجعة 9:16","Révision vidéo 9:16","Video review 9:16"),
+    faceless:mdzPick("محتوى بلا وجه","Sans visage","Faceless"),
+    capfr:mdzPick("ترجمة فرنسية محروقة","Sous-titres français","French captions"),
+    capen:mdzPick("ترجمة انجليزية محروقة","Sous-titres anglais","English captions"),
+    loud:mdzPick("تنظيف الصوت","Nettoyer l’audio","Clean audio"),
+    tiktok:mdzPick("قالب tiktok","Modèle TikTok","TikTok template"),
+    shorts:mdzPick("حول shorts 9:16","Shorts 9:16","Shorts 9:16"),
+    blurbg:mdzPick("خلفية ضبابية 9:16","Fond flou 9:16","Blurred background 9:16"),
+    youtube:mdzPick("قالب youtube 16:9","Modèle YouTube 16:9","YouTube template 16:9"),
+    square:mdzPick("مربع 1:1","Carré 1:1","Square 1:1"),
+    watermark:mdzPick("علامة مائية","Filigrane","Watermark"),
+    title:mdzPick("عنوان على الفيديو","Titre sur la vidéo","Title on video"),
+    speed2:mdzPick("سرعة 2x","Vitesse 2x","Speed 2x"),
+    slow:mdzPick("بطيء 0.5x","Lent 0.5x","Slow 0.5x"),
+    reverse:mdzPick("عكس الفيديو","Inverser la vidéo","Reverse video"),
+    filter:mdzPick("فلتر ألوان","Filtre couleur","Color filter"),
+    bw:mdzPick("أبيض وأسود","Noir et blanc","Black and white"),
+    fade:mdzPick("تلاشي","Fondu","Fade"), rotate:mdzPick("تدوير","Pivoter","Rotate"),
+    flip:mdzPick("قلب مرآة","Miroir","Mirror"), mute:mdzPick("كتم الصوت","Couper le son","Mute")};
   if (["captions","title","watermark","autocap","lecture","faceless","capfr","capen"]
       .includes(b.dataset.tool)) $("captionBox").open = true;
   if (b.dataset.tool === "faceless")
-    status("بلا وجه: اختر في الخطوة 1 فيديو الخلفية أولاً ثم ملف التعليق الصوتي (زوج ملفات)، ولا فيديو واحد بصوتك. بعدها «نفّذ».");
+    status(mdzPick("بلا وجه: خير فيديو الخلفية ثم ملف صوتك، ولا فيديو واحد بصوتك. بعدها اصنع.","Sans visage : choisis le fond puis ta voix, ou une vidéo avec ta voix. Puis lance.","Faceless: choose background then your voice, or one video with your voice. Then run."));
   if (b.dataset.tool === "lecture")
-    status("محاضرة: سجّل الأستاذ، اختر الفيديو، وبعدها «نفّذ» — تلخيص بالدارجة محروق على مراجعة 9:16.");
+    status(mdzPick("مراجعة: خير فيديو الدرس واضغط نفّذ — ملخص محروق 9:16.","Révision : choisis la vidéo du cours et lance — résumé gravé en 9:16.","Review: choose the lesson video and run — burned 9:16 summary."));
   $("cmd").value = map[b.dataset.tool];
   document.querySelectorAll("[data-tool]").forEach(x => {
     const on = x === b;
@@ -1628,7 +2019,8 @@ function storyLivePreview(){
   $("storyPvCap").textContent = $("storyText").value.trim().slice(0, 80);
   box.hidden = false;
   setFlowStep(3);
-  storySay("هادي المعاينة ✓ اضغط «" + (storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ") + "» من تحت ويتصنع " + (storyState.kind === "ad" ? "الإعلان" : "الفيديو") + ".");
+  storySay(mdzPick("هادي المعاينة ✓ اضغط اصنع من تحت.",
+    "Voici l’aperçu ✓ crée ci-dessous.", "Here is the preview ✓ create below."));
 }
 function storySplitText(text){
   const clean = String(text || "").replace(/\s+/g, " ").trim();
@@ -1658,22 +2050,58 @@ function storyScenes(){
   return scenes;
 }
 const STORY_TEMPLATES = {
-  commerce: { rhythm:"balanced", badge:"توصيل 58 ولاية",
-    text:"واش راك خويا؟ هذا المنتج وصل، جودة مليحة وسعر مناسب، والتوصيل 58 ولاية. اطلب درك!" },
-  beforeafter: { rhythm:"balanced", badge:"قبل / بعد",
-    text:"قبل: كانت الحالة هكذا. بعد: شوف الفرق بعينيك، النتيجة واضحة. جرّب بنفسك درك!" },
+  commerce: { rhythm:"balanced", badge:"",
+    text: mdzPick("شوف [المنتج] بعينيك. [أهم فائدة حقيقية]. السعر [ ] والتوصيل [ ]. ابعث رسالة للطلب.",
+      "Regarde [produit] de près. [Bénéfice réel principal]. Prix [ ], livraison [ ]. Écris-nous pour commander.",
+      "See [product] up close. [Main real benefit]. Price [ ], delivery [ ]. Message us to order.") },
+  beforeafter: { rhythm:"balanced", badge: mdzPick("قبل وبعد","Avant / après","Before / after"),
+    text: mdzPick("قبل: [الحالة]. بعد: [النتيجة]. شوف الفرق واحكم بنفسك.",
+      "Avant : [situation]. Après : [résultat]. Regarde la différence et juge par toi-même.",
+      "Before: [situation]. After: [result]. See the difference and judge for yourself.") },
   shorts: { rhythm:"fast", badge:"",
-    text:"وقف! هادي أهم حاجة تعرفها اليوم. السر في خطوة وحدة برك، طبّقها وشاركها مع صاحبك!" },
+    text: mdzPick("نقطة وحدة تهمك اليوم: [الفكرة]. طبّقها خطوة بخطوة.",
+      "Un point qui compte aujourd’hui : [idée]. Applique-le étape par étape.",
+      "One point that matters today: [idea]. Apply it step by step.") },
   voicerhythm: { rhythm:"balanced", badge:"", voice:true,
-    text:"سجّل صوتك بالدارجة، والمشاهد تتبدل على إيقاع كلامك. اهدر براحتك وخلّي الباقي علينا." },
+    text: mdzPick("سجّل صوتك، والمشاهد تتبدل على إيقاع كلامك. اهدر براحتك.",
+      "Enregistre ta voix; les scènes suivent ton rythme. Parle à ton aise.",
+      "Record your voice; scenes follow your rhythm. Speak naturally.") },
   multilang: { rhythm:"balanced", badge:"AR · FR · EN",
-    text:"مرحبا بيك عندنا! Bienvenue chez nous, qualité et bon prix. Welcome, order now!" },
-  lesson: { rhythm:"calm", badge:"ملخص درس",
-    text:"درس اليوم في ثلاث نقاط: الفكرة الأساسية أولاً، مثال يوضحها ثانياً، وخلاصة تحفظها للمراجعة." },
+    text:"مرحبا بيك. Bienvenue. Welcome." },
+  lesson: { rhythm:"calm", badge: mdzPick("درس في نقاط","Cours en points","Lesson in points"),
+    text: mdzPick("درس اليوم في ثلاث نقاط: الفكرة أولاً، مثال يوضحها، وخلاصة للمراجعة.",
+      "Le cours en trois points : l’idée, un exemple clair, puis l’essentiel à réviser.",
+      "Today’s lesson in three points: the idea, a clear example, then the key review point.") },
 };
+function storyTemplate(id){
+  const base = STORY_TEMPLATES[id]; if (!base) return null;
+  /* Rebuild localized copy at click time so a language switch is honoured
+     without overwriting text the user already typed. */
+  const copy = {
+    commerce:[mdzPick("شوف [المنتج] بعينيك. [أهم فائدة حقيقية]. السعر [ ] والتوصيل [ ]. ابعث رسالة للطلب.",
+      "Regarde [produit] de près. [Bénéfice réel principal]. Prix [ ], livraison [ ]. Écris-nous pour commander.",
+      "See [product] up close. [Main real benefit]. Price [ ], delivery [ ]. Message us to order."),""],
+    beforeafter:[mdzPick("قبل: [الحالة]. بعد: [النتيجة]. شوف الفرق واحكم بنفسك.",
+      "Avant : [situation]. Après : [résultat]. Regarde la différence et juge par toi-même.",
+      "Before: [situation]. After: [result]. See the difference and judge for yourself."),
+      mdzPick("قبل وبعد","Avant / après","Before / after")],
+    shorts:[mdzPick("نقطة وحدة تهمك اليوم: [الفكرة]. طبّقها خطوة بخطوة.",
+      "Un point qui compte aujourd’hui : [idée]. Applique-le étape par étape.",
+      "One point that matters today: [idea]. Apply it step by step."),""],
+    voicerhythm:[mdzPick("سجّل صوتك، والمشاهد تتبدل على إيقاع كلامك. اهدر براحتك.",
+      "Enregistre ta voix; les scènes suivent ton rythme. Parle à ton aise.",
+      "Record your voice; scenes follow your rhythm. Speak naturally."),""],
+    multilang:["مرحبا بيك. Bienvenue. Welcome.","AR · FR · EN"],
+    lesson:[mdzPick("درس اليوم في ثلاث نقاط: الفكرة أولاً، مثال يوضحها، وخلاصة للمراجعة.",
+      "Le cours en trois points : l’idée, un exemple clair, puis l’essentiel à réviser.",
+      "Today’s lesson in three points: the idea, a clear example, then the key review point."),
+      mdzPick("درس في نقاط","Cours en points","Lesson in points")]
+  }[id];
+  return copy ? { ...base, text:copy[0], badge:copy[1] } : base;
+}
 document.querySelectorAll("[data-story-template]").forEach(btn => {
   btn.onclick = () => {
-    const t = STORY_TEMPLATES[btn.dataset.storyTemplate];
+    const t = storyTemplate(btn.dataset.storyTemplate);
     if (!t) return;
     storyState.template = btn.dataset.storyTemplate;
     if (btn.dataset.storyTemplate === "commerce") {
@@ -1700,22 +2128,22 @@ document.querySelectorAll("[data-story-kind]").forEach(btn => {
     });
     if (storyState.kind === "ad") {
       storyState.template = "commerce";
-      if (!$("storyBadge").value.trim()) $("storyBadge").value = "توصيل 58 ولاية";
       if (!$("storyText").value.trim()) {
-        $("storyText").value = STORY_TEMPLATES.commerce.text;
+        $("storyText").value = storyTemplate("commerce").text;
         $("storySplit").click();
       }
-    } else {
-      if (storyState.template === "commerce") storyState.template = null;
-      if ($("storyBadge").value.trim() === "توصيل 58 ولاية") $("storyBadge").value = "";
-    }
-    $("runCmd").textContent = storyState.kind === "ad" ? "اصنع الإعلان" : "نفّذ";
+    } else if (storyState.template === "commerce") storyState.template = null;
+    $("runCmd").textContent = mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو");
     storyLivePreview();
     if ($("storyPreview").hidden)
       storySay(storyState.kind === "ad"
         ? "إعلان مختار ✓ اختر 3 صور واضغط «اصنع الإعلان» من تحت."
         : "فيديو مختار ✓ اختر 3 صور واضغط «نفّذ» من تحت.");
   };
+});
+$("download").addEventListener("click", e => {
+  e.preventDefault();
+  downloadResult();
 });
 $("storyShare").onclick = async () => {
   if (!resultState.blob) return;
@@ -1726,7 +2154,7 @@ $("storyShare").onclick = async () => {
       status("تشاركت النتيجة. بالتوفيق!");
     } else {
       status("المشاركة المباشرة ما تخدمش هنا. نزّل النتيجة وشاركها من جهازك.");
-      $("download").click();
+      downloadResult();
     }
   } catch (e) {
     if (e && e.name !== "AbortError")
@@ -1734,9 +2162,9 @@ $("storyShare").onclick = async () => {
   }
 };
 if ($("storyExample")) $("storyExample").onclick = () => {
-  $("storyText").value = "واش راك خويا؟ هذا الصباط وصل، جودة مليحة وسعر مناسب، والتوصيل 58 ولاية. اطلب درك!";
+  $("storyText").value = storyTemplate("commerce").text;
   $("storySplit").click();
-  status("المثال جاهز: اختر 3 صور واضغط «اصنع الفيديو درك».");
+  status(mdzPick("المثال جاهز: خير 3 تصاور واضغط اصنع.","Exemple prêt : choisis 3 photos, puis crée.","Example ready: choose 3 photos, then create."));
 };
 $("storySplit").onclick = () => {
   const scenes = storySplitText($("storyText").value);
@@ -1775,10 +2203,10 @@ $("storyRec").onclick = async () => {
       clearTimeout(storyState.recTimer);
       stream.getTracks().forEach(t => t.stop());
       storyState.voiceBlob = new Blob(storyState.chunks, {type: rec.mimeType || "audio/webm"});
-      btn.textContent = "🎙️ عاود التسجيل";
+      btn.textContent = mdzTranslateValue("🎙️ عاود التسجيل");
       status("تسجل صوتك في جهازك. اصنع Reels درك.");
     };
-    rec.start(); btn.textContent = "⏹ وقّف التسجيل";
+    rec.start(); btn.textContent = mdzTranslateValue("⏹ وقّف التسجيل");
     status("راني نسجل… اهدر بالدارجة، أقصى حد 15 ثانية.");
     storyState.recTimer = setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 15000);
   } catch (e) {
@@ -1899,7 +2327,7 @@ async function storyAutoText(prepared){
     const res = await fetch("https://madindz.eu.org/api/story-vision", {
       method: "POST", headers: {"content-type": "application/json"},
       signal: ctrl.signal,
-      body: JSON.stringify({ image, kind: storyState.kind,
+      body: JSON.stringify({ image, kind: storyState.kind, lang: MDZ_LANG,
         turnstile: await turnstileToken() }) });
     clearTimeout(timer);
     const j = await res.json().catch(() => ({}));
@@ -1909,14 +2337,19 @@ async function storyAutoText(prepared){
     if (j.title) $("storyText").value = String(j.title).slice(0,600);
     if (j.badge && !$("storyBadge").value.trim()) $("storyBadge").value = String(j.badge).slice(0,40);
     storyLivePreview();
-    storySay("فهمت الصور ✓ المشاهد جاهزة، راني نصنع " +
-      (storyState.kind === "ad" ? "الإعلان" : "الفيديو") + "…");
+    storySay(mdzPick("فهمت الصور ✓ المشاهد جاهزة، راني نصنع…",
+      "Photos comprises ✓ scènes prêtes, création en cours…",
+      "Photos understood ✓ scenes ready, creating…"));
     return j.scenes.slice(0,3);
   } catch (e) {
     log("ERROR story-vision " + String(e && e.message || e));
     const generic = storyState.kind === "ad"
-      ? ["شوف هذا بعينيك!", "جودة تبان في التفاصيل.", "اطلب درك قبل ما يخلص!"]
-      : ["هادي البداية…", "شوف التفاصيل مليح.", "والخاتمة تستاهلها."];
+      ? [mdzPick("شوف المنتج بعينيك.","Regarde le produit de près.","See the product up close."),
+         mdzPick("ركّز في التفاصيل.","Regarde les détails.","Focus on the details."),
+         mdzPick("ابعث رسالة للطلب.","Écris-nous pour commander.","Message us to order.")]
+      : [mdzPick("هادي البداية…","Voici le début…","Here is the start…"),
+         mdzPick("شوف التفاصيل مليح.","Regarde bien les détails.","Look closely at the details."),
+         mdzPick("والخاتمة تستاهلها.","Et la fin le mérite.","And the ending earns it.")];
     generic.forEach((s,i) => { $("storyScene"+i).value = s; });
     storySay("تحليل الصور ما كملش، درنا نصاً عاماً وكملنا بلا ما نوقفوك.");
     return generic;
@@ -1929,7 +2362,7 @@ async function runStory(forceLite){
   const missing = imgs.findIndex(f => !f);
   if (missing >= 0) {
     storySay("بقات صورة " + (missing + 1) + ". اضغط عليها واخترها، وبعدها نفّذ.");
-    storyFixBtn("اختر الصورة " + (missing + 1), () => $("storyImg" + missing).click());
+    storyFixBtn(mdzPick("خير التصويرة ","Choisir la photo ","Choose photo ") + (missing + 1), () => $("storyImg" + missing).click());
     setFlowStep(1);
     $("storyImg" + missing).focus();
     $("storyCard").scrollIntoView({behavior:"smooth"});
@@ -2066,30 +2499,37 @@ async function runStory(forceLite){
     $("outCard").hidden = false;
     $("outVideo").hidden = false; $("outAudio").hidden = true; $("outImg").hidden = true;
     $("outVideo").src = outUrl;
-    const dl = $("download");
-    dl.href = outUrl;
-    dl.download = storyState.kind === "ad" ? "madindz-ad.mp4" : "madindz-story-reels.mp4";
     storyState.outBlob = blob;
-    resultState.blob = blob; resultState.name = dl.download; resultState.mime = "video/mp4";
-    $("storyShare").hidden = false;
+    publishResult(blob,
+      storyState.kind === "ad" ? "madindz-ad-3-photos.mp4" : "madindz-video-3-photos.mp4",
+      "video/mp4", outUrl);
     const theme = document.documentElement.dataset.theme || "dark";
     const ctx = scenes.filter(Boolean).join("\n");
-    $("toMainSummary").href = "https://madindz.eu.org/?theme=" + theme +
-      "&q=" + encodeURIComponent("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n" + ctx);
-    $("toMainTranslate").href = "https://madindz.eu.org/?theme=" + theme +
-      "&q=" + encodeURIComponent("ترجم لي هذا النص إلى الفرنسية:\n" + ctx);
+    $("toMainSummary").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
+      "&q=" + encodeURIComponent(mdzPick("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n",
+        "Résume ce texte en points courts :\n", "Summarize this text in short points:\n") + ctx);
+    $("toMainTranslate").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
+      "&q=" + encodeURIComponent(mdzPick("ترجم لي هذا النص إلى الفرنسية:\n",
+        "Traduis ce texte en arabe/darija :\n", "Translate this text to French:\n") + ctx);
     setAssistantLinks(!!ctx);
     setBar(100); setFlowStep(4);
-    storySay((storyState.kind === "ad" ? "الإعلان جاهز ✓ " : "الفيديو جاهز ✓ ") + check.width + "x" + check.height + "، " +
-      check.duration.toFixed(0) + " ثوانٍ" +
-      (voiceName && !usedVoice ? " — الصوت ما خدمش، خرج صامتاً." : "") +
-      " نزّلو ولا شاركو من تحت.");
-    $("step3").scrollIntoView({behavior:"smooth", block:"center"});
+    storySay(mdzPick(storyState.kind === "ad" ? "الإعلان جاهز ✓ " : "الفيديو جاهز ✓ ",
+        storyState.kind === "ad" ? "Pub prête ✓ " : "Vidéo prête ✓ ",
+        storyState.kind === "ad" ? "Ad ready ✓ " : "Video ready ✓ ") +
+      check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
+      mdzPick(" ثوانٍ"," secondes"," seconds") +
+      (voiceName && !usedVoice ? mdzPick(" — الصوت ما خدمش، خرج صامتاً."," — voix non appliquée, vidéo silencieuse."," — voice was not applied, video is silent.") : "") +
+      mdzPick(" نزّلو ولا شاركو من فوق المعاينة."," Télécharge ou partage au-dessus de l’aperçu."," Download or share above the preview."));
+    $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(() => $("download").focus({preventScroll:true}), 350);
   } catch (e) {
     const msg = String(e && e.message || e);
     log("ERROR story " + msg);
     if (cancelled) {
       storySay("أوقفت. الصور باقية، اضغط نفّذ وقت ما تحب.");
+    } else if (/ffmpeg-engine-load|failed to import/i.test(msg)) {
+      storySay("محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، الصور باقية وما تحتاجش تعاود ترفعها.");
+      storyFixBtn("عاود تحميل المحرك", () => { storyFixBtn(null); runStory(false); });
     } else {
       storySay("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
       storyFixBtn("عاود بخفيف", () => { storyFixBtn(null); runStory(true); });
@@ -2106,11 +2546,77 @@ $("storyText").addEventListener("input", () => {
   const cap = $("storyPvCap");
   if (cap && !$("storyPreview").hidden) cap.textContent = $("storyText").value.trim().slice(0, 80);
 });
-/* Assistant/capsule entry: ?wf=story3&story=<Darija text> */
-if (preParams.get("wf") === "story3" || preParams.get("story")) {
-  const t = preParams.get("story") || "";
-  if (t) { $("storyText").value = t.slice(0, 600); $("storySplit").click(); }
-  setVideoMode("story");
+{ const sel = $("langSelect");
+  if (sel) sel.onchange = () => mdzApplyLanguage(sel.value, true);
+  mdzApplyLanguage(MDZ_LANG, false); }
+/* Assistant/capsule entry: private story/captions/cmd arrive by
+   postMessage from the exact assistant origin (never in a URL).
+   Legacy private query/hash params are scrubbed at once. */
+{
+  const clean = new URLSearchParams(location.search);
+  let changed = false;
+  for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt"])
+    if (clean.has(k)) { clean.delete(k); changed = true; }
+  if (changed || location.hash)
+    history.replaceState(null, "", location.pathname +
+      (clean.toString() ? "?" + clean.toString() : ""));
+}
+if (preParams.get("wf") === "story3" || preParams.get("story") || preParams.get("handoff")) {
+  const applyStory = t => {
+    if (typeof t !== "string" || !t) return;
+    setVideoMode("story");
+    $("storyText").value = t.slice(0, 600); $("storySplit").click();
+  };
+  const applyPayload = payload => {
+    if (!payload || typeof payload !== "object") return;
+    if (typeof payload.story === "string" && payload.story) applyStory(payload.story);
+    if (typeof payload.cmd === "string" && payload.cmd) {
+      setVideoMode("video", true);
+      $("cmd").value = payload.cmd.slice(0, 200);
+      $("step2").classList.add("highlight");
+    }
+    if (typeof payload.captions === "string" && payload.captions) {
+      const norm = normalizeCaptionInput(payload.captions);
+      if (norm.text) {
+        setVideoMode("video", true);
+        assistantCaption = true;
+        $("captionText").value = norm.text.slice(0, 12000);
+        if (!$("cmd").value) $("cmd").value = "ترجمة على الفيديو";
+        $("captionBox").open = true;
+        $("step2").classList.add("highlight");
+        if ($("cmd").value === "ترجمة على الفيديو") selectCaptionsTool();
+        $("assistantBanner").hidden = false;
+      }
+    }
+  };
+  const legacy = preParams.get("story") || "";
+  const nonce = preParams.get("handoff") || "";
+  if (legacy || nonce) {
+    const clean = new URLSearchParams(location.search);
+    clean.delete("story"); clean.delete("handoff");
+    history.replaceState(null, "", location.pathname +
+      (clean.toString() ? "?" + clean.toString() : ""));
+  }
+  if (legacy) applyStory(legacy);
+  if (nonce && window.opener) {
+    const onStory = e => {
+      if (e.origin !== "https://madindz.eu.org" || e.source !== window.opener)
+        return;
+      const d = e.data;
+      if (!d || typeof d !== "object" || d.nonce !== nonce) return;
+      if (d.type === "mdz-story" && typeof d.story === "string") {
+        window.removeEventListener("message", onStory); applyStory(d.story);
+      } else if (d.type === "mdz-studio-payload") {
+        window.removeEventListener("message", onStory); applyPayload(d.payload);
+      }
+    };
+    window.addEventListener("message", onStory);
+    setTimeout(() => window.removeEventListener("message", onStory), 20000);
+    /* Ready ping carries only the nonce, no private text. */
+    window.opener.postMessage({ type: "mdz-studio-ready", nonce },
+      "https://madindz.eu.org");
+  }
+  if (preParams.get("wf") === "story3" || preParams.get("story")) setVideoMode("story");
   $("storyCard").classList.add("highlight");
   setTimeout(() => $("storyCard").scrollIntoView({behavior:"smooth", block:"start"}), 80);
 } else if (preParams.get("wf") === "automontage") {
