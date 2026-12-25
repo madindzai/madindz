@@ -67,8 +67,7 @@ ok(Number(info.format.duration)>4,'story duration '+info.format.duration);
 // auto: speech-silence-speech -> cut + 9:16 + caption overlay
 run(['-f','lavfi','-i','testsrc2=s=640x360:r=25:d=6','-f','lavfi','-i','sine=frequency=440:d=2','-f','lavfi','-i','anullsrc=r=48000:cl=stereo:d=2','-f','lavfi','-i','sine=frequency=660:d=2',
   '-filter_complex','[1:a][2:a][3:a]concat=n=3:v=0:a=1[a]','-map','0:v','-map','[a]','-shortest','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','auto-in.mp4']);
-run(['-i','auto-in.mp4','-vf',"select='between(t\\,0\\,2.08)+between(t\\,3.92\\,6)',setpts=N/FRAME_RATE/TB,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1",
-  '-af',"aselect='between(t\\,0\\,2.08)+between(t\\,3.92\\,6)',asetpts=N/SR/TB",'-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-step.mp4']);
+run(['-i','auto-in.mp4','-filter_complex',"[0:v]trim=start=0:end=2.08,setpts=PTS-STARTPTS[v0];[0:v]trim=start=3.92:end=6,setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1[v];[0:a]atrim=start=0:end=2.08,asetpts=PTS-STARTPTS[a0];[0:a]atrim=start=3.92:end=6,asetpts=PTS-STARTPTS[a1];[a0][a1]concat=n=2:v=0:a=1[a]",'-map','[v]','-map','[a]','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-step.mp4']);
 run(['-i','auto-step.mp4','-i','storycap0.png','-filter_complex',"[0:v][1:v]overlay=(W-w)/2:H-h-36:enable='between(t,0,2)'[v]",'-map','[v]','-map','0:a?','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-out.mp4']);
 probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height','-show_entries','format=duration','-of','json','auto-out.mp4'],{cwd:dir,encoding:'utf8'});
 info=JSON.parse(probe.stdout);
