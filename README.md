@@ -1,6 +1,6 @@
 # MADINDZ
 
-مساعد ذكي بالدارجة الجزائرية، يوصّل نتيجة واجدة بلا تعقيد.
+قولها بكلامك، وخود نتيجة واجدة — محادثة وحدة بالدارجة الجزائرية، بلا تعقيد.
 
 [الموقع](https://madindz.eu.org) · [Studio](https://studio.madindz.eu.org) · [الدعم](SUPPORT.md) · [المساهمة](CONTRIBUTING.md) · [الأمان](SECURITY.md)
 
