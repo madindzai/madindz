@@ -843,6 +843,110 @@ main{padding:var(--space-5) var(--space-4) var(--space-6);scroll-padding-bottom:
   .composer .tool.labeled,.composer .send.labeled{flex-basis:46px;width:46px}
   .passbar button small{display:none}
 }
+/* ===== Settings Drawer: voice, memory and bridge organised in one side panel.
+   Colour rule in both modes: blue = primary/navigation, green = approval,
+   fixed voice, memory and bridge state. Neutrals carry surfaces and text;
+   no other accent family is introduced inside the drawer. ===== */
+#sheetSettings{
+  --set-blue:#2563EB;--set-blue-soft:rgba(37,99,235,.16);--set-blue-text:#93C5FD;
+  --set-green:#059669;--set-green-soft:rgba(5,150,105,.16);--set-green-text:#6EE7B7;
+  --set-bg:#0B1220;--set-card:#111C2E;--set-panel:#0F1B2D;--set-line:#26364D;
+  --set-text:#F8FAFC;--set-muted:#A8B8CC;
+  inset-block:0;inset-inline-start:0;inset-inline-end:auto;
+  width:min(440px,100vw);max-width:440px;height:100dvh;max-height:100dvh;margin:0;
+  padding:12px 16px calc(20px + env(safe-area-inset-bottom));
+  border:0;border-inline-end:1px solid var(--set-line);
+  border-start-end-radius:24px;border-end-end-radius:24px;
+  border-start-start-radius:0;border-end-start-radius:0;
+  background:var(--set-bg);color:var(--set-text);
+  box-shadow:24px 0 64px rgba(2,6,23,.55);
+  transform:translateX(105%);scroll-padding-top:168px;overscroll-behavior:contain}
+html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px rgba(2,6,23,.55)}
+#sheetSettings.show{transform:none}
+#sheetSettings .gripwrap{position:fixed;top:50%;inset-inline-end:2px;z-index:8;
+  width:24px;min-height:76px;margin:0;background:transparent;transform:translateY(-50%)}
+#sheetSettings .grip{width:5px;height:46px;margin:0;border-radius:99px;
+  background:linear-gradient(180deg,var(--set-blue),var(--set-green))}
+#sheetSettings .passbar{top:12px;margin-bottom:12px;padding:6px;
+  background:var(--set-card);border:1px solid var(--set-line);box-shadow:none}
+#sheetSettings .passbar button{color:var(--set-muted);background:transparent;border-color:transparent;box-shadow:none}
+#sheetSettings .passbar button small{color:var(--set-muted);opacity:1}
+#sheetSettings .passbar button[aria-pressed=true]{background:var(--set-blue);color:#FFFFFF;box-shadow:none}
+#sheetSettings .passbar button[aria-pressed=true] small{color:#FFFFFF}
+#sheetSettings .sethead{margin:4px 0 10px}
+#sheetSettings .sethead h3{color:var(--set-text)}
+#sheetSettings .sethead .lead{color:var(--set-muted);opacity:1;margin:2px 0 0}
+#sheetSettings .settingsStatus{top:12px;margin-bottom:12px;padding:11px 13px;
+  border:1px solid var(--set-green);border-radius:14px;background:var(--set-green-soft);
+  color:var(--set-text);box-shadow:none}
+#sheetSettings .settingsNav{position:sticky;top:92px;z-index:6;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:0 0 6px;padding:6px;
+  border:1px solid var(--set-line);border-radius:16px;background:var(--set-card)}
+#sheetSettings .settingsNav button{min-height:48px;padding:8px 4px;border:1px solid transparent;
+  border-radius:11px;background:transparent;color:var(--set-muted);font:inherit;font-weight:800;cursor:pointer}
+#sheetSettings .settingsNav button[aria-current=true]{background:var(--set-blue);color:#FFFFFF}
+#sheetSettings .settingsGroupTitle{margin:22px 0 10px;color:var(--set-text);opacity:1;
+  font-size:14px;letter-spacing:0;scroll-margin-top:168px}
+#sheetSettings .settingsGroupTitle::after{background:var(--set-line)}
+#sheetSettings .setcard{margin-bottom:10px;border:1px solid var(--set-line);border-radius:18px;
+  background:var(--set-card);box-shadow:none;overflow:hidden}
+#sheetSettings .srow{gap:12px;min-height:66px;padding:13px 14px;color:var(--set-text);
+  border-bottom:1px solid var(--set-line);background:transparent}
+#sheetSettings button.srow:active{background:var(--set-blue-soft)}
+#sheetSettings .srow .ic{width:42px;height:42px;border:1px solid var(--set-line);border-radius:13px;
+  background:var(--set-blue-soft);color:var(--set-blue-text)}
+#sheetSettings .settingsVoiceCard .ic,#sheetSettings .settingsMemoryCard .ic,
+#sheetSettings .settingsBridgeCard .ic,#extrasMemorySlot .ic{
+  background:var(--set-green-soft);color:var(--set-green-text)}
+#sheetSettings .srow .tx b{color:var(--set-text)}
+#sheetSettings .srow .tx span{color:var(--set-muted);opacity:1}
+#sheetSettings .srow .val{color:var(--set-green-text)}
+#sheetSettings .srow .chev{color:var(--set-muted);opacity:1}
+#sheetSettings .panel{border-top:1px solid var(--set-line);background:var(--set-panel);color:var(--set-text)}
+#sheetSettings .panel p,#sheetSettings .guideButtons{color:var(--set-muted)}
+#sheetSettings .panel a{color:var(--set-blue-text)}
+#sheetSettings input,#sheetSettings select,#sheetSettings textarea{
+  background:var(--set-bg);color:var(--set-text);border:1px solid var(--set-line)}
+#sheetSettings input::placeholder{color:var(--set-muted);opacity:1}
+#sheetSettings audio{width:100%;accent-color:var(--set-green)}
+#sheetSettings .switch{background:var(--set-panel);border:1px solid var(--set-line)}
+#sheetSettings .switch::after{background:#FFFFFF;border-color:var(--set-line)}
+#sheetSettings .switch[aria-checked=true]{background:var(--set-green);border-color:var(--set-green)}
+#sheetSettings .seg button{background:transparent;color:var(--set-muted);border:1px solid var(--set-line)}
+#sheetSettings .seg button[aria-pressed=true]{background:var(--set-blue);border-color:var(--set-blue);color:#FFFFFF}
+#sheetSettings .primaryBtn{background:var(--set-blue);border:0;color:#FFFFFF;box-shadow:none}
+#sheetSettings .ghost{background:transparent;color:var(--set-text);border:1px solid var(--set-line)}
+#sheetSettings .lockedRule{flex:none;padding:7px 10px;border:1px solid var(--set-green);
+  border-radius:999px;background:var(--set-green-soft);color:var(--set-green-text);font-weight:800}
+#sheetSettings .srow.danger .tx b{color:var(--set-text)}
+#sheetSettings .srow.armed{background:var(--set-green-soft);box-shadow:inset 0 0 0 2px var(--set-green)}
+#sheetSettings .srow.armed .tx b{color:var(--set-green-text)}
+#sheetSettings .bridgeSteps{display:grid;gap:8px;margin:0;padding:14px;list-style:none}
+#sheetSettings .bridgeSteps li{display:grid;gap:2px;padding:11px 12px;border:1px solid var(--set-line);
+  border-radius:14px;background:var(--set-panel);color:var(--set-muted);line-height:1.6}
+#sheetSettings .bridgeSteps b{color:var(--set-green-text)}
+#sheetSettings .bridgeDemo{display:grid;gap:10px;padding:0 14px 14px}
+#sheetSettings .bridgeDemo label{display:grid;gap:8px;color:var(--set-muted);line-height:1.6}
+#sheetSettings .bridgeNote{margin:0;color:var(--set-muted);line-height:1.7}
+#sheetSettings .convRow>button,#sheetSettings .memSave,#sheetSettings .memCancel{
+  border:1px solid var(--set-line);background:var(--set-panel);color:var(--set-text);font:inherit}
+#sheetSettings .convOpen{color:var(--set-text)}
+#sheetSettings .convOpen span{color:var(--set-muted);opacity:1}
+#sheetSettings .convRow.active .convOpen{outline:2px solid var(--set-blue)}
+#sheetSettings :focus-visible{outline:3px solid var(--set-green);outline-offset:2px}
+body.light #sheetSettings{
+  --set-blue:#2563EB;--set-blue-soft:rgba(37,99,235,.10);--set-blue-text:#2563EB;
+  --set-green:#059669;--set-green-soft:rgba(5,150,105,.10);--set-green-text:#047857;
+  --set-bg:#F8FAFC;--set-card:#FFFFFF;--set-panel:#F8FAFC;--set-line:#E2E8F0;
+  --set-text:#0F172A;--set-muted:#475569;box-shadow:24px 0 64px rgba(15,23,42,.18)}
+html[dir=ltr] body.light #sheetSettings{box-shadow:-24px 0 64px rgba(15,23,42,.18)}
+@media(max-width:480px){
+  #sheetSettings{width:100vw;max-width:none;border-radius:0;padding-inline:14px}
+  #sheetSettings .settingsNav{top:88px}
+  #sheetSettings .srow{gap:10px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){#sheetSettings{transition:none}}
+
 /* ===== Light Mode plan: warm neutrals + royal blue + emerald (60-30-10).
    Dark mode is untouched: every rule below is scoped to body.light.
    60% #F8FAFC/#FFFFFF surfaces, 30% #0F172A/#475569/#E2E8F0 text+borders,

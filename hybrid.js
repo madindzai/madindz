@@ -14,7 +14,7 @@ async function publicGet(url,ttl=60000){const u=new URL(url,location.href);
 let extrasP=null;
 function loadExtras(){if(extrasP)return extrasP;
  extrasP=new Promise((res,rej)=>{const s=document.createElement('script');
-  s.src='extras.js?v=2026d23j';s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  s.src='extras.js?v=2026d27b';s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
  return extrasP}
 window.MDZHybrid={debounce,publicGet,loadExtras};
 /* Debounce live search/filter inputs instead of firing per keystroke. */
