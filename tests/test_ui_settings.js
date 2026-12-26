@@ -91,4 +91,13 @@ ok(js.includes("setTurnstileStatus('✅ كمل التحقق الأمني"), 'suc
 for (const [name, src] of [['index', html], ['madindz', js], ['integrated', integrated], ['extras', extras]])
   ok(!/إياد|رتاج/.test(src), name + ' has no Iyad/Ritaj');
 
+
+// Studio/Poster/Bridge are features inside one MADINDZ chat.
+const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
+ok(JSON.stringify(tools)===JSON.stringify(['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video','poster.publish','poster.schedule','poster.orders','poster.shop-page']),'category order Studio then Poster');
+ok(html.includes('Studio ميزة داخل MADINDZ')&&html.includes('Poster ميزة داخل MADINDZ'),'features inside MADINDZ');
+ok(integrated.includes('function openToolPanel(tool)'),'category opens its tool panel');
+ok(integrated.includes('data-tool-panel=\"studio.clean-photo\"'),'photo panel mapped');
+ok(css.includes('.tile .featureState{align-self:flex-start;width:fit-content'),'beta badge compact');
+ok(integrated.indexOf('id=\"posterCaption\"')<integrated.indexOf('id=\"posterWa\"')&&integrated.indexOf('id=\"posterWa\"')<integrated.indexOf('id=\"posterWhen\"')&&integrated.indexOf('id=\"posterWhen\"')<integrated.indexOf('id=\"posterModeBtn\"'),'poster form order');
 console.log('ui/settings OK', n, 'checks');
