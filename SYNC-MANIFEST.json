@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local MADINDZ organized snapshot; skills sync preserves human-approval mode and governance into KV (dedupe, fail-closed unverified) prepared for next PR; manifest excludes itself and untracked local secret material",
+ "source": "local MADINDZ organized snapshot; skills sync preserves human-approval mode and governance into KV; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material",
  "file_count": 220,
- "total_bytes": 2678054,
+ "total_bytes": 2689575,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -56,8 +56,8 @@
   },
   {
    "path": "CONTRACTS.md",
-   "bytes": 3223,
-   "md5": "b7e53cb09e9f9e66f5a7f0def1ae813f"
+   "bytes": 3725,
+   "md5": "e4d16abdef0f2c08117bab4efc5cf424"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -101,8 +101,8 @@
   },
   {
    "path": "WORKFLOW.md",
-   "bytes": 3569,
-   "md5": "11bb8c67a8b36d8cd71f1017753eab78"
+   "bytes": 4544,
+   "md5": "07b7f2bfefcd9ef2fe3572543b0735c5"
   },
   {
    "path": "_headers",
@@ -356,13 +356,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 41907,
-   "md5": "a04a0690e481c383f74137f2ff25daa1"
+   "bytes": 41918,
+   "md5": "33d70e4899232c97190ac2f35e06a8ea"
   },
   {
    "path": "integrated.js",
-   "bytes": 167857,
-   "md5": "d6bd97cbb7f512b23501043b5ca0eabc"
+   "bytes": 167868,
+   "md5": "11626d6a0d57616ea347b73f39cf6eaf"
   },
   {
    "path": "madindz-bridge.zip",
@@ -371,13 +371,13 @@
   },
   {
    "path": "madindz-publish-next.md",
-   "bytes": 1445,
-   "md5": "27fc79aa0e1ff1451592d1954829770d"
+   "bytes": 2732,
+   "md5": "17ed837d4ed4290a5dcee908482d5992"
   },
   {
    "path": "madindz.css",
-   "bytes": 58326,
-   "md5": "58835d930e33e69e01bc8387df1c73b6"
+   "bytes": 65349,
+   "md5": "a39a3f334628f8365b4f2696553560fa"
   },
   {
    "path": "madindz.js",
@@ -1036,8 +1036,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 7529,
-   "md5": "1e91debcd6aafb4b0f5535925d419c1f"
+   "bytes": 9241,
+   "md5": "15c5a7fd017f2a6916a690a014aeda2c"
   },
   {
    "path": "tests/test_workflows.js",

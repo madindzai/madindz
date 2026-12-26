@@ -26,8 +26,8 @@ ok(js.includes('confirmSave=true; /* old saved false'), 'restore forces confirmS
 // Balanced passbar: settings is a real fourth place, columns adapt.
 ok((html.match(/data-pass="sheetSettings"/g) || []).length >= 3, 'settings in every static passbar');
 ok(css.includes('grid-template-columns:repeat(auto-fit,minmax(0,1fr))'), 'passbar columns adapt to count');
-ok(html.includes('Studio<small>صور وفيديو</small>'), 'Studio explained in Darija');
-ok(html.includes('Poster<small>منشور وطلبيات</small>'), 'Poster explained in Darija');
+ok(html.includes('Studio <small>صور وفيديو</small>'), 'Studio explained in Darija');
+ok(html.includes('Poster <small>منشور وطلبيات</small>'), 'Poster explained in Darija');
 ok(html.includes('<span>صور وفيديو على جهازك</span>'), 'place Studio explained');
 ok(html.includes('<span>منشورات وطلبيات بموافقتك</span>'), 'place Poster explained');
 
@@ -101,3 +101,25 @@ ok(integrated.includes('data-tool-panel=\"studio.clean-photo\"'),'photo panel ma
 ok(css.includes('.tile .featureState{align-self:flex-start;width:fit-content'),'beta badge compact');
 ok(integrated.indexOf('id=\"posterCaption\"')<integrated.indexOf('id=\"posterWa\"')&&integrated.indexOf('id=\"posterWa\"')<integrated.indexOf('id=\"posterWhen\"')&&integrated.indexOf('id=\"posterWhen\"')<integrated.indexOf('id=\"posterModeBtn\"'),'poster form order');
 console.log('ui/settings OK', n, 'checks');
+
+// Light Mode palette + spacing + single visible navigation (dark untouched).
+{
+  const lightCss = css.slice(css.lastIndexOf('/* ===== Light Mode plan'));
+  for (const hex of ['#F8FAFC','#FFFFFF','#E2E8F0','#0F172A','#475569','#2563EB','#059669'])
+    ok(lightCss.includes(hex), 'light palette has ' + hex);
+  ok(lightCss.includes('60-30-10'), 'light 60-30-10 rule documented');
+  const badLines = lightCss.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l => /^[.#a-zA-Z]/.test(l) && !l.startsWith('body.light'));
+  ok(badLines.length === 0, 'light rules scoped to body.light only');
+  ok(lightCss.includes('box-shadow:0 8px 24px rgba(15,23,42,.07)'), 'soft shadows not thick borders');
+  ok(lightCss.includes('body.light .places,body.light .passbar,body.light .chips,body.light .tiles{gap:12px}'),
+    'card/button spacing gap');
+  ok(lightCss.includes('body.light .places button b,body.light .places button span'), 'nav title/description separate lines');
+  ok(html.includes('النهاري مريح للعين، والداكن يبقى كما هو'), 'appearance text honest, dark stays');
+  ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
+  ok(html.includes('ابدأ: واش ننشر اليوم؟'), 'today link spacing fixed');
+  ok(html.includes('<b>المحادثة</b> <span>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
+  ok((html.match(/class="sheet"[^>]*inert aria-hidden="true"/g) || []).length === 3,
+    'closed sheets inert+aria-hidden: one visible nav at a time');
+  ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
+  console.log('ui/settings light OK', n, 'checks');
+}
