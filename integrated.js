@@ -12,7 +12,7 @@ const MADINDZ_FEATURES={
  'chat':{state:'live',label:'المحادثة تخدم'},
  'voice.mic':{state:'beta',label:'الميك بيتا — حسب المتصفح'},
  'voice.mode':{state:'beta',label:'محادثة صوتية بيتا — متتابعة، ماشي لحظية'},
- 'voice.tts':{state:'soon',label:'قراءة بصوت MADINDZ الثابت قريباً — درك قراءة عامة بالمتصفح برك'},
+ 'voice.tts':{state:'soon',label:'قراءة بصوت MADINDZ الثابت قريباً — العينة الثابتة برك درك'},
  'upload':{state:'live',label:'الرفع يخدم'},
  'one-click':{state:'beta',label:'وان-كليك بيتا'},
  'chat.image-card':{state:'beta',label:'تصميم صورة على جهازك — ماشي توليد ذكاء'},

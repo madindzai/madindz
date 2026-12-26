@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local review-branch snapshot at commit 8c05a1a before merge/publish; intentional differences vs live/main: UI/settings and queue/delete/account/extras fixes, fixed MADINDZ voice sample with Iyad/Ritaj removed, unified skills source (81 sources; skills.json 28) while live KV remains 21 until approved main merge/webhook, retrieved live Worker plus /api/voice alias, governance/license/contracts and tests; madindz-bridge.zip remains live 404; manifest excludes itself and untracked local secret material",
- "file_count": 212,
- "total_bytes": 2551573,
+ "source": "local MADINDZ snapshot after PR #6/#7 publish and cache purge; intentional remaining difference vs live/GitHub: integrated.js voice.tts label honesty (fixed sample only, no generic browser reading) prepared for next PR/publish; audit-sync now covers extras.js and voice-madindz.mp3; skills.json 28 and KV 28; manifest excludes itself and untracked local secret material",
+ "file_count": 213,
+ "total_bytes": 2543974,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -31,8 +31,8 @@
   },
   {
    "path": ".gitignore",
-   "bytes": 296,
-   "md5": "f83d0ccf49e314a44131a7f08370aad1"
+   "bytes": 322,
+   "md5": "da1bd626a9dede62c38f5c330e71c902"
   },
   {
    "path": "404.css",
@@ -56,8 +56,8 @@
   },
   {
    "path": "CONTRACTS.md",
-   "bytes": 1228,
-   "md5": "a1e2e7c5399f15cbd61b398289afa046"
+   "bytes": 2001,
+   "md5": "e1b00b9f3e9a06ab737da427720cf6bc"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -81,8 +81,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 3768,
-   "md5": "51466b884e88981f37812896fd82fba8"
+   "bytes": 3925,
+   "md5": "ab7d4daadf901ca5e4413fce02b66475"
   },
   {
    "path": "SECURITY.md",
@@ -311,8 +311,8 @@
   },
   {
    "path": "extras.js",
-   "bytes": 39057,
-   "md5": "6f357b1f95d42af8774f027ae7b7c18b"
+   "bytes": 25690,
+   "md5": "9fafd7688039d9dea691d57f2495ece6"
   },
   {
    "path": "favicon-16.png",
@@ -346,13 +346,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 42843,
-   "md5": "e618ed65d01a5f7dabc6acc055ec1b63"
+   "bytes": 42842,
+   "md5": "85c3f00354584391ada0d91607dfc9ec"
   },
   {
    "path": "integrated.js",
-   "bytes": 166290,
-   "md5": "754ff7cbd19429b53f0ff0789e9b3e2d"
+   "bytes": 167731,
+   "md5": "e90511fa07394f6ae3f0eaa6940efcd8"
   },
   {
    "path": "madindz-bridge.zip",
@@ -361,8 +361,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 57663,
-   "md5": "7c4b60487a5afeccd910cb2dc646e066"
+   "bytes": 58345,
+   "md5": "398bbd0fbc0c8f14bb65a72162676d8e"
   },
   {
    "path": "madindz.js",
@@ -431,8 +431,8 @@
   },
   {
    "path": "scripts/audit-sync.py",
-   "bytes": 4600,
-   "md5": "d4460b92d6c25831f22f83130d8e79a3"
+   "bytes": 4751,
+   "md5": "c71af25ae10115e996e19aad61d2e6b8"
   },
   {
    "path": "sitemap.xml",
@@ -945,6 +945,11 @@
    "md5": "fee09f65a039343026443ef2b7c053c8"
   },
   {
+   "path": "tests/test_adversary_gates.js",
+   "bytes": 1489,
+   "md5": "40818455ca97cf74b1f0443f7210844a"
+  },
+  {
    "path": "tests/test_agent_safety.py",
    "bytes": 2763,
    "md5": "e71baccf1d870163d824ad6a3ccfe763"
@@ -1006,8 +1011,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 6485,
-   "md5": "1d881043369d3af84d68cbec0174431c"
+   "bytes": 7529,
+   "md5": "1e91debcd6aafb4b0f5535925d419c1f"
   },
   {
    "path": "tests/test_workflows.js",
@@ -1061,8 +1066,8 @@
   },
   {
    "path": "wrangler.toml",
-   "bytes": 1984,
-   "md5": "6460a64e06686d0ba708dc48bdbb9b9e"
+   "bytes": 1990,
+   "md5": "59e20b80eb0952aeeb4afd8150a7a6fd"
   }
  ]
 }
