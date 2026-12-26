@@ -1,9 +1,34 @@
 {
- "generated": "2026-12-19",
- "source": "local=live relaunch hardening publish 2026-12-19 main 7b934c8d studio 4cbf069e; GitHub upload pending browser",
- "file_count": 243,
- "total_bytes": 2755488,
+ "generated": "2026-12-26",
+ "source": "local review-branch snapshot at commit 8c05a1a before merge/publish; intentional differences vs live/main: UI/settings and queue/delete/account/extras fixes, fixed MADINDZ voice sample with Iyad/Ritaj removed, unified skills source (81 sources; skills.json 28) while live KV remains 21 until approved main merge/webhook, retrieved live Worker plus /api/voice alias, governance/license/contracts and tests; madindz-bridge.zip remains live 404; manifest excludes itself and untracked local secret material",
+ "file_count": 212,
+ "total_bytes": 2551573,
  "files": [
+  {
+   "path": ".github/ISSUE_TEMPLATE/bug.yml",
+   "bytes": 526,
+   "md5": "b8559cc77a6e7114ae2bbe7fd4fcf019"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/feature.yml",
+   "bytes": 365,
+   "md5": "b993708740ba386fea532c188b4d26e0"
+  },
+  {
+   "path": ".github/PULL_REQUEST_TEMPLATE.md",
+   "bytes": 385,
+   "md5": "4c69f2ff36677da9ebbb698fc043d1ee"
+  },
+  {
+   "path": ".github/dependabot.yml",
+   "bytes": 112,
+   "md5": "dcc5a91dd00cd74d9a5ddcde9b959c9d"
+  },
+  {
+   "path": ".github/workflows/tests.yml",
+   "bytes": 1161,
+   "md5": "168fc83372d65b1592dc70606856e1e3"
+  },
   {
    "path": ".gitignore",
    "bytes": 296,
@@ -16,83 +41,83 @@
   },
   {
    "path": "404.html",
-   "bytes": 920,
-   "md5": "cd5e6111c5f194e30f10e22618914a52"
+   "bytes": 797,
+   "md5": "676d758c136843328ab13897a55b3523"
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "bytes": 517,
+   "md5": "3b068c8dac4d58a279ea757d898eeba8"
   },
   {
    "path": "CONTEXT.md",
-   "bytes": 102388,
-   "md5": "9f6ef571ce1e8c8fe182ed7469104bff"
+   "bytes": 73492,
+   "md5": "57b3cff0bc7c575bb9b819fdf352f352"
   },
   {
-   "path": "DESIGN.md",
-   "bytes": 1567,
-   "md5": "4e8ebf184a90d04002da83486793bc0b"
+   "path": "CONTRACTS.md",
+   "bytes": 1228,
+   "md5": "a1e2e7c5399f15cbd61b398289afa046"
   },
   {
-   "path": "GROWTH-roadmap.md",
-   "bytes": 11245,
-   "md5": "3b809e5ed6044fbf2cdcc2ce201d0cda"
+   "path": "CONTRIBUTING.md",
+   "bytes": 1173,
+   "md5": "f4c1bac2a2f5d365eebf5092b490d2ab"
   },
   {
-   "path": "MASTER-PLAN.md",
-   "bytes": 87116,
-   "md5": "2f1156f3d4316f0d00c10b15f01a68c1"
+   "path": "LICENSE",
+   "bytes": 11358,
+   "md5": "3b83ef96387f14655fc854ddc3c6bd57"
   },
   {
-   "path": "PLAN-unified-improvements.md",
-   "bytes": 5449,
-   "md5": "dc24e435fc2a721c9d83b075ed3457a8"
+   "path": "NOTICE",
+   "bytes": 195,
+   "md5": "657fe4adaadbc0f5f79d2aa28140cf26"
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 127506,
-   "md5": "8193b550d3c6a5a709fe7616603a04e9"
+   "bytes": 117950,
+   "md5": "682fe6a242e00853cf2b4a451d7e8229"
   },
   {
    "path": "README.md",
-   "bytes": 1652,
-   "md5": "0ef0fb7af83d2eb24b9a110b2deb4f39"
+   "bytes": 3768,
+   "md5": "51466b884e88981f37812896fd82fba8"
   },
   {
-   "path": "RESEARCH-design-stack.md",
-   "bytes": 1376,
-   "md5": "5d12895be5f4cd07d17f492dd58045cd"
+   "path": "SECURITY.md",
+   "bytes": 764,
+   "md5": "eb82ea505f0b74897223fe0b87462730"
   },
   {
-   "path": "SECURITY-AUDIT.md",
-   "bytes": 1878,
-   "md5": "81051e96631d29ae41080722aca41cbc"
-  },
-  {
-   "path": "SYSTEM_SPEC.md",
-   "bytes": 9819,
-   "md5": "e822531b5f14a35928b022168969425d"
+   "path": "SUPPORT.md",
+   "bytes": 321,
+   "md5": "dc3473cf32c69e1febafd4a498c88de3"
   },
   {
    "path": "TECH-VM-BRIDGE-PLAN.md",
-   "bytes": 30830,
-   "md5": "6589e1b9b2b6584c3874d520f701f10c"
+   "bytes": 30497,
+   "md5": "e0f06e16dd4c531c94b46bcf8bed2751"
   },
   {
    "path": "_headers",
-   "bytes": 3395,
-   "md5": "56e75193b748ee8b99391b93fc7477d9"
+   "bytes": 1626,
+   "md5": "59b7217e4a798460e0b0400c08e44e73"
   },
   {
    "path": "_worker.js",
-   "bytes": 178531,
-   "md5": "a32b789a5aa419bc93e4a683893f7a95"
+   "bytes": 188203,
+   "md5": "8603bdb60c227522a91fbda7d161c4ed"
   },
   {
    "path": "app.css",
-   "bytes": 79041,
-   "md5": "a6597d729936bd7a4a70ae0ac4e07869"
+   "bytes": 63260,
+   "md5": "e356ef1ceb362ed5027786d4d62b6443"
   },
   {
    "path": "app.js",
-   "bytes": 430839,
-   "md5": "de907cd3ca6f49c9c89317295c36b284"
+   "bytes": 294086,
+   "md5": "f1730d3aedfb61a944a4af7e227714a1"
   },
   {
    "path": "apple-touch-icon.png",
@@ -100,9 +125,14 @@
    "md5": "5e27e341e53bee9c6a6306573ad6374f"
   },
   {
-   "path": "bac-darija/index.html",
-   "bytes": 4468,
-   "md5": "5a4ec71b93611c4c6cc25a83d6bf545c"
+   "path": "auth.js",
+   "bytes": 2873,
+   "md5": "5f2d792dcffe9a5dd77e9a98d4464592"
+  },
+  {
+   "path": "boot.js",
+   "bytes": 3917,
+   "md5": "b077fccbf8dc2cf5e122f8c4b91ee07f"
   },
   {
    "path": "bridge/MADINDZ-Bridge.spec",
@@ -111,53 +141,43 @@
   },
   {
    "path": "bridge/PROTOCOL.md",
-   "bytes": 15522,
-   "md5": "69286882b83531896772ff3fb77d39cb"
+   "bytes": 11349,
+   "md5": "06e81049359cdd4b33001c548bc85293"
   },
   {
    "path": "bridge/README.md",
-   "bytes": 19054,
-   "md5": "5104e6ed48e8ce61c509e4bda7cff26e"
+   "bytes": 16647,
+   "md5": "37cc1ac9a5357cbdf21819eb4ad8e999"
   },
   {
    "path": "bridge/START-MADINDZ-BRIDGE.bat",
-   "bytes": 2497,
-   "md5": "4d0a916732ff9c2c0cc847ae475ef241"
+   "bytes": 2194,
+   "md5": "eb8501fa0df251e710a8fd0ddecebd4e"
   },
   {
    "path": "bridge/bridge_server.py",
-   "bytes": 804,
-   "md5": "f790b52c4e291d418bdf836a09ab9023"
+   "bytes": 742,
+   "md5": "825d4e1014461dce9e9d3b2372e956ea"
   },
   {
    "path": "bridge/build_exe.bat",
-   "bytes": 361,
-   "md5": "a9403ce7fa4674771cf36980a6510df4"
-  },
-  {
-   "path": "bridge/build_zip.py",
-   "bytes": 2647,
-   "md5": "cb6aa969d468fa899c1e003c8b26c58a"
-  },
-  {
-   "path": "bridge/gen_protocol.py",
-   "bytes": 3102,
-   "md5": "f20055a3b2867e4d082fc4522391ff2f"
+   "bytes": 288,
+   "md5": "e8a35ad5461d7e85e2f54668917c2085"
   },
   {
    "path": "bridge/madindz_bridge.py",
-   "bytes": 231973,
-   "md5": "b75171f67e473fb5e4429f189244e657"
+   "bytes": 183486,
+   "md5": "935ca9a1336eac5da36d3fe89aa5d053"
   },
   {
    "path": "bridge/madindz_bridge_tray.pyw",
-   "bytes": 445,
-   "md5": "943354034ff40f28eca97f3d732255ba"
+   "bytes": 386,
+   "md5": "376ffe152e4606994ede336aa043af60"
   },
   {
    "path": "bridge/requirements.txt",
-   "bytes": 426,
-   "md5": "6665b1e388481758a22dd86078d4fbd9"
+   "bytes": 144,
+   "md5": "c60004f3b4ee0d5bc56861c103e04fe3"
   },
   {
    "path": "capsule/PLAN.md",
@@ -166,13 +186,13 @@
   },
   {
    "path": "capsule/SPEC.md",
-   "bytes": 7239,
-   "md5": "2d2db0f329b50e995e1defb6e3aaba04"
+   "bytes": 6260,
+   "md5": "3ac689580c3375f93e8eefd4ec8d7e8c"
   },
   {
    "path": "capsule/capsule.js",
-   "bytes": 23748,
-   "md5": "9e0089b33cdfcd14e5f7c5e2b6a3eeda"
+   "bytes": 9840,
+   "md5": "083446815d76cd4906adbd0ce1810e90"
   },
   {
    "path": "capsule/examples/agent-mesh.mdz",
@@ -186,23 +206,23 @@
   },
   {
    "path": "capsule/examples/auto-shorts.mdz",
-   "bytes": 2437,
-   "md5": "ada4fb8f91def703b741e42e1eef5ded"
+   "bytes": 2161,
+   "md5": "1a666dd15d91b1ad6af28e1dd9f98d89"
   },
   {
    "path": "capsule/examples/before-after.mdz",
-   "bytes": 2417,
-   "md5": "8338e8f149dff94c8e63ed3eae0cb511"
+   "bytes": 2141,
+   "md5": "47ffbfd91121ff6375285c8ddf752b4b"
   },
   {
    "path": "capsule/examples/cinematic.mdz",
-   "bytes": 2683,
-   "md5": "e9f4b647a93e0ee1597ddc014946143b"
+   "bytes": 2407,
+   "md5": "016db0d7b9171323b0a84d1f3d42590d"
   },
   {
    "path": "capsule/examples/commerce-ad.mdz",
-   "bytes": 2469,
-   "md5": "bb83bb09edf880381a3fc6eda7862eec"
+   "bytes": 2193,
+   "md5": "ca8513538ba1b2a089fc76e5a3afab3e"
   },
   {
    "path": "capsule/examples/lecture-to-short.mdz",
@@ -211,13 +231,13 @@
   },
   {
    "path": "capsule/examples/lesson-summary.mdz",
-   "bytes": 2450,
-   "md5": "b6a97fa726e4dad4e17849a9f123f069"
+   "bytes": 2174,
+   "md5": "306491284e72f1996303ed83587f2da3"
   },
   {
    "path": "capsule/examples/multi-captions.mdz",
-   "bytes": 2451,
-   "md5": "732a23dc5542f55303fa516e6100a099"
+   "bytes": 2175,
+   "md5": "8898db70bb5c958ae97a6e88b6e10efc"
   },
   {
    "path": "capsule/examples/organize-downloads.mdz",
@@ -246,23 +266,28 @@
   },
   {
    "path": "capsule/examples/voice-rhythm.mdz",
-   "bytes": 2461,
-   "md5": "82d6ba067df9ddb90a73e49cba67115d"
+   "bytes": 2185,
+   "md5": "2c68b1fdbc20e1cfa9a85594d5cdf4fb"
   },
   {
    "path": "capsule/madz_capsule.py",
-   "bytes": 36019,
-   "md5": "169bbb65fe180cc1221ac52bd493948b"
+   "bytes": 14590,
+   "md5": "05f97aeac4b6f04fae91450ab1ff090b"
   },
   {
    "path": "capsule/test_capsule.py",
-   "bytes": 12748,
-   "md5": "179d6de572499a3f6ddad511db69257e"
+   "bytes": 5884,
+   "md5": "9c9e51915ecab01bf7632f157a53744c"
   },
   {
-   "path": "cv-darija/index.html",
-   "bytes": 4958,
-   "md5": "12dbbbf68d81686dd240dd4995c46ecf"
+   "path": "data-deletion.html",
+   "bytes": 3410,
+   "md5": "2a74ff5ae4dd481061ebcabb17546e31"
+  },
+  {
+   "path": "dynamic-voice.js",
+   "bytes": 6514,
+   "md5": "e62b0318ec01d1c42a126cc4ff1d226f"
   },
   {
    "path": "eval/README.md",
@@ -276,13 +301,28 @@
   },
   {
    "path": "eval/cases.json",
-   "bytes": 13675,
-   "md5": "6aedd50305727f41e05b707c5ed9172f"
+   "bytes": 12392,
+   "md5": "b83eee9419a6685ca7b638b0edd372b1"
   },
   {
    "path": "eval/run_eval.js",
    "bytes": 7453,
    "md5": "96092710a80d2bc5ccd44afffdeb9947"
+  },
+  {
+   "path": "extras.js",
+   "bytes": 39057,
+   "md5": "6f357b1f95d42af8774f027ae7b7c18b"
+  },
+  {
+   "path": "favicon-16.png",
+   "bytes": 630,
+   "md5": "998e7762db7b25537977d47f6d0bdbe1"
+  },
+  {
+   "path": "favicon-32.png",
+   "bytes": 1252,
+   "md5": "d9d322ad6bb7ad9e009c2e1411083d6b"
   },
   {
    "path": "favicon.ico",
@@ -295,119 +335,44 @@
    "md5": "7967b9784a3ae68f0bfd55be005994a6"
   },
   {
-   "path": "growth/AD-PHRASES-AR-FR-EN.md",
-   "bytes": 2315,
-   "md5": "9a7a8a5a1d67828c8a366a499297c964"
+   "path": "hybrid.js",
+   "bytes": 2426,
+   "md5": "f5a15f128254411ec4d488df0d57087a"
   },
   {
-   "path": "growth/SHARE-SEO-VIDEO-KIT.md",
-   "bytes": 5444,
-   "md5": "4486f5d9d07ec4a229e8a6bdd3b53ea0"
-  },
-  {
-   "path": "growth/partnerships/README.md",
-   "bytes": 4556,
-   "md5": "84c938d2b6285b2ea4da00a92a5f3a73"
-  },
-  {
-   "path": "growth/partnerships/one-page-offer.md",
-   "bytes": 3005,
-   "md5": "3489dc2fbffceabeffe334f119659d5e"
-  },
-  {
-   "path": "growth/partnerships/outreach-messages.md",
-   "bytes": 5700,
-   "md5": "323e44c1459e9332e51bb3a4f5bde61e"
-  },
-  {
-   "path": "growth/partnerships/partners-tracking.csv",
-   "bytes": 3937,
-   "md5": "ce5c120c5678ac9705d4ac8962959dec"
-  },
-  {
-   "path": "growth/partnerships/privacy-rules.md",
-   "bytes": 4223,
-   "md5": "f54730d4e4f1fe5c88aa07af33da3357"
-  },
-  {
-   "path": "growth/partnerships/use-cases.md",
-   "bytes": 4102,
-   "md5": "782e96bf9f1080d494cec5dbb56a0404"
-  },
-  {
-   "path": "growth/partnerships/validate.py",
-   "bytes": 4963,
-   "md5": "52da6ffd49e2adfb8fb196548a39ae79"
-  },
-  {
-   "path": "growth/seo/build_seo_pages.py",
-   "bytes": 14559,
-   "md5": "4128ad9472351b60cfd46404228929c3"
-  },
-  {
-   "path": "growth/starter-template/.env.example",
-   "bytes": 987,
-   "md5": "a03bbfec4df0913dbc4bf5e0ea8f0824"
-  },
-  {
-   "path": "growth/starter-template/.gitignore",
-   "bytes": 197,
-   "md5": "dfdb596daecc7ca943ba5522a7e6a942"
-  },
-  {
-   "path": "growth/starter-template/README.md",
-   "bytes": 7195,
-   "md5": "c3fefd4b68be71146f79ed513dfbce57"
-  },
-  {
-   "path": "growth/starter-template/telegram_bot.py",
-   "bytes": 17279,
-   "md5": "1de9ceafda914306709863f6099d9ff7"
-  },
-  {
-   "path": "growth/starter-template/tests/test_telegram_bot.py",
-   "bytes": 8625,
-   "md5": "f31d3ae4836973c2c4a0a712c1bef621"
-  },
-  {
-   "path": "growth/starter-template/whatsapp.md",
-   "bytes": 3646,
-   "md5": "81bb93f35d0243bfd0db8707d066e571"
-  },
-  {
-   "path": "growth/video-daily/README.md",
-   "bytes": 5310,
-   "md5": "2fb9e81a1e27657d60fb46418f64bdff"
-  },
-  {
-   "path": "growth/video-daily/scripts-14d.csv",
-   "bytes": 12334,
-   "md5": "3cb1b0b02780372f2a65ea7ca8cfbff5"
-  },
-  {
-   "path": "growth/video-daily/scripts-14d.md",
-   "bytes": 16556,
-   "md5": "84bb79da1f5569044e62d3851d8b03c2"
-  },
-  {
-   "path": "growth/video-daily/validate.py",
-   "bytes": 3454,
-   "md5": "c0215226be40a06d653ea769cb69c515"
+   "path": "icon-192.png",
+   "bytes": 8157,
+   "md5": "5880d51bab06d849418835dbfa77e63c"
   },
   {
    "path": "index.html",
-   "bytes": 40368,
-   "md5": "00dd3cbe60d8a3f9baa40b8542a9ac89"
+   "bytes": 42843,
+   "md5": "e618ed65d01a5f7dabc6acc055ec1b63"
   },
   {
-   "path": "kitaba-i3lan/index.html",
-   "bytes": 5028,
-   "md5": "821678103ebbba60f962cda785ebfe03"
+   "path": "integrated.js",
+   "bytes": 166290,
+   "md5": "754ff7cbd19429b53f0ff0789e9b3e2d"
   },
   {
    "path": "madindz-bridge.zip",
-   "bytes": 278725,
-   "md5": "21a85202204c9744fa479bbe8a4b4732"
+   "bytes": 69530,
+   "md5": "8cdd9c432d34cbb8e9e11d6ae789d7ab"
+  },
+  {
+   "path": "madindz.css",
+   "bytes": 57663,
+   "md5": "7c4b60487a5afeccd910cb2dc646e066"
+  },
+  {
+   "path": "madindz.js",
+   "bytes": 53319,
+   "md5": "3816af6661a96486ac901fe5bb3a2803"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "bytes": 805,
+   "md5": "0c7fc5e8b90328e443bba62dc062302c"
   },
   {
    "path": "memory/accounts-status.md",
@@ -416,8 +381,8 @@
   },
   {
    "path": "memory/architecture.md",
-   "bytes": 13511,
-   "md5": "6ce2ab1b030ed45fa32eaf85385e1999"
+   "bytes": 13453,
+   "md5": "5b0febf2841cf882dde978ced2cd1aeb"
   },
   {
    "path": "memory/identity.md",
@@ -441,468 +406,483 @@
   },
   {
    "path": "og.png",
-   "bytes": 13144,
-   "md5": "4d31d14961200891b8cf1ef7192fea22"
+   "bytes": 39981,
+   "md5": "be6e855241112e540a4226186dca405b"
   },
   {
-   "path": "risala-idariya/index.html",
-   "bytes": 4997,
-   "md5": "593908b5994a94a95d21863c31f56341"
+   "path": "proactive.js",
+   "bytes": 29666,
+   "md5": "71d00282334525e59b32e2e9aa467042"
+  },
+  {
+   "path": "resilience.css",
+   "bytes": 2168,
+   "md5": "a486a4448b59ba4ce61130650996a1ca"
+  },
+  {
+   "path": "resilience.js",
+   "bytes": 8426,
+   "md5": "76dd23b0438dfbccd89ce3e660c9fe02"
   },
   {
    "path": "robots.txt",
-   "bytes": 84,
-   "md5": "eea41e2e73bcf4d84ebcc162ff1c1396"
+   "bytes": 103,
+   "md5": "212f13ba84c5f5fa7093f30e2da0701f"
   },
   {
    "path": "scripts/audit-sync.py",
-   "bytes": 3483,
-   "md5": "a0f6e5287996ec79d870dc75d11d1a87"
-  },
-  {
-   "path": "seo.css",
-   "bytes": 790,
-   "md5": "2df551d74fd35ebf86940ab48e66c1ed"
-  },
-  {
-   "path": "sharh-darija/index.html",
-   "bytes": 4849,
-   "md5": "b6002c539445526db80862739330ba90"
+   "bytes": 4600,
+   "md5": "d4460b92d6c25831f22f83130d8e79a3"
   },
   {
    "path": "sitemap.xml",
-   "bytes": 1839,
-   "md5": "815d9ff1c2985fad8558dc15e25b3a4c"
-  },
-  {
-   "path": "skills/README.md",
-   "bytes": 11149,
-   "md5": "feb8279ce06ecf605b7704bf644d6e2c"
-  },
-  {
-   "path": "skills/SPEC.md",
-   "bytes": 4304,
-   "md5": "e88a18e14ae310033e26da1de0166412"
-  },
-  {
-   "path": "skills/_template.md",
-   "bytes": 867,
-   "md5": "b610445d3df0bb6a00da3972a88e184d"
-  },
-  {
-   "path": "skills/bridge/audit_tail.md",
-   "bytes": 1204,
-   "md5": "4ff1145b90718c766a3d4dbcc541240e"
-  },
-  {
-   "path": "skills/bridge/browser_click.md",
-   "bytes": 1370,
-   "md5": "5d279df9c31965a6ae3a9039a15d9827"
-  },
-  {
-   "path": "skills/bridge/browser_fill.md",
-   "bytes": 1416,
-   "md5": "bd37e118a527d67d93298e5a31151707"
-  },
-  {
-   "path": "skills/bridge/browser_open.md",
-   "bytes": 1479,
-   "md5": "e65489007433f75a2aa93cab42ab670b"
-  },
-  {
-   "path": "skills/bridge/browser_snapshot.md",
-   "bytes": 1395,
-   "md5": "859021cb60db5a97c2eb2220e3d6cc24"
-  },
-  {
-   "path": "skills/bridge/cleanup_temp_preview.md",
-   "bytes": 1344,
-   "md5": "ba7d4b866923bfae74d5c249a6b65bf9"
-  },
-  {
-   "path": "skills/bridge/click.md",
-   "bytes": 1157,
-   "md5": "ae0ab3c6ab417a257969ef7abb608288"
-  },
-  {
-   "path": "skills/bridge/delete_file.md",
-   "bytes": 1245,
-   "md5": "4c33c0bbacd6bda4b7ab6d999c8f5a51"
-  },
-  {
-   "path": "skills/bridge/disk_report.md",
-   "bytes": 1187,
-   "md5": "515474d490bffed3dcfe396ea60f58b2"
-  },
-  {
-   "path": "skills/bridge/doc_create.md",
-   "bytes": 1356,
-   "md5": "667392ed7f1e25ed7c50198c6c3dd2a8"
-  },
-  {
-   "path": "skills/bridge/doc_edit.md",
-   "bytes": 1395,
-   "md5": "89308875ad83dd64af30c7132a2928f1"
-  },
-  {
-   "path": "skills/bridge/dom.md",
-   "bytes": 1204,
-   "md5": "f7cc2d3284a95948d39861e088d7e82f"
-  },
-  {
-   "path": "skills/bridge/edit_file.md",
-   "bytes": 1203,
-   "md5": "fc523ef657a7050a62175b56cbf748cd"
-  },
-  {
-   "path": "skills/bridge/gui_click.md",
-   "bytes": 1441,
-   "md5": "effaaa46175b844ea93230fef4386dac"
-  },
-  {
-   "path": "skills/bridge/gui_snapshot.md",
-   "bytes": 1413,
-   "md5": "cf3f2dfa9420791f4554fa69d0c68bbe"
-  },
-  {
-   "path": "skills/bridge/gui_type.md",
-   "bytes": 1287,
-   "md5": "b3cb41a9fea9fc32f5d53b33b446592b"
-  },
-  {
-   "path": "skills/bridge/heartbeat.md",
-   "bytes": 1248,
-   "md5": "6542c1b26590296e41c624d023d5aa01"
-  },
-  {
-   "path": "skills/bridge/history_list.md",
-   "bytes": 1466,
-   "md5": "37f4f7ff0a28fcc3d7cb41a456ba3270"
-  },
-  {
-   "path": "skills/bridge/history_snapshot.md",
-   "bytes": 1336,
-   "md5": "3928e746abc93a01508306baebd257d0"
-  },
-  {
-   "path": "skills/bridge/history_undo.md",
-   "bytes": 1931,
-   "md5": "f21e2bee4399f6cc9c3a7efe281024b5"
-  },
-  {
-   "path": "skills/bridge/key.md",
-   "bytes": 1181,
-   "md5": "38efe7ce71c8c2270ddd1597dbaae3a8"
-  },
-  {
-   "path": "skills/bridge/lock_screen.md",
-   "bytes": 1487,
-   "md5": "62558f47a5c8ec0bd6146f2d4fc73ce9"
-  },
-  {
-   "path": "skills/bridge/network_check.md",
-   "bytes": 1186,
-   "md5": "1d21004f51f0d9a39035672ada0da9fd"
-  },
-  {
-   "path": "skills/bridge/open_app.md",
-   "bytes": 1251,
-   "md5": "7a9740aece6a434c8ae9810cffe1ef56"
-  },
-  {
-   "path": "skills/bridge/open_url.md",
-   "bytes": 1199,
-   "md5": "726a2b847e9b98fe2158ef65aebecc86"
-  },
-  {
-   "path": "skills/bridge/organize_downloads.md",
-   "bytes": 1380,
-   "md5": "698d6f11d84730433d214b2814e5f832"
-  },
-  {
-   "path": "skills/bridge/project_scaffold.md",
-   "bytes": 1365,
-   "md5": "23332e30d99349b34ee11423ae5884ac"
-  },
-  {
-   "path": "skills/bridge/read_file.md",
-   "bytes": 1359,
-   "md5": "8d06a9b58aeb6cf2703ca7b627aff63f"
-  },
-  {
-   "path": "skills/bridge/remote_status.md",
-   "bytes": 2941,
-   "md5": "aa586c06533b7f9dac4772512795c175"
-  },
-  {
-   "path": "skills/bridge/run_python.md",
-   "bytes": 1439,
-   "md5": "14386a0b0d2f02244abf0ea861e5e010"
-  },
-  {
-   "path": "skills/bridge/schedule_add.md",
-   "bytes": 1608,
-   "md5": "a309d98b9ab9857c401cff4c7746b651"
-  },
-  {
-   "path": "skills/bridge/schedule_cancel.md",
-   "bytes": 1173,
-   "md5": "44c2516eb2b5518871915a6fbfea4dd6"
-  },
-  {
-   "path": "skills/bridge/schedule_list.md",
-   "bytes": 1253,
-   "md5": "cae004e88bf35539259fd424ac1ba534"
-  },
-  {
-   "path": "skills/bridge/schedule_log.md",
-   "bytes": 1216,
-   "md5": "c069ccc233faf396c7d53d66588593e3"
-  },
-  {
-   "path": "skills/bridge/screenshot.md",
-   "bytes": 1296,
-   "md5": "c86b8b71800bedbdf1c012439bf27856"
-  },
-  {
-   "path": "skills/bridge/search_text.md",
-   "bytes": 1350,
-   "md5": "fa82174967ee5534f03c2565296e10dc"
-  },
-  {
-   "path": "skills/bridge/shell.md",
-   "bytes": 1313,
-   "md5": "2aa6ccfa6c436ed4ea479b5d0b3a013d"
-  },
-  {
-   "path": "skills/bridge/skill_delete.md",
-   "bytes": 1337,
-   "md5": "172197a9c64420f516752b32ed8d333a"
-  },
-  {
-   "path": "skills/bridge/skill_list.md",
-   "bytes": 1432,
-   "md5": "017eaac42a9c0fff1d84b388ef3b355c"
-  },
-  {
-   "path": "skills/bridge/skill_run.md",
-   "bytes": 1676,
-   "md5": "0913fe75bf060edf4f8a8e45ee3b3094"
-  },
-  {
-   "path": "skills/bridge/skill_save.md",
-   "bytes": 1742,
-   "md5": "608cd362a9813788ae7393e4889924a4"
-  },
-  {
-   "path": "skills/bridge/system_check.md",
-   "bytes": 1204,
-   "md5": "ae0b385dc2ae8cfd2e16b0be3c887233"
-  },
-  {
-   "path": "skills/bridge/template.md",
-   "bytes": 1283,
-   "md5": "1f703dd2d2e92c956480d1811cb4f4bc"
-  },
-  {
-   "path": "skills/bridge/type.md",
-   "bytes": 1143,
-   "md5": "13005378a744696eff3649352e7b2615"
-  },
-  {
-   "path": "skills/bridge/video_auto_edit.md",
-   "bytes": 1818,
-   "md5": "7ff9168517a8d418651a654bb924ac19"
-  },
-  {
-   "path": "skills/bridge/video_install_ffmpeg.md",
-   "bytes": 1462,
-   "md5": "47b08e7c2697be92365ea7e1bcadf2c4"
-  },
-  {
-   "path": "skills/bridge/video_setup.md",
-   "bytes": 1457,
-   "md5": "94a9233dc61b59bcbd1b5851a8672fd1"
-  },
-  {
-   "path": "skills/bridge/video_status.md",
-   "bytes": 1460,
-   "md5": "816c1aa5db1a228e9abec0de5b39ad8d"
-  },
-  {
-   "path": "skills/bridge/video_style_save.md",
-   "bytes": 1586,
-   "md5": "77964490e9e5ba964f5d7dc5cefb2d04"
-  },
-  {
-   "path": "skills/bridge/vm_dry_run.md",
-   "bytes": 1637,
-   "md5": "1c22cc6e1d379c55ded3a11ec4b91fa7"
-  },
-  {
-   "path": "skills/bridge/vm_status.md",
-   "bytes": 1218,
-   "md5": "b636b1155470f1b0045a2613419fe685"
-  },
-  {
-   "path": "skills/bridge/voice_command.md",
-   "bytes": 2348,
-   "md5": "cdf7e1c02bd0d29f9c4a075109e2ef97"
-  },
-  {
-   "path": "skills/bridge/workspace_list.md",
-   "bytes": 1224,
-   "md5": "9b4ebad19dba22b5d9506549e70d24e2"
-  },
-  {
-   "path": "skills/bridge/workspace_read.md",
-   "bytes": 1188,
-   "md5": "b65b8fa2f4fa93ce74eb999f72be0804"
-  },
-  {
-   "path": "skills/bridge/workspace_search.md",
-   "bytes": 1224,
-   "md5": "e40ce15fd00055f54554229d5b8b0413"
-  },
-  {
-   "path": "skills/bridge/write_file.md",
-   "bytes": 1211,
-   "md5": "46ad0a2db87f216faf30fa45951d738c"
-  },
-  {
-   "path": "skills/build_index.py",
-   "bytes": 6847,
-   "md5": "9e2b53bed2b178580cac54e16b039599"
-  },
-  {
-   "path": "skills/generate_skills_json.py",
-   "bytes": 1366,
-   "md5": "66a20470c2c6219fef6af8d48bf8cfb8"
-  },
-  {
-   "path": "skills/index.json",
-   "bytes": 115090,
-   "md5": "b448532e93eeebaa236625c289c63844"
-  },
-  {
-   "path": "skills/inspect_skills.py",
-   "bytes": 9546,
-   "md5": "2009297cf992e59fed123b6f194e57b8"
-  },
-  {
-   "path": "skills/site/admin.md",
-   "bytes": 1537,
-   "md5": "6895fa381dca3c0f828c2cc0531d1b49"
-  },
-  {
-   "path": "skills/site/bac.md",
-   "bytes": 1725,
-   "md5": "6730753452dff01e59da40e501220aa7"
-  },
-  {
-   "path": "skills/site/chat.md",
-   "bytes": 1239,
-   "md5": "58e4a4f84c976c5f85fd47d25392ad0b"
-  },
-  {
-   "path": "skills/site/cinematic.md",
-   "bytes": 3132,
-   "md5": "4dfb3dacc000b37493748b923c24231e"
-  },
-  {
-   "path": "skills/site/code.md",
-   "bytes": 1285,
-   "md5": "3d52ec81123491ccea890cfcc5ba0917"
-  },
-  {
-   "path": "skills/site/design.md",
-   "bytes": 1718,
-   "md5": "43afd055a979c57e09f47863b8467882"
-  },
-  {
-   "path": "skills/site/explain.md",
-   "bytes": 1127,
-   "md5": "5d6cff1b4d6545b8f3d76a8176dc83a7"
-  },
-  {
-   "path": "skills/site/findskills.md",
-   "bytes": 1950,
-   "md5": "c7847a337f70cc27b4ec8bc88dfffc87"
-  },
-  {
-   "path": "skills/site/image.md",
-   "bytes": 1530,
-   "md5": "da57b87a6ea993a8a57580fc7ff4fd92"
-  },
-  {
-   "path": "skills/site/jobs.md",
-   "bytes": 1333,
-   "md5": "f19e428cd0e747810b59f086f48dc497"
-  },
-  {
-   "path": "skills/site/maps.md",
-   "bytes": 1930,
-   "md5": "9193a1136c1c0715c1f59fbc8759d65e"
-  },
-  {
-   "path": "skills/site/medical.md",
-   "bytes": 1311,
-   "md5": "8548c92bc574441a5c0e842821a202d2"
-  },
-  {
-   "path": "skills/site/mesh.md",
-   "bytes": 2271,
-   "md5": "ed331da02e6e9e5117a1cbd2d702b583"
-  },
-  {
-   "path": "skills/site/projectideas.md",
-   "bytes": 1949,
-   "md5": "d16440667016c0e8fb2fa86446cec248"
-  },
-  {
-   "path": "skills/site/proprompt.md",
-   "bytes": 2330,
-   "md5": "9da1fe2733f0f6bb016696ff6b83f69b"
-  },
-  {
-   "path": "skills/site/summarize.md",
-   "bytes": 1122,
-   "md5": "a7b24eaacddf1f454dd8fdfdc67dc028"
-  },
-  {
-   "path": "skills/site/teacher.md",
-   "bytes": 1333,
-   "md5": "1134d34359254bb9deb4824d9d3b2149"
-  },
-  {
-   "path": "skills/site/toolconnect.md",
-   "bytes": 1821,
-   "md5": "4637d077a9dde54b2e26212af85af494"
-  },
-  {
-   "path": "skills/site/training.md",
-   "bytes": 1201,
-   "md5": "63072555f0f1bf56dfe46a3d485d14b3"
-  },
-  {
-   "path": "skills/site/translate.md",
-   "bytes": 1383,
-   "md5": "ccf85be7390deb94b3246e2d722c369b"
-  },
-  {
-   "path": "skills/site/write.md",
-   "bytes": 1250,
-   "md5": "0d04b6543dbf6565f9dda3505d3b737e"
-  },
-  {
-   "path": "skills/test_inspect_skills.py",
-   "bytes": 2932,
-   "md5": "db0c2e33a640851a4c95d15d27421fdd"
+   "bytes": 1242,
+   "md5": "ae6a8c71ff86ed0c53a3b50666339538"
   },
   {
    "path": "skills.json",
-   "bytes": 15399,
-   "md5": "37c7e589884ceb4eba3874b8cd28baa9"
+   "bytes": 28783,
+   "md5": "58f2e72befbb757307248630a30a5683"
+  },
+  {
+   "path": "skills/README.md",
+   "bytes": 22141,
+   "md5": "9cec23a0e32dd52861601e57767fa85b"
+  },
+  {
+   "path": "skills/SPEC.md",
+   "bytes": 4190,
+   "md5": "ae41bf72a8393a650188f14ab6aa7688"
+  },
+  {
+   "path": "skills/_template.md",
+   "bytes": 1225,
+   "md5": "4b91d7730d5d1fb7f5062f2913b69725"
+  },
+  {
+   "path": "skills/bridge/audit_tail.md",
+   "bytes": 1839,
+   "md5": "e257556885c0b796054d4eb58a399c4a"
+  },
+  {
+   "path": "skills/bridge/browser_click.md",
+   "bytes": 2005,
+   "md5": "015ee5a9625203adf7c1fd989b118532"
+  },
+  {
+   "path": "skills/bridge/browser_fill.md",
+   "bytes": 2051,
+   "md5": "23fa6f2a6da3789b48dd8c5fcd616be4"
+  },
+  {
+   "path": "skills/bridge/browser_open.md",
+   "bytes": 2114,
+   "md5": "a94d0f0407a6d28383b5846780f9a391"
+  },
+  {
+   "path": "skills/bridge/browser_snapshot.md",
+   "bytes": 2030,
+   "md5": "be287dc025b6061b94ccd8e1b37e4384"
+  },
+  {
+   "path": "skills/bridge/cleanup_temp_preview.md",
+   "bytes": 1979,
+   "md5": "b0fa1203bc0036f2fcf135d081b8d800"
+  },
+  {
+   "path": "skills/bridge/click.md",
+   "bytes": 1792,
+   "md5": "f0bd62d116697206dbe153f4db094805"
+  },
+  {
+   "path": "skills/bridge/delete_file.md",
+   "bytes": 1880,
+   "md5": "dad9a49c7be7882e2e64ff8c40b63725"
+  },
+  {
+   "path": "skills/bridge/disk_report.md",
+   "bytes": 1822,
+   "md5": "22b90bb7eb90f1759cd55af7ea67f8c1"
+  },
+  {
+   "path": "skills/bridge/doc_create.md",
+   "bytes": 1991,
+   "md5": "88db04247ea135c10e1bcf0e65123c70"
+  },
+  {
+   "path": "skills/bridge/doc_edit.md",
+   "bytes": 2030,
+   "md5": "9a1bac62da457ad81f93b1bda912943c"
+  },
+  {
+   "path": "skills/bridge/dom.md",
+   "bytes": 1839,
+   "md5": "01c682ad7fa294fe3554ede705b9cbe9"
+  },
+  {
+   "path": "skills/bridge/edit_file.md",
+   "bytes": 1838,
+   "md5": "f741004ffd1858b4285b819c3395518f"
+  },
+  {
+   "path": "skills/bridge/gui_click.md",
+   "bytes": 2076,
+   "md5": "6289e05acd04ce89dedde6f75a1d8eff"
+  },
+  {
+   "path": "skills/bridge/gui_snapshot.md",
+   "bytes": 2048,
+   "md5": "ac8dd3454a08233d85d81a0efe1107c0"
+  },
+  {
+   "path": "skills/bridge/gui_type.md",
+   "bytes": 1922,
+   "md5": "b6c4abe0116cd9bd941dbaa19f509d21"
+  },
+  {
+   "path": "skills/bridge/heartbeat.md",
+   "bytes": 1883,
+   "md5": "e05ab305444137343d8e435fd29ec82e"
+  },
+  {
+   "path": "skills/bridge/history_list.md",
+   "bytes": 2101,
+   "md5": "d5b1a5e1c216ce95354a83ef05b79256"
+  },
+  {
+   "path": "skills/bridge/history_snapshot.md",
+   "bytes": 1971,
+   "md5": "487ff8602c369359a6d44a151285c6d4"
+  },
+  {
+   "path": "skills/bridge/history_undo.md",
+   "bytes": 2566,
+   "md5": "a71b44f4f4e109930576c5bcce9e63ca"
+  },
+  {
+   "path": "skills/bridge/key.md",
+   "bytes": 1816,
+   "md5": "d17731b6871687dce2c847ecb82fc25d"
+  },
+  {
+   "path": "skills/bridge/network_check.md",
+   "bytes": 1821,
+   "md5": "e5bd5483c7f86fb58a3d2225c66fc70c"
+  },
+  {
+   "path": "skills/bridge/open_app.md",
+   "bytes": 1886,
+   "md5": "dd5064f73cf2b625ace49be704627e71"
+  },
+  {
+   "path": "skills/bridge/open_url.md",
+   "bytes": 1834,
+   "md5": "28e16d1e713f1aa53624654be96afeb7"
+  },
+  {
+   "path": "skills/bridge/organize_downloads.md",
+   "bytes": 2015,
+   "md5": "2489ae5795cb52497539ea2fd43844e3"
+  },
+  {
+   "path": "skills/bridge/project_scaffold.md",
+   "bytes": 2000,
+   "md5": "7f190ba0427eb0265178841f223d3418"
+  },
+  {
+   "path": "skills/bridge/read_file.md",
+   "bytes": 1994,
+   "md5": "5da3d99b77789c07b559caa07344905f"
+  },
+  {
+   "path": "skills/bridge/remote_status.md",
+   "bytes": 3576,
+   "md5": "d6baaea144145c06be4c32ac477d83a5"
+  },
+  {
+   "path": "skills/bridge/run_python.md",
+   "bytes": 1914,
+   "md5": "45830831f095ab480b60fc4158055795"
+  },
+  {
+   "path": "skills/bridge/schedule_add.md",
+   "bytes": 2243,
+   "md5": "3841df75b753228115d98872f90791c6"
+  },
+  {
+   "path": "skills/bridge/schedule_cancel.md",
+   "bytes": 1808,
+   "md5": "ee515509b2eae2cd67e07a02c619c171"
+  },
+  {
+   "path": "skills/bridge/schedule_list.md",
+   "bytes": 1888,
+   "md5": "c96c2aeb513758fa28c957e380ebf9a3"
+  },
+  {
+   "path": "skills/bridge/schedule_log.md",
+   "bytes": 1851,
+   "md5": "e6623e131d1696e89ea452b5ed2ce45c"
+  },
+  {
+   "path": "skills/bridge/screenshot.md",
+   "bytes": 1931,
+   "md5": "dc90047225e2e3c52f554f94e5520aef"
+  },
+  {
+   "path": "skills/bridge/search_text.md",
+   "bytes": 1985,
+   "md5": "f3d905d4bcefe8f01decec709dcbe5fa"
+  },
+  {
+   "path": "skills/bridge/shell.md",
+   "bytes": 1948,
+   "md5": "90f7c04ceaffb666e6689e18a04b23a3"
+  },
+  {
+   "path": "skills/bridge/skill_delete.md",
+   "bytes": 1972,
+   "md5": "b18352b6fb7dc21a541e7f8d7363ccfe"
+  },
+  {
+   "path": "skills/bridge/skill_list.md",
+   "bytes": 2067,
+   "md5": "bc804d2edbb54b59c4275e8a20204a35"
+  },
+  {
+   "path": "skills/bridge/skill_run.md",
+   "bytes": 2171,
+   "md5": "e4b976f8b10b2db270aa3c8e2246e8cd"
+  },
+  {
+   "path": "skills/bridge/skill_save.md",
+   "bytes": 2361,
+   "md5": "d7b1fc4b17d57d465b67067d89ee5aa2"
+  },
+  {
+   "path": "skills/bridge/system_check.md",
+   "bytes": 1839,
+   "md5": "f41b8a48f86cf2b14cca7fccffad0c29"
+  },
+  {
+   "path": "skills/bridge/template.md",
+   "bytes": 1918,
+   "md5": "a8dc7341799049bd53c1ba72bfc0d0b0"
+  },
+  {
+   "path": "skills/bridge/type.md",
+   "bytes": 1778,
+   "md5": "5103c68d8a785a9058cc0b37a1b1fb6d"
+  },
+  {
+   "path": "skills/bridge/video_auto_edit.md",
+   "bytes": 2453,
+   "md5": "2f9c8e2ad722d62c013878a21496bc63"
+  },
+  {
+   "path": "skills/bridge/video_install_ffmpeg.md",
+   "bytes": 2097,
+   "md5": "845c6ded6fb5f0a335ab64cf89daf60a"
+  },
+  {
+   "path": "skills/bridge/video_setup.md",
+   "bytes": 2092,
+   "md5": "2b45483d302c4e9a7bde605dbbdf393f"
+  },
+  {
+   "path": "skills/bridge/video_status.md",
+   "bytes": 2095,
+   "md5": "f9204e8395ab3c7226d77102080fc5e7"
+  },
+  {
+   "path": "skills/bridge/video_style_save.md",
+   "bytes": 2221,
+   "md5": "ef55452dd303d6d1fac7ba7bfaa01412"
+  },
+  {
+   "path": "skills/bridge/voice_command.md",
+   "bytes": 2983,
+   "md5": "579551e68a86b6bc3ee29e53f5f050f4"
+  },
+  {
+   "path": "skills/bridge/workspace_list.md",
+   "bytes": 1859,
+   "md5": "a92636f9acf1bd179e72f5c2a3742d69"
+  },
+  {
+   "path": "skills/bridge/workspace_read.md",
+   "bytes": 1823,
+   "md5": "4ce46a6f88d501119990c72403ee6b44"
+  },
+  {
+   "path": "skills/bridge/workspace_search.md",
+   "bytes": 1859,
+   "md5": "e72fdfba9a02caf7795644ad443a6935"
+  },
+  {
+   "path": "skills/bridge/write_file.md",
+   "bytes": 1846,
+   "md5": "b4bf85a44f099ce3ccb90ac08961df3c"
+  },
+  {
+   "path": "skills/build_index.py",
+   "bytes": 5679,
+   "md5": "be44b59470852c8a0112d531394d31c0"
+  },
+  {
+   "path": "skills/generate_skills_json.py",
+   "bytes": 240,
+   "md5": "c9e988ef1ab60289732539e1f986e923"
+  },
+  {
+   "path": "skills/index.json",
+   "bytes": 178631,
+   "md5": "21d9dbfbdc420cece70449beebde890b"
+  },
+  {
+   "path": "skills/inspect_skills.py",
+   "bytes": 4281,
+   "md5": "864b25f939e2831eec16a519ba4f6fb7"
+  },
+  {
+   "path": "skills/site/admin.md",
+   "bytes": 2179,
+   "md5": "11c1380d5dd8931c63aa90c249d72bae"
+  },
+  {
+   "path": "skills/site/bac.md",
+   "bytes": 2367,
+   "md5": "7e2499d5145f5dd39943c24f8dc4c4d2"
+  },
+  {
+   "path": "skills/site/bridge.md",
+   "bytes": 1838,
+   "md5": "14d21c30ad0443013cbfb50f7dfff1a0"
+  },
+  {
+   "path": "skills/site/chat.md",
+   "bytes": 1881,
+   "md5": "72bdd21acdc26c296f2070fa8dbd5724"
+  },
+  {
+   "path": "skills/site/cinematic.md",
+   "bytes": 3774,
+   "md5": "7f5a8f25bed0a412e7362755bef57d33"
+  },
+  {
+   "path": "skills/site/code.md",
+   "bytes": 1927,
+   "md5": "71ecbc618cb88f17e634ba845921277f"
+  },
+  {
+   "path": "skills/site/darija.md",
+   "bytes": 1540,
+   "md5": "aedfe36af7a13fdbaa35b6fbe444570a"
+  },
+  {
+   "path": "skills/site/design.md",
+   "bytes": 2360,
+   "md5": "e397bf6a9ca3c7eed7c496d6b9af1dc1"
+  },
+  {
+   "path": "skills/site/explain.md",
+   "bytes": 1769,
+   "md5": "f45098648f8909dfabdb760551df4636"
+  },
+  {
+   "path": "skills/site/findskills.md",
+   "bytes": 2593,
+   "md5": "fe73ef015c7c4df2736c9d4a4522e19e"
+  },
+  {
+   "path": "skills/site/image.md",
+   "bytes": 2172,
+   "md5": "d872fec6dca083e92ba3329db2de2b13"
+  },
+  {
+   "path": "skills/site/jobs.md",
+   "bytes": 1975,
+   "md5": "fa171db85b6cfdf1a5f5700bfcb385cb"
+  },
+  {
+   "path": "skills/site/maps.md",
+   "bytes": 2572,
+   "md5": "8dffa5f404852afb14c0aacbf27e8628"
+  },
+  {
+   "path": "skills/site/medical.md",
+   "bytes": 1953,
+   "md5": "c86f7e5d96cac689d7eb73371d2b6cb9"
+  },
+  {
+   "path": "skills/site/memory.md",
+   "bytes": 1586,
+   "md5": "ad42ce9a6bcb10199cfd90a7bc2e8bdb"
+  },
+  {
+   "path": "skills/site/mesh.md",
+   "bytes": 2914,
+   "md5": "a19b86b0c0ea6ecbbde8ab1947ceae66"
+  },
+  {
+   "path": "skills/site/orchestrate.md",
+   "bytes": 1638,
+   "md5": "159e01891280274d14d07b30cc0de1b8"
+  },
+  {
+   "path": "skills/site/poster.md",
+   "bytes": 1852,
+   "md5": "6541a43509fec230c08f8b9db4cd13ef"
+  },
+  {
+   "path": "skills/site/projectideas.md",
+   "bytes": 2591,
+   "md5": "9a699f586fd114e3ca62517b5d1f639e"
+  },
+  {
+   "path": "skills/site/proprompt.md",
+   "bytes": 2972,
+   "md5": "d397e21891c72988768923839cc8dcab"
+  },
+  {
+   "path": "skills/site/studio.md",
+   "bytes": 1616,
+   "md5": "27d4673ed058985399c1bce5a50cd258"
+  },
+  {
+   "path": "skills/site/summarize.md",
+   "bytes": 1764,
+   "md5": "f32c21e3d6b18c671b1a7da1d5e2f7ea"
+  },
+  {
+   "path": "skills/site/teacher.md",
+   "bytes": 1975,
+   "md5": "e7dc830320e7506a25c31a85f26c8d3b"
+  },
+  {
+   "path": "skills/site/toolconnect.md",
+   "bytes": 2464,
+   "md5": "c9758501de462eed91dddd4214495219"
+  },
+  {
+   "path": "skills/site/training.md",
+   "bytes": 1843,
+   "md5": "94f0524eefd5a1e236272159935cd49b"
+  },
+  {
+   "path": "skills/site/translate.md",
+   "bytes": 2025,
+   "md5": "e64ad645b59529b42831c7ef32a52970"
+  },
+  {
+   "path": "skills/site/voice.md",
+   "bytes": 1588,
+   "md5": "5d1b27bf124ee94caca388bfadcc585a"
+  },
+  {
+   "path": "skills/site/write.md",
+   "bytes": 1892,
+   "md5": "24aa2972b619ef41a1ab3f5e4231927d"
   },
   {
    "path": "studio/404.css",
@@ -911,18 +891,18 @@
   },
   {
    "path": "studio/404.html",
-   "bytes": 914,
-   "md5": "71afafaa66f0db165856e22086df7388"
+   "bytes": 791,
+   "md5": "5544535f32bda217acf5acdb5204d568"
   },
   {
    "path": "studio/_headers",
-   "bytes": 2077,
-   "md5": "272a38c8873aab261a9317cb66f89299"
+   "bytes": 129,
+   "md5": "0334f3f949c2b61d1706212c7c28f3a7"
   },
   {
    "path": "studio/_worker.js",
-   "bytes": 6011,
-   "md5": "9f2beda586a3256f93240df0b46ad9df"
+   "bytes": 2434,
+   "md5": "e729d53a4aea2d38bae214f2f9f968f7"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -965,59 +945,19 @@
    "md5": "fee09f65a039343026443ef2b7c053c8"
   },
   {
-   "path": "talab-khati/index.html",
-   "bytes": 5227,
-   "md5": "2cb1ffcaf29cfe3b4f9fc76fa91bc875"
-  },
-  {
-   "path": "talkhs-dars/index.html",
-   "bytes": 5186,
-   "md5": "b996d7c44f8e14d027a9b0fcc807eb6a"
-  },
-  {
-   "path": "tarjama-fr-darija/index.html",
-   "bytes": 5334,
-   "md5": "1e5895a5125282a6b37c5297ee3142b7"
-  },
-  {
-   "path": "tarjama-maghreb/index.html",
-   "bytes": 5092,
-   "md5": "a8ddaaa8417ddd202b612bd9324a34f0"
-  },
-  {
    "path": "tests/test_agent_safety.py",
-   "bytes": 3028,
-   "md5": "2113a32166f3acdd65e0c80bbc5e85a8"
-  },
-  {
-   "path": "tests/test_approval_memory.py",
-   "bytes": 1717,
-   "md5": "48ac572836551bd2919f201599e990eb"
-  },
-  {
-   "path": "tests/test_bridge_security.py",
-   "bytes": 14648,
-   "md5": "e0e85e94f62e1d43c50e09b5e7930d6b"
-  },
-  {
-   "path": "tests/test_cache_pressure.js",
-   "bytes": 7894,
-   "md5": "3dec01f69d4181aeb40dea9041bd92c4"
+   "bytes": 2763,
+   "md5": "e71baccf1d870163d824ad6a3ccfe763"
   },
   {
    "path": "tests/test_delete_ux.js",
-   "bytes": 2419,
-   "md5": "d1597b9d9f703de0c855ce4bdd49adc6"
-  },
-  {
-   "path": "tests/test_design_system.js",
-   "bytes": 1572,
-   "md5": "cf6ac715fc0eea948543a90ad1f76cdc"
+   "bytes": 2223,
+   "md5": "284c5697f2df4a414645548b32441832"
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "bytes": 5899,
-   "md5": "631f08696509a8e0f80138915fae6772"
+   "bytes": 5719,
+   "md5": "001eda4a481da5c50415ee638cb0df38"
   },
   {
    "path": "tests/test_gemini_provider.js",
@@ -1025,114 +965,39 @@
    "md5": "37cb8043b0735cf36b3179a21cab93f1"
   },
   {
-   "path": "tests/test_growth_share_seo.js",
-   "bytes": 2860,
-   "md5": "46db65ee5f10ecbb4e502493fe207879"
-  },
-  {
-   "path": "tests/test_i18n_microcopy.js",
-   "bytes": 4131,
-   "md5": "d78bbb0bdde6a59dc6def8bfacc48895"
-  },
-  {
    "path": "tests/test_image_models.js",
    "bytes": 2232,
    "md5": "d01f5760709e3fe7afddd31698745a3a"
   },
   {
-   "path": "tests/test_learning_memory.js",
-   "bytes": 2565,
-   "md5": "2e1c1eb80c89d5146ce0c060bde20d68"
-  },
-  {
    "path": "tests/test_loop_engine.js",
-   "bytes": 10596,
-   "md5": "ac786f9c84849e611340b51fd9eea8d3"
+   "bytes": 6982,
+   "md5": "6e5cc6133c1b20f53c062a61be11c939"
   },
   {
    "path": "tests/test_mesh_genui.js",
-   "bytes": 3936,
-   "md5": "8cf0f4cf21a4508bf0eefcafc1481377"
-  },
-  {
-   "path": "tests/test_multimodal.js",
-   "bytes": 3237,
-   "md5": "d7755bfd06c2928d813dba020bdcf48c"
-  },
-  {
-   "path": "tests/test_orchestrator.js",
-   "bytes": 5029,
-   "md5": "fd39ece0fd3cc76893f066db8373aba6"
-  },
-  {
-   "path": "tests/test_owner_batch.js",
-   "bytes": 1530,
-   "md5": "de943c79d6ed9e9de43c2e4949955ec2"
-  },
-  {
-   "path": "tests/test_owner_batch.py",
-   "bytes": 1877,
-   "md5": "2b724158f1f95d0a7f1597dc9d08c9a7"
+   "bytes": 3679,
+   "md5": "1396526d7663edc3a3607064e12592e4"
   },
   {
    "path": "tests/test_pairing_ux.py",
-   "bytes": 3840,
-   "md5": "571342b5e0912d24fb33d46ccfe43e98"
-  },
-  {
-   "path": "tests/test_pro_prompt.js",
-   "bytes": 1315,
-   "md5": "f157688038bd709d70fba8361515f266"
-  },
-  {
-   "path": "tests/test_project_ideas.js",
-   "bytes": 957,
-   "md5": "91fbb43034f25973d0668e3fc5086e28"
-  },
-  {
-   "path": "tests/test_r2_assets.js",
-   "bytes": 3697,
-   "md5": "d3b45c4f211cb42222f4869eab1a0b58"
-  },
-  {
-   "path": "tests/test_relaunch_safety.js",
-   "bytes": 5089,
-   "md5": "2b73836242e197f172c77d5fec443b98"
-  },
-  {
-   "path": "tests/test_security_audit.py",
-   "bytes": 1358,
-   "md5": "55ecce5a9cad535737af31b4f0eb00ee"
-  },
-  {
-   "path": "tests/test_simple_expert.js",
-   "bytes": 1733,
-   "md5": "5a8cc97d6cb9de1a1bcb229b96c4dbdf"
-  },
-  {
-   "path": "tests/test_sri.js",
-   "bytes": 3229,
-   "md5": "83222ed66510b2e4baffcf6eac0ac3a5"
+   "bytes": 3995,
+   "md5": "4471420a9385e0339af556b032db9b8a"
   },
   {
    "path": "tests/test_structured_eval.js",
-   "bytes": 3336,
-   "md5": "4cc35216d8d933159ad026028a592767"
+   "bytes": 3135,
+   "md5": "13b89bc2fc1563defef4a90cd5427696"
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 12476,
-   "md5": "8283207a165dec57ae6066a4b237afae"
-  },
-  {
-   "path": "tests/test_tech_calm.js",
-   "bytes": 1168,
-   "md5": "61d74ad3467602e48e795cbeb88bca75"
+   "bytes": 8391,
+   "md5": "ebc015a125ddb53be535a6db190a12d9"
   },
   {
    "path": "tests/test_tech_vm_plan.js",
-   "bytes": 2543,
-   "md5": "250e67ac0b6eb1ace9647947169eda82"
+   "bytes": 1692,
+   "md5": "eb2180f7422dfdc913990fc570ec8276"
   },
   {
    "path": "tests/test_turnstile_loop.js",
@@ -1140,19 +1005,19 @@
    "md5": "5b0ff8d44685de76e44d76118cc563ed"
   },
   {
-   "path": "tests/test_ui_memory_import_safety.js",
-   "bytes": 11046,
-   "md5": "a64afd347f427a02bba5c4eea0e1fe99"
-  },
-  {
-   "path": "tests/test_vm_phase1.py",
-   "bytes": 3132,
-   "md5": "3d8f6a290b4ffdb028305aa2f73fc2e3"
+   "path": "tests/test_ui_settings.js",
+   "bytes": 6485,
+   "md5": "1d881043369d3af84d68cbec0174431c"
   },
   {
    "path": "tests/test_workflows.js",
-   "bytes": 2120,
-   "md5": "5d6e8d3e3bb63d71053c72b811ec85ea"
+   "bytes": 2102,
+   "md5": "5438b61a255fd4a7d9c49a367471d56d"
+  },
+  {
+   "path": "today.html",
+   "bytes": 5453,
+   "md5": "36ee004bfc11ca59b82e7e0737c23f3b"
   },
   {
    "path": "tools/SPEC.md",
@@ -1175,49 +1040,29 @@
    "md5": "4ea7bc5acb6de2727e22b16de8828273"
   },
   {
-   "path": "tools/publish_manifest.py",
-   "bytes": 3810,
-   "md5": "c7088820cbf89d95399fba18c436585b"
-  },
-  {
-   "path": "tools/refresh_assets.py",
-   "bytes": 2303,
-   "md5": "27e555c2524e24e31e80049a3fc3df98"
-  },
-  {
-   "path": "tools/security_audit.py",
-   "bytes": 20405,
-   "md5": "d10373202bba211f41cc107c97009d87"
-  },
-  {
    "path": "tools/test_madindz_mcp_cli.py",
    "bytes": 3584,
    "md5": "5bb92f6970572895b087e94d022ba3f6"
   },
   {
-   "path": "tools/test_security_audit.py",
-   "bytes": 5186,
-   "md5": "66d93daa4be8a6709c9bcb6e0b6ffd2d"
-  },
-  {
    "path": "tools/test_tool_connect.py",
-   "bytes": 2712,
-   "md5": "c5ce8e83bd3b66884ffe04c3d146fb90"
+   "bytes": 782,
+   "md5": "d7b8011e437864f95f40e2d52fbde1fe"
   },
   {
    "path": "tools/tool_connect.py",
-   "bytes": 9840,
-   "md5": "baaaca29720539ef1eb37b6fa87db28c"
+   "bytes": 4302,
+   "md5": "910d9305b9c209a71204170682bc57cc"
   },
   {
-   "path": "video-3-souar/index.html",
-   "bytes": 4822,
-   "md5": "eac7d2caac4e1c032973af85c301f9d0"
+   "path": "voice-madindz.mp3",
+   "bytes": 147567,
+   "md5": "e3c02639d9d605c2fb41bd29b86e2b0f"
   },
   {
    "path": "wrangler.toml",
-   "bytes": 1373,
-   "md5": "a3f31cae96e1b64ce306e679331ac3b5"
+   "bytes": 1984,
+   "md5": "6460a64e06686d0ba708dc48bdbb9b9e"
   }
  ]
 }

@@ -1,0 +1,21 @@
+name: بلاغ خطأ
+description: بلّغ على خطأ في MADINDZ
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: واش صرا؟
+      description: اشرح المشكلة بلا أسرار ولا بيانات شخصية
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات إعادة المشكلة
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: المتصفح والجهاز

@@ -11,7 +11,7 @@ ok((html.match(/class="primary runBig"/g)||[]).length===1,'one execute button');
 ok(!html.includes('id="storyRun"')&&!html.includes('id="storyStatus"')&&!html.includes('id="storyFix"'),'no duplicate story run/status/fix');
 ok((html.match(/id="status"/g)||[]).length===1&&(html.match(/id="fixBtn"/g)||[]).length===1&&(html.match(/id="prog"/g)||[]).length===1,'one status/fix/progress');
 ok(html.includes('id="storyShare"')&&html.includes('شارك النتيجة'),'unified share');
-ok(js.includes('resultState.blob = blob; resultState.name = dl.download'),'video result shareable');
+ok(js.includes('function publishResult(blob, name, mime, url)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
 ok(js.includes('photoCount > 0')&&js.includes('runStory(false)'),'execute follows actual photos, never demands video');
 ok(js.includes('storyAutoText')&&js.includes('/api/story-vision'),'vision writes scenes when no text');
 ok(js.includes('تحليل الصور ما كملش، درنا نصاً عاماً وكملنا'),'vision failure fallback continues');
@@ -22,12 +22,12 @@ const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 ok(new Set(ids).size===ids.length,'unique ids '+ids.length);
 // every tool button has a command mapping (no dead tool)
 const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
-const mapBlock=js.slice(js.indexOf('const map = {trim:'),js.indexOf('};',js.indexOf('const map = {trim:')));
+const mapBlock=js.slice(js.indexOf('const map = {'),js.indexOf('};',js.indexOf('const map = {')));
 for(const t of tools) ok(new RegExp('\\b'+t+':').test(mapBlock),'tool mapped '+t);
 const templates=[...html.matchAll(/data-story-template="([^"]+)"/g)].map(m=>m[1]);
 ok(templates.length===6,'6 story templates visible');
 ok((html.match(/data-story-kind=/g)||[]).length===2,'ad/video one-click choice');
-ok(js.includes('اصنع الإعلان')&&js.includes('madindz-ad.mp4'),'ad execute/result naming');
+ok(js.includes('اصنع الإعلان')&&js.includes('madindz-ad-3-photos.mp4'),'ad execute/result naming');
 ok(js.includes('Choosing a')&&js.includes('never overwrites'),'user sentence preserved');
 // extract pure command builder + story compiler
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
@@ -67,8 +67,7 @@ ok(Number(info.format.duration)>4,'story duration '+info.format.duration);
 // auto: speech-silence-speech -> cut + 9:16 + caption overlay
 run(['-f','lavfi','-i','testsrc2=s=640x360:r=25:d=6','-f','lavfi','-i','sine=frequency=440:d=2','-f','lavfi','-i','anullsrc=r=48000:cl=stereo:d=2','-f','lavfi','-i','sine=frequency=660:d=2',
   '-filter_complex','[1:a][2:a][3:a]concat=n=3:v=0:a=1[a]','-map','0:v','-map','[a]','-shortest','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','auto-in.mp4']);
-run(['-i','auto-in.mp4','-vf',"select='between(t\\,0\\,2.08)+between(t\\,3.92\\,6)',setpts=N/FRAME_RATE/TB,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1",
-  '-af',"aselect='between(t\\,0\\,2.08)+between(t\\,3.92\\,6)',asetpts=N/SR/TB",'-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-step.mp4']);
+run(['-i','auto-in.mp4','-filter_complex',"[0:v]trim=start=0:end=2.08,setpts=PTS-STARTPTS[v0];[0:v]trim=start=3.92:end=6,setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1[v];[0:a]atrim=start=0:end=2.08,asetpts=PTS-STARTPTS[a0];[0:a]atrim=start=3.92:end=6,asetpts=PTS-STARTPTS[a1];[a0][a1]concat=n=2:v=0:a=1[a]",'-map','[v]','-map','[a]','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-step.mp4']);
 run(['-i','auto-step.mp4','-i','storycap0.png','-filter_complex',"[0:v][1:v]overlay=(W-w)/2:H-h-36:enable='between(t,0,2)'[v]",'-map','[v]','-map','0:a?','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-out.mp4']);
 probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height','-show_entries','format=duration','-of','json','auto-out.mp4'],{cwd:dir,encoding:'utf8'});
 info=JSON.parse(probe.stdout);

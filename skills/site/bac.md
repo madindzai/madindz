@@ -3,9 +3,16 @@ id: bac
 title: تعليم وباكالوريا
 kind: site
 persona: general
+mode: auto
 source: _worker.js SKILLS + skills.json (ويبهوك GitHub→KV)
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 287db5b6024e860b10d2b2c13f94498f6ed458383fa7a8ead48c9027c7929c31
+sha256: 912883d8f9199b63e3fb0a199c776e5327e9c4bba0b9b34f0f78fdc69a1bb072
 ---
 
 # تعليم وباكالوريا (`bac`)
@@ -23,6 +30,11 @@ sha256: 287db5b6024e860b10d2b2c13f94498f6ed458383fa7a8ead48c9027c7929c31
 ## شروط الأمان
 - منهاج بلد التلميذ (الجزائر افتراضياً، المغرب عند الجهوي/الوطني)؛ لا دروس خارج المستوى
 - حدود Worker (حجم/رسائل/مرفقات) وTurnstile وrate limit تطبق دائماً؛ لا أسرار في المدخلات.
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
 باقة التعليم والباك: حضّر للبكالوريا حسب المادة والشعبة — ملخص مركز، تمارين متدرجة محلولة خطوة بخطوة، تصحيح أخطاء التلميذ بلطف مع سبب الخطأ، وخطة مراجعة واقعية بالأيام. إذا نقصت المادة/الشعبة اسأل سؤالاً واحداً قصيراً ثم ابدأ. راعِ منهاج بلد التلميذ (الجزائر افتراضياً، والمغرب عند ذكر الجهوي/الوطني أو مدن مغربية) ولا تخترع دروساً خارج المستوى.

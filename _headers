@@ -1,7 +1,7 @@
 /*
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-WUHue4K9ulL6H/4D/gBPi7UIZ7RaRHfwfU7fSkYbejQ=' 'sha256-oULd6XRTFyPurvkqA91/IPMvLUha/jafhf1RuOHGzl0=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com ws://127.0.0.1:8765; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-FPTpWhwwausyGea5Xt+Cge5sTs7AUG+FMSwlIE1Il30=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com ws://127.0.0.1:8765; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()
@@ -14,10 +14,12 @@
   Cache-Control: public, max-age=604800, immutable
 /madindz-bridge.zip
   Cache-Control: public, max-age=86400
-/app.js
+/madindz.js
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
-/app.css
+/madindz.css
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/voice-madindz.mp3
+  Cache-Control: public, max-age=604800, immutable
 /favicon.ico
   Cache-Control: public, max-age=604800, immutable
 /favicon.svg

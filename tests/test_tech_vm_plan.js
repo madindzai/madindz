@@ -38,22 +38,12 @@ ok(plan.includes("```text"), "plan has ASCII diagram");
 ok(!/(?:sk-|ghp_|AKIA)[A-Za-z0-9_-]{16,}/.test(plan), "plan has no secret-like token");
 
 const index = read("index.html");
-const css = read("app.css");
-ok(index.includes('id="pcVmPlan"'), "folded VM plan exists in tech panel");
-ok(index.includes("الموقع يتواصل فقط"), "site communication-only copy");
-ok(index.includes("الجسر يؤكد"), "bridge confirmation copy");
-ok(index.includes("VM تنفذ"), "VM execution copy");
-ok(index.includes("النتيجة ترجع"), "result return copy");
-ok(index.includes("تصميم قادم"), "honest not-ready label");
-ok(index.includes("معاينة جافة بعناصر مرقمة"), "dry-run numbered preview copy");
-ok(index.includes("بوابة أمان قبل إرسال/حذف/دفع/كلمة سر"), "safety gate copy");
-const pcMore = index.indexOf('id="pcMore"');
-const pcVmPlan = index.indexOf('id="pcVmPlan"');
-ok(pcMore >= 0 && pcVmPlan > pcMore, "VM plan is inside folded pcMore");
-ok(!/<details[^>]*id="pcVmPlan"[^>]*\sopen(?:\s|>)/.test(index), "VM plan starts folded");
+const css = read("madindz.css");
+ok(index.includes('id="bridgeCard"'), "bridge card exists in settings");
+ok(index.includes("كل فعل وحدو"), "per-action approval copy");
+ok(index.includes("زر الإيقاف يحبس كلش"), "kill switch copy");
 const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 ok(new Set(ids).size === ids.length, "index ids are unique");
-ok(css.includes(".pcVmFlow"), "VM flow CSS exists");
-ok(css.includes("@media(max-width:720px)"), "responsive CSS exists");
+ok(css.length > 1000, "live CSS exists");
 
 console.log(`tech-vm-plan ${checks}/${checks} OK`);

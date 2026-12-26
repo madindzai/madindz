@@ -4,8 +4,14 @@ title: أوامر صوتية بالدارجة Voice-to-Action
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: ebc4d000372e1b5fa1aa4391c8f1cd4a838a09349a27f8b066a16514b7238105
+sha256: 84dcb8278d12c8d9baee9eeb51ded2bc6659f8c144b618b00dfc9fbfc80a0f23
 ---
 
 # أوامر صوتية بالدارجة Voice-to-Action (`voice_command`)
@@ -28,3 +34,8 @@ sha256: ebc4d000372e1b5fa1aa4391c8f1cd4a838a09349a27f8b066a16514b7238105
 - اقتران 6 أرقام + أصل مسموح + قائمة سماح + سجل تدقيق؛ Registry وcmd/powershell خارج القائمة مرفوضة دائماً ولا يلغيها تأكيد.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

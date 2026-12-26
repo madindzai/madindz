@@ -1,0 +1,94 @@
+/* UI/settings audit regressions: static contract checks (no browser needed). */
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const html = read('index.html');
+const css = read('madindz.css');
+const js = read('madindz.js');
+const integrated = read('integrated.js');
+const extras = read('extras.js');
+let n = 0;
+const ok = (c, m) => { assert(c, m); n++; };
+
+// Settings confirmations are visible inside settings, never suppressed.
+ok(html.includes('id="settingsStatus"'), 'settings status region');
+ok(!js.includes("settingsOpen&&!/"), 'toast not suppressed in settings');
+ok(js.includes("$('settingsStatus')"), 'toast mirrors into settings');
+ok(!js.includes("removeAttribute('title')"), 'titles kept for icon explanation');
+
+// Locked approval rule, not a fake switch; old saved false cannot unlock it.
+ok(html.includes('id="confirmRule"') && html.includes('قاعدة ثابتة'), 'locked rule shown');
+ok(!html.includes('id="swConfirm"') && !js.includes('swConfirm'), 'no fake confirm switch');
+ok(js.includes('confirmSave=true; /* old saved false'), 'restore forces confirmSave');
+
+// Balanced passbar: settings is a real fourth place, columns adapt.
+ok((html.match(/data-pass="sheetSettings"/g) || []).length >= 3, 'settings in every static passbar');
+ok(css.includes('grid-template-columns:repeat(auto-fit,minmax(0,1fr))'), 'passbar columns adapt to count');
+ok(html.includes('Studio<small>صور وفيديو</small>'), 'Studio explained in Darija');
+ok(html.includes('Poster<small>منشور وطلبيات</small>'), 'Poster explained in Darija');
+ok(html.includes('<span>صور وفيديو على جهازك</span>'), 'place Studio explained');
+ok(html.includes('<span>منشورات وطلبيات بموافقتك</span>'), 'place Poster explained');
+
+// One-Click reachable again.
+ok(!/\.oneClick\{display:none\}/.test(css.slice(css.lastIndexOf('UI/settings audit'))), 'oneClick not hidden by audit CSS');
+ok(css.includes('.oneClick{display:flex;flex-wrap:wrap}'), 'oneClick visible');
+ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick actions present');
+
+// Icon labels visible in header + composer.
+for (const label of ['جديدة', 'الإعدادات', 'ارفع', 'صوت', 'ابعت', 'وقّف'])
+  ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
+ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
+
+// Composer: expanding textarea, send disabled when empty, Shift+Enter newline.
+ok(html.includes('<textarea id="inp" rows="1"'), 'composer textarea');
+ok(html.includes('id="send" aria-label="ابعت" title="ابعت" disabled'), 'send starts disabled');
+ok(js.includes('sendBtn.disabled=!has'), 'send disabled state synced');
+ok(js.includes('pendingFiles.length>0'), 'attachments enable send');
+ok(js.includes("e.key==='Enter'&&!e.shiftKey"), 'Shift+Enter keeps newline');
+ok(js.includes('Math.min(inp.scrollHeight,132)'), 'textarea expands to a cap');
+ok(css.includes('body:not(.has-text) #send{visibility:visible}'), 'send never invisible');
+ok(css.includes('#send:disabled'), 'disabled send styled clearly');
+
+// Dialog + full focus trap + background inert.
+for (const id of ['sheetStudio', 'sheetPlatform', 'sheetSettings'])
+  ok(new RegExp('id="' + id + '"[^>]*role="dialog"[^>]*aria-labelledby=').test(html), id + ' dialog labelled');
+ok(extras.includes("sheet.setAttribute('role','dialog')"), 'chats sheet dialog');
+ok(js.includes("el.setAttribute('aria-modal',String(on))"), 'aria-modal follows open sheet');
+ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet open');
+for (const sel of ['a[href]', 'select:not([disabled])', 'textarea:not([disabled])', 'audio[controls]', '[contenteditable="true"]'])
+  ok(js.includes(sel), 'focus trap includes ' + sel);
+ok(js.includes('!f.includes(document.activeElement)'), 'focus trap recovers outside focus');
+
+// Studio/Poster order: form before transition/back buttons.
+ok(integrated.includes("sheet.insertBefore(d,sheet.querySelector('.primary'))"), 'tool form before primary transition');
+ok(css.includes('#sheetStudio .toolForm,#sheetPlatform .toolForm{order:9}'), 'form ordered before primary');
+ok(css.includes('#sheetStudio .primary,#sheetPlatform .primary{order:10'), 'primary after form');
+ok(js.includes('فكرتك المكتوبة بقات كما هي'), 'tile preserves typed idea');
+
+// Poster protection: disabled until caption + valid WhatsApp + future schedule + consent.
+ok(integrated.includes('id="posterPublish" disabled'), 'poster publish starts disabled');
+ok(integrated.includes('function posterReady()'), 'poster readiness gate');
+ok(integrated.includes('اكتب نص المنشور'), 'caption required');
+ok(integrated.includes('اكتب رقم واتساب صحيح'), 'valid WhatsApp required');
+ok(integrated.includes('الجدولة لازم تكون في المستقبل'), 'future schedule required');
+ok(integrated.includes('وافق على النشر'), 'consent required');
+ok(integrated.includes('يتحفظ على جهازك برك'), 'WhatsApp local storage explained');
+ok(integrated.includes('id="posterWaClear"'), 'WhatsApp can be erased from device');
+ok(integrated.includes("confirm('تفعيل النشر الحقيقي؟"), 'live mode needs explicit confirmation');
+ok(integrated.includes('const missing=posterReady();'), 'publish revalidates before sending');
+
+// Turnstile visible state + stop cancels the wait; retry already in ask().
+ok(html.includes('id="turnstileStatus"'), 'turnstile status region');
+ok(js.includes('التحقق الأمني يخدم'), 'checking state visible');
+ok(js.includes('التحقق الأمني يحتاج ضغطة منك'), 'interactive state visible');
+ok(js.includes('نعاودو التحقق الأمني مرة وحدة'), 'retry state visible');
+ok(js.includes('cancelTurnstileWait();'), 'stop cancels turnstile wait');
+ok(js.includes("setTurnstileStatus('✅ كمل التحقق الأمني"), 'success state visible');
+
+// Fixed voice identity: no Iyad/Ritaj names in the live UI files.
+for (const [name, src] of [['index', html], ['madindz', js], ['integrated', integrated], ['extras', extras]])
+  ok(!/إياد|رتاج/.test(src), name + ' has no Iyad/Ritaj');
+
+console.log('ui/settings OK', n, 'checks');

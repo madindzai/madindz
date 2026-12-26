@@ -4,8 +4,14 @@ title: إنشاء مستند
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: bf00410be8b577f3c64281846d5d0dc71a2fbb08941173674e12f6812fc04e7e
+sha256: 1b5ca6be8f346caa3725b402c68ada903f0b4efc3bc6f58a2457049d736afa4f
 ---
 
 # إنشاء مستند (`doc_create`)
@@ -26,3 +32,8 @@ sha256: bf00410be8b577f3c64281846d5d0dc71a2fbb08941173674e12f6812fc04e7e
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

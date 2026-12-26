@@ -4,8 +4,14 @@ title: حفظ مهارة محلية (توليد ذاتي)
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: dec92623b67696f62ddfeb6aa1622a7c8f4cd635a06a8dce432c5af53a513922
+sha256: ace422ff747c16d99c113851c703a93222597f68998a9aee1d7af27da5cabb2e
 ---
 
 # حفظ مهارة محلية (توليد ذاتي) (`skill_save`)
@@ -26,3 +32,8 @@ sha256: dec92623b67696f62ddfeb6aa1622a7c8f4cd635a06a8dce432c5af53a513922
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

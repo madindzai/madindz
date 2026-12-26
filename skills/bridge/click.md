@@ -4,8 +4,14 @@ title: نقر
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 0c4c7933238e743cabb6b30d0c69d8c8f107acb6a4929c0feb9001b87aae5cd6
+sha256: ba9b65fb2eba0b9ba50d44f6d95075db54c1530f97aeaa738b068b75dd9107de
 ---
 
 # نقر (`click`)
@@ -26,3 +32,8 @@ sha256: 0c4c7933238e743cabb6b30d0c69d8c8f107acb6a4929c0feb9001b87aae5cd6
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

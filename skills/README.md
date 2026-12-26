@@ -1,93 +1,105 @@
 # مهارات MADINDZ — فهرس
 
-كل مهارة ملف Markdown واحد فيه: **الوصف، الأوامر المسموحة، المدخلات المطلوبة، شروط الأمان** (+ prompt حرفي لمهارات الموقع).
-الصيغة الموحدة `madindz-skill/1`: [SPEC.md](SPEC.md) (frontmatter version+sha256، مشاركة `#skill=`/`?skill=github:`، تنفيذ بمستويات أمان). القالب: [_template.md](_template.md) — مهارة جديدة = نسخ القالب + منفّذ في الكود + `python3 skills/build_index.py` (يولّد [index.json](index.json) بروابط مشاركة 68 مهارة و`skills.json`) + سطر في هذا الفهرس. التحقق: `build_index.py --check`.
+مصدر واحد: ملف Markdown لكل مهارة، فيه الوصف والأوامر والمدخلات والأمان والحوكمة (+ prompt لمهارات الموقع).
+الصيغة `madindz-skill/1`: [SPEC.md](SPEC.md). القالب: [_template.md](_template.md).
+`python3 skills/build_index.py` يولّد [index.json](index.json) (81 مهارة: 28 موقع/بوابة + 53 أداة جسر) و`skills.json` (28) للويبهوك. التحقق: `build_index.py --check`. لا تعدّل JSON يدويًا.
 
-## مهارات الموقع (15) — متوافقة skills.json والويبهوك
+## مهارات الموقع والبوابة (28)
 
-المصدر البشري هنا؛ `skills.json` في جذر المستودع يُولَّد منها بـ `python3 skills/build_index.py` ويُدفع، فيلتقطه ويبهوك GitHub → `POST /api/skills/sync` → KV (كتابة واحدة لكل دفع). لا تعدّل skills.json يدوياً بلا تعديل ملف المهارة.
-
-| المهارة | الوصف المختصر |
-|---|---|
-| [محادثة عامة](site/chat.md) (`chat`) | رد نصي بالدارجة/لغة المستخدم |
-| [كتابة](site/write.md) (`write`) | كتابة نص جاهز للنشر |
-| [شرح](site/explain.md) (`explain`) | شرح مبسط خطوة بخطوة + مثال |
-| [تلخيص](site/summarize.md) (`summarize`) | تلخيص نقاط قصيرة |
-| [ترجمة](site/translate.md) (`translate`) | ترجمة دقيقة مع الحفاظ على الأسلوب |
-| [برمجة](site/code.md) (`code`) | كتابة/إصلاح كود + شرح قصير |
-| [صور](site/image.md) (`image`) | وصف صورة والجواب عنها (رؤية) |
-| [تعليم وباكالوريا](site/bac.md) (`bac`) | ملخص، تمارين محلولة، تصحيح، خطة مراجعة |
-| [توظيف](site/jobs.md) (`jobs`) | CV، رسالة تحفيزية، تحضير مقابلة |
-| [إدارة](site/admin.md) (`admin`) | طلبات/رسائل رسمية، شرح استمارات، قائمة وثائق |
-| [أستاذ التعليم](site/teacher.md) (`teacher`) | مذكرة درس، تمارين، تقويم وتصحيح نموذجي |
-| [معلومات طبية](site/medical.md) (`medical`) | شرح معلومات صحية عامة |
-| [تكوين](site/training.md) (`training`) | خطط تعلّم ودروس وتمارين ومتابعة |
-| [خرائط ذكية](site/maps.md) (`maps`) | بطاقة مكان داخل الشات بلا GPS |
-| [مخرج سينمائي](site/cinematic.md) (`cinematic`) | خطة مشاهد بالدارجة + أستوديو/كبسولات .mdz محلياً |
-
-## أدوات الجسر المحلي (53) — JSON-RPC tools/list
-
-البروتوكول الرسمي (methods/tiers/stdout-stderr/errors/auth/phone): [../bridge/PROTOCOL.md](../bridge/PROTOCOL.md) — جدول 48 أداة بمستوياتها ومسموح الهاتف.
-
-| الأداة | المستوى | الوصف المختصر |
+| المهارة | mode | الوصف |
 |---|---|---|
-| [لقطة شاشة](bridge/screenshot.md) (`screenshot`) | safe | التقاط شاشة الحاسوب للتحقق البصري |
-| [فتح رابط](bridge/open_url.md) (`open_url`) | medium | فتح رابط http/https في المتصفح الافتراضي |
-| [فتح تطبيق](bridge/open_app.md) (`open_app`) | medium | فتح تطبيق من قائمة السماح (notepad/calc/explorer/chrome/edge) |
-| [نقر](bridge/click.md) (`click`) | medium | نقر بإحداثيات على الشاشة |
-| [كتابة نص](bridge/type.md) (`type`) | medium | كتابة نص (عربي عبر الحافظة) |
-| [مفتاح](bridge/key.md) (`key`) | medium | ضغط مفتاح/اختصار من قائمة السماح |
-| [أوامر قراءة فقط](bridge/shell.md) (`shell`) | safe | dir/echo/whoami/ipconfig/hostname/date/time فقط |
-| [قراءة DOM](bridge/dom.md) (`dom`) | safe | جلب بنية صفحة ويب |
-| [قالب صيانة](bridge/template.md) (`template`) | medium | تنفيذ قالب صيانة مسموح بالاسم |
-| [سجل التدقيق](bridge/audit_tail.md) (`audit_tail`) | safe | عرض آخر عمليات الجسر |
-| [قائمة مجلد العمل](bridge/workspace_list.md) (`workspace_list`) | safe | سرد ملفات ~/MADINDZ-Workspace |
-| [بحث في مجلد العمل](bridge/workspace_search.md) (`workspace_search`) | safe | بحث نصي داخل ملفات workspace |
-| [قراءة ملف عمل](bridge/workspace_read.md) (`workspace_read`) | safe | قراءة ملف من workspace |
-| [إنشاء ملف عمل](bridge/write_file.md) (`write_file`) | medium | إنشاء/كتابة ملف داخل workspace |
-| [تعديل ملف عمل](bridge/edit_file.md) (`edit_file`) | medium | تعديل ملف داخل workspace |
-| [حذف ملف عمل](bridge/delete_file.md) (`delete_file`) | critical | حذف نهائي لملف داخل workspace |
-| [Python معزول](bridge/run_python.md) (`run_python`) | medium | تشغيل سكربت Python معزول (cwd=workspace، ‎-I‎، مهلة 15s) |
-| [فحص النظام](bridge/system_check.md) (`system_check`) | safe | نظام التشغيل، الذاكرة، القرص، مدة التشغيل |
-| [ترتيب التنزيلات](bridge/organize_downloads.md) (`organize_downloads`) | safe/medium | معاينة (safe) أو نقل ملفات Downloads لمجلدات حسب النوع (medium) |
-| [تقرير القرص](bridge/disk_report.md) (`disk_report`) | safe | أكبر المجلدات في المجلد الرئيسي |
-| [فحص الشبكة](bridge/network_check.md) (`network_check`) | safe | إعدادات IP وping للبوابة المحلية |
-| [تنظيف المؤقتات](bridge/cleanup_temp_preview.md) (`cleanup_temp_preview`) | safe/critical | معاينة حجم المؤقتات (safe) أو حذفها (critical) |
-| [حفظ مهارة محلية (توليد ذاتي)](bridge/skill_save.md) (`skill_save`) | medium | حفظ سكربت Python لمهمة متكررة كمهارة محلية Markdown+script في مجلد الجسر `skills-local/<slug>/` |
-| [قائمة المهارات المحلية](bridge/skill_list.md) (`skill_list`) | safe | سرد المهارات المحلية المحفوظة مع trigger لعرضها أزرار/استدعاء صوتي |
-| [تشغيل مهارة محلية](bridge/skill_run.md) (`skill_run`) | medium | تشغيل سكربت مهارة محفوظة معزولاً (cwd=workspace، ‎-I‎، مهلة 15s)، مدخلات JSON عبر argv[1] |
-| [حذف مهارة محلية](bridge/skill_delete.md) (`skill_delete`) | critical | حذف نهائي لمجلد مهارة محلية |
-| [قراءة ملف عميقة](bridge/read_file.md) (`read_file`) | safe | نص/Word/Excel/PDF داخل workspace |
-| [بحث نصي عميق](bridge/search_text.md) (`search_text`) | safe | بحث داخل محتوى الملفات والمستندات |
-| [إنشاء مستند](bridge/doc_create.md) (`doc_create`) | medium | إنشاء docx/xlsx/pdf بـstdlib |
-| [تعديل مستند](bridge/doc_edit.md) (`doc_edit`) | medium | تعديل Word/Excel، PDF بـpypdf |
-| [بناء مشروع](bridge/project_scaffold.md) (`project_scaffold`) | medium | مشروع كامل داخل workspace |
-| [فتح متصفح CDP](bridge/browser_open.md) (`browser_open`) | medium | Chrome/Edge محلي CDP مباشر + snapshot |
-| [لقطة صفحة CDP](bridge/browser_snapshot.md) (`browser_snapshot`) | safe | استخراج نص وعناصر مرقمة |
-| [ملء استمارة CDP](bridge/browser_fill.md) (`browser_fill`) | medium | ملء خانات بمعاينة، بلا إرسال تلقائي |
-| [نقر عنصر CDP](bridge/browser_click.md) (`browser_click`) | medium | نقر عنصر + snapshot تحقق |
-| [لقطة GUI Vision](bridge/gui_snapshot.md) (`gui_snapshot`) | safe | لقطة + إحداثيات normalized 0-1000 |
-| [نقر GUI Vision](bridge/gui_click.md) (`gui_click`) | medium | نقر بإحداثيات من اللقطة + تحقق |
-| [كتابة GUI Vision](bridge/gui_type.md) (`gui_type`) | medium | نقر خانة ثم كتابة نص |
+| [إدارة](site/admin.md) (`admin`) | auto | باقة الإدارة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [تعليم وباكالوريا](site/bac.md) (`bac`) | auto | باقة التعليم والباك — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [الجسر التقني](site/bridge.md) (`bridge`) | human | بوابة الجسر التقني بأفعال موقعة الموافقة. |
+| [محادثة عامة](site/chat.md) (`chat`) | auto | محادثة عامة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [مخرج سينمائي](site/cinematic.md) (`cinematic`) | auto | وكالة إنتاج محلية بالدارجة: فكرة أو 3 صور أو نص يتحول إلى خطة مشاهد قصيرة (خطاف أول ثانيتين، حركة كاميرا، ترجمة RTL، إيقاع) ثم تنفيذ محلي في الأستوديو أو كبسولة `.mdz`، بلا علامة مائية. |
+| [برمجة](site/code.md) (`code`) | auto | مهارة البرمجة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [دارجة جزائرية](site/darija.md) (`darija`) | auto | رد بدارجة جزائرية طبيعية بلا كلمات دخيلة. |
+| [تصميم واجهات](site/design.md) (`design`) | auto | تصميم واجهة أصلي مقصود: خطة ألوان وخط وتخطيط حسب الموضوع والجمهور قبل الكود، RTL ودارجة واضحة، بلا قوالب جاهزة ولا تقليد منتج. |
+| [شرح](site/explain.md) (`explain`) | auto | مهارة الشرح — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [اكتشاف مهارات آمن](site/findskills.md) (`findskills`) | human | اكتشاف مهارات وكلاء عند الطلب الصريح فقط، بمقارنة المصدر والترخيص والأمان قبل أي تثبيت، وتحويل المفيد إلى مهارة MADINDZ أصلية مبصومة. |
+| [صور](site/image.md) (`image`) | auto | مهارة الصور — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [توظيف](site/jobs.md) (`jobs`) | auto | باقة التوظيف — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [خرائط ذكية](site/maps.md) (`maps`) | auto | بطاقة مكان داخل الشات: نشاط + موقع بالدارجة يرجعان 3-5 أماكن مفلترة من OpenStreetMap، وبحث حي موازٍ للسمعة عند توفر مصدر يسمي المكان. |
+| [معلومات طبية](site/medical.md) (`medical`) | auto | أداة طبية معلوماتية — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [ذاكرة خدمتك](site/memory.md) (`memory`) | human | حفظ ذاكرة خدمة المستخدم بموافقته. |
+| [نواة الوكلاء الهجينة](site/mesh.md) (`mesh`) | human | منسّق مركزي يفكك طلب الدارجة المركّب إلى DAG ويشغّل فرق استكشاف/إنتاج/نظام بالتوازي داخل الشات، ببطاقات GenUI تفاعلية وناقل أحداث تقدّم، وبوابة آه/لا للمتوسط، وتعافٍ ذاتي لبديل آمن، وحفظ النجاح ككبسولة `.mdz`. |
+| [العقل المدبر](site/orchestrate.md) (`orchestrate`) | auto | فهم الهدف وتوزيعه على المختصين وإرجاع نتيجة واحدة. |
+| [Poster نشر وتجارة](site/poster.md) (`poster`) | human | تخطيط منشور وجدولة وردود بموافقة صاحب الحساب. |
+| [أفكار مشاريع](site/projectideas.md) (`projectideas`) | auto | مهارة أفكار مشاريع أصلية مخفية تُوجَّه بالنية داخل برمجة/محتوى، بلا زر ظاهر في أول شاشة. |
+| [برومبت احترافي](site/proprompt.md) (`proprompt`) | auto | قالب ذكي مخفي ينظم أي مهمة قبل التنفيذ داخل مهام/برمجة/محتوى، بلا شاشة جديدة وبلا إرباك عام. |
+| [Studio صورة وفيديو](site/studio.md) (`studio`) | auto | تحضير صورة أو فيديو 9:16 داخل الشات. |
+| [تلخيص](site/summarize.md) (`summarize`) | auto | مهارة التلخيص — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [أستاذ التعليم](site/teacher.md) (`teacher`) | auto | باقة التعليم للأساتذة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [ربط أداة موثوقة](site/toolconnect.md) (`toolconnect`) | human | إطار دائم لربط أي أداة موثوقة غير متوفرة: اكتشاف رسمي، فحص ترخيص وأمان، تأكيد آه/لا، أسرار آمنة، مهارة وكبسولة، عزل وحدود. |
+| [تكوين](site/training.md) (`training`) | auto | أداة التكوين — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [ترجمة](site/translate.md) (`translate`) | auto | مهارة الترجمة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
+| [صوت MADINDZ الثابت](site/voice.md) (`voice`) | auto | قراءة الرد بصوت MADINDZ الثابت عند الطلب. |
+| [كتابة](site/write.md) (`write`) | auto | مهارة الكتابة — مهارة موقع مخفية تُوجَّه بالنية، بلا زر ظاهر. |
 
-| [نبض الحالة](bridge/heartbeat.md) (`heartbeat`) | safe | حالة حية ومهام وموعد جاي |
-| [حالة الجسر الهجين](bridge/remote_status.md) (`remote_status`) | safe | أوامر هاتف→حاسوب WebRTC بلا خادم، صوت دارجة، نتيجة ترجع للهاتف |
-| [أوامر صوتية بالدارجة](bridge/voice_command.md) (`voice_command`) | safe | نص صوتي دارجة ← خطة مسموحة؛ آمن ينفذ، متوسط/حرج بتأكيد محلي؛ بلا بصمة بيومترية |
-| [سجل التراجع الزمني](bridge/history_list.md) (`history_list`) | safe | لقطات قبل كل تعديل، الأحدث أولاً |
-| [تراجع زمني](bridge/history_undo.md) (`history_undo`) | medium | رجوع ملف/مشروع/مهارة/نقل/جدولة كما كان، رفض عند تبدل بعد اللقطة |
-| [لقطة يدوية](bridge/history_snapshot.md) (`history_snapshot`) | medium | لقطة ملف workspace قبل تعديل خطر |
-| [جدولة مهمة](bridge/schedule_add.md) (`schedule_add`) | medium | فعل/مراقبة/فحص موقع/تذكير، cron/daily/interval |
-| [قائمة المهام](bridge/schedule_list.md) (`schedule_list`) | safe | مهام وحالتها |
-| [إلغاء مهمة](bridge/schedule_cancel.md) (`schedule_cancel`) | medium | إلغاء بالمعرف |
-| [سجل الجدولة](bridge/schedule_log.md) (`schedule_log`) | safe | آخر أحداث الجدولة |
+## أدوات الجسر المحلي (53)
 
-## قواعد الهيكلة
+المستوى من frontmatter وهو مصدر الحقيقة، ويطابق كود الجسر في `--check`.
 
-- ملف واحد لكل مهارة، والأقسام الأربعة إلزامية بنفس الترتيب والعناوين.
-- Frontmatter: `id/title/kind` دائماً، `persona` للموقع، `tier` للجسر، `source` للمنفّذ.
-- أي تغيير prompt موقع = تعديل ملف المهارة ثم توليد skills.json ثم دفع (الويبهوك يحدّث KV).
-- أي أداة جسر جديدة = ملف هنا + ACTIONS + validate + tier في الجسر، بلا استثناء.
-- توليد ذاتي محلي: `skill_save` يحفظ مهمة متكررة في `skills-local/<slug>/` (SKILL.md بنفس الأقسام الأربعة + script.py) بعد معاينة وتأكيد وفحص AST؛ `skill_list` يعرضها أزرار/trigger صوتي، `skill_run` يشغّلها معزولة بعد تحقق sha256، `skill_delete` حرج.
-- لا أسرار في أي ملف مهارة أبداً.
+| الأداة | المستوى | الوصف |
+|---|---|---|
+| [سجل التدقيق](bridge/audit_tail.md) (`audit_tail`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [نقر عنصر CDP](bridge/browser_click.md) (`browser_click`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. نقر عنصر مرقم/محدد في الصفحة ثم snapshot للتحقق. |
+| [ملء استمارة CDP](bridge/browser_fill.md) (`browser_fill`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. ملء خانات استمارة إدارية في المتصفح المحلي. |
+| [فتح متصفح CDP](bridge/browser_open.md) (`browser_open`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. فتح موقع في Chrome/Edge محلي عبر CDP مباشر (أخف من Playwright) وإرجاع snapshot مرقم. |
+| [لقطة صفحة CDP](bridge/browser_snapshot.md) (`browser_snapshot`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. استخراج عنوان/نص/عناصر مرقمة من الصفحة الحالية. |
+| [تنظيف المؤقتات](bridge/cleanup_temp_preview.md) (`cleanup_temp_preview`) | safe/critical | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe/critical**. |
+| [نقر](bridge/click.md) (`click`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [حذف ملف عمل](bridge/delete_file.md) (`delete_file`) | critical | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **critical**. |
+| [تقرير القرص](bridge/disk_report.md) (`disk_report`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [إنشاء مستند](bridge/doc_create.md) (`doc_create`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. إنشاء Word/Excel/PDF بـstdlib داخل workspace. |
+| [تعديل مستند](bridge/doc_edit.md) (`doc_edit`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. تعديل Word (استبدال/إضافة) وExcel (خلية) وPDF (صفحة بـpypdf اختياري). |
+| [قراءة DOM](bridge/dom.md) (`dom`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [تعديل ملف عمل](bridge/edit_file.md) (`edit_file`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [نقر GUI Vision](bridge/gui_click.md) (`gui_click`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. نقر بإحداثيات حددها النموذج من اللقطة، مع لقطة تحقق اختيارية. |
+| [لقطة GUI Vision](bridge/gui_snapshot.md) (`gui_snapshot`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. لقطة شاشة مع أبعاد الشاشة ونظام إحداثيات normalized 0-1000. |
+| [كتابة GUI Vision](bridge/gui_type.md) (`gui_type`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. نقر خانة ثم كتابة نص (عربي عبر الحافظة). |
+| [نبض الحالة](bridge/heartbeat.md) (`heartbeat`) | safe | حالة الجسر الحية: مدة التشغيل، المهام المفعلة، الموعد الجاي، عملاء WebSocket. أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [سجل التراجع الزمني](bridge/history_list.md) (`history_list`) | safe | قائمة لقطات Time-Travel Undo: كل عملية معدِّلة (كتابة/تعديل/حذف/مستند/مشروع/مهارة/ترتيب تنزيلات/جدولة) تتاخذ لقطتها قبل التنفيذ في مخزن محلي content-addressed (`.madindz-history`، سقف 200 لقطة/64MB). |
+| [لقطة يدوية قبل التعديل](bridge/history_snapshot.md) (`history_snapshot`) | medium | لقطة يدوية لملف في مجلد العمل قبل تعديل خارجي/خطر، ترجع عليها بـ`history_undo` وقت ما تحب. |
+| [تراجع زمني Time-Travel Undo](bridge/history_undo.md) (`history_undo`) | medium | التراجع على عملية سابقة من لقطتها: ملف تخلق يتحذف، ملف تعدل/تحذف يرجع كما كان، مشروع/مهارة ترجع جماعياً، نقل التنزيلات يرجع لأصلو، جدولة ملغاة ترجع. قبل التراجع تتاخذ لقطة جديدة فالتراجع على التراجع = إعادة (redo). |
+| [مفتاح](bridge/key.md) (`key`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [فحص الشبكة](bridge/network_check.md) (`network_check`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [فتح تطبيق](bridge/open_app.md) (`open_app`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [فتح رابط](bridge/open_url.md) (`open_url`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [ترتيب التنزيلات](bridge/organize_downloads.md) (`organize_downloads`) | safe/medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe/medium**. |
+| [بناء مشروع](bridge/project_scaffold.md) (`project_scaffold`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. بناء مشروع كامل ملفات داخل workspace. |
+| [قراءة ملف عميقة](bridge/read_file.md) (`read_file`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. قراءة نص/Word/Excel/PDF داخل workspace (workspaceOnly) واستخراج نصها. |
+| [حالة الجسر الهجين هاتف→حاسوب](bridge/remote_status.md) (`remote_status`) | safe | الجسر الهجين: أوامر من هاتف المستخدم لحاسوبه عبر WebRTC مباشر هاتف↔تبويب الحاسوب (إشارة يدوية نسخ/لصق، DTLS + AES-GCM بمفتاح داخل رمز العرض)، بلا خادم وسيط وبلا حساب. تبويب الحاسوب يمرر للجسر المحلي `ws://127.0.0.1:8765` مع `_source:"phone"`، والنتيجة/الملف (نص، لقطة شاشة) يرجع للهاتف فوراً على نفس القناة المشفرة مقسّماً. تحكم صوتي بالدارجة من الهاتف (`ar-DZ`) يطابق أوامر مسموحة فقط: فحص النظام/الشبكة، القرص، لقطة شاشة، نظم التنزيلات، النبض، المهارات، الجدولة، السجل. |
+| [Python معزول](bridge/run_python.md) (`run_python`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [جدولة مهمة](bridge/schedule_add.md) (`schedule_add`) | medium | جدولة فعل/مراقبة مجلد/فحص موقع/تذكير صباحي بتوقيت delay/interval/daily/cron. أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [إلغاء مهمة مجدولة](bridge/schedule_cancel.md) (`schedule_cancel`) | medium | إلغاء مهمة بالمعرف. أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [قائمة المهام المجدولة](bridge/schedule_list.md) (`schedule_list`) | safe | سرد المهام وحالتها وموعدها الجاي. أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [سجل الجدولة](bridge/schedule_log.md) (`schedule_log`) | safe | آخر أحداث الجدولة: نجاح/تخطي بلا تأكيد/إشعار/فشل. أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [لقطة شاشة](bridge/screenshot.md) (`screenshot`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [بحث نصي عميق](bridge/search_text.md) (`search_text`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. بحث داخل محتوى ملفات workspace النصية والمستندات مع سطر السياق. |
+| [أوامر قراءة فقط](bridge/shell.md) (`shell`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [حذف مهارة محلية](bridge/skill_delete.md) (`skill_delete`) | critical | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **critical**. جزء من التوليد الذاتي: مهمة متكررة تولّي مهارة محلية تُستدعى بزر/صوت. |
+| [قائمة المهارات المحلية](bridge/skill_list.md) (`skill_list`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. جزء من التوليد الذاتي: مهمة متكررة تولّي مهارة محلية تُستدعى بزر/صوت. |
+| [تشغيل مهارة محلية](bridge/skill_run.md) (`skill_run`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. جزء من التوليد الذاتي: مهمة متكررة تولّي مهارة محلية تُستدعى بزر/صوت. |
+| [حفظ مهارة محلية (توليد ذاتي)](bridge/skill_save.md) (`skill_save`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. جزء من التوليد الذاتي: مهمة متكررة تولّي مهارة محلية تُستدعى بزر/صوت. |
+| [فحص النظام](bridge/system_check.md) (`system_check`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [قالب صيانة](bridge/template.md) (`template`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [كتابة نص](bridge/type.md) (`type`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
+| [المونتاج الآلي](bridge/video_auto_edit.md) (`video_auto_edit`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. قص السكوت حسب الإيقاع + 9:16 1080x1920 + ترجمة دارجة محروقة بعد الدمج من .srt جانبي (يُعاد توقيته على خط القص فتبقى متزامنة) أو caption_text لفيديو واحد أو caption_texts لكل ملف، النتيجة في Output باسم فريد لا يعوّض تعديلاً سابقاً والأصلي لا يُمس. |
+| [تثبيت FFmpeg](bridge/video_install_ffmpeg.md) (`video_install_ffmpeg`) | critical | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **critical**. التثبيت الوحيد المسموح: winget Gyan.FFmpeg على ويندوز بعد آه/لا مزدوج؛ بلا تثبيت صامت أبداً. |
+| [تجهيز المونتاج (مرة واحدة)](bridge/video_setup.md) (`video_setup`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. فحص FFmpeg وصنع ~/MADINDZ/Footage Raw وOutput؛ الناقص يُبلَّغ بسؤال آه/لا بلا تثبيت. |
+| [حالة المونتاج الآلي](bridge/video_status.md) (`video_status`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. فحص FFmpeg والمجلدات وعدد الفيديوهات الخام والستايل المحفوظ. |
+| [حفظ ستايل الإلهام](bridge/video_style_save.md) (`video_style_save`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. حفظ روابط إلهام وملاحظات دارجة وإيقاع سريع/متوازن/هادئ في style.json محلي؛ الروابط لا تُفتح، والحفظ الجديد يدمج مع القديم بلا تكرار (سقف 20). |
+| [أوامر صوتية بالدارجة Voice-to-Action](bridge/voice_command.md) (`voice_command`) | safe | واجهة أوامر صوتية بالدارجة (جزائرية/تونسية/مغربية/Arabizi): نص التفريغ من المتصفح يتحول لخطة أداة مسموحة مع مستوى تأكيدها وثقتها. **ليست بصمة بيومترية**: لا تسجيل بصمة صوت ولا تخزين ولا مقارنة، والصوت الخام ما يوصلش للجسر — غير النص. |
+| [قائمة مجلد العمل](bridge/workspace_list.md) (`workspace_list`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [قراءة ملف عمل](bridge/workspace_read.md) (`workspace_read`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [بحث في مجلد العمل](bridge/workspace_search.md) (`workspace_search`) | safe | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **safe**. |
+| [إنشاء ملف عمل](bridge/write_file.md) (`write_file`) | medium | أداة جسر محلي اختياري (Windows، `ws://127.0.0.1:8765`) بمستوى صلاحية **medium**. |
 
-- جدولة/نبض/مراقبة (2026-12-17): `heartbeat/schedule_add/list/cancel/log` — آمن تلقائي، متوسط/حرج بلا تأكيد حاضر لا يعمل أبداً؛ إشعارات ذكية WebSocket + نظام محلي + webhook خارجي اختياري بموافقة صريحة.
+## الحوكمة والرخص
+- كل ملف يحمل license/origin/dependencies/permissions/cost/status.
+- رخصة المستودع Apache-2.0؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل الخارجي والاعتماديات غير موثقة بعد حيث كُتب unverified؛ لا اعتماد خارجي جديد قبل فحص رخصته ومصدره ونسخته.
+- الكلفة صفر دولار؛ لا أسرار في أي ملف مهارة.
+- مهارة جديدة = قالب + منفذ + build_index + سطر فهرس يولد من المصدر.

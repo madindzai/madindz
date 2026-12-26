@@ -4,8 +4,14 @@ title: Python معزول
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: b31c9bfbd0026134ba8744618e008f39a679e8545fb7c3096bd11f0013ea4898
+sha256: 48ec0c82f585b1fdd75d7af80dccb706441d393804c872f4f2234ec074f3f23b
 ---
 
 # Python معزول (`run_python`)
@@ -26,3 +32,8 @@ sha256: b31c9bfbd0026134ba8744618e008f39a679e8545fb7c3096bd11f0013ea4898
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

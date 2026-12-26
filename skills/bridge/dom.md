@@ -4,8 +4,14 @@ title: قراءة DOM
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 26aeeada8b1069cead864a7defe395822af26a7386a7fa18ba60097db7bb7bbe
+sha256: 6e5ab1c22f91eeaece254ce4f846b2f57fc90ccdc121db0b11b62a5c5cd4a288
 ---
 
 # قراءة DOM (`dom`)
@@ -26,3 +32,8 @@ sha256: 26aeeada8b1069cead864a7defe395822af26a7386a7fa18ba60097db7bb7bbe
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

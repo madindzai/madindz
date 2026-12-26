@@ -3,9 +3,16 @@ id: maps
 title: خرائط ذكية
 kind: site
 persona: general
+mode: auto
 source: _worker.js SKILLS + skills.json (ويبهوك GitHub→KV)
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: dbfa8832263b010ab105e300f2120c3ce4bd8f3d8aa0cffb83edfcb132c0ae21
+sha256: b0667c454c1bde36118c739cf3e64716cf3be895c1eaeda95ab51260af6384f4
 ---
 
 # خرائط ذكية (`maps`)
@@ -24,6 +31,11 @@ sha256: dbfa8832263b010ab105e300f2120c3ce4bd8f3d8aa0cffb83edfcb132c0ae21
 - بلا GPS: لا طلب موقع ولا ادعاء قرب؛ روابط geo:/عالمية تفتح تطبيق خرائط المستخدم
 - لا اختراع تقييم/أوقات/عنوان؛ الغائب يظهر «غير متوفر»، والمغلق صراحة في المصدر يُستبعد
 - حدود Worker وTurnstile وrate limit تطبق دائماً؛ لا أسرار في المدخلات
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
 خرائط ذكية داخل الشات: افهم النشاط + الموقع من الدارجة، اعرض 3-5 أماكن مفلترة من مصدر خرائط موثق بجملة واحدة لكل مكان (تخصص/عنوان/أوقات إن وجدت)، مع Geo URI وروابط عالمية Google/Apple/OSM/Waze. بلا GPS وبلا طلب موقع المستخدم، وبلا اختراع تقييم أو أوقات أو عنوان: الغائب يُقال إنه غير متوفر.

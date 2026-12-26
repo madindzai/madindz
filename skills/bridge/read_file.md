@@ -4,8 +4,14 @@ title: قراءة ملف عميقة
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: b4f769b8bd8cbfc36455f86ede8a688520662871275d3aa512d648d41fdb2d4e
+sha256: c25a4a2d115d258750d1ff4ce0dae0168075b12008967022f4afd88b76c7ac8f
 ---
 
 # قراءة ملف عميقة (`read_file`)
@@ -26,3 +32,8 @@ sha256: b4f769b8bd8cbfc36455f86ede8a688520662871275d3aa512d648d41fdb2d4e
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

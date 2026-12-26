@@ -68,10 +68,13 @@ check("third decline locks", not b._confirm_pair_ok()
 b._dialog = lambda *a, **k: True
 check("locked even if would approve", not b._confirm_pair_ok())
 src2 = (ROOT / "app.js").read_text(); html = (ROOT / "index.html").read_text()
-for needle in ['mode: "confirm"', "ربط حاسوبي", "pcConnectCode"]:
+for needle in ['mode: "confirm"', "ربط حاسوبي"]:
     check("site no-code: " + needle[:20], needle in src2 or needle in html)
-check("code fallback folded in details",
-      html.index('id="pcMore"') < html.index('id="pcToken"'))
+check("live bridge demo is guarded",
+      'id="bridgeCard"' in html and 'id="bridgePlanBtn"' in html
+      and 'id="bridgeKill"' in html and "كل فعل وحدو" in html)
+check("live settings expose no pairing token field",
+      'id="pcToken"' not in html and 'id="pcMore"' not in html)
 check("bridge opens site without code in URL",
       '#pair=" + _current_pair_code' not in (ROOT / "bridge/madindz_bridge.py").read_text())
 print(f"pairing UX total OK: {ok} checks")

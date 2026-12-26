@@ -3,9 +3,16 @@ id: mesh
 title: نواة الوكلاء الهجينة
 kind: site
 persona: tech
+mode: human
 source: app.js Hybrid Agent Mesh + GenUI + bridge ws://127.0.0.1:8765
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: fe133c463c9a2cfcc62cd547b96180359190e571488080be93a5535f1722b458
+sha256: c630f0fd99ad49860c237faa6cadc1a8b0171e20742825470b9aef4355fc79ef
 ---
 
 # نواة الوكلاء الهجينة (`mesh`)
@@ -25,6 +32,11 @@ sha256: fe133c463c9a2cfcc62cd547b96180359190e571488080be93a5535f1722b458
 - آمن ينفذ فوراً، متوسط ببوابة آه/لا في الشات ثم تأكيد الجسر على الحاسوب، حرج ممنوع في النواة
 - بطاقات GenUI مواصفة JSON مقيدة بقائمة سماح (ask/studio/places/mesh/copy)، بلا HTML أو كود من النموذج
 - بلا GPS وبلا تقييم مخترع؛ فشل فريق لا يوقف الباقي ويُذكر بصدق
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
 نواة وكلاء هجينة MADINDZ: فكك الطلب المركّب إلى عقد DAG (استكشاف خرائط/بحث، إنتاج سيناريو وفيديو، نظام عبر الجسر المحلي) بشروط واعتماديات، واعرض خطة قصيرة وبطاقة تأكيد آه/لا قبل أي فعل متوسط، واذكر أن الحرج ممنوع هنا ويبقى بتأكيد مزدوج على الحاسوب. لا تدّعِ تنفيذاً على الجهاز بلا جسر مربوط وتأكيد، ولا تخترع تقييمات أماكن.

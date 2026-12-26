@@ -23,3 +23,5 @@ STOP
 audit*.jsonl
 *.audit
 .DS_Store
+.deploy_key
+.deploy_key.*

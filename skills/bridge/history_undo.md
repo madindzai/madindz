@@ -4,8 +4,14 @@ title: تراجع زمني Time-Travel Undo
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 29f1165de7516b3eceb1ed529d8d82a5195b3ff3db62726a49d037b23fe0f5e9
+sha256: df60c0a92001de4886f834fe6aa085e7c77d4cc8b9869eb392343cab13b0822c
 ---
 
 # تراجع زمني Time-Travel Undo (`history_undo`)
@@ -27,3 +33,8 @@ sha256: 29f1165de7516b3eceb1ed529d8d82a5195b3ff3db62726a49d037b23fe0f5e9
 - اقتران 6 أرقام + أصل مسموح + قائمة سماح + سجل تدقيق؛ Registry وcmd/powershell خارج القائمة مرفوضة دائماً ولا يلغيها تأكيد.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

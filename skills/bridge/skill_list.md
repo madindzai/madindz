@@ -4,8 +4,14 @@ title: قائمة المهارات المحلية
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: ce248bf19855141f5ef2e91206c1c58e3240001d7ef12ecab5ed871673147981
+sha256: dd84928c76514159a91e8b87c88132f1d0cb17c5218592a905bda1303ce045bb
 ---
 
 # قائمة المهارات المحلية (`skill_list`)
@@ -26,3 +32,8 @@ sha256: ce248bf19855141f5ef2e91206c1c58e3240001d7ef12ecab5ed871673147981
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

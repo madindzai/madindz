@@ -4,8 +4,14 @@ title: ترتيب التنزيلات
 kind: bridge
 tier: safe/medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: b04a71e49cb5ddb550eefa522c2953642cad25cec25dc19299f9097867bfae38
+sha256: f7f87541bed338534a5abc4ae1992fff49d4bde707c2d24a59035033000519e2
 ---
 
 # ترتيب التنزيلات (`organize_downloads`)
@@ -26,3 +32,8 @@ sha256: b04a71e49cb5ddb550eefa522c2953642cad25cec25dc19299f9097867bfae38
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

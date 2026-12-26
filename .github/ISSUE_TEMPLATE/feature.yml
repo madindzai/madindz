@@ -1,0 +1,16 @@
+name: اقتراح تحسين
+description: اقترح تحسينًا لـ MADINDZ
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة أو الحاجة
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: الاقتراح
+    validations:
+      required: true

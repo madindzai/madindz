@@ -3,9 +3,16 @@ id: projectideas
 title: أفكار مشاريع
 kind: site
 persona: code
+mode: auto
 source: _worker.js SKILLS + skills.json (ويبهوك GitHub→KV)
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 1aa79bec91ef99596bec09a252fcc8b79f9c8c38cc871b42ba903ca9392a8380
+sha256: 6eccf791dc385697b25b30bc75bc88ce2378664641511b4de65c644b554a64d3
 ---
 
 # أفكار مشاريع (`projectideas`)
@@ -24,6 +31,11 @@ sha256: 1aa79bec91ef99596bec09a252fcc8b79f9c8c38cc871b42ba903ca9392a8380
 ## شروط الأمان
 - ممنوع نسخ كود أو أصول أو علامة أو واجهة أي تطبيق؛ بناء من الصفر
 - لا أرقام سوق بلا مصدر؛ حدود Worker وTurnstile وrate limit تطبق دائماً
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
 أفكار مشاريع أصلية بالدارجة المغاربية: ادرس المشكلة الحقيقية وشكاوى المستخدمين من مصدر مذكور أو قل غير مؤكد، ارسم خريطة ميزات ووظائف لا نسخة من منتج، اقترح نموذجاً أولياً أصلياً بسيطاً، خطة اختبار ومقارنة بمعايير واضحة، وزاوية تميز دارجة/مغاربية (لغة، دفع، توصيل، عادات محلية) وخطة إطلاق صغيرة. ممنوع نسخ كود أو أصول أو علامة أو واجهة أي تطبيق، وممنوع ادعاء أرقام سوق بلا مصدر؛ الأفكار العامة والوظائف تُعاد صياغتها وبناؤها من الصفر.

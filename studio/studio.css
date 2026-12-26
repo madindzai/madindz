@@ -173,3 +173,22 @@ input[type=text],textarea{border-radius:var(--r-md);padding:12px 16px}
 .smartCard strong{font-size:19px}
 .smartBtns button{flex:1 1 40%;min-height:54px;font-weight:800;font-size:17px}
 .smartCard small{display:block;margin-top:10px;color:var(--muted)}
+
+/* Result actions stay visible above a tall 9:16 preview and stick while
+   scrolling, so a finished 3-photo video always shows download/share. */
+#outCard{margin-top:14px}
+.resultActions{position:sticky;bottom:12px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:0 14px 36px rgba(2,8,24,.28)}
+.resultActions .downloadBtn,.resultActions button{min-height:58px;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:800;border-radius:16px}
+.resultActions #download{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+.resultName{margin:8px 0 0;text-align:center;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+@media(max-width:560px){.resultActions{grid-template-columns:1fr 1fr;bottom:8px;padding:8px}.resultActions .downloadBtn,.resultActions button{font-size:17px;padding:10px 6px}}
+
+/* Language choice: one compact control, saved; RTL/LTR uses logical flow. */
+.langPick{display:inline-flex;align-items:center;gap:5px;min-height:52px;padding:5px 10px;border:1px solid var(--border);border-radius:16px;background:var(--panel2);color:var(--text);font-size:14px;font-weight:800}
+.langPick select{max-width:104px;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer;outline:none}
+.langPick select option{color:#10233f;background:#fff}
+.langPick:focus-within{outline:3px solid var(--accent2);outline-offset:2px}
+summary{min-height:44px}
+html[dir="ltr"] .back svg{transform:scaleX(-1)}
+#storyPvCap{direction:auto;unicode-bidi:plaintext}
+@media(max-width:560px){.langPick{min-height:48px;padding-inline:8px}.langPick select{max-width:88px}}

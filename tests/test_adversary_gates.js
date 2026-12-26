@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const read=f=>fs.readFileSync(f,'utf8');
+ok(read('.gitignore').includes('.deploy_key'),'deploy key ignored');
+const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
+ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
+ok(ex.includes('ماشي صوت MADINDZ الثابت'),'browser reading honest');
+for(const k of ['poster.publish','poster.orders','poster.schedule','poster.shop-page'])
+ ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
+ok(ig.includes('btn.disabled=true; /* Poster routes absent'),'poster fail closed');
+for(const f of ['index.html','extras.js','integrated.js'])ok(!read(f).includes('style="'),f+' no style attr');
+ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
+const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
+ok(!w.includes('/api/poster/')&&!w.includes('/api/auth/google/start'),'absent routes honest');
+for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
+console.log('adversary gates OK',n,'checks');

@@ -4,8 +4,14 @@ title: بناء مشروع
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 25246ab14ee7947a414034efa06b52e4a260ed319fc3b6045a48638648f6fdb3
+sha256: 89361f476bec1ca448c10299e376edb5c49a1cde512373287f23d4716c2e29be
 ---
 
 # بناء مشروع (`project_scaffold`)
@@ -26,3 +32,8 @@ sha256: 25246ab14ee7947a414034efa06b52e4a260ed319fc3b6045a48638648f6fdb3
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

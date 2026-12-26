@@ -4,8 +4,14 @@ title: سجل التدقيق
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 0a7e6d973f8c983cd9c6287b8332195f50495326729ead901d64b4cee6369bae
+sha256: cc9ea3826d21a4e33bbae4c3033937667cf3940d7c34230cd2aec2875ea52f22
 ---
 
 # سجل التدقيق (`audit_tail`)
@@ -26,3 +32,8 @@ sha256: 0a7e6d973f8c983cd9c6287b8332195f50495326729ead901d64b4cee6369bae
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

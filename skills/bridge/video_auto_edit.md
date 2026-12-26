@@ -4,8 +4,14 @@ title: المونتاج الآلي
 kind: bridge
 tier: medium
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 830b5d49d8542b773c6d8c3e8a8f3964fb2e22c1191084342bce30794c16cd56
+sha256: d7b3e84312e15edbb2909ae07c2eb94725890411fbc77d1e782a9e9024488424
 ---
 
 # المونتاج الآلي (`video_auto_edit`)
@@ -26,3 +32,8 @@ sha256: 830b5d49d8542b773c6d8c3e8a8f3964fb2e22c1191084342bce30794c16cd56
 - الفيديو لا يغادر الجهاز؛ مجلد العمل داخل المجلد الرئيسي فقط.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

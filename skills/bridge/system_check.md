@@ -4,8 +4,14 @@ title: فحص النظام
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 921d1f88a59f6986be8857c40783fee810cd0fa1ab73e24561bd1242a76d4df8
+sha256: 70d00aac0237a76973348d255d5c07726a68834fbdd36af67169044a9a31fafc
 ---
 
 # فحص النظام (`system_check`)
@@ -26,3 +32,8 @@ sha256: 921d1f88a59f6986be8857c40783fee810cd0fa1ab73e24561bd1242a76d4df8
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

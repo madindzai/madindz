@@ -4,8 +4,14 @@ title: بحث نصي عميق
 kind: bridge
 tier: safe
 source: bridge/madindz_bridge.py ACTIONS + tools/list
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: tier-gated-local-bridge
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: 7a4752a40a3482340b4f8b6da7e4286dcd6049c890fb085ef1566f7f15769039
+sha256: c82b8d1126b6b498729a032f44aeb7c5a957049de04469557d1ac7b9bed26f78
 ---
 
 # بحث نصي عميق (`search_text`)
@@ -26,3 +32,8 @@ sha256: 7a4752a40a3482340b4f8b6da7e4286dcd6049c890fb085ef1566f7f15769039
 - المستويات: safe تنفيذ فوري، medium معاينة وتأكيد واحد، critical تأكيد مزدوج أحمر.
 
 > البروتوكول الرسمي ومحرك الصلاحيات: [../../bridge/PROTOCOL.md](../../bridge/PROTOCOL.md)
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.

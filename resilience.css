@@ -1,0 +1,33 @@
+/* Usage resilience: keyboard, large text, light/dark, touch targets. */
+:root{--kb:0px}
+/* composer never covers reply: body shrinks to visual viewport instead */
+body.keyboard-open .composer{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+body.keyboard-open main{scroll-padding-bottom:calc(120px + var(--kb))}
+.netBanner{position:fixed;top:calc(68px + env(safe-area-inset-top));inset-inline:12px;z-index:120;
+ max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;
+ background:#2a214f;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:16px;
+ padding:11px 14px;font-size:14px;line-height:1.6;box-shadow:0 16px 44px rgba(0,0,0,.5)}
+.netBanner[hidden]{display:none}
+.netBanner button{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;border:0;
+ background:var(--grad,linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f));color:#fff;font-weight:700}
+body.light .netBanner{background:#fff;color:#1b1738;border-color:rgba(27,23,56,.35)}
+#inp.shake{animation:madindz-shake .4s ease}
+#inp[aria-invalid=true]{outline:2px solid #e2497f;outline-offset:1px}
+@keyframes madindz-shake{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){#inp.shake{animation:none}}
+/* Large text must wrap, never clip or push actions off a 390px phone. */
+body.large{font-size:18px}
+body.large .composer .row{flex-wrap:wrap}
+body.large #inp{flex:1 1 160px;min-height:52px;font-size:18px}
+body.large button,body.large .srow,body.large .tile{min-height:48px}
+body.large .places button,body.large .chips button,body.large .passbar button{
+ white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+body.large .msg{overflow-wrap:anywhere}
+body.large .sheet{max-height:92dvh}
+/* Every tappable thing is at least 44px, in both themes. */
+button{min-height:44px}
+.iconbtn,.tool,.send{min-width:44px;min-height:44px}
+body.light button{color:#1b1738}
+body.light .send,body.light .primary,body.light .primaryBtn,body.light .netBanner button{color:#fff}
+button:disabled{opacity:.55}
+@media(max-width:420px){.netBanner{top:calc(60px + env(safe-area-inset-top));font-size:13.5px}}

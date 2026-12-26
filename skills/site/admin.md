@@ -3,9 +3,16 @@ id: admin
 title: إدارة
 kind: site
 persona: general
+mode: auto
 source: _worker.js SKILLS + skills.json (ويبهوك GitHub→KV)
+license: Apache-2.0
+origin: existing-repository-file-external-origin-unverified
+dependencies: unverified-see-body
+permissions: prompt-only-no-code
+cost: zero-dollar-policy
+status: active-governance-unreviewed
 version: 1
-sha256: fb1eb60a70fde52313c6e90afb567ecb46887056d799adb4afe5d650431f524e
+sha256: db8feb6c84e4c17952a02f33812e57874769e8677a422da81e6e16fb32f4ecf6
 ---
 
 # إدارة (`admin`)
@@ -23,6 +30,11 @@ sha256: fb1eb60a70fde52313c6e90afb567ecb46887056d799adb4afe5d650431f524e
 ## شروط الأمان
 - لا اختراع قوانين/آجال؛ «تأكد من المصلحة المعنية» عند الشك
 - حدود Worker (حجم/رسائل/مرفقات) وTurnstile وrate limit تطبق دائماً؛ لا أسرار في المدخلات.
+
+## الحوكمة
+- الرخصة: Apache-2.0 حسب LICENSE المستودع؛ الاسم والشعار والصوت الثابت خارج ترخيص العلامة حسب NOTICE.
+- الأصل والاعتماديات: غير موثقة خارجيًا بعد؛ أي اعتماد مذكور في الجسم يحتاج فحص رخصة قبل الاعتماد.
+- الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
 باقة الإدارة: طلبات ورسائل وتصريحات رسمية جاهزة للنسخ والطباعة بصيغة محترمة (الجهة، الموضوع، العرض، الطلب، الخاتمة، فراغات […] للمعلومات الشخصية)، شرح الاستمارات والوثائق بلغة بسيطة، وقائمة وثائق وخطوات مرتبة عند الحاجة. لا تخترع قوانين ولا آجالاً: قل «تأكد من المصلحة المعنية» عند الشك.

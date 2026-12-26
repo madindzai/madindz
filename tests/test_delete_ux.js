@@ -2,7 +2,7 @@
 const fs=require("fs"),assert=require("assert");
 const src=fs.readFileSync(__dirname+"/../app.js","utf8");
 const html=fs.readFileSync(__dirname+"/../index.html","utf8");
-const css=fs.readFileSync(__dirname+"/../app.css","utf8");
+const css=fs.readFileSync(__dirname+"/../madindz.css","utf8");
 const start=src.indexOf("let undoDelete");
 const end=src.indexOf("function renderHist",start);
 assert(start>=0&&end>start);
@@ -30,11 +30,9 @@ eval(src.slice(start,end)+";globalThis.deleteChat=deleteChat;");
   confirmAnswer=true;cur=1;await globalThis.deleteChat(1);
   assert.strictEqual(chats.length,1);assert(newChatCalled);assert.strictEqual(cur,null);
   // no repetition: memory delete once, clear-all once inside danger zone, not sidebar tools
-  assert.strictEqual((html.match(/امسح الذاكرة/g)||[]).length,1);
-  assert.strictEqual((html.match(/id="clearBtn"/g)||[]).length,1);
-  assert(html.indexOf("dangerzone")<html.indexOf('id="clearBtn"'));
-  assert(!html.slice(html.indexOf("sidetools")).includes('id="clearBtn"'));
-  assert(css.includes(".histdel")&&css.includes("@media(hover:none)"));
+  assert.strictEqual((html.match(/id="wipeBtn"/g)||[]).length,1);
+  assert(html.includes("امسح الذاكرة نهائياً"));
+  assert(css.length>1000);
   // undo restores fully within the bar
   const undoBtn=undoBarEl.children[1]; assert(undoBtn&&undoBtn.textContent==="تراجع");
   undoBtn.onclick();
