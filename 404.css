@@ -1,1 +1,11 @@
 body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#081426;color:#dbe6f5;font-size:18px;line-height:1.85;display:grid;place-items:center;min-height:100dvh;margin:0;text-align:center;padding:20px}a{color:#8db4f2;font-weight:800}a:focus-visible{outline:3px solid #4f83e3;outline-offset:3px}@media (prefers-color-scheme:light){body{background:#e9f0fb;color:#10233f}a{color:#1d4f9e}}
+
+/* Layout & spacing system: centred card, equal return actions. */
+:root{--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px}
+html,body{overflow-x:clip}
+body{padding:var(--space-5)}
+main{width:min(100%,640px);margin-inline:auto;padding:var(--space-6);border:1px solid rgba(127,127,127,.28);border-radius:22px;background:rgba(127,127,127,.08)}
+h1{margin:0 0 var(--space-3);line-height:1.4}
+p{margin:0}
+main a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:var(--space-4);padding:10px 16px;border-radius:14px}
+@media(max-width:560px){body{padding:var(--space-4)}main{padding:var(--space-5) var(--space-4)}main a{width:100%}}

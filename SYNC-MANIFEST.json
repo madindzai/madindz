@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-27",
-  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners",
+  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed",
   "file_count": 228,
-  "total_bytes": 2876039,
+  "total_bytes": 2892039,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -48,9 +48,9 @@
     },
     {
       "path": "404.css",
-      "bytes": 392,
-      "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6",
-      "size": 392
+      "bytes": 1066,
+      "md5": "f7281470bf0510f7bee21fbec2b1562b",
+      "size": 1066
     },
     {
       "path": "404.html",
@@ -433,7 +433,7 @@
     {
       "path": "index.html",
       "bytes": 41797,
-      "md5": "62c074e878c96dd770cc0076c4f463cb",
+      "md5": "4efdc315aad039f7f15b3be24177bc75",
       "size": 41797
     },
     {
@@ -450,15 +450,15 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 4207,
-      "md5": "3f0e0f39fec09f51a2cb91d1029578d8",
-      "size": 4207
+      "bytes": 5395,
+      "md5": "19d0aa84599014ff8efb0b99be7cce91",
+      "size": 5395
     },
     {
       "path": "madindz.css",
-      "bytes": 66935,
-      "md5": "df158c507b9b0b1ec1d902d36e811688",
-      "size": 66935
+      "bytes": 72412,
+      "md5": "a5fdec4297c904a394377a0d3c26ae64",
+      "size": 72412
     },
     {
       "path": "madindz.js",
@@ -522,9 +522,9 @@
     },
     {
       "path": "pages.css",
-      "bytes": 316,
-      "md5": "29219bf39bafde3220176853dcef6910",
-      "size": 316
+      "bytes": 1149,
+      "md5": "aeced2790b86fee2c7d5c61fcbceed4d",
+      "size": 1149
     },
     {
       "path": "proactive.js",
@@ -1159,7 +1159,7 @@
     {
       "path": "studio/index.html",
       "bytes": 20773,
-      "md5": "0c089c1ee3b2ae6823d97ed37dad4ce7",
+      "md5": "25d9c002fffeec4a353eaa983fd3640f",
       "size": 20773
     },
     {
@@ -1176,9 +1176,9 @@
     },
     {
       "path": "studio/studio.css",
-      "bytes": 17037,
-      "md5": "83041a40b40d296fb3246dc7b3fdaeb2",
-      "size": 17037
+      "bytes": 19707,
+      "md5": "32926e990e1bac3a78add6f82814adbc",
+      "size": 19707
     },
     {
       "path": "studio/studio.js",
@@ -1284,9 +1284,9 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 11205,
-      "md5": "d32c7316e90df599aaa28c3c9f1fa49b",
-      "size": 11205
+      "bytes": 14307,
+      "md5": "f42c53a600c32e1d368eb7d74c5a4d32",
+      "size": 14307
     },
     {
       "path": "tests/test_voice_guard.js",
@@ -1302,14 +1302,14 @@
     },
     {
       "path": "today.css",
-      "bytes": 1630,
-      "md5": "4253350af814b774b6318fb62713358f",
-      "size": 1630
+      "bytes": 3686,
+      "md5": "a8999a9d621f1ff0a7094d3c1f0b6561",
+      "size": 3686
     },
     {
       "path": "today.html",
       "bytes": 5213,
-      "md5": "bed511483955a310f649f61ae9d4a31d",
+      "md5": "9f4ac3af3530eb9850b44801fdd34ea3",
       "size": 5213
     },
     {
