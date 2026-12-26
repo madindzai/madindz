@@ -56,7 +56,7 @@ function renderConvs(){const list=$('convList');if(!list)return;
     <button type="button" data-pin="${esc(c.id)}" aria-label="ثبّت ولا نحّي التثبيت">${c.pinned?'📌':'📍'}</button>
     <button type="button" data-arch="${esc(c.id)}" aria-label="أرشف ولا رجّع">${c.archived?'↩️':'🗄️'}</button>
     <button type="button" data-del="${esc(c.id)}" aria-label="امسح المحادثة">🗑️</button></div>`).join('')
-    :'<p class="lead">ما كاش محادثات هنا درك — ابدا وحدة وترجع تلقاها.</p>';
+    :'<p class="lead">ما عندكش محادثات هنا درك — ابدأ وحدة وترجع تلقاها.</p>';
   list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openConv(b.dataset.open));
   list.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{const c=convs.find(x=>x.id===b.dataset.pin);
     if(c){c.pinned=!c.pinned;save(CONV_KEY,convs);renderConvs();}});
@@ -152,7 +152,7 @@ function renderMems(){const box=$('memList');
     <span class="convOpen"><b>${esc(m.text)}</b><span>${esc(m.kind||'note')}</span></span>
     <button type="button" data-medit="${esc(m.id)}" aria-label="عدّل الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button>
     <button type="button" data-mdel="${esc(m.id)}" aria-label="امسح الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')
-    :'<p class="lead padInline">ما كاش ذكريات محفوظة درك.</p>';
+    :'<p class="lead padInline">ما عندكش ذكريات محفوظة درك.</p>';
   box.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
     try{await memFetch('/api/memory/'+encodeURIComponent(b.dataset.mdel),{method:'DELETE'});}
     catch(e){save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));}
@@ -163,7 +163,7 @@ function renderMems(){const box=$('memList');
       <button type="button" class="memSave">احفظ</button><button type="button" class="memCancel">لا</button>`;
     row.querySelector('.memCancel').onclick=renderMems;
     row.querySelector('.memSave').onclick=async()=>{const text=cleanMemText(row.querySelector('.memEdit').value);
-      if(text.length<2){toast('⚠️ النص فيه غير معلومات ما تتحفظش — ما تبدّل والو.');return}
+      if(text.length<2){toast('النص فيه غير معلومات ما تتحفظش — ما تبدّل والو.');return}
       try{await memFetch('/api/memory/'+encodeURIComponent(m.id),{method:'PATCH',
         headers:{'content-type':'application/json'},body:JSON.stringify({text,consent:true})});}
       catch(e){const all=validMems(load(MEM_LOCAL,[]));const it=all.find(x=>x.id===m.id);
@@ -171,8 +171,8 @@ function renderMems(){const box=$('memList');
       toast('✅ تبدّلت الذكرى.');loadMems();};});}
 $('memLoad').onclick=loadMems;
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
-  if(text.length<2){toast('⚠️ اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
-  if(!$('memConsent').checked){toast('⚠️ وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}
+  if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
+  if(!$('memConsent').checked){toast('وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}
   try{const p=await memFetch('/api/memory/propose',{method:'POST',
       headers:{'content-type':'application/json'},body:JSON.stringify({kind:'note',text})});
     if(!p.ok)throw new Error(p.reason||'propose');
@@ -197,7 +197,7 @@ async function loadDashboard(){const st=$('dashState'),box=$('dashList');
    d.media.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>',m.kind+' · '+m.provider,m.status+' · '+m.ownerLabel)).join('')+
    d.memory.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg>',m.text||m.kind,m.kind)).join('')+
    d.chats.slice(0,10).map(c=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',c.title||('محادثة · '+c.messages+' رسالة'),'محادثة')).join('')||
-   '<p class="lead padInline">ما كاش أعمال هنا درك.</p>';
+   '<p class="lead padInline">ما عندكش أعمال هنا درك.</p>';
  }catch(e){st.textContent='ما قدرناش نجيبو أعمالك درك — عاود بعد شوية.';}}
 $('dashLoad').onclick=loadDashboard;
 
@@ -231,7 +231,7 @@ $('syncImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;
       d.memories.forEach(m=>{if(m&&m.id&&!ids.has(m.id))all.push(m);});save(MEM_LOCAL,all);}
     if(d.account&&d.account.mode==='local'){account=d.account;save(ACC_KEY,account);renderAccount();}
     renderConvs();toast('⬆️ استوردنا بياناتك — المحادثات في 📚.');}
-  catch(err){toast('⚠️ الملف ماشي تاع MADINDZ — ما استوردنا والو.');}
+  catch(err){toast('الملف ماشي تاع MADINDZ — ما استوردنا والو.');}
   e.target.value='';};
 let linkTimer=null;
 $('linkGen').onclick=()=>{const code=Array.from({length:6},
@@ -245,8 +245,8 @@ $('linkGen').onclick=()=>{const code=Array.from({length:6},
   tick();linkTimer=setInterval(tick,1000);};
 $('linkUse').onclick=()=>{const saved=load('madindz-link-code',null);
   const code=$('linkCode').value.trim().toUpperCase();
-  if(!saved||Date.now()>saved.expires){toast('⏰ الرمز خلص ولا ما كاش — أنشئ واحد جديد.');return}
-  if(code!==saved.code){toast('⚠️ الرمز غالط — ما تربط والو.');return}
+  if(!saved||Date.now()>saved.expires){toast('⏰ الرمز خلص ولا ما لقيناهش — أنشئ واحد جديد.');return}
+  if(code!==saved.code){toast('الرمز غالط — ما تربط والو.');return}
   localStorage.removeItem('madindz-link-code');clearInterval(linkTimer);
   toast('المزامنة بين الأجهزة قريباً — اليوم انقل بالتصدير/الاستيراد.');};
 

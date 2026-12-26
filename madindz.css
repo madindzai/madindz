@@ -30,7 +30,6 @@ main{position:relative;flex:1;overflow-y:auto;padding:14px 14px 8px;max-width:76
 .hero .lens{width:88px;height:88px;margin:0 auto 10px}
 .hero h2{margin:4px 0;font-size:27px;line-height:1.5}
 .hero p{margin:0 auto;max-width:440px;opacity:.88;line-height:1.85;font-size:15px}
-.badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);padding:5px 13px;border-radius:999px;font-size:12.5px;margin-bottom:10px}
 .msg{max-width:90%;padding:12px 15px;border-radius:19px;line-height:1.85;margin:0 0 12px;white-space:pre-wrap;font-size:16px;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .msg.me{margin-inline-start:auto;background:linear-gradient(135deg,#0b5ed7,#7b4ddb);border-end-end-radius:6px}
@@ -161,7 +160,6 @@ button.lens .ball{display:grid}.lens .ball span{display:block}
 .lens .pupil{margin:auto}
 .hero{padding:4px 8px 0}.hero .lens{width:58px;height:58px;margin:0 auto 6px}
 .hero h2{font-size:24px;margin:2px 0}.hero p{font-size:14.5px;line-height:1.7}
-.badge{margin-bottom:7px}
 .lens{background:conic-gradient(from 210deg,#0b5ed7,#7b4ddb,#e2497f,#0b5ed7)}
 .lens .lid{background:linear-gradient(180deg,#7b4ddb,#4a2f9e)}
 body.light .lens{box-shadow:0 0 0 2px rgba(27,23,56,.18),0 8px 24px rgba(123,77,219,.45)}
@@ -175,7 +173,6 @@ body.light .lens .lid{background:linear-gradient(180deg,#b18cff,#7b4ddb)}
 .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;font-size:13.5px;padding:10px 14px;max-width:min(520px,calc(100vw - 32px))}
 body.light .toast{background:#fff;color:#1b1738;border-color:rgba(27,23,56,.35);box-shadow:0 14px 40px rgba(27,23,56,.25)}
 body.light header{background:rgba(255,255,255,.72);border-bottom-color:rgba(27,23,56,.16)}
-body.light .badge{background:rgba(27,23,56,.07);border-color:rgba(27,23,56,.28)}
 /* Pink AA on light */
 body.light .places button .to,body.light .carry b,body.light .srow .val,body.light .srow.danger .tx b{color:#9d0f4f}
 body.light .support{background:rgba(123,77,219,.12);border-color:rgba(27,23,56,.2)}
@@ -221,11 +218,9 @@ body.light .srow.armed .tx b{color:#8f0c47}
 :focus-visible{outline:3px solid #ff7ab0;outline-offset:2px}
 body.light :focus-visible{outline-color:#9d0f4f}
 .toast{bottom:72px!important}
-.badge{position:static!important}
 textarea{white-space:pre-wrap!important;word-break:break-word}
 .sheet-nav{position:sticky;top:0}
 @media(max-width:600px){.composer{position:relative!important}.chat{padding-bottom:16px!important}}
-.badge{position:static!important;display:inline-block}
 .toast{max-width:90vw!important}
 .toast{position:fixed!important;bottom:80px!important;left:50%!important;transform:translateX(-50%)!important;max-width:90vw!important;z-index:99}
 .toast{height:auto!important;min-height:0!important}
@@ -391,7 +386,6 @@ input[type=range]{min-height:44px}
 @media(max-width:640px){
  .hero{padding:2px 8px 0}.hero .lens{width:44px;height:44px;margin:0 auto 4px}
  .hero h2{font-size:23px}.hero p{font-size:14px;line-height:1.6}
- .badge{font-size:11.5px;padding:4px 10px;margin-bottom:5px}
  .oneClick{margin:10px 0 8px;padding:12px}
  #ocStart{min-height:56px;font-size:16px}
  .places{margin:6px 0;padding:5px;gap:6px}
@@ -426,7 +420,6 @@ body.light .tile span,body.light .srow .tx span,body.light .passbar button small
 body.light .ocText span,body.light .ocMeta,body.light .msg .tag,body.light .setsec{
  color:#37315c;opacity:1}
 body.light .msg.bot{background:rgba(255,255,255,.88);border-color:rgba(27,23,56,.3);color:#171331}
-body.light .badge{background:#fff;border-color:rgba(27,23,56,.4);color:#37315c}
 body.light input::placeholder{color:rgba(27,23,56,.72)}
 body.light .ocCard{background:#fff;border-color:rgba(27,23,56,.3)}
 body.light .oneClick{background:linear-gradient(135deg,rgba(11,94,215,.14),rgba(123,77,219,.14),rgba(226,73,127,.12));border-color:rgba(27,23,56,.3)}
@@ -765,6 +758,91 @@ body.light .settingsStatus{background:#fff;color:#1b1738}
 .composer .card:focus-within{box-shadow:0 0 0 3px rgba(123,77,219,.28),0 -14px 44px rgba(0,0,0,.42)}
 @media(max-width:600px){.hero{margin-top:3vh;padding:20px 14px 18px}}
 
+/* How it works + terms: short button guide, calm in both modes. */
+.guideButtons{margin:8px 0;padding-inline-start:18px;line-height:1.9}
+.guideButtons li{margin:2px 0}
+
+/* ===== Layout & spacing system: one geometry in dark and light.
+   Theme changes colour only; switching appearance must not move content.
+   4px base scale, 12px card gaps, 16px page gutters, 44px+ targets. ===== */
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--layout-max:860px;--content-max:680px;--sheet-max:760px;--bento-gap:12px}
+header,main,.composer,.sheet,.hero,.moreIdeas,.msg,.tile,.srow,.toolForm label{min-width:0}
+img,canvas,video{max-width:100%}
+header{min-height:72px;gap:var(--space-3);padding-block:var(--space-2);padding-inline:max(var(--space-4),calc((100vw - var(--layout-max))/2 + var(--space-4)))}
+.brand{line-height:1.25}.brand .sub{margin-top:2px}
+main,.composer{width:min(100%,var(--layout-max));margin-inline:auto}
+main{padding:var(--space-5) var(--space-4) var(--space-6);scroll-padding-bottom:var(--space-6)}
+.hero,.moreIdeas{width:min(100%,var(--content-max));margin-inline:auto}
+.hero{margin-top:clamp(var(--space-4),5vh,48px);margin-bottom:var(--space-4);padding:var(--space-6)}
+.hero h2{text-wrap:balance}.hero p{margin-top:var(--space-2)}
+.moreIdeas{margin-bottom:var(--space-4);padding:var(--space-2) var(--space-4)}
+.moreIdeas[open]{padding-bottom:var(--space-4)}
+.moreIdeas>summary{min-height:52px}
+.moreIdeas .oneClick{margin:var(--space-3) 0 0;padding:var(--space-4);gap:var(--space-3)}
+.oneClick .ocText{flex:1 1 220px;gap:var(--space-1)}
+.oneClick #ocStart{min-width:128px;min-height:52px}
+.oneClick .todayLink{min-height:52px;margin-top:var(--space-1)}
+.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:var(--space-3) 0 0}
+.chips button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--space-1);min-height:76px;padding:14px;line-height:1.55;overflow-wrap:anywhere}
+.chips button b,.chips button span{display:block}
+.places.optional{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);width:min(100%,560px);margin:var(--space-3) auto 0;padding:0}
+.places.optional button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-1);min-height:64px;padding:10px var(--space-2);border:1px solid var(--line);background:var(--glass);opacity:1;line-height:1.45}
+.places.optional button b,.places.optional button span{display:block;margin:0}
+#msgs{gap:14px}
+.msg{max-width:min(88%,680px);padding:14px var(--space-4);overflow-wrap:anywhere}
+.msg.bot{max-width:min(94%,760px)}
+.msg .acts{gap:var(--space-2);margin-top:var(--space-2)}
+.composer{padding:var(--space-2) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom))}
+.composer .card{padding:10px}
+.composer .row{gap:var(--space-2);align-items:flex-end}
+.composer .tool.labeled,.composer .send.labeled{flex:0 0 52px;width:52px;height:54px;min-height:54px}
+.composer #inp{min-height:54px;padding:12px var(--space-2)}
+.composerHint{margin-top:var(--space-2)}
+.sheet{width:min(100%,var(--sheet-max));padding:var(--space-2) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));scroll-padding-top:124px}
+.passbar{gap:var(--space-2);padding:var(--space-2);margin-bottom:var(--space-4);top:36px}
+.passbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:10px var(--space-2);line-height:1.4}
+.sheet h3{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-1);line-height:1.45}
+.sheet .lead{max-width:65ch;margin:0 0 var(--space-4)}
+.carry,.support{padding:14px var(--space-4);margin-bottom:var(--space-4)}
+.tiles{gap:var(--space-3);margin-bottom:var(--space-4)}
+.tile{gap:var(--space-2);min-height:124px;padding:var(--space-4);overflow-wrap:anywhere}
+.toolForm{gap:14px;margin-top:var(--space-4)}
+.sheet .primary,.primaryBtn{min-height:56px;margin-top:var(--space-3)}
+.sheet .ghost{min-height:52px;margin-top:var(--space-2)}
+.setsec{margin:var(--space-5) 0 10px}
+.setcard{border-radius:20px;margin-bottom:var(--space-2)}
+.srow{gap:14px;min-height:68px;padding:14px var(--space-4)}
+.panel{padding:var(--space-4)}
+.seg{gap:var(--space-2);padding:var(--space-3) var(--space-4) var(--space-4)}
+.seg button{min-height:48px;padding:10px var(--space-3)}
+.settingsStatus{top:124px;margin-bottom:var(--space-3)}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+  header{min-height:68px}
+  main{padding:var(--space-4) var(--space-3) var(--space-5)}
+  .hero{margin-top:var(--space-4);padding:var(--space-5) var(--space-4)}
+  .moreIdeas{padding-inline:var(--space-3)}
+  .composer{padding-inline:var(--space-3)}
+  .sheet{padding-inline:var(--space-4)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+  header{gap:var(--space-2);padding-inline:var(--space-3)}
+  .iconbtn.labeled{width:50px;height:52px}
+  .chips,.tiles,.passbar,.places.optional{gap:10px}
+  .chips button{min-height:72px;padding:var(--space-3)}
+  .tile{min-height:116px;padding:14px}
+  .passbar{padding:6px}.passbar button{min-height:52px;padding:8px var(--space-1)}
+  .srow{gap:10px;padding:var(--space-3)}
+  .srow .ic{width:40px;height:40px}
+  .composer .tool.labeled,.composer .send.labeled{flex-basis:48px;width:48px}
+  .sheet{padding-inline:14px}
+}
+@media(max-width:340px){
+  .chips button,.tile{padding:10px}
+  .composer .tool.labeled,.composer .send.labeled{flex-basis:46px;width:46px}
+  .passbar button small{display:none}
+}
 /* ===== Light Mode plan: warm neutrals + royal blue + emerald (60-30-10).
    Dark mode is untouched: every rule below is scoped to body.light.
    60% #F8FAFC/#FFFFFF surfaces, 30% #0F172A/#475569/#E2E8F0 text+borders,
@@ -788,8 +866,6 @@ body.light .chips button span,body.light .tile span,
 body.light .srow .tx span,body.light .ocText span,body.light .ocMeta,
 body.light .msg .tag,body.light .setsec,body.light .posterWaNote,
 body.light .posterReadyHint{color:var(--light-muted);opacity:1}
-body.light .badge{background:var(--light-card);border:1px solid var(--light-border);
-  color:var(--light-muted);box-shadow:0 1px 6px rgba(15,23,42,.05)}
 body.light .sheet{background:var(--light-bg);color:var(--light-text);
   border-top:1px solid var(--light-border);box-shadow:0 -18px 50px rgba(15,23,42,.14)}
 body.light .gripwrap{background:linear-gradient(180deg,var(--light-bg) 70%,transparent)}
@@ -797,6 +873,7 @@ body.light .gripwrap .grip{background:var(--light-border)}
 body.light .places,body.light .passbar{background:var(--light-card);
   border:1px solid var(--light-border);box-shadow:0 8px 24px rgba(15,23,42,.07)}
 body.light .places.compact,body.light .passbar{background:rgba(255,255,255,.96)}
+body.light .places.optional{background:transparent;border:0;box-shadow:none}
 body.light .places button,body.light .passbar button,body.light .chips button,
 body.light .tile,body.light .iconbtn,body.light .mode button,
 body.light .seg button,body.light .sheet .ghost,body.light .panel .ghost{
@@ -847,29 +924,30 @@ body.light .srow .val{color:var(--light-primary)}
 body.light :focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
 body.light .lens{box-shadow:0 0 0 2px var(--light-border),0 8px 24px rgba(37,99,235,.22)}
 body.light .lens .lid{background:linear-gradient(180deg,var(--light-card),var(--light-bg))}
-/* Spacing/text separation (light only, dark layout unchanged): title and
-   description are separate lines with real gaps, cards/buttons breathe. */
+/* Spacing/text separation: geometry matches the shared layout system
+   above, so light mode changes colour without moving cards or buttons. */
 body.light .places,body.light .passbar,body.light .chips,body.light .tiles{gap:12px}
-body.light .places{padding:8px;margin:14px 0 12px}
+body.light .places{padding:0;margin:12px auto 0}
 body.light .passbar{padding:8px;margin-bottom:16px}
 body.light .places button,body.light .passbar button{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:4px;min-width:0;padding:10px 8px;line-height:1.5}
+  gap:4px;min-width:0;padding:10px 8px;line-height:1.45}
 body.light .places button b,body.light .places button span,
 body.light .passbar button small,body.light .chips button b,
 body.light .chips button span,body.light .tile>b,body.light .tile>span{display:block}
-body.light .chips button{display:flex;flex-direction:column;gap:4px;padding:14px;line-height:1.6}
+body.light .chips button{display:flex;flex-direction:column;gap:4px;padding:14px;line-height:1.55}
 body.light .tile{gap:8px;padding:16px}
 body.light .srow{gap:14px;padding:14px 16px}
-body.light .composer .row{gap:10px}
+body.light .composer .row{gap:8px}
 body.light .ocActions{gap:12px}
 body.light .toolForm{gap:14px}
-body.light .hero{padding:14px 8px 6px}
-body.light main{padding:16px 14px 10px}
 @media(max-width:420px){
   body.light .places,body.light .passbar,body.light .chips,body.light .tiles{gap:10px}
-  body.light .places button,body.light .passbar button{padding:9px 4px}
+  body.light .places button{padding:10px 8px}
+  body.light .passbar button{padding:8px 4px}
+  body.light .chips button{padding:12px}
   body.light .tile{padding:14px}
+  body.light .srow{gap:10px;padding:12px}
 }
 
 body.light .moreIdeas{background:var(--light-card);border:1px solid var(--light-border);box-shadow:0 4px 16px rgba(15,23,42,.06)}
