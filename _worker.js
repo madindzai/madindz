@@ -2732,6 +2732,43 @@ async function handleMemoryLink(request, env, url) {
 }
 
 
+/* Parse one untrusted skill .md. Preserve mode + governance exactly as
+   cleanSkills does for JSON: dropping mode=human here would silently turn
+   an approval-gated skill (poster/bridge/memory) into an auto skill on
+   import, and dropping governance would erase licence/origin honesty.
+   Malformed values fail closed to the safest label, never to a claim. */
+function parseSkillMarkdown(text) {
+  const fm = {}; const head = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!head) return null;
+  for (const line of head[1].split("\n")) {
+    const i = line.indexOf(":");
+    if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  const tok = (v, dflt) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v || "")
+    ? v : dflt;
+  const skill = { id: String(fm.id || "").slice(0, 40),
+    title: String(fm.title || "").slice(0, 80),
+    kind: ["site","bridge","bridge-local"].includes(fm.kind) ? fm.kind : "site",
+    persona: PERSONAS[fm.persona] ? fm.persona : "general",
+    mode: fm.mode === "human" ? "human" : "auto",
+    tier: ["safe","medium","critical"].includes(fm.tier) ? fm.tier : "",
+    version: 1,
+    sha256: /^[a-f0-9]{64}$/.test(fm.sha256 || "") ? fm.sha256 : "",
+    governance: {
+      license: tok(fm.license, "unverified"),
+      origin: tok(fm.origin, "unverified"),
+      dependencies: tok(fm.dependencies, "unverified"),
+      permissions: tok(fm.permissions, "prompt-only-no-code"),
+      cost: tok(fm.cost, "zero-dollar-policy"),
+      status: tok(fm.status, "active-governance-unreviewed"),
+    },
+    body: head[2].trim().slice(0, 20000) };
+  const pm = skill.body.split("## Prompt (متوافق skills.json)");
+  if (pm[1]) skill.prompt = pm[1].trim().slice(0, 2000);
+  if (!/^[a-z0-9_-]{1,40}$/.test(skill.id) || !skill.title) return null;
+  return skill;
+}
+
 /* GET /api/skill-link?spec=github:owner/repo[/path] — unified skill share
    (madindz-skill/1): fetch skills.json or one skill .md from a public repo,
    sanitize, return as untrusted data; UI confirms + verifies checksum. */
@@ -2756,24 +2793,8 @@ async function handleSkillLink(request, env, url) {
     return json({ ok: true, spec: "madindz-skill/1", source,
       untrusted: true, skills });
   }
-  const fm = {}; const head = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-  if (!head) return json({ error: "frontmatter" }, 422);
-  for (const line of head[1].split("\n")) {
-    const i = line.indexOf(":");
-    if (i > 0) fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  const skill = { id: String(fm.id || "").slice(0, 40),
-    title: String(fm.title || "").slice(0, 80),
-    kind: ["site","bridge","bridge-local"].includes(fm.kind) ? fm.kind : "site",
-    persona: PERSONAS[fm.persona] ? fm.persona : "general",
-    tier: ["safe","medium","critical"].includes(fm.tier) ? fm.tier : "",
-    version: 1,
-    sha256: /^[a-f0-9]{64}$/.test(fm.sha256 || "") ? fm.sha256 : "",
-    body: head[2].trim().slice(0, 20000) };
-  const pm = skill.body.split("## Prompt (متوافق skills.json)");
-  if (pm[1]) skill.prompt = pm[1].trim().slice(0, 2000);
-  if (!/^[a-z0-9_-]{1,40}$/.test(skill.id) || !skill.title)
-    return json({ error: "skill_invalid" }, 422);
+  const skill = parseSkillMarkdown(text);
+  if (!skill) return json({ error: "skill_invalid" }, 422);
   return json({ ok: true, spec: "madindz-skill/1", source,
     untrusted: true, skills: [skill] });
 }
