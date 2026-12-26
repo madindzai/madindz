@@ -128,7 +128,11 @@ console.log('ui/settings OK', n, 'checks');
   ok(lightCss.includes('body.light .places,body.light .passbar,body.light .chips,body.light .tiles{gap:12px}'),
     'card/button spacing gap');
   ok(lightCss.includes('body.light .places button b,body.light .places button span'), 'nav title/description separate lines');
-  ok(html.includes('النهاري مريح للعين، والداكن يبقى كما هو'), 'appearance text honest, dark stays');
+  ok(html.includes('<b>المظهر</b></span>') && html.includes('id="swTheme"') && html.includes('aria-label="تبديل المظهر"'), 'one theme switch, no extra copy');
+  ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
+  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('كل زر، باختصار') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
+  ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
+  ok(js.includes("toast(on?'النهاري.':'الداكن.')"), 'theme toast is one word');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
   ok(html.includes('ابدأ: واش ننشر اليوم؟'), 'today link spacing fixed');
   ok(html.includes('<b>المحادثة</b> <span>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
@@ -136,4 +140,34 @@ console.log('ui/settings OK', n, 'checks');
     'closed sheets inert+aria-hidden: one visible nav at a time');
   ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
   console.log('ui/settings light OK', n, 'checks');
+}
+
+// Layout & spacing system: one geometry across dark/light, phone/desktop.
+{
+  const studioCss = read('studio/studio.css');
+  const studioHtml = read('studio/index.html');
+  const todayCss = read('today.css');
+  const pagesCss = read('pages.css');
+  const notFoundCss = read('404.css');
+  const layoutCss = css.slice(css.indexOf('/* ===== Layout & spacing system'), css.indexOf('/* ===== Light Mode plan'));
+  ok(layoutCss.includes('--space-3:12px') && layoutCss.includes('--layout-max:860px') && layoutCss.includes('--content-max:680px'), 'layout spacing scale and aligned columns');
+  ok(layoutCss.includes('padding-inline:max(var(--space-4),calc((100vw - var(--layout-max))/2 + var(--space-4)))'), 'header aligns with chat column on desktop');
+  ok(layoutCss.includes('.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)'), 'example cards equal two-column grid');
+  ok(layoutCss.includes('.places.optional{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'), 'optional place cards equal width');
+  ok(layoutCss.includes('.composer .row{gap:var(--space-2);align-items:flex-end}'), 'composer controls aligned');
+  ok(layoutCss.includes('.passbar{gap:var(--space-2);padding:var(--space-2);margin-bottom:var(--space-4);top:36px}'), 'sheet nav spacing and sticky offset');
+  ok(layoutCss.includes('.tile{gap:var(--space-2);min-height:124px;padding:var(--space-4)'), 'tool cards consistent padding');
+  ok(layoutCss.includes('@media(max-width:420px)') && layoutCss.includes('@media(max-width:340px)'), 'phone layout breakpoints');
+  ok(!css.includes('body.light .hero{padding:14px 8px 6px}') && !css.includes('body.light main{padding:16px 14px 10px}'), 'light mode does not shift hero or page geometry');
+  ok(css.includes('body.light .places{padding:0;margin:12px auto 0}'), 'light optional places match shared geometry');
+  ok(!/posterReadyHint\{[^}]+\}\s+color:var\(--light-muted\)/.test(css), 'no stray malformed light CSS declarations');
+  ok(studioCss.includes('Layout & spacing system: same geometry in dark and light'), 'Studio layout system present');
+  ok(studioCss.includes('.actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto'), 'Studio phone actions aligned');
+  ok(studioCss.includes('@media(max-width:420px)') && studioCss.includes('.actions .back{grid-column:1/-1;order:3}'), 'Studio narrow phone actions do not squeeze');
+  const sri = 'sha384-' + require('crypto').createHash('sha384').update(studioCss).digest('base64');
+  ok(studioHtml.includes('integrity="' + sri + '"'), 'Studio CSS SRI matches layout file');
+  ok(todayCss.includes('Layout & spacing system') && todayCss.includes('.tool-actions button,.tool-actions a{flex:1 1 140px'), 'Today actions equal and spaced');
+  ok(pagesCss.includes('Layout & spacing system') && pagesCss.includes('nav a{display:inline-flex;align-items:center;min-height:48px'), 'legal page aligned touch actions');
+  ok(notFoundCss.includes('Layout & spacing system') && notFoundCss.includes('main{width:min(100%,640px)'), '404 centred aligned card');
+  console.log('ui/settings layout OK', n, 'checks');
 }
