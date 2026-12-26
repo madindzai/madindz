@@ -291,7 +291,7 @@ async function ask(q,opts){
   if(busy){toast('⏳ استنى حتى يكمل الرد، ولا وقّفو بزر ⏹.');return}
   if(!q)q='شوف هذا المرفق وقلّي واش فيه';
   lastIdea=q;
-  $('hero').style.display='none';$('chips').style.display='none';
+  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
   $('places').classList.add('compact');
   if(opts.addUser!==false){
     add('me','',q+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));
@@ -425,7 +425,7 @@ on('newChat',()=>{
   if(busy&&abortCtl)abortCtl.abort();
   conversation=[];lastIdea='';msgs.innerHTML='';inp.value='';
   pendingFiles=[];renderPending();persistChat();
-  $('hero').style.display='';$('chips').style.display='';
+  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
   carry();syncComposer();toast('✚ محادثة جديدة — القديمة تمسحت من هذا الجهاز.');inp.focus();});
 function restoreChat(){
@@ -435,7 +435,7 @@ function restoreChat(){
     typeof m.content==='string').slice(-60);
   lastIdea=s.lastIdea||'';
   if(!conversation.length)return;
-  $('hero').style.display='none';$('chips').style.display='none';
+  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
   $('places').classList.add('compact');
   let lastQ='';
   conversation.forEach(m=>{
@@ -605,7 +605,7 @@ on('wipeBtn',async()=>{
     'madindz-oneclick-draft','madindz-conversations-v1','madindz-active-conv','madindz-draft-v1'])
     localStorage.removeItem(k)}catch(e){}
   $('swMemory').setAttribute('aria-checked','false');
-  $('hero').style.display='';$('chips').style.display='';
+  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
   toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'⚠️ تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
