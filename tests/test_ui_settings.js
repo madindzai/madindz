@@ -136,7 +136,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
   ok(html.includes('ابدأ: واش ننشر اليوم؟'), 'today link spacing fixed');
   ok(html.includes('<b>المحادثة</b> <span>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
-  ok((html.match(/class="sheet"[^>]*inert aria-hidden="true"/g) || []).length === 3,
+  ok((html.match(/class="sheet(?: settingsDrawer)?"[^>]*inert aria-hidden="true"/g) || []).length === 3,
     'closed sheets inert+aria-hidden: one visible nav at a time');
   ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
   console.log('ui/settings light OK', n, 'checks');
@@ -170,4 +170,41 @@ console.log('ui/settings OK', n, 'checks');
   ok(pagesCss.includes('Layout & spacing system') && pagesCss.includes('nav a{display:inline-flex;align-items:center;min-height:48px'), 'legal page aligned touch actions');
   ok(notFoundCss.includes('Layout & spacing system') && notFoundCss.includes('main{width:min(100%,640px)'), '404 centred aligned card');
   console.log('ui/settings layout OK', n, 'checks');
+}
+
+// Settings Drawer: side panel, ordered groups, blue/green only in both modes.
+{
+  const drawerCss = css.slice(css.indexOf('/* ===== Settings Drawer:'), css.indexOf('/* ===== Light Mode plan'));
+  ok(html.includes('class="sheet settingsDrawer" id="sheetSettings"'), 'settings is a drawer');
+  ok(html.includes('class="settingsNav"') && html.includes('data-settings-target="settingsVoice"') &&
+     html.includes('data-settings-target="settingsMemory"') && html.includes('data-settings-target="settingsBridge"'),
+     'drawer nav reaches voice memory bridge');
+  const order = ['settingsInterface','settingsVoice','settingsMemory','settingsBridge','settingsAssistant','settingsCarry','settingsAccount']
+    .map(id => html.indexOf('id="' + id + '"'));
+  ok(order.every((v,i) => v >= 0 && (i === 0 || v > order[i-1])), 'drawer groups ordered interface voice memory bridge assistant carry account');
+  ok(html.includes('id="extrasMemorySlot"') && html.includes('id="extrasAccountSlot"'), 'extras have drawer slots');
+  ok(extras.includes("data-settings-extra=\"memory\"") && extras.includes("data-settings-extra=\"account\"") &&
+     extras.includes("memorySlot.appendChild") && extras.includes("accountSlot.appendChild"),
+     'extras memories and account distributed into their groups');
+  ok(html.includes('صوت مصطفى الثابت') && html.includes('عينة صوت مصطفى المعتمدة'), 'fixed voice named مصطفى in drawer');
+  ok(drawerCss.includes('width:min(440px,100vw)') && drawerCss.includes('height:100dvh') &&
+     drawerCss.includes('inset-inline-start:0') && drawerCss.includes('transform:translateX(105%)'),
+     'drawer is a full-height side panel');
+  ok(drawerCss.includes('--set-blue:#2563EB') && drawerCss.includes('--set-green:#059669'),
+     'drawer accents are blue and green');
+  ok(drawerCss.includes('body.light #sheetSettings') && drawerCss.includes('--set-bg:#F8FAFC') &&
+     drawerCss.includes('--set-card:#FFFFFF') && drawerCss.includes('--set-line:#E2E8F0'),
+     'drawer light mode uses the fixed neutral palette');
+  ok(!/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(drawerCss),
+     'drawer CSS introduces no purple or pink accent');
+  ok(drawerCss.includes('.switch[aria-checked=true]{background:var(--set-green)') &&
+     drawerCss.includes('.seg button[aria-pressed=true]{background:var(--set-blue)'),
+     'green approves, blue navigates');
+  ok(js.includes("document.querySelectorAll('[data-settings-target]')") && js.includes('target.scrollIntoView'),
+     'drawer nav scrolls to its section');
+  ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
+     'drawer grip drags sideways to close');
+  ok(html.includes('madindz.css?v=2026d27b') && html.includes('madindz.js?v=2026d27b'),
+     'drawer assets cache-busted');
+  console.log('ui/settings drawer OK', n, 'checks');
 }
