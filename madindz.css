@@ -100,7 +100,7 @@ body.light .pending .chip{color:#14112a}
 @media(min-width:720px){.chips{grid-template-columns:repeat(4,1fr)}.tiles{grid-template-columns:repeat(3,1fr)}}
 :focus-visible{outline:3px solid #ff7ab0;outline-offset:2px}
 
-/* ===== v6: CloudDZ-style organized settings + strong mutual pass ===== */
+/* ===== v6: MADINDZ organized settings + strong mutual pass ===== */
 :root{--fs:16px}
 .msg{font-size:var(--fs)}
 body.large{--fs:18px}
@@ -113,7 +113,7 @@ body.large{--fs:18px}
 .support b{color:#ff9ec4;white-space:nowrap}
 .sheet.show{will-change:transform}
 .sheet.show{transition:transform .34s cubic-bezier(.32,.9,.35,1)}
-/* Settings like CloudDZ: grouped cards, icon + title + desc + control */
+/* Settings: grouped cards, icon + title + desc + control */
 .sethead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .sethead .lens{width:44px;height:44px}
 .setsec{margin:16px 0 8px;font-size:13px;font-weight:800;letter-spacing:.4px;opacity:.72;display:flex;align-items:center;gap:8px}

@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local MADINDZ snapshot after PR #6/#7 publish and cache purge; intentional remaining difference vs live/GitHub: integrated.js voice.tts label honesty (fixed sample only, no generic browser reading) prepared for next PR/publish; audit-sync now covers extras.js and voice-madindz.mp3; skills.json 28 and KV 28; manifest excludes itself and untracked local secret material",
- "file_count": 213,
- "total_bytes": 2543974,
+ "source": "local MADINDZ organized snapshot; WORKFLOW.md sequential structure; Algerian-reply/PWA/SEO honesty and shaped non-repetitive Open SEO language prepared for next PR; manifest excludes itself and untracked local secret material",
+ "file_count": 220,
+ "total_bytes": 2672517,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -56,8 +56,8 @@
   },
   {
    "path": "CONTRACTS.md",
-   "bytes": 2001,
-   "md5": "e1b00b9f3e9a06ab737da427720cf6bc"
+   "bytes": 2652,
+   "md5": "b135d95f587ad5d75825f62e1e2aecc7"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -81,8 +81,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 3925,
-   "md5": "ab7d4daadf901ca5e4413fce02b66475"
+   "bytes": 3957,
+   "md5": "477d474b2afed72828d0a639daaab0a3"
   },
   {
    "path": "SECURITY.md",
@@ -100,14 +100,19 @@
    "md5": "e0f06e16dd4c531c94b46bcf8bed2751"
   },
   {
+   "path": "WORKFLOW.md",
+   "bytes": 3569,
+   "md5": "11bb8c67a8b36d8cd71f1017753eab78"
+  },
+  {
    "path": "_headers",
    "bytes": 1626,
    "md5": "59b7217e4a798460e0b0400c08e44e73"
   },
   {
    "path": "_worker.js",
-   "bytes": 188203,
-   "md5": "8603bdb60c227522a91fbda7d161c4ed"
+   "bytes": 189862,
+   "md5": "3cf68a1fb41437b018c00376e25f836a"
   },
   {
    "path": "app.css",
@@ -281,8 +286,8 @@
   },
   {
    "path": "data-deletion.html",
-   "bytes": 3410,
-   "md5": "2a74ff5ae4dd481061ebcabb17546e31"
+   "bytes": 3306,
+   "md5": "9ade27f5accb32e149e8e00ace3b03bc"
   },
   {
    "path": "dynamic-voice.js",
@@ -345,14 +350,19 @@
    "md5": "5880d51bab06d849418835dbfa77e63c"
   },
   {
+   "path": "icon-512.png",
+   "bytes": 75152,
+   "md5": "3480300df9e8b63e2689df7a58ae0ccf"
+  },
+  {
    "path": "index.html",
-   "bytes": 42842,
-   "md5": "85c3f00354584391ada0d91607dfc9ec"
+   "bytes": 41907,
+   "md5": "a04a0690e481c383f74137f2ff25daa1"
   },
   {
    "path": "integrated.js",
-   "bytes": 167731,
-   "md5": "e90511fa07394f6ae3f0eaa6940efcd8"
+   "bytes": 167857,
+   "md5": "d6bd97cbb7f512b23501043b5ca0eabc"
   },
   {
    "path": "madindz-bridge.zip",
@@ -360,9 +370,14 @@
    "md5": "8cdd9c432d34cbb8e9e11d6ae789d7ab"
   },
   {
+   "path": "madindz-publish-next.md",
+   "bytes": 1318,
+   "md5": "f86716c056882190fafbdff9c74dfa50"
+  },
+  {
    "path": "madindz.css",
-   "bytes": 58345,
-   "md5": "398bbd0fbc0c8f14bb65a72162676d8e"
+   "bytes": 58326,
+   "md5": "58835d930e33e69e01bc8387df1c73b6"
   },
   {
    "path": "madindz.js",
@@ -371,8 +386,13 @@
   },
   {
    "path": "manifest.webmanifest",
-   "bytes": 805,
-   "md5": "0c7fc5e8b90328e443bba62dc062302c"
+   "bytes": 780,
+   "md5": "e2e03001037c0fb6773a3bbec1209cce"
+  },
+  {
+   "path": "maskable-512.png",
+   "bytes": 41196,
+   "md5": "ffb34de1fb2946364764cac002dc35fd"
   },
   {
    "path": "memory/accounts-status.md",
@@ -410,6 +430,11 @@
    "md5": "be6e855241112e540a4226186dca405b"
   },
   {
+   "path": "pages.css",
+   "bytes": 316,
+   "md5": "29219bf39bafde3220176853dcef6910"
+  },
+  {
    "path": "proactive.js",
    "bytes": 29666,
    "md5": "71d00282334525e59b32e2e9aa467042"
@@ -436,8 +461,8 @@
   },
   {
    "path": "sitemap.xml",
-   "bytes": 1242,
-   "md5": "ae6a8c71ff86ed0c53a3b50666339538"
+   "bytes": 670,
+   "md5": "f2321eb827d2c5b6c06feaa736af1315"
   },
   {
    "path": "skills.json",
@@ -921,8 +946,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 21934,
-   "md5": "7b6e1d0f67868ee85ddab5cfd3678437"
+   "bytes": 20715,
+   "md5": "a8dd6865d09dbf408ebe63a9fe9670fe"
   },
   {
    "path": "studio/og.png",
@@ -946,8 +971,8 @@
   },
   {
    "path": "tests/test_adversary_gates.js",
-   "bytes": 1489,
-   "md5": "40818455ca97cf74b1f0443f7210844a"
+   "bytes": 4521,
+   "md5": "351c6b5a7f0c0d05aee69892d976c3da"
   },
   {
    "path": "tests/test_agent_safety.py",
@@ -1020,9 +1045,19 @@
    "md5": "5438b61a255fd4a7d9c49a367471d56d"
   },
   {
+   "path": "today.css",
+   "bytes": 1630,
+   "md5": "4253350af814b774b6318fb62713358f"
+  },
+  {
    "path": "today.html",
-   "bytes": 5453,
-   "md5": "36ee004bfc11ca59b82e7e0737c23f3b"
+   "bytes": 5223,
+   "md5": "c0641678cfcba2a0d215af9d6a2de029"
+  },
+  {
+   "path": "today.js",
+   "bytes": 2966,
+   "md5": "abe329a90b8922f84b0947ac7a0fbe88"
   },
   {
    "path": "tools/SPEC.md",

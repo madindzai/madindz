@@ -11,7 +11,7 @@ ok(ig.includes('btn.disabled=true; /* Poster routes absent'),'poster fail closed
 for(const f of ['index.html','extras.js','integrated.js'])ok(!read(f).includes('style="'),f+' no style attr');
 ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
 const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
-ok(!w.includes('/api/poster/'),'poster routes absent honest');
+ok(w.includes('feature_not_connected')&&w.includes('/api/poster/'),'poster routes fail closed 501');
 ok(w.includes('url.pathname === "/api/auth/me"')&&w.includes('role: "guest"'),'guest fail-closed');
 ok(w.includes('bridge_not_connected')&&w.includes('auth_not_connected'),'guard routes fail closed');
 for(const k of ['auth.email','dashboard','bridge'])
@@ -20,3 +20,42 @@ for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي 
 console.log('adversary gates OK',n,'checks');
 
 assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
+
+for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml'])
+ ok(!/CloudDZ|clouddz/.test(read(f)),f+' no CloudDZ identity mixing');
+ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
+ok(read('integrated.js').includes('النشر قريباً وما يتنشر والو درك'),'poster hint honest');
+const sm=read('sitemap.xml');
+for(const u of ['guide.html','faq.html','privacy.html','terms.html'])
+ ok(!sm.includes(u),'sitemap no missing '+u);
+for(const f of ['today.css','today.js','pages.css'])
+ ok(fs.existsSync(f),f+' exists');
+for(const f of ['today.html','data-deletion.html'])
+ ok(!/privacy\.html|terms\.html|logo-mark/.test(read(f)),f+' no broken refs');
+console.log('adversary gates total OK',n,'checks');
+
+ok(!/جاوب بالدارجة (المغربية|التونسية)/.test(w),'reply always Algerian Darija');
+ok(w.includes('dialects: ["dz", "fusha"]'),'health dialects honest');
+const mf=JSON.parse(read('manifest.webmanifest'));
+ok(mf.lang==='ar-DZ'&&!/انشر بموافقتك/.test(mf.description),'manifest honest ar-DZ');
+for(const i of mf.icons)ok(fs.existsSync(i.src.split('?')[0].replace(/^\//,'')),'manifest icon exists '+i.src);
+ok(!/طلبات واتساب بموافقة|publier pour mon magasin/.test(idx),'SEO no unconnected publish claim');
+ok(!/CloudDZ|clouddz/.test(read('madindz.css')),'css no CloudDZ identity');
+console.log('adversary gates improvements OK',n,'checks');
+
+// Language/Open SEO: one canonical phrase, distinct surfaces, no stuffing or unconnected claims.
+const seoFiles=['index.html','today.html','studio/index.html'];
+for(const f of seoFiles){
+ const s=read(f);
+ ok(!/name="keywords"/.test(s),f+' no keyword stuffing');
+ ok(!/twitter:(title|description|image)/.test(s),f+' twitter falls back to Open Graph');
+ const meta=(s.match(/<meta name="description" content="([^"]+)"/)||[])[1];
+ const og=(s.match(/property="og:description" content="([^"]+)"/)||[])[1];
+ ok(meta&&og&&meta!==og,f+' meta and OG descriptions distinct');
+ ok(!/ar_TN|ar_MA|ar-TN|ar-MA/.test(s),f+' Algerian locale only');
+}
+ok(idx.includes('قولها بكلامك، وخود نتيجة واجدة'),'canonical phrase in OG title');
+ok(idx.includes('<html lang="ar"'),'index lang present');
+ok(!/انشر بموافقتك|طلبات واتساب|publier pour mon magasin/.test(idx+read('today.html')),'SEO no unconnected publish/orders claim');
+ok(read('today.html').includes('النشر المباشر قريباً'),'today publish honesty');
+console.log('adversary gates language SEO OK',n,'checks');
