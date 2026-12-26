@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-26",
-  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed",
-  "file_count": 222,
-  "total_bytes": 2846965,
+  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged",
+  "file_count": 223,
+  "total_bytes": 2855436,
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -361,8 +361,8 @@
     },
     {
       "path": "integrated.js",
-      "bytes": 168167,
-      "md5": "cc28ba47ea9f70febbfcf90675c8e43e"
+      "bytes": 168155,
+      "md5": "1e8109cb37b33a1f4d8ffa35a2bb52b8"
     },
     {
       "path": "madindz-bridge.zip",
@@ -371,18 +371,18 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 2434,
-      "md5": "d5c8a88b9e13a76b50f57ec07399f8c8"
+      "bytes": 3254,
+      "md5": "819ac7504ff2821e56ff36aff6e2ee0c"
     },
     {
       "path": "madindz.css",
-      "bytes": 66884,
-      "md5": "14de8dcb3d7bf1773be9d27a511349b8"
+      "bytes": 67362,
+      "md5": "835aacb92bc931851f5ea514c6ec5e95"
     },
     {
       "path": "madindz.js",
-      "bytes": 53455,
-      "md5": "a7aa59c7e633d54dedbd9f004ba5e512"
+      "bytes": 54122,
+      "md5": "b5203aea9054960ed75f6466b9718f08"
     },
     {
       "path": "manifest.webmanifest",
@@ -446,8 +446,8 @@
     },
     {
       "path": "resilience.js",
-      "bytes": 8426,
-      "md5": "76dd23b0438dfbccd89ce3e660c9fe02"
+      "bytes": 8414,
+      "md5": "85489816341608aca8e78f6dc81dd2f1"
     },
     {
       "path": "robots.txt",
@@ -966,13 +966,13 @@
     },
     {
       "path": "studio/studio.css",
-      "bytes": 16539,
-      "md5": "97fca648689b2199660f9a85adb8b416"
+      "bytes": 17037,
+      "md5": "83041a40b40d296fb3246dc7b3fdaeb2"
     },
     {
       "path": "studio/studio.js",
-      "bytes": 152905,
-      "md5": "fee09f65a039343026443ef2b7c053c8"
+      "bytes": 154127,
+      "md5": "56bc69fe00961a56eb8e9e2bb6bf9b14"
     },
     {
       "path": "tests/test_adversary_gates.js",
@@ -1040,9 +1040,14 @@
       "md5": "5b0ff8d44685de76e44d76118cc563ed"
     },
     {
+      "path": "tests/test_turnstile_silent.js",
+      "bytes": 4642,
+      "md5": "004780e4262fbd9a8cc1eee081d9e1f5"
+    },
+    {
       "path": "tests/test_ui_settings.js",
-      "bytes": 10443,
-      "md5": "34f551fddb8a5c5ca0cfb5d209519323"
+      "bytes": 10611,
+      "md5": "9c7424c24896fef333564325d04af901"
     },
     {
       "path": "tests/test_voice_guard.js",
