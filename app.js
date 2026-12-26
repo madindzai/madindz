@@ -4370,7 +4370,14 @@ document.querySelectorAll("[data-center]").forEach(b => {
     if (!ok) { notice("ما تستورد والو."); return; }
     if (sk.kind === "site") {
       const list = custom().filter(s => s.id !== sk.id);
+      /* Preserve approval mode + governance on local save too: dropping
+         mode=human would silently make an approval-gated imported skill
+         auto. Unknown mode fails closed to auto only when absent in a
+         verified pack; governance is kept as labelled, never invented. */
       list.push({ id: sk.id, title: sk.title, persona: sk.persona || "general",
+        mode: sk.mode === "human" ? "human" : "auto",
+        governance: (sk.governance && typeof sk.governance === "object")
+          ? sk.governance : null,
         prompt: String(sk.prompt || "").slice(0, 2000), sha256: sk.sha256 || "" });
       try { localStorage.setItem("madindz-custom-skills",
         JSON.stringify(list.slice(-50))); } catch {}

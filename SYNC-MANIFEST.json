@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-26",
-  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions",
+  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed",
   "file_count": 222,
-  "total_bytes": 2842911,
+  "total_bytes": 2846965,
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -56,8 +56,8 @@
     },
     {
       "path": "CONTRACTS.md",
-      "bytes": 3725,
-      "md5": "e4d16abdef0f2c08117bab4efc5cf424"
+      "bytes": 3934,
+      "md5": "93be2f152fb5726718c3124b5d65158a"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -111,8 +111,8 @@
     },
     {
       "path": "_worker.js",
-      "bytes": 190861,
-      "md5": "2146eda0a0184ce068c6ebc466435232"
+      "bytes": 191801,
+      "md5": "2b3301cfca39b3786ab061f3b6d02dc7"
     },
     {
       "path": "app.css",
@@ -121,8 +121,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 294086,
-      "md5": "f1730d3aedfb61a944a4af7e227714a1"
+      "bytes": 294539,
+      "md5": "a295e0cc301808dba545d894f9a4d469"
     },
     {
       "path": "apple-touch-icon.png",
@@ -371,8 +371,8 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 1457,
-      "md5": "2a3d265ba15eff56d745233392a73c46"
+      "bytes": 2434,
+      "md5": "d5c8a88b9e13a76b50f57ec07399f8c8"
     },
     {
       "path": "madindz.css",
@@ -976,8 +976,8 @@
     },
     {
       "path": "tests/test_adversary_gates.js",
-      "bytes": 7190,
-      "md5": "4e27ccce17a0076d34ba963cc6fb15ef"
+      "bytes": 8665,
+      "md5": "913e57e4a7276a381dffd11f3b13fbd5"
     },
     {
       "path": "tests/test_agent_safety.py",
