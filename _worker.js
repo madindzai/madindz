@@ -100,11 +100,11 @@ const DIALECT_PHRASES = {
   ma: [["اش خبارك",3],["اشنو خبارك",3],["لاباس عليك",1],["تبارك الله عليك",2],["ماكاين حتى مشكل",3],["شنو هادشي",3],["كيداير لاباس",3],["wach kayn",2],["kidayr labas",3]],
 };
 const DIALECT_NAMES = { dz: "الدارجة الجزائرية", tn: "الدارجة التونسية", ma: "الدارجة المغربية" };
-// Reply guidance per dialect: natural lexicon, no caricature, no mixing.
+// Understanding may detect tn/ma words; MADINDZ always replies in Algerian Darija.
 const DIALECT_GUIDE = {
   dz: "جاوب بالدارجة الجزائرية الطبيعية (واش راك، درك، مليح، برك، مكاش) بلا خلط مغربي/تونسي.",
-  tn: "جاوب بالدارجة التونسية الطبيعية (شنحوالك، توا، برشا، يعيشك، باهي) بلا خلط جزائري/مغربي.",
-  ma: "جاوب بالدارجة المغربية الطبيعية: دابا، شنو/اشنو، كيفاش، بغيت، مزيان، صافي، واخا، دغيا، علاش، فين، شحال، خصني، كاين/ماكاينش، هادشي، غادي، عافاك، كيداير، اش خبارك. استعملها باعتدال وبلا كلمات جزائرية (درك/مليح/برك) ولا تونسية (برشا/توا).",
+  tn: "افهم كلمات الزائر، بصح جاوب دايمًا بالدارجة الجزائرية الطبيعية (واش راك، درك، مليح، برك، مكاش) بلا كلمات تونسية ولا مغربية.",
+  ma: "افهم كلمات الزائر، بصح جاوب دايمًا بالدارجة الجزائرية الطبيعية (واش راك، درك، مليح، برك، مكاش) بلا كلمات مغربية ولا تونسية.",
 };
 function detectDialect(text) {
   // Arabic punctuation (؟،؛) sits inside the Arabic block: strip it first
@@ -3285,6 +3285,16 @@ async function route(request, env, ctx) {
   if (url.pathname.startsWith("/api/bridge/"))
     return json({ error: "bridge_not_connected",
       hint: "الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو." }, 501);
+  if (url.pathname.startsWith("/api/poster/") ||
+      url.pathname.startsWith("/api/studio/") ||
+      url.pathname.startsWith("/api/media/") ||
+      url.pathname.startsWith("/api/agent/") ||
+      url.pathname.startsWith("/api/jobs/") ||
+      url.pathname.startsWith("/api/events/") ||
+      url.pathname === "/api/approval/token" ||
+      url.pathname === "/api/share" || url.pathname.startsWith("/api/share/"))
+    return json({ error: "feature_not_connected",
+      hint: "هذي الميزة ما هيش مربوطة درك — ما تنفذ والو." }, 501);
   if (url.pathname === "/api/feature") return handleFeature(request, env, url);
   if (url.pathname === "/api/skills" || url.pathname === "/api/skills/sync")
     return handleSkills(request, env, url);
@@ -3314,7 +3324,7 @@ async function route(request, env, ctx) {
       ai: Boolean(env.AI),
       skills: Object.keys(SKILLS),
       personas: ["general", "code", "content", "private", "tech"],
-      dialects: ["dz", "tn", "ma", "fusha"],
+      dialects: ["dz", "fusha"],
       services: {
         chat: Boolean(env.AI),
         memory: Boolean(env.DB),
