@@ -3,7 +3,8 @@ const read=f=>fs.readFileSync(f,'utf8');
 ok(read('.gitignore').includes('.deploy_key'),'deploy key ignored');
 const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
 ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
-ok(ex.includes('ماشي صوت MADINDZ الثابت'),'browser reading honest');
+ok(!/speechSynthesis|voicePitch|voicePick|قراءة عامة بالمتصفح|browserSpeak/.test(ex),'generic browser reading removed');
+ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت MADINDZ الثابت'),'fixed voice sample only');
 for(const k of ['poster.publish','poster.orders','poster.schedule','poster.shop-page'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
 ok(ig.includes('btn.disabled=true; /* Poster routes absent'),'poster fail closed');
