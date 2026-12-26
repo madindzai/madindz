@@ -10,3 +10,36 @@ input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid #4a
 #poster{max-width:100%;height:auto;border-radius:14px}.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .tool-foot{text-align:center;padding:20px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
 @media(prefers-color-scheme:light){body{background:#f4f1ff;color:#1d1838}.tool-hero,.tool-card{background:#fff;border-color:#d8d0f5}.tool-brand{color:#1d1838}input[type=text]{background:#fff;color:#1d1838}}
+
+/* Layout & spacing system: aligned column, equal actions, calm gutters. */
+:root{--layout-max:760px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px}
+html,body{overflow-x:clip}
+.tool-top{width:min(100%,var(--layout-max));margin-inline:auto;padding:var(--space-4);gap:var(--space-3)}
+.tool-brand,.tool-back{min-height:48px}
+.tool-back{display:inline-flex;align-items:center;padding:10px 14px}
+.tool-main{width:min(100%,var(--layout-max));margin-inline:auto;padding:0 var(--space-4) var(--space-6)}
+.tool-hero,.tool-card{margin:var(--space-4) 0 0;padding:var(--space-5);border-radius:20px}
+.tool-hero h1,.tool-card h2{margin:0 0 var(--space-3);line-height:1.4}
+.tool-sub,.tool-free,.tool-note,.tool-caption,.tool-tags{margin:0 0 var(--space-3)}
+.tool-cats{gap:10px;margin-bottom:var(--space-4)}
+.tool-cats button{min-height:48px;padding:10px 16px}
+.tool-lbl{display:block;margin:0 0 var(--space-2);font-weight:700}
+input[type=text]{min-height:52px;margin:0 0 var(--space-4);padding:12px 14px}
+.tool-row,.tool-actions{gap:10px;align-items:center}
+.tool-upload,.tool-go,.tool-actions button,.tool-actions a,.tool-publish{min-height:52px}
+.tool-upload{display:inline-flex;align-items:center;padding:10px 14px}
+.tool-go{flex:1 1 220px}
+.tool-actions{margin:var(--space-4) 0 var(--space-3)}
+.tool-actions button,.tool-actions a{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;text-align:center}
+.tool-publish{width:100%;margin-top:var(--space-2)}
+#poster{display:block;margin:var(--space-4) auto}
+.tool-foot{padding:var(--space-5) var(--space-4) var(--space-6)}
+@media(max-width:560px){
+  .tool-top{padding:var(--space-3)}
+  .tool-main{padding-inline:var(--space-3)}
+  .tool-hero,.tool-card{padding:var(--space-4)}
+  .tool-cats button{flex:1 1 calc(50% - 5px)}
+  .tool-upload,.tool-go{flex:1 1 100%;justify-content:center;text-align:center}
+  .tool-actions button,.tool-actions a{flex-basis:calc(50% - 5px)}
+}
+@media(max-width:380px){.tool-actions button,.tool-actions a{flex-basis:100%}}

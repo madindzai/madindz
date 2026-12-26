@@ -12,8 +12,7 @@ const mdzPick = (ar, fr, en) => MDZ_LANG === "fr" ? fr : MDZ_LANG === "en" ? en 
 const MDZ_UI_TEXT = {
   "أدوات الفيديو":["Outils vidéo","Video tools"],
   "الفيديو يبقى في جهازك":["Ta vidéo reste sur ton appareil","Your video stays on your device"],
-  "المظهر":["Thème","Theme"], "المظهر الداكن":["Thème sombre","Dark theme"],
-  "المظهر الفاتح":["Thème clair","Light theme"],
+  "المظهر":["Thème","Theme"],
   "رجوع للمساعد":["Retour à l’assistant","Back to assistant"],
   "وصلتك الترجمة — اختر ونفّذ":["Sous-titres reçus — choisis et lance","Captions received — choose and run"],
   "👁 عاين النص":["👁 Voir le texte","👁 Preview text"],
@@ -23,9 +22,9 @@ const MDZ_UI_TEXT = {
   "🎞️ عدّل فيديو":["🎞️ Modifier une vidéo","🎞️ Edit a video"],
   "⚡ مونتاج آلي":["⚡ Montage auto","⚡ Auto montage"],
   "المصدر":["Source","Source"], "العمل":["Travail","Work"], "النتيجة":["Résultat","Result"],
-  "خير 3 تصاور، وبعدها اصنع من تحت.":["Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below."],
-  "خير 3 تصاور":["Choisis 3 photos","Choose 3 photos"],
-  "احكي قصتك في جملة، وخير تصاورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.":["Raconte ton histoire en une phrase et choisis tes photos ici sans envoyer aucun fichier. Sans phrase, un petit aperçu est analysé une fois; la vidéo est créée sur ton appareil.","Tell your story in one sentence and choose your photos here without uploading any file. With no sentence, a small preview is analyzed once; the video is made on your device."],
+  "خيّر 3 صور، وبعدها اصنع من تحت.":["Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below."],
+  "خيّر 3 صور":["Choisis 3 photos","Choose 3 photos"],
+  "احكي قصتك في جملة، وخيّر صورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.":["Raconte ton histoire en une phrase et choisis tes photos ici sans envoyer aucun fichier. Sans phrase, un petit aperçu est analysé une fois; la vidéo est créée sur ton appareil.","Tell your story in one sentence and choose your photos here without uploading any file. With no sentence, a small preview is analyzed once; the video is made on your device."],
   "📣 إعلان":["📣 Pub","📣 Ad"], "🎬 فيديو":["🎬 Vidéo","🎬 Video"],
   "تصويرة 1":["Photo 1","Photo 1"], "تصويرة 2":["Photo 2","Photo 2"], "تصويرة 3":["Photo 3","Photo 3"],
   "اضغط وخير":["Touche pour choisir","Tap to choose"],
@@ -47,11 +46,11 @@ const MDZ_UI_TEXT = {
   "بلا صوت يخرج الفيديو صامتاً. ما كانش صوت دارجة خادمي.":["Sans voix, la vidéo sort silencieuse. Aucune voix darija serveur n’est promise.","Without voice, the video is silent. No server Darija voice is promised."],
   "اختر الفيديو":["Choisis la vidéo","Choose the video"],
   "حتى 8 مقاطع، والخدمة في جهازك.":["Jusqu’à 8 clips, traités sur ton appareil.","Up to 8 clips, processed on your device."],
-  "اسحب الفيديو وطيّحو هنا":["Glisse la vidéo ici","Drag the video here"],
+  "اسحب الفيديو وحطّو هنا":["Glisse la vidéo ici","Drag the video here"],
   "طيّح الفيديو هنا 👇":["Dépose la vidéo ici 👇","Drop the video here 👇"],
   "ولا اضغط للاختيار من الجهاز":["ou touche pour choisir sur l’appareil","or tap to choose from your device"],
   "اختر ملف من الجهاز":["Choisir un fichier","Choose a file"],
-  "المقاطع الخفيفة أسرع وأأمن.":["Les clips légers sont plus rapides et sûrs.","Light clips are faster and safer."],
+  "المقاطع الخفيفة أسرع في المعالجة.":["Les clips légers sont plus rapides et sûrs.","Light clips are faster and safer."],
   "ما زال ما اخترت حتى ملف":["Aucun fichier choisi pour l’instant","No file chosen yet"],
   "🧠 تحليل ذكي":["🧠 Analyse intelligente","🧠 Smart analysis"],
   "راني نحلّل…":["Analyse en cours…","Analyzing…"],
@@ -67,8 +66,8 @@ const MDZ_UI_TEXT = {
   "تحويل GIF":["Convertir en GIF","Convert to GIF"], "صورة مصغرة":["Miniature","Thumbnail"],
   "مونتاج":["Montage","Editing"], "حذف الصمت":["Retirer les silences","Remove silence"],
   "دمج المقاطع":["Fusionner les clips","Merge clips"],
-  "ترجمة محروقة":["Sous-titres gravés","Burned captions"],
-  "فرّغ واحرق":["Transcrire et graver","Transcribe and burn"],
+  "ترجمة على الفيديو":["Sous-titres sur la vidéo","Captions on video"],
+  "ترجمة على الفيديو":["Transcrire et graver","Transcribe and burn"],
   "مراجعة":["Révision","Review"], "بلا وجه":["Sans visage","Faceless"],
   "ترجمة فرنسية":["Sous-titres français","French captions"],
   "ترجمة إنجليزية":["Sous-titres anglais","English captions"],
@@ -81,7 +80,7 @@ const MDZ_UI_TEXT = {
   "فلتر ألوان":["Filtre couleur","Color filter"], "أبيض وأسود":["Noir et blanc","Black and white"],
   "تلاشي":["Fondu","Fade"], "تدوير":["Pivoter","Rotate"], "قلب مرآة":["Miroir","Mirror"],
   "كتم الصوت":["Couper le son","Mute"], "نص الترجمة والعنوان":["Sous-titres et titre","Captions and title"],
-  "الصق الترجمة، ولا «فرّغ واحرق». الفيديو يبقى عندك.":["Colle les sous-titres, ou « Transcrire et graver ». La vidéo reste chez toi.","Paste captions, or use “Transcribe and burn”. The video stays with you."],
+  "الصق الترجمة، ولا اختر «ترجمة على الفيديو». الفيديو يبقى عندك.":["Colle les sous-titres, ou « Transcrire les sous-titres ». La vidéo reste chez toi.","Paste captions, or use “Transcribe captions”. The video stays with you."],
   "صحّح بالدارجة قبل الحرق":["Corriger en darija avant de graver","Correct Darija before burning"],
   "استورد SRT":["Importer SRT","Import SRT"], "نزّل SRT":["Télécharger SRT","Download SRT"],
   "نفّذ ونزّل النتيجة":["Lancer et télécharger","Run and download"],
@@ -125,7 +124,7 @@ const MDZ_UI_TEXT = {
   "طلبك بالدارجة":["Ta demande","Your request"],
   "مثلا: قص من 5 ل 20 ثانية / ضغط / حول Shorts 9:16":["Ex. : couper de 5 à 20 secondes / compresser / Shorts 9:16","E.g. trim 5 to 20 seconds / compress / Shorts 9:16"],
   "ترجمة على الفيديو":["Sous-titres sur la vidéo","Captions on video"],
-  "فرّغ واحرق الترجمة":["Transcrire et graver les sous-titres","Transcribe and burn captions"],
+  "اكتب الترجمة على الفيديو":["Transcrire les sous-titres","Transcribe captions"],
   "محاضرة ومراجعة 9:16":["Cours et révision 9:16","Lecture and 9:16 review"],
   "محتوى بلا وجه":["Contenu sans visage","Faceless content"],
   "عنوان على الفيديو":["Titre sur la vidéo","Title on video"],
@@ -240,7 +239,7 @@ function applyTheme(t){
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("madindz-theme", theme); } catch (e) {}
   $("backBtn").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme;
-  $("themeBtn").textContent = theme === "light" ? mdzPick("المظهر الداكن","Thème sombre","Dark theme") : mdzPick("المظهر الفاتح","Thème clair","Light theme");
+  $("themeBtn").textContent = mdzPick("المظهر","Thème","Theme");
   $("themeColor").content = theme === "light" ? "#e9f0fb" : "#081426";
 }
 applyTheme(document.documentElement.dataset.theme);
@@ -397,8 +396,8 @@ $("assistantPreviewBtn").onclick = () => {
              reduce ? 0 : 550);
 };
 const preWf = {lecture:"محاضرة ملخص مراجعة 9:16", faceless:"محتوى بلا وجه",
-               capfr:"ترجمة فرنسية محروقة", capen:"ترجمة انجليزية محروقة",
-               autocap:"فرغ واحرق الترجمة", automontage:"مونتاج آلي"}[preParams.get("wf") || ""];
+               capfr:"ترجمة فرنسية على الفيديو", capen:"ترجمة إنجليزية على الفيديو",
+               autocap:"اكتب الترجمة على الفيديو", automontage:"مونتاج آلي"}[preParams.get("wf") || ""];
 if (preWf) {
   $("cmd").value = preWf; $("captionBox").open = true;
   const capBtn = document.querySelector('[data-tool="captions"]');
@@ -521,14 +520,14 @@ function setVideoMode(mode, keepResult){
   $("step2Title").textContent = mode === "auto" ? mdzPick("ترجمة اختيارية","Sous-titres optionnels","Optional captions") : mdzPick("قول واش تحب","Dis ce que tu veux","Say what you want");
   if (mode === "auto") { $("cmd").value = "مونتاج آلي"; $("captionBox").open = false; }
   $("flowHint").textContent = mode === "story"
-    ? mdzPick("خير 3 تصاور، وبعدها اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
+    ? mdzPick("خيّر 3 صور، وبعدها اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
     : mode === "auto"
     ? mdzPick("خير فيديو، والباقي آلي: حذف صمت وقالب 9:16.","Choisis une vidéo; silences et 9:16 sont automatiques.","Choose a video; silence cut and 9:16 are automatic.")
     : mdzPick("خير فيديو، قول واش تحب ولا خير أداة.","Choisis une vidéo, dis ce que tu veux ou prends un outil.","Choose a video, say what you want or pick a tool.");
   $("runCmd").textContent = mode === "story" && storyState ? mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو") : mdzTranslateValue("نفّذ");
   if (!keepResult) hideResult();
   showFix(null); setBar(0); setFlowStep(1);
-  status(mode === "story" ? mdzPick("خير 3 تصاور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
+  status(mode === "story" ? mdzPick("خيّر 3 صور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
     : mode === "auto" ? mdzTranslateValue("اختر الفيديو واضغط «نفّذ» من تحت.")
     : mdzTranslateValue("اختر الفيديو أولاً."));
 }
@@ -698,7 +697,7 @@ async function pickFiles(list){
   const dur = meta.duration ? " — " + meta.duration.toFixed(1) + " ثانية" : "";
   $("fileInfo").innerHTML = "<small></small>";
   $("fileInfo").firstChild.textContent = file.name + " — " + (file.size/1048576).toFixed(1) + " ميغا" + dims + dur +
-    (total > MOBILE_SOFT_BYTES ? " — ⚠️ فوق " + TIER.softMB + " ميغا الموصى بها لجهازك: المعالجة تاكل ذاكرة المتصفح وتقدر تثقل ولا تنهار، الأحسن مقطع أصغر ولا قصّو" :
+    (total > MOBILE_SOFT_BYTES ? " — فوق " + TIER.softMB + " ميغا الموصى بها لجهازك: المعالجة تقدر تثقل المتصفح، مقطع أصغر ولا قصّو يعاون" :
      total > 200 * 1048576 ? " (كبير، المعالجة تقدر تطوّل)" : "");
   $("fileList").firstChild.textContent = files.length > 1
     ? files.length + " مقاطع للدمج: " + files.map(f => f.name).join(" + ") : "";
@@ -709,7 +708,7 @@ async function pickFiles(list){
                      !(total > MOBILE_SOFT_BYTES);
   setFlowStep(videoMode === "auto" ? 3 : 2);
   status(total > MOBILE_SOFT_BYTES
-    ? "تنبيه ذاكرة: الملف " + (total/1048576).toFixed(0) + " ميغا، فوق " + TIER.softMB + " ميغا الموصى بها لجهازك. تقدر تكمل، بصح المعالجة تقدر تثقل المتصفح — ولا قصّ المقطع ولا صغّرو أولاً."
+    ? "ملاحظة: الملف " + (total/1048576).toFixed(0) + " ميغا، فوق " + TIER.softMB + " ميغا الموصى بها لجهازك. تقدر تكمل، بصح المعالجة تقدر تثقل المتصفح — ولا قصّ المقطع ولا صغّرو أولاً."
     : files.length > 1 ? "المقاطع جاهزة، اختر «دمج المقاطع» في الخطوة 2"
     : readyToRun ? "الفيديو والترجمة جاهزين — اضغط «نفّذ» في الخطوة 3"
                           : "الفيديو جاهز، روّح للخطوة 2 وقول واش تحب");
@@ -813,7 +812,7 @@ function engineProgress(pct){
   setBar(v);
   status(engineCachedParts > 0
     ? "جاري تحضير المحرك من ذاكرة جهازك " + v + "%… بلا تحميل جديد"
-    : "جاري تحضير المحرك " + v + "%… يتحمّل أول مرة ويتخزن في جهازك، ما تسكّرش الصفحة");
+    : "جاري تحضير المحرك " + v + "%… يتحمّل أول مرة ويتخزن في جهازك، خلي الصفحة مفتوحة");
 }
 async function engineCache(){
   if (!("caches" in window)) return null;
@@ -1242,7 +1241,7 @@ function buildCommand(text, input, opts){
              out:"out.mp4", mime:"video/mp4" };
   if (/حذف الصمت|احذف الصمت|الصمت|السكات|silence|retirer les silences|remove silence/.test(t))
     return { silence:true, out:"out.mp4", mime:"video/mp4" };
-  if (/فرغ واحرق|فرّغ واحرق|autocap|transcrire et graver|transcribe and burn/.test(t))
+  if (/اكتب الترجمة|فرغ واحرق|autocap|transcrire et graver|transcribe and burn/.test(t))
     return { autocap:{mode:"captions"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
   if (/محاضرة|ملخص.*مراجعة|مراجعة.*9|lecture|révision vidéo|video review/.test(t))
     return { autocap:{mode:"lecture"}, overlay:{kind:"captions", vertical:true}, out:"out.mp4", mime:"video/mp4" };
@@ -1675,7 +1674,7 @@ async function run(text){
   if (!ramWarnAck && (total > MOBILE_SOFT_BYTES ||
       (heavy && total > MOBILE_SOFT_BYTES * 0.5))) {
     ramWarnAck = true;
-    status("تنبيه ذاكرة (RAM): الملف " + (total/1048576).toFixed(0) + " ميغا" +
+    status("ملاحظة: الملف " + (total/1048576).toFixed(0) + " ميغا" +
       (heavy ? " والعملية ثقيلة على جهازك" : "") +
       "، والمعالجة في المتصفح تقدر تثقّلو ولا تنهّرو. اضغط «نفّذ» مرة أخرى إذا حبيت تكمل، ولا قصّ المقطع ولا صغّرو أولاً (الأحسن تحت " +
       TIER.softMB + " ميغا).");
@@ -1892,8 +1891,8 @@ document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
     autocap:mdzPick("فرغ واحرق الترجمة","Transcrire et graver","Transcribe and burn"),
     lecture:mdzPick("محاضرة ملخص مراجعة 9:16","Révision vidéo 9:16","Video review 9:16"),
     faceless:mdzPick("محتوى بلا وجه","Sans visage","Faceless"),
-    capfr:mdzPick("ترجمة فرنسية محروقة","Sous-titres français","French captions"),
-    capen:mdzPick("ترجمة انجليزية محروقة","Sous-titres anglais","English captions"),
+    capfr:mdzPick("ترجمة فرنسية على الفيديو","Sous-titres français","French captions"),
+    capen:mdzPick("ترجمة إنجليزية على الفيديو","Sous-titres anglais","English captions"),
     loud:mdzPick("تنظيف الصوت","Nettoyer l’audio","Clean audio"),
     tiktok:mdzPick("قالب tiktok","Modèle TikTok","TikTok template"),
     shorts:mdzPick("حول shorts 9:16","Shorts 9:16","Shorts 9:16"),
@@ -2183,7 +2182,7 @@ $("storyShare").onclick = async () => {
 if ($("storyExample")) $("storyExample").onclick = () => {
   $("storyText").value = storyTemplate("commerce").text;
   $("storySplit").click();
-  status(mdzPick("المثال جاهز: خير 3 تصاور واضغط اصنع.","Exemple prêt : choisis 3 photos, puis crée.","Example ready: choose 3 photos, then create."));
+  status(mdzPick("المثال جاهز: خيّر 3 صور واضغط اصنع.","Exemple prêt : choisis 3 photos, puis crée.","Example ready: choose 3 photos, then create."));
 };
 $("storySplit").onclick = () => {
   const scenes = storySplitText($("storyText").value);

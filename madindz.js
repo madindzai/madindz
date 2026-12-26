@@ -409,7 +409,7 @@ async function ask(q,opts){
       const msg=String(e&&e.message||e);
       wait.classList.add('err');
       setMsgText(wait._txt,msg.includes('429')?'بزاف طلبات درك، استنى شوية وعاود.'
-        :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالشات الذكي محبوس درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
+        :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالمحادثة الذكية متوقفة درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
         :msg.includes('403')?'🛡️ التحقق الأمني ما كملش — ماشي مشكل في فكرتك، وهي محفوظة هنا. اضغط «عاود المحاولة»؛ إذا بقى، عطّل مانع الإعلانات ولا بدّل الشبكة.'
         :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);
       setActs(wait,[['عاود المحاولة',true,()=>{wait.remove();ask(q,{addUser:false,files,inputMode})}],
@@ -558,7 +558,7 @@ document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
 function bindSwitch(id,fn){const el=$(id);el.onclick=()=>{const on=el.getAttribute('aria-checked')!=='true';
   el.setAttribute('aria-checked',String(on));fn(on)}}
 bindSwitch('swTheme',on=>{document.body.classList.toggle('light',on);
-  toast(on?'المظهر الفاتح خدام في المحادثة وStudio وPoster.':'رجعنا للداكن — هو الأصل.')});
+  toast(on?'النهاري.':'الداكن.')});
 bindSwitch('swFont',on=>{document.body.classList.toggle('large',on);
   toast(on?'🔤 الخط كبر في المحادثة.':'🔤 الخط رجع عادي.')});
 bindSwitch('swImprove',on=>{autoImprove=on;
@@ -600,18 +600,18 @@ on('exportBtn',()=>{
   toast('⬇️ بدا تنزيل madindz-data.json — شوف تنزيلات جهازك.')});
 let wipeArm=false,wipeT,wipeLeft=0;
 function wipeDisarm(){$('wipeBtn').classList.remove('armed');$('wipeCount').hidden=true;
-  $('wipeTitle').textContent='امسح الذاكرة نهائياً';
-  $('wipeDesc').textContent='مسح كامل وما يترجعش — اضغط مرتين للتأكيد';}
+  $('wipeTitle').textContent='امسح الذاكرة';
+  $('wipeDesc').textContent='اضغط مرتين للتأكيد';}
 on('wipeBtn',async()=>{
   if(!wipeArm){wipeArm=true;wipeLeft=10;
     $('wipeBtn').classList.add('armed');$('wipeCount').hidden=false;
-    $('wipeTitle').textContent='⚠️ متأكد؟ اضغط مرة أخرى للمسح النهائي';
-    const tick=()=>{$('wipeDesc').textContent='المسح ما يترجعش — التأكيد يتلغى وحدو بعد '+wipeLeft+' ثواني';
+    $('wipeTitle').textContent='اضغط مرة أخرى للتأكيد';
+    const tick=()=>{$('wipeDesc').textContent='التأكيد يتلغى وحدو بعد '+wipeLeft+' ثواني';
       $('wipeCount').textContent=wipeLeft+'ث';};
     tick();clearInterval(wipeT);
     wipeT=setInterval(()=>{wipeLeft--;if(wipeLeft<=0){wipeArm=false;clearInterval(wipeT);wipeDisarm();
       toast('تلغى المسح — ما تمسح والو.');}else tick();},1000);
-    toast('⚠️ اضغط مرة أخرى في 10 ثواني باش تمسح نهائياً.');
+    toast('اضغط مرة أخرى في 10 ثواني للتأكيد.');
     return}
   wipeArm=false;clearInterval(wipeT);wipeDisarm();
   let serverOk=false,serverMsg='';
@@ -628,7 +628,7 @@ on('wipeBtn',async()=>{
   $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';
   $('places').classList.remove('compact');$('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
-  toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'⚠️ تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
+  toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
 
 /* ===== v7: eye, tiles, panels, drag, focus trap, persistence ===== */
 function eyeGreet(which){document.querySelectorAll('.lens').forEach(l=>{l.classList.remove('blinknow');void l.offsetWidth;l.classList.add('blinknow')});
@@ -752,7 +752,7 @@ if(!SR){
   rec.onend=stopMic;
   rec.onerror=e=>{stopMic();
     toast(e&&(e.error==='not-allowed'||e.error==='service-not-allowed')
-      ?'🎙️ الميكروفون محبوس: اسمح بيه من قفل العنوان في المتصفح وعاود.'
+      ?'🎙️ الميكروفون يحتاج إذن: اسمح بيه من قفل العنوان في المتصفح وعاود.'
       :'🎙️ ما سمعتكش مليح، قرّب من الميكروفون وعاود جرّب.');};
   micBtn.onclick=()=>{
     if(live){try{rec.stop()}catch(_){stopMic()}return;}

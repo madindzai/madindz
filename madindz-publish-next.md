@@ -1,0 +1,35 @@
+# MADINDZ — PR جاي
+
+العنوان: Harden future updates (release guard, CODEOWNERS, rollback)
+
+الملفات:
+- scripts/check_release.py
+- tests/test_release_guard.js
+- .github/CODEOWNERS
+- .github/workflows/tests.yml
+- .github/PULL_REQUEST_TEMPLATE.md
+- WORKFLOW.md
+- SYNC-MANIFEST.json
+
+التغيير: تحصين التحديثات القادمة — CI ولى يفحص حوكمة المهارات (`skills/build_index.py --check`) وحارس إصدار جديد (`scripts/check_release.py`: manifest يطابق الملفات حجمًا وMD5، مسح أنماط أسرار، 28 مهارة بحوكمة و6 موافقة بشرية ما تتبدلش بصمت، ملفات البوابات موجودة) زيادة على فحص صوت مصطفى والاختبارات الكاملة. CODEOWNERS يخلي المالك يراجع كل تحديث، قالب PR فيه Preview وTurnstile صامت وحوكمة وrollback، وWORKFLOW.md يوثق حماية الفرع (main ما يندمجش إلا بعد نجاح Tests) والرجوع الواضح (آخر نشر سليم Pages/Worker، إعادة مزامنة KV، تنظيف كاش، تحقق حي). حارس `test_release_guard.js` بـ30 فحصًا يمنع حذف أي بوابة.
+
+الاختبارات: JavaScript 16/16، Python 2/2، syntax وYAML و`git diff --check` نظيف، فحص الصوت OK، مهارات 81 OK، حارس الإصدار OK (226 ملفًا، 2,865,944 بايت، أسرار 0) ويفشل كما يجب عند تلاعب/سر مزيف.
+
+النشر: PR وPreview وTests أولًا، بلا نشر مباشر. بعد الدمج: تحقق حي أن Tests على main خضراء بالخطوات الجديدة.
+
+الباقي: سر Webhook المهارات الآمن (GitHub ↔ Cloudflare بلا كشف قيمة)، ربط Poster على `poster.madindz.eu.org` ومساراته فعليًا، جلسات وأدوار مدير/موظفين خادمية، صوت مستنسخ بنفس النبرة، توثيق أصول/تراخيص المهارات الخارجية، وبصمة checksum ما تغطيش mode/governance (تغييرها يكسر بصمات 81 مهارة ويحتاج قرار نسخة).
+
+## إضافة Smoke Test (نفس PR الجاي ولا اللي بعدو)
+العنوان: Add automated smoke test (backend rejection + performance)
+الملفات الزائدة: `scripts/smoke_test.mjs`, `tests/test_smoke_guard.js`, `.github/workflows/tests.yml`, `scripts/check_release.py`, `SYNC-MANIFEST.json`.
+التغيير: Smoke تلقائي في كل PR يستورد `_worker.js` الحقيقي محليًا بلا شبكة وبلا أسرار حقيقية: `/api/health` يرد 200 بسرعة وبلا تسريب، و6 طلبات وهمية تترفض 403 بصرامة (بلا رمز، رمز مزيف، مضيف غريب، رمز ضخم، أصل غريب، سر مفقود fail-closed) قبل ما يخدم أي ذكاء (`ai_calls=0`). أداء: ميزانية أول تحميل (HTML ≤60KB، خام ≤500KB، gzip ≤160KB)، كل السكربتات الأولى defer، سكربت Turnstile lazy ما يتحملش مع الصفحة (preconnect برك)، وextras lazy. حارس `test_smoke_guard.js` يمنع حذف الخطوة، وحارس الإصدار يطلب ملفي Smoke.
+الدليل: `SMOKE_OK checks=23 health_median_ms=1.5 fake_rejected=6 ai_calls=0 scripts=8 raw=387870 gzip=116136`.
+
+## إضافة عبارات الأزرار والمظهر (نفس PR الجاي ولا اللي بعدو)
+الملفات الزائدة: `index.html`, `integrated.js`, `madindz.js`, `madindz.css`, `extras.js`, `studio/index.html`, `studio/studio.js`, `today.html`, `data-deletion.html`, `404.html`, `studio/404.html`, `tests/test_ui_settings.js`, `SYNC-MANIFEST.json`.
+التغيير: حذف إشارة بيتا المتبقية من الواجهة الأولى؛ الداكن والنهاري بزر مظهر واحد بلا ذكر زايد؛ الدليل اكتفى بـ«كيف يخدم وشروط الاستخدام» وكل زر باختصار؛ عبارات الزوايا ولات هادئة وواضحة بلا تخويف، وتصحح انزياح ترجمة صفوف الإعدادات.
+
+## إضافة الهندسة البصرية والتنظيم Layout & Spacing (نفس PR الجاي ولا اللي بعدو)
+الملفات الزائدة: `madindz.css`, `index.html`, `studio/studio.css`, `studio/index.html`, `today.css`, `today.html`, `pages.css`, `404.css`, `tests/test_ui_settings.js`, `SYNC-MANIFEST.json`.
+التغيير: شبكة تباعد واحدة 4px وفجوات بطاقات 12px وهوامش صفحة 16px، عمود محادثة 860px ومحتوى 680px وSheets 760px، بطاقات أمثلة وأماكن اختيارية متساوية، Composer وأزرار وبطاقات أدوات وإعدادات بمحاذاة وحشو ثابت، ونقاط هاتف 640/420/340px. الداكن والنهاري بنفس الهندسة والتبديل يغيّر اللون برك بلا قفزة، وتصلح CSS نهاري مشوه متبقي. Studio وToday وصفحات البيانات و404 بنفس منطق التباعد والمحاذاة، مع تحديث SRI ونسخ CSS لمنع الكاش القديم.
+الدليل: UI/settings ‏123 فحصًا منها Layout ‏18 فحصًا، وتوازن أقواس CSS في الملفات الستة.

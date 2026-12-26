@@ -36,7 +36,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/studio.css?v=97fca648689b" integrity="sha384-CvM9ZVeoF8skCbpZINCIfiW7VDAE36KPuRzVO8BhPz0GRwHvxT6cdn/iudZHbnnb" crossorigin="anonymous">
+<link rel="stylesheet" href="/studio.css?v=9fdcb7221350" integrity="sha384-ZJGxv6fTZBGcEZK/AbVYT58s7ahxm10aew0BbcImayJzI1rt8MepmivkI/OD5S0n" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -84,12 +84,12 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <li id="flowStep2"><b>2</b> العمل</li>
       <li id="flowStep3"><b>3</b> النتيجة</li>
     </ol>
-    <p class="hint flowHint" id="flowHint">خير 3 تصاور، وبعدها اصنع من تحت.</p>
+    <p class="hint flowHint" id="flowHint">خيّر 3 صور، وبعدها اصنع من تحت.</p>
   </section>
 
   <section class="card storyCard" id="storyCard">
-    <h2 class="step"><span class="badge">1</span> خير 3 تصاور</h2>
-    <p class="hint">احكي قصتك في جملة، وخير تصاورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.</p>
+    <h2 class="step"><span class="badge">1</span> خيّر 3 صور</h2>
+    <p class="hint">احكي قصتك في جملة، وخيّر صورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.</p>
     <div class="storyKind" role="group" aria-label="إعلان ولا فيديو">
       <button type="button" data-story-kind="ad" aria-pressed="false">📣 إعلان</button>
       <button type="button" class="selected" data-story-kind="video" aria-pressed="true">🎬 فيديو</button>
@@ -146,12 +146,12 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <p class="hint">حتى 8 مقاطع، والخدمة في جهازك.</p>
     <input type="file" id="file" multiple accept="video/*,audio/*,.mkv,.mov,.avi,.webm,.m4v,.ts,.mp3,.wav,.m4a,.ogg,.opus,.flac" aria-label="اختر ملف فيديو أو صوت من الجهاز، أو عدة مقاطع للدمج" aria-describedby="ramNote">
     <label class="drop" id="drop" for="file">
-      <span class="big" id="dropBig">اسحب الفيديو وطيّحو هنا</span>
+      <span class="big" id="dropBig">اسحب الفيديو وحطّو هنا</span>
       <span class="sub">ولا اضغط للاختيار من الجهاز</span>
       <span class="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>اختر ملف من الجهاز</span>
       <span class="formats">MP4 · MOV · WebM · MKV · AVI + MP3 · WAV</span>
     </label>
-    <p class="ramNote" id="ramNote">المقاطع الخفيفة أسرع وأأمن.</p>
+    <p class="ramNote" id="ramNote">المقاطع الخفيفة أسرع في المعالجة.</p>
     <video id="preview" controls hidden></video>
     <div id="fileInfo" role="status" aria-live="polite"><small>ما زال ما اخترت حتى ملف</small></div>
     <div id="fileList"><small></small></div>
@@ -187,8 +187,8 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div class="group"><h3>مونتاج</h3><div class="row tools">
       <button type="button" data-tool="silence" aria-pressed="false">حذف الصمت</button>
       <button type="button" data-tool="merge" aria-pressed="false">دمج المقاطع</button>
-      <button type="button" data-tool="captions" aria-pressed="false" aria-label="ترجمة على الفيديو">ترجمة محروقة</button>
-      <button type="button" data-tool="autocap" aria-pressed="false" aria-label="فرّغ واحرق الترجمة">فرّغ واحرق</button>
+      <button type="button" data-tool="captions" aria-pressed="false" aria-label="ترجمة على الفيديو">ترجمة على الفيديو</button>
+      <button type="button" data-tool="autocap" aria-pressed="false" aria-label="اكتب الترجمة على الفيديو">ترجمة على الفيديو</button>
       <button type="button" data-tool="lecture" aria-pressed="false" aria-label="محاضرة ومراجعة 9:16">مراجعة <bdi>9:16</bdi></button>
       <button type="button" data-tool="faceless" aria-pressed="false" aria-label="محتوى بلا وجه">بلا وجه</button>
       <button type="button" data-tool="capfr" aria-pressed="false">ترجمة فرنسية</button>
@@ -215,7 +215,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div></div></details>
     <details id="captionBox">
       <summary>نص الترجمة والعنوان</summary>
-      <p class="hint">الصق الترجمة، ولا «فرّغ واحرق». الفيديو يبقى عندك.</p>
+      <p class="hint">الصق الترجمة، ولا اختر «ترجمة على الفيديو». الفيديو يبقى عندك.</p>
       <label class="hint block-label"><input type="checkbox" id="correctDarija" checked> صحّح بالدارجة قبل الحرق</label>
       <div class="row srtRow">
         <button type="button" id="srtImportBtn">استورد SRT</button>

@@ -1,1 +1,15 @@
 body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#14112a;color:#f4f1ff;line-height:1.85;max-width:760px;margin:auto;padding:24px 18px}a{color:#c9b8ff}a:focus-visible{outline:3px solid #e2497f;outline-offset:2px}@media(prefers-color-scheme:light){body{background:#f4f1ff;color:#1d1838}a{color:#5b34b8}}
+
+/* Layout & spacing system: readable aligned column in both modes. */
+:root{--layout-max:760px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px}
+html,body{overflow-x:clip}
+body{width:min(100%,var(--layout-max));margin-inline:auto;padding:32px var(--space-5) 48px}
+main{min-width:0}
+h1{margin:0 0 var(--space-4);line-height:1.4}
+h2{margin:var(--space-6) 0 var(--space-3);line-height:1.45}
+p{margin:0 0 var(--space-4)}
+ol,ul{margin:0 0 var(--space-5);padding-inline-start:24px}
+li{margin-bottom:var(--space-3)}
+nav{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-top:var(--space-6);padding-top:var(--space-4)}
+nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 14px}
+@media(max-width:560px){body{padding:24px var(--space-4) 40px}nav a{flex:1 1 140px;justify-content:center}}

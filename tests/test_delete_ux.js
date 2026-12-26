@@ -31,7 +31,7 @@ eval(src.slice(start,end)+";globalThis.deleteChat=deleteChat;");
   assert.strictEqual(chats.length,1);assert(newChatCalled);assert.strictEqual(cur,null);
   // no repetition: memory delete once, clear-all once inside danger zone, not sidebar tools
   assert.strictEqual((html.match(/id="wipeBtn"/g)||[]).length,1);
-  assert(html.includes("امسح الذاكرة نهائياً"));
+  assert(html.includes("امسح الذاكرة"));
   assert(css.length>1000);
   // undo restores fully within the bar
   const undoBtn=undoBarEl.children[1]; assert(undoBtn&&undoBtn.textContent==="تراجع");
