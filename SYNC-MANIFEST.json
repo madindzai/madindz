@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-27",
- "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback",
- "file_count": 226,
- "total_bytes": 2865944,
+ "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile",
+ "file_count": 228,
+ "total_bytes": 2872989,
  "files": [
   {
    "path": ".github/CODEOWNERS",
@@ -31,8 +31,8 @@
   },
   {
    "path": ".github/workflows/tests.yml",
-   "bytes": 1436,
-   "md5": "6d5f2b3ea2e63fb7b0cd92f3bbd7a829"
+   "bytes": 1526,
+   "md5": "6737f39489a7a76ee2ae35ffdabd18f4"
   },
   {
    "path": ".gitignore",
@@ -376,8 +376,8 @@
   },
   {
    "path": "madindz-publish-next.md",
-   "bytes": 3254,
-   "md5": "819ac7504ff2821e56ff36aff6e2ee0c"
+   "bytes": 2194,
+   "md5": "6993fa01bb54dee7eeea1fcfdaab2591"
   },
   {
    "path": "madindz.css",
@@ -466,13 +466,18 @@
   },
   {
    "path": "scripts/check_release.py",
-   "bytes": 4999,
-   "md5": "2915d385bdea6a8ad9dde1cfb9257aa3"
+   "bytes": 5062,
+   "md5": "a8a5a1b5ca08c88290850e1273265c50"
   },
   {
    "path": "scripts/check_voice.py",
    "bytes": 3931,
    "md5": "1fa1eb4f190b2f2e24b39da9ada1248d"
+  },
+  {
+   "path": "scripts/smoke_test.mjs",
+   "bytes": 6541,
+   "md5": "a70f72f40141ad773a264fb19f64d549"
   },
   {
    "path": "sitemap.xml",
@@ -1033,6 +1038,11 @@
    "path": "tests/test_release_guard.js",
    "bytes": 2216,
    "md5": "a1aaf37c911d6e88ea63bb696288f93d"
+  },
+  {
+   "path": "tests/test_smoke_guard.js",
+   "bytes": 1411,
+   "md5": "f53ea27ab9c1eaaf4ac419ad4dd40f24"
   },
   {
    "path": "tests/test_structured_eval.js",
