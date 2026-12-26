@@ -18,6 +18,8 @@ LIVE = {
     "resilience.css": "https://madindz.eu.org/resilience.css?audit=1",
     "proactive.js": "https://madindz.eu.org/proactive.js?audit=1",
     "dynamic-voice.js": "https://madindz.eu.org/dynamic-voice.js?audit=1",
+    "extras.js": "https://madindz.eu.org/extras.js?audit=1",
+    "voice-madindz.mp3": "https://madindz.eu.org/voice-madindz.mp3?audit=1",
     "manifest.webmanifest": "https://madindz.eu.org/manifest.webmanifest?audit=1",
     "icon-192.png": "https://madindz.eu.org/icon-192.png?audit=1",
     "favicon-16.png": "https://madindz.eu.org/favicon-16.png?audit=1",
@@ -67,7 +69,7 @@ def main():
             state, live = f"ERR {e}", b""
         if state != "MATCH": bad += 1
         print(f"live   {rel:24s} local={len(local)} {md5(local)[:12]} live={len(live)} {md5(live)[:12] if live else '-'} {state}")
-    for rel in ["index.html", "madindz.js", "madindz.css", "boot.js", "integrated.js", "hybrid.js", "auth.js", "resilience.js", "proactive.js", "dynamic-voice.js", "skills.json", "_worker.js"]:
+    for rel in ["index.html", "madindz.js", "madindz.css", "boot.js", "integrated.js", "hybrid.js", "auth.js", "resilience.js", "proactive.js", "dynamic-voice.js", "extras.js", "skills.json", "_worker.js"]:
         local = (repo / rel).read_bytes()
         try:
             gh = fetch(GH_RAW + rel)
