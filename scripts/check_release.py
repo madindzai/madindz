@@ -30,6 +30,8 @@ REQUIRED_GATES = [
     "scripts/check_release.py",
     "tests/test_voice_guard.js",
     "tests/test_turnstile_silent.js",
+    "scripts/smoke_test.mjs",
+    "tests/test_smoke_guard.js",
     "tests/test_adversary_gates.js",
     ".github/CODEOWNERS",
     ".github/workflows/tests.yml",
