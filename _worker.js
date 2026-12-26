@@ -359,7 +359,7 @@ function prepareHistory(cleaned, fast) {
 
 const SECURITY_HEADERS = {
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'sha256-WUHue4K9ulL6H/4D/gBPi7UIZ7RaRHfwfU7fSkYbejQ=' 'sha256-oULd6XRTFyPurvkqA91/IPMvLUha/jafhf1RuOHGzl0=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org ws://127.0.0.1:8765; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'sha256-FPTpWhwwausyGea5Xt+Cge5sTs7AUG+FMSwlIE1Il30=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org ws://127.0.0.1:8765; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "x-permitted-cross-domain-policies": "none",

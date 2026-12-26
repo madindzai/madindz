@@ -59,3 +59,19 @@ ok(idx.includes('<html lang="ar"'),'index lang present');
 ok(!/انشر بموافقتك|طلبات واتساب|publier pour mon magasin/.test(idx+read('today.html')),'SEO no unconnected publish/orders claim');
 ok(read('today.html').includes('النشر المباشر قريباً'),'today publish honesty');
 console.log('adversary gates language SEO OK',n,'checks');
+
+// CSP unity: _headers and Worker must carry the same policy, and every
+// executable inline script hash must be present (stale hashes removed).
+const crypto=require('crypto');
+const cspOf=s=>{const m=s.match(/default-src 'self';[^"\n]*/);return m&&m[0].trim()};
+const inlineHashes=f=>[...read(f).matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)]
+  .map(m=>'sha256-'+crypto.createHash('sha256').update(m[1]).digest('base64'));
+const mainCspH=cspOf(read('_headers')),mainCspW=cspOf(w);
+ok(mainCspH&&mainCspH===mainCspW,'main CSP identical in _headers and Worker');
+for(const h of inlineHashes('index.html'))ok(mainCspH.includes("'"+h+"'"),'index inline hash in CSP '+h);
+ok(!w.includes('WUHue4K9ulL6H'),'stale CSP hash removed from Worker');
+const studioCspH=cspOf(read('studio/_headers')),studioCspW=cspOf(read('studio/_worker.js'));
+ok(studioCspH&&studioCspH===studioCspW,'studio CSP identical in _headers and Worker');
+for(const h of inlineHashes('studio/index.html'))ok(studioCspH.includes("'"+h+"'"),'studio inline hash in CSP '+h);
+ok(read('studio/_headers').includes('Cross-Origin-Embedder-Policy: require-corp'),'studio COEP in _headers fallback');
+console.log('adversary gates CSP unity OK',n,'checks');
