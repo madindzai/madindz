@@ -656,18 +656,27 @@ function bindPanel(btnId,panelId){const btn=$(btnId),panel=$(panelId);
     panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
     if(open)setTimeout(()=>panel.scrollIntoView({block:'nearest',behavior:'smooth'}),60);};}
 bindPanel('langBtn','panelLang');bindPanel('accountBtn','panelAccount');bindPanel('guideBtn','panelGuide');
+/* Settings Drawer sections: one tap reaches voice, memory, bridge or account. */
+document.querySelectorAll('[data-settings-target]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-settings-target]').forEach(x=>x.setAttribute('aria-current',String(x===b)));
+  const target=$(b.dataset.settingsTarget);
+  if(target&&!target.hidden)target.scrollIntoView({block:'start',behavior:'smooth'});});
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   if(b.dataset.lang==='دارجة'){document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     $('langVal').textContent='دارجة';toast('🌍 اللغة: دارجة — خدامة درك.');}
   else toast('🌍 '+b.dataset.lang+' ما تبدلتش في هذي النسخة — نبقاو بالدارجة.');});
 /* Drag handle down to close (pointer events, no text selection) */
 document.querySelectorAll('[data-grip]').forEach(g=>{
-  const sheet=g.closest('.sheet');let startY=null,dy=0;
-  g.addEventListener('pointerdown',e=>{startY=e.clientY;dy=0;
+  const sheet=g.closest('.sheet');let startY=null,startX=null,dy=0;
+  const drawer=sheet.id==='sheetSettings';
+  g.addEventListener('pointerdown',e=>{startY=e.clientY;startX=e.clientX;dy=0;
     sheet.classList.add('dragging');g.setPointerCapture(e.pointerId);e.preventDefault();});
   g.addEventListener('pointermove',e=>{if(startY===null)return;
-    dy=Math.max(0,e.clientY-startY);sheet.style.transform='translateY('+dy+'px)';});
-  const end=()=>{if(startY===null)return;const close=dy>90;startY=null;
+    if(drawer){const rtl=document.documentElement.dir!=='ltr';
+      dy=Math.max(0,rtl?e.clientX-startX:startX-e.clientX);
+      sheet.style.transform='translateX('+((rtl?1:-1)*dy)+'px)';}
+    else{dy=Math.max(0,e.clientY-startY);sheet.style.transform='translateY('+dy+'px)';}});
+  const end=()=>{if(startY===null)return;const close=dy>90;startY=null;startX=null;
     sheet.classList.remove('dragging');sheet.style.transform='';
     if(close)closeSheets();};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);});

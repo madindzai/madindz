@@ -95,8 +95,8 @@ window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured
 const settings=$('sheetSettings'),closeBtn=settings.querySelector('[data-close]');
 const sec=document.createElement('div');sec.id='extrasSettings';
 sec.innerHTML=`
-<p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
-<div class="setcard">
+<p class="setsec settingsExtraTitle" data-settings-extra="memory"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
+<div class="setcard settingsGroup settingsMemoryCard" data-settings-extra="memory">
  <p class="panel noBorder">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
  <div id="memList"><p class="lead padInline">اضغط «جيب ذكرياتي» باش تشوف واش تحفظ.</p></div>
  <button type="button" class="srow" id="memLoad" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>جيب ذكرياتي</b><span id="memSource">من ذاكرتك المحفوظة إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
@@ -105,14 +105,14 @@ sec.innerHTML=`
  <label class="chk padInline"><input type="checkbox" id="memConsent"> نوافق على حفظ هذا النص في الذاكرة</label>
  <button type="button" class="srow" id="memAdd" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>احفظ الذكرى</b><span>بلا موافقة ما يتحفظ والو</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>
-<p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> لوحة أعمالي</p>
-<div class="setcard">
+<p class="setsec settingsExtraTitle" data-settings-extra="account"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> لوحة أعمالي</p>
+<div class="setcard settingsGroup settingsAccountCard" data-settings-extra="account">
  <p class="panel noBorder" id="dashState">كل واحد يشوف أعمالو برك: مهام، وسائط، ذاكرة، محادثات.</p>
  <div id="dashList"></div>
  <button type="button" class="srow" id="dashLoad" data-feature="dashboard"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b>جيب أعمالي</b><span>أعمالك من الخادم إذا واجدة — المزامنة بين الأجهزة قريباً</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>
-<p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> حسابي والنقل بين الأجهزة</p>
-<div class="setcard">
+<p class="setsec settingsExtraTitle" data-settings-extra="account"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> حسابي والنقل بين الأجهزة</p>
+<div class="setcard settingsGroup settingsAccountCard" data-settings-extra="account">
  <p class="panel noBorder" id="accountState"></p>
  <label class="srow col"><span class="tx"><b>اسم الحساب المحلي</b><span>بلا كلمة سر وبلا إيميل — المزامنة بين الأجهزة قريباً</span></span>
   <input id="accountName" maxlength="40" placeholder="اسمك ولا اسم محلك" aria-label="اسم الحساب المحلي"></label>
@@ -126,7 +126,13 @@ sec.innerHTML=`
   <input id="linkCode" maxlength="6" placeholder="ABC123" aria-label="رمز الربط" autocomplete="off"></label>
  <button type="button" class="srow" id="linkUse" data-feature="sync.devices" disabled><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>اربط هذا الجهاز</b><span>الرمز الغالط ولا المنتهي يترفض</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>`;
-settings.insertBefore(sec,closeBtn);
+/* Settings Drawer order: saved memories live with Memory; work and
+   account transfer live with Account, never as a scattered tail. */
+const memorySlot=$('extrasMemorySlot'),accountSlot=$('extrasAccountSlot');
+if(memorySlot&&accountSlot){
+  sec.querySelectorAll('[data-settings-extra="memory"]').forEach(el=>memorySlot.appendChild(el));
+  sec.querySelectorAll('[data-settings-extra="account"]').forEach(el=>accountSlot.appendChild(el));
+}else settings.insertBefore(sec,closeBtn);
 /* memories: mock D1 via /api/memory, honest local fallback */
 const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */
