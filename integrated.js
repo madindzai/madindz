@@ -679,9 +679,9 @@ window.MADINDZStudio={enhancePhoto,montage,compress,cleanPhoto,editVideo,quoteCa
 function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools'))return;
  const d=document.createElement('div');d.id='studioTools';d.className='panel';
  d.className='panel toolForm';d.innerHTML='<p><b>Studio على جهازك</b> — بلا رفع ولا حفظ.</p>'+
- '<label>🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة <input type="file" id="studioPhoto" accept="image/jpeg,image/png,image/webp"></label>'+
- '<label>🎞️ مونتاج من صور (حتى 8، كل وحدة حتى 5 ميغا، فيديو 9:16) <input type="file" id="studioMontage" accept="image/jpeg,image/png,image/webp" multiple></label>'+
- '<label>✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — بلا صوت أصلي <input type="file" id="studioVideo" accept="video/*"></label>'+
+ '<label data-tool-panel="studio.clean-photo">🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة <input type="file" id="studioPhoto" accept="image/jpeg,image/png,image/webp"></label>'+
+ '<label data-tool-panel="studio.auto-montage studio.video3">🎞️ مونتاج ولا فيديو من صور (حتى 8، كل وحدة حتى 5 ميغا، فيديو 9:16) <input type="file" id="studioMontage" accept="image/jpeg,image/png,image/webp" multiple></label>'+
+ '<label data-tool-panel="studio.edit-video">✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — بلا صوت أصلي <input type="file" id="studioVideo" accept="video/*"></label>'+
  '<p class="studioNote">الفيديو يخرج بلا صوت من جهازك — نصيحة محترفة: زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram وقت النشر، هكذا يركب على الموجة.</p>'+
  '<div class="seg" role="group" aria-label="مقاس التصميم">'+
  Object.keys(STUDIO_FORMATS).map(k=>'<button type="button" data-studio-format="'+k+'" aria-pressed="'+String(k===studioFormat)+'">'+STUDIO_FORMATS[k].label+'</button>').join('')+'</div>'+
@@ -760,12 +760,12 @@ window.madindzApprovalToken=madindzApprovalToken;
 function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools'))return;
  const d=document.createElement('div');d.id='posterTools';d.className='panel';
  d.className='panel toolForm posterForm';d.innerHTML='<p><b>Poster قريباً</b> — مسارات النشر والجدولة ما هيش مربوطة في Worker درك، والتخطيط برك يبقى هنا. <b>Poster بموافقتك</b> — تخطيط، نشر، ورد، وحتى حاجة ما تتنشر ولا تترد بلا ما توافق.</p>'+
- '<p id="posterModeLine">وضع اختبار افتراضي: النشر تجريبي (dry-run) حتى تفعّل الحقيقي بضغطة صريحة.</p>'+
- '<button type="button" id="posterModeBtn" disabled>النشر الحقيقي قريباً</button>'+
- '<label>النص <textarea id="posterCaption" rows="3" aria-describedby="posterReadyHint"></textarea></label>'+
- '<label>الجدولة (اختيارية — خليها فارغة للنشر درك) <input type="datetime-local" id="posterWhen"></label>'+
- '<label>واتساب الطلبيات <input id="posterWa" inputmode="tel" autocomplete="tel" placeholder="+213…" aria-describedby="posterWaNote posterReadyHint"></label>'+
+ '<label data-tool-panel="poster.publish poster.schedule poster.orders poster.shop-page">النص <textarea id="posterCaption" rows="3" aria-describedby="posterReadyHint"></textarea></label>'+
+ '<label data-tool-panel="poster.orders poster.publish">واتساب الطلبيات <input id="posterWa" inputmode="tel" autocomplete="tel" placeholder="+213…" aria-describedby="posterWaNote posterReadyHint"></label>'+
  '<p class="posterWaNote" id="posterWaNote">رقم واتساب يتحفظ على جهازك برك باش ما تعاودش تكتبو، وما يتبعث غير مع طلب النشر بموافقتك. <button type="button" id="posterWaClear">امسح الرقم من الجهاز</button></p>'+
+ '<label data-tool-panel="poster.schedule poster.publish">الجدولة (اختيارية — خليها فارغة للنشر درك) <input type="datetime-local" id="posterWhen"></label>'+
+ '<p id="posterModeLine">وضع اختبار افتراضي: النشر التجريبي حتى تفعّل الحقيقي بضغطة صريحة.</p>'+
+ '<button type="button" id="posterModeBtn" disabled>النشر الحقيقي قريباً</button>'+
  '<label><input type="checkbox" id="posterApprove"> نوافق على النشر</label>'+
  '<p class="posterReadyHint" id="posterReadyHint" role="status" aria-live="polite"></p>'+
  '<button type="button" id="posterPublish" disabled>Poster قريباً — ما يتنشر والو درك</button><div id="posterOut" role="status"></div>';
@@ -1295,9 +1295,20 @@ function planSourceNote(d){if(d)return d.source==='workers-ai'
    'نكملو درك بخطة على جهازك موسومة، وفكرتك محفوظة؛ عاود بعد ثواني '+
    'باش تجيك خطة الذكاء، وإذا بقى عطّل مانع الإعلانات ولا بدّل الشبكة.';
  return '📝 الخادم ما جاوبش — نكملو بخطة على جهازك، موسومة.';}
+function openToolPanel(tool){
+ const sheetId=tool.startsWith('studio.')?'sheetStudio':'sheetPlatform';
+ const sheet=$(sheetId);if(!sheet)return;
+ sheet.querySelectorAll('[data-tool]').forEach(t=>{const on=t.dataset.tool===tool;t.setAttribute('aria-pressed',String(on));t.setAttribute('aria-expanded',String(on));});
+ sheet.querySelectorAll('[data-tool-panel]').forEach(el=>{
+  const tools=el.dataset.toolPanel.split(/\s+/);
+  el.hidden=!tools.includes(tool);});
+ const first=sheet.querySelector('[data-tool-panel]:not([hidden]) input,[data-tool-panel]:not([hidden]) textarea');
+ first?.scrollIntoView({behavior:'smooth',block:'center'});
+ first?.focus({preventScroll:true});}
+window.MADINDZOpenToolPanel=openToolPanel;
 async function runToolTile(tile){
  const tool=tile.dataset.tool;if(!TOOL_ROUTES[tool])return;
- toolState.tool=tool;
+ toolState.tool=tool;openToolPanel(tool);
  const studio=tool.startsWith('studio.');
  const sheetId=studio?'sheetStudio':'sheetPlatform';
  toolStatus(sheetId,'<p>⏳ نجهّز الخطة المتخصصة…</p>');
