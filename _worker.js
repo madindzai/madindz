@@ -3264,6 +3264,27 @@ async function route(request, env, ctx) {
     if (request.method !== "GET") return methodNotAllowed("GET");
     return handleRemoteWs(request, env, url);
   }
+  /* Manager / staff / guard contract: no proven session = guest.
+     Owner-only UI stays hidden, dashboard and bridge fail closed.
+     Never infer owner from a device id or a client-supplied role. */
+  if (url.pathname === "/api/auth/config") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    return json({ ok: true, google: false, email: false, phoneOtp: false,
+      role: "guest" });
+  }
+  if (url.pathname === "/api/auth/me") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    return json({ ok: true, user: null, role: "guest" });
+  }
+  if (url.pathname.startsWith("/api/auth/"))
+    return json({ error: "auth_not_connected",
+      hint: "الدخول ما هوش مربوط درك — كمّل كضيف، كلش خدام." }, 501);
+  if (url.pathname === "/api/dashboard" || url.pathname === "/api/chats/sync")
+    return json({ error: "auth_required",
+      hint: "لوحة الأعمال تحتاج حسابًا مربوطًا — ما هيش مفعلة درك." }, 501);
+  if (url.pathname.startsWith("/api/bridge/"))
+    return json({ error: "bridge_not_connected",
+      hint: "الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو." }, 501);
   if (url.pathname === "/api/feature") return handleFeature(request, env, url);
   if (url.pathname === "/api/skills" || url.pathname === "/api/skills/sync")
     return handleSkills(request, env, url);
@@ -3299,7 +3320,7 @@ async function route(request, env, ctx) {
         memory: Boolean(env.DB),
         remote_bridge: Boolean(env.REMOTE_ROOMS),
       },
-      tts: { server_langs: ["en"], arabic: "browser-voice" },
+      tts: { server_langs: ["en"], arabic: "fixed-sample-only" },
     }, PUBLIC_CACHE.health);
   }
   // Unknown API paths are JSON 404, never the HTML asset fallback.

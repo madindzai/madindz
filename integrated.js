@@ -26,13 +26,13 @@ const MADINDZ_FEATURES={
  'poster.shop-page':{state:'soon',label:'صفحة محل Poster قريباً — ما هيش مربوطة درك'},
  'poster.fb-ig':{state:'soon',label:'نشر فيسبوك/إنستغرام قريباً — قيد مراجعة Meta'},
  'auth.google':{state:'soon',label:'دخول Google (قريباً)'},
- 'auth.email':{state:'beta',label:'حساب بالبريد بيتا'},
+ 'auth.email':{state:'soon',label:'حساب بالبريد قريباً — مسارات الدخول ما هيش مربوطة درك'},
  'auth.phone-otp':{state:'soon',label:'الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك'},
  'memory':{state:'beta',label:'ذاكرة نص بيتا — بموافقتك قبل الحفظ'},
  'account.local':{state:'live',label:'حساب محلي على هذا الجهاز برك'},
  'transfer':{state:'live',label:'التصدير والاستيراد يخدمو'},
  'sync.devices':{state:'soon',label:'مزامنة الأجهزة قريباً — اليوم النقل بالتصدير والاستيراد'},
- 'dashboard':{state:'beta',label:'لوحة أعمالي بيتا'},
+ 'dashboard':{state:'soon',label:'لوحة أعمالي قريباً — تحتاج حسابًا مربوطًا، ما هيش مفعلة درك'},
  'bridge':{state:'soon',label:'الجسر التقني قريباً — آخر مرحلة، ما هوش مربوط بجهاز درك، وكل فعل بموافقتك وحدو'}};
 function stampFeature(el){
  const id=el.dataset.feature||el.dataset.tool;const f=MADINDZ_FEATURES[id];
