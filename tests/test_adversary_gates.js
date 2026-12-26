@@ -102,3 +102,31 @@ console.log('adversary gates CSP unity OK',n,'checks');
     'cleanSkills fails closed on malformed mode/governance');
   console.log('adversary gates skills-sync OK', n, 'checks');
 }
+
+// Skill .md import must not strip safety metadata either: parseSkillMarkdown
+// preserves mode=human + governance from frontmatter (poster is the proof),
+// and malformed values fail closed instead of claiming a licence.
+{
+  const src = w.slice(w.indexOf('function parseSkillMarkdown'),
+    w.indexOf('/* GET /api/skill-link'));
+  const PERSONAS = { general: 1, content: 1, code: 1, tech: 1 };
+  const parseSkillMarkdown = eval('(' + src.replace(
+    'function parseSkillMarkdown', 'function') + ')');
+  const poster = parseSkillMarkdown(read('skills/site/poster.md'));
+  ok(poster && poster.mode === 'human',
+    'skill-link .md preserves mode=human (poster)');
+  ok(poster.governance.license === 'Apache-2.0' &&
+     poster.governance.cost === 'zero-dollar-policy' &&
+     poster.governance.permissions === 'prompt-only-no-code',
+    'skill-link .md preserves governance');
+  const bad = parseSkillMarkdown('---\nid: x\ntitle: t\nkind: site\n' +
+    'mode: root\nlicense: <script>\n---\nbody\n');
+  ok(bad.mode === 'auto' && bad.governance.license === 'unverified' &&
+     bad.governance.origin === 'unverified',
+    'skill-link .md fails closed on malformed mode/governance');
+  ok(parseSkillMarkdown('no frontmatter') === null,
+    'skill-link .md rejects missing frontmatter');
+  ok(read('app.js').includes('mode: sk.mode === "human" ? "human" : "auto"'),
+    'local skill save preserves approval mode');
+  console.log('adversary gates skill-link OK', n, 'checks');
+}
