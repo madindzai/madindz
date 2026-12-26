@@ -2789,15 +2789,41 @@ const SKILLS_KV_KEY = "skills:official";
 function cleanSkills(raw) {
   const list = Array.isArray(raw) ? raw
     : Array.isArray(raw && raw.skills) ? raw.skills : [];
+  /* Preserve mode + governance: dropping them in KV sync would silently
+     turn human-approval skills (poster/bridge/memory/...) into plain
+     auto skills and erase licence/origin honesty. Allowlist every field;
+     unknown or malformed values fail closed to the safest label. */
+  const gov = g => {
+    const o = (g && typeof g === "object") ? g : {};
+    const tok = (v, dflt) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v || "")
+      ? v : dflt;
+    return {
+      license: tok(o.license, "unverified"),
+      origin: tok(o.origin, "unverified"),
+      dependencies: tok(o.dependencies, "unverified"),
+      permissions: tok(o.permissions, "prompt-only-no-code"),
+      cost: tok(o.cost, "zero-dollar-policy"),
+      status: tok(o.status, "active-governance-unreviewed"),
+    };
+  };
+  const seen = new Set();
   return list.slice(0, 100).map(sk => ({
     id: String(sk.id || "").slice(0, 40),
     title: String(sk.title || "").slice(0, 80),
     persona: PERSONAS[sk.persona] ? sk.persona : "general",
     kind: ["site","bridge","bridge-local"].includes(sk.kind) ? sk.kind : "site",
+    mode: sk.mode === "human" ? "human" : "auto",
     version: Number(sk.version) === 1 ? 1 : 1,
     sha256: /^[a-f0-9]{64}$/.test(sk.sha256 || "") ? sk.sha256 : "",
     prompt: String(sk.prompt || "").slice(0, 2000),
-  })).filter(sk => /^[a-z0-9_-]{1,40}$/.test(sk.id) && sk.title && sk.prompt);
+    governance: gov(sk.governance),
+  })).filter(sk => {
+    if (!/^[a-z0-9_-]{1,40}$/.test(sk.id) || !sk.title || !sk.prompt)
+      return false;
+    if (seen.has(sk.id)) return false; /* duplicate id: first wins */
+    seen.add(sk.id);
+    return true;
+  });
 }
 async function handleSkills(request, env, url) {
   if (url.pathname === "/api/skills") {

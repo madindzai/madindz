@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local MADINDZ organized snapshot; WORKFLOW.md sequential structure; Algerian-reply/PWA/SEO honesty, shaped non-repetitive Open SEO language, and CSP unity between _headers and Workers prepared for next PR; manifest excludes itself and untracked local secret material",
+ "source": "local MADINDZ organized snapshot; skills sync preserves human-approval mode and governance into KV (dedupe, fail-closed unverified) prepared for next PR; manifest excludes itself and untracked local secret material",
  "file_count": 220,
- "total_bytes": 2675299,
+ "total_bytes": 2678054,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -56,8 +56,8 @@
   },
   {
    "path": "CONTRACTS.md",
-   "bytes": 2934,
-   "md5": "d0ef4133ed8b88cf65e1b7289cb5fb45"
+   "bytes": 3223,
+   "md5": "b7e53cb09e9f9e66f5a7f0def1ae813f"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -111,8 +111,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 189808,
-   "md5": "211f2ee69b60cb675c23b3ea1da611b5"
+   "bytes": 190861,
+   "md5": "2146eda0a0184ce068c6ebc466435232"
   },
   {
    "path": "app.css",
@@ -971,8 +971,8 @@
   },
   {
    "path": "tests/test_adversary_gates.js",
-   "bytes": 5777,
-   "md5": "0d6b9dd4227f5d877cced47ea4b127f5"
+   "bytes": 7190,
+   "md5": "4e27ccce17a0076d34ba963cc6fb15ef"
   },
   {
    "path": "tests/test_agent_safety.py",
