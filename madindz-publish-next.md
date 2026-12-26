@@ -24,3 +24,7 @@
 الملفات الزائدة: `scripts/smoke_test.mjs`, `tests/test_smoke_guard.js`, `.github/workflows/tests.yml`, `scripts/check_release.py`, `SYNC-MANIFEST.json`.
 التغيير: Smoke تلقائي في كل PR يستورد `_worker.js` الحقيقي محليًا بلا شبكة وبلا أسرار حقيقية: `/api/health` يرد 200 بسرعة وبلا تسريب، و6 طلبات وهمية تترفض 403 بصرامة (بلا رمز، رمز مزيف، مضيف غريب، رمز ضخم، أصل غريب، سر مفقود fail-closed) قبل ما يخدم أي ذكاء (`ai_calls=0`). أداء: ميزانية أول تحميل (HTML ≤60KB، خام ≤500KB، gzip ≤160KB)، كل السكربتات الأولى defer، سكربت Turnstile lazy ما يتحملش مع الصفحة (preconnect برك)، وextras lazy. حارس `test_smoke_guard.js` يمنع حذف الخطوة، وحارس الإصدار يطلب ملفي Smoke.
 الدليل: `SMOKE_OK checks=23 health_median_ms=1.5 fake_rejected=6 ai_calls=0 scripts=8 raw=387870 gzip=116136`.
+
+## إضافة عبارات الأزرار والمظهر (نفس PR الجاي ولا اللي بعدو)
+الملفات الزائدة: `index.html`, `integrated.js`, `madindz.js`, `madindz.css`, `extras.js`, `studio/index.html`, `studio/studio.js`, `today.html`, `data-deletion.html`, `404.html`, `studio/404.html`, `tests/test_ui_settings.js`, `SYNC-MANIFEST.json`.
+التغيير: حذف إشارة بيتا المتبقية من الواجهة الأولى؛ الداكن والنهاري بزر مظهر واحد بلا ذكر زايد؛ الدليل اكتفى بـ«كيف يخدم وشروط الاستخدام» وكل زر باختصار؛ عبارات الزوايا ولات هادئة وواضحة بلا تخويف، وتصحح انزياح ترجمة صفوف الإعدادات.
