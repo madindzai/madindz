@@ -11,7 +11,11 @@ ok(ig.includes('btn.disabled=true; /* Poster routes absent'),'poster fail closed
 for(const f of ['index.html','extras.js','integrated.js'])ok(!read(f).includes('style="'),f+' no style attr');
 ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
 const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
-ok(!w.includes('/api/poster/')&&!w.includes('/api/auth/google/start'),'absent routes honest');
+ok(!w.includes('/api/poster/'),'poster routes absent honest');
+ok(w.includes('url.pathname === "/api/auth/me"')&&w.includes('role: "guest"'),'guest fail-closed');
+ok(w.includes('bridge_not_connected')&&w.includes('auth_not_connected'),'guard routes fail closed');
+for(const k of ['auth.email','dashboard','bridge'])
+ ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
 for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
 console.log('adversary gates OK',n,'checks');
 
