@@ -1290,7 +1290,7 @@ function toolStatus(sheetId,html){const sheet=$(sheetId);if(!sheet)return;
 function planSourceNote(d){if(d)return d.source==='workers-ai'
   ?'خطة من الذكاء المتخصص.':'📝 خطة محلية موسومة (الذكاء ما جاوبش).';
  if(/403|turnstile/i.test(toolState.lastError||''))
-  return '🛡️ التحقق الأمني (Turnstile) ما كملش — ماشي مشكل في فكرتك. '+
+  return '🛡️ التحقق الأمني ما كملش — ماشي مشكل في فكرتك. '+
    'نكملو درك بخطة على جهازك موسومة، وفكرتك محفوظة؛ عاود بعد ثواني '+
    'باش تجيك خطة الذكاء، وإذا بقى عطّل مانع الإعلانات ولا بدّل الشبكة.';
  return '📝 الخادم ما جاوبش — نكملو بخطة على جهازك، موسومة.';}

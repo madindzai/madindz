@@ -80,14 +80,27 @@ let pendingFiles=[];
    prewarmed tokens carry their age and are discarded before expiry, any
    direct token call invalidates the prewarm (reset kills the old token),
    and ask() retries ONCE with a fresh token after a 403 turnstile. */
-let tsId=null,tsPending=null,tsQueue=Promise.resolve();
-function setTurnstileStatus(text,state){const el=$('turnstileStatus');if(!el)return;
-  el.hidden=!text;el.textContent=text||'';el.dataset.state=state||'';}
+let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null;
+/* Silent by default (owner, 26 Dec: "ما نزيدش نشوفو"): a normal
+   invisible check shows NOTHING — no checking/ok/retry banner, no box.
+   The status region appears only when the widget truly needs a tap
+   (interactive) and then carries a clear cancel action; final failure
+   is reported in the reply bubble with its own retry button. Server
+   verification is unchanged: no token, no request. */
+function setTurnstileStatus(text,state,actions){const el=$('turnstileStatus');if(!el)return;
+  el.hidden=!text;el.dataset.state=state||'';el.textContent='';
+  if(!text)return;
+  const span=document.createElement('span');span.textContent=text;el.appendChild(span);
+  (actions||[]).forEach(([label,fn])=>{const b=document.createElement('button');
+    b.type='button';b.className='tsAct';b.textContent=label;b.onclick=fn;el.appendChild(b)});}
 window.MADINDZTurnstileStatus=setTurnstileStatus;
-function cancelTurnstileWait(){if(tsPending)tsPending('');tsBox(false);}
+function tsArm(ms){clearTimeout(tsTimer);
+  tsTimer=setTimeout(()=>{if(tsPending)tsPending('')},ms);}
+function cancelTurnstileWait(){tsGen++;if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');}
 function tsBox(show){const b=$('turnstileBox');
   if(b)b.classList.toggle('ts-show',!!show);
-  if(show)setTurnstileStatus('🛡️ التحقق الأمني يحتاج ضغطة منك في الصندوق اللي بان — كمّلها باش يتبعث طلبك.','interactive');}
+  if(show)setTurnstileStatus('🛡️ ضغطة وحدة في صندوق التحقق اللي بان، وطلبك يتبعث وحدو — فكرتك محفوظة.','interactive',
+    [['إلغاء',()=>{cancelTurnstileWait();if(abortCtl)abortCtl.abort();}]]);}
 function tsLoadScript(){
   return new Promise(resolve=>{
     if(window.turnstile)return resolve(true);
@@ -95,7 +108,7 @@ function tsLoadScript(){
     const old=document.querySelector('script[data-ts]');
     if(old){const t0=Date.now();const poll=()=>{
         if(window.turnstile)return finish(true);
-        if(Date.now()-t0>8000){old.remove();return finish(false);}
+        if(Date.now()-t0>6000){old.remove();return finish(false);}
         setTimeout(poll,150);};poll();return;}
     const sc=document.createElement('script');sc.dataset.ts='1';
     sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -103,14 +116,16 @@ function tsLoadScript(){
     sc.onload=()=>finish(!!window.turnstile);
     sc.onerror=()=>{sc.remove();finish(false);};
     document.head.appendChild(sc);
-    setTimeout(()=>{if(!window.turnstile){sc.remove();finish(false);}},8000);
+    setTimeout(()=>{if(!window.turnstile){sc.remove();finish(false);}},6000);
   });}
-function tsExecuteOnce(){
+function tsExecuteOnce(silent){
+  tsSilent=!!silent; /* widget callbacks are bound once at render:
+     they must read the CURRENT call's silence, not the first call's */
   return new Promise(resolve=>{
-    let done=false,timer=null;
-    const finish=t=>{if(!done){done=true;clearTimeout(timer);
-      if(tsPending===finish)tsPending=null;tsBox(false);resolve(t||'');}};
-    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>finish(''),ms);};
+    let done=false;
+    const finish=t=>{if(!done){done=true;clearTimeout(tsTimer);
+      if(tsPending===finish)tsPending=null;tsBox(false);
+      if(!silent)setTurnstileStatus('');resolve(t||'');}};
     try{tsPending=finish;
       if(tsId===null)tsId=turnstile.render('#turnstileBox',{
         sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',
@@ -120,23 +135,31 @@ function tsExecuteOnce(){
         'error-callback':()=>{if(tsPending)tsPending('')},
         'expired-callback':()=>{if(tsPending)tsPending('')},
         'timeout-callback':()=>{if(tsPending)tsPending('')},
-        'before-interactive-callback':()=>{tsBox(true);arm(120000);},
-        'after-interactive-callback':()=>{tsBox(true);},
+        /* Prewarm (while typing) must never pop a box over the composer:
+           if a tap is needed, abandon silently; the send-time call
+           re-runs visibly with cancel. */
+        'before-interactive-callback':()=>{if(tsSilent){if(tsPending)tsPending('');}else{tsBox(true);tsArm(90000);}},
+        'after-interactive-callback':()=>{if(!tsSilent)tsBox(true);},
         'unsupported-callback':()=>{if(tsPending)tsPending('')}});
       else turnstile.reset(tsId);
-      arm(15000);
+      tsArm(10000);
       turnstile.execute(tsId);
     }catch(e){finish('');}
   });}
-async function tsRawToken(){
+async function tsRawToken(silent){
+  const gen=tsGen;
   for(let attempt=0;attempt<3;attempt++){
-    if(attempt)await new Promise(r=>setTimeout(r,700*attempt));
+    if(gen!==tsGen)return ''; /* cancelled: never resurrect a retry */
+    if(attempt)await new Promise(r=>setTimeout(r,500*attempt));
+    if(gen!==tsGen)return '';
     if(!await tsLoadScript())continue;
-    const t=await tsExecuteOnce();
+    if(gen!==tsGen)return '';
+    const t=await tsExecuteOnce(silent);
     if(t)return t;
+    if(silent)return ''; /* prewarm: one quiet try, send-time retries visibly */
   }
   return '';}
-function tsQueued(){const run=tsQueue.then(tsRawToken,tsRawToken);
+function tsQueued(silent){const run=tsQueue.then(()=>tsRawToken(silent),()=>tsRawToken(silent));
   tsQueue=run.then(()=>{},()=>{});return run;}
 /* Speed: prewarm while the user types so sending does not wait for the
    challenge. Token stays memory-only and age-stamped: discard at 3 min
@@ -145,7 +168,7 @@ let tsPrewarm=null;
 function prewarmTurnstile(){
   if(tsPrewarm&&Date.now()-tsPrewarm.at<180000)return tsPrewarm.p;
   const rec={at:Date.now(),doneAt:0,p:null};
-  rec.p=tsQueued().then(t=>{rec.doneAt=Date.now();return t;})
+  rec.p=tsQueued(true).then(t=>{rec.doneAt=Date.now();return t;})
     .catch(()=> '');
   tsPrewarm=rec;return rec.p;}
 async function takeTurnstile(){
@@ -156,6 +179,7 @@ async function takeTurnstile(){
   return tsQueued();}
 function turnstileToken(){tsPrewarm=null;return tsQueued();}
 window.turnstileToken=turnstileToken;
+window.MADINDZCancelTurnstile=cancelTurnstileWait;
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)
     return navigator.clipboard.writeText(t).then(()=>toast('📋 تنسخ الرد.')).catch(()=>toast('📋 ما قدرناش ننسخو درك.'));
   const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
@@ -299,8 +323,7 @@ async function ask(q,opts){
   }
   busy=true;document.body.classList.add('speaking');
   $('send').hidden=true;$('stop').hidden=false;
-  const wait=add('bot','MADINDZ','🛡️ التحقق الأمني يخدم… ومن بعد نفكر في جوابك.');
-  setTurnstileStatus('🛡️ التحقق الأمني يخدم… استنى ثواني، فكرتك محفوظة هنا.','checking');
+  const wait=add('bot','MADINDZ','راني نفكر…');
   let answer='',stopped=false;
   abortCtl=new AbortController();
   const timer=setTimeout(()=>abortCtl.abort(),90000);
@@ -308,10 +331,6 @@ async function ask(q,opts){
     const [att,tsToken]=await Promise.all([readAttachments(files),
       takeTurnstile()]);
     if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');
-    if(tsToken){setTurnstileStatus('✅ كمل التحقق الأمني — راني نفكر في جوابك.','ok');
-      setMsgText(wait._txt,'راني نفكر…',true);
-      setTimeout(()=>{const el=$('turnstileStatus');if(el&&el.dataset.state==='ok')setTurnstileStatus('');},1800);}
-    else setTurnstileStatus('🛡️ التحقق الأمني ما كملش من أول مرة — نعاودو مرة وحدة بتحقق جديد.','retry');
     const history=conversation.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,1200)}));
     const last=history[history.length-1];
     last.content=((autoImprove?'[حسّن الفكرة قبل الرد، النبرة: '+tone+']\n':'[النبرة: '+tone+']\n')
@@ -321,8 +340,9 @@ async function ask(q,opts){
        visitor. turnstile-not-configured never retries (server state). */
     let res=null;
     for(let attempt=0;attempt<2;attempt++){
-      const tok=attempt===0?tsToken:await (setTurnstileStatus('🛡️ نعاودو التحقق الأمني مرة وحدة… فكرتك محفوظة.','retry'),turnstileToken());
-      if(attempt&&tok)setTurnstileStatus('✅ كمل التحقق الأمني — راني نفكر في جوابك.','ok');
+      const tok=attempt===0?tsToken:await turnstileToken();
+      if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');
+      if(!tok){if(attempt===0)continue;throw new Error('http 403 turnstile');}
       res=await fetch('/api/chat',{method:'POST',
         headers:{'content-type':'application/json'},signal:abortCtl.signal,
         body:JSON.stringify({skill:'chat',persona:tech?'tech':'general',messages:history,
@@ -390,7 +410,7 @@ async function ask(q,opts){
       wait.classList.add('err');
       setMsgText(wait._txt,msg.includes('429')?'بزاف طلبات درك، استنى شوية وعاود.'
         :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالشات الذكي محبوس درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
-        :msg.includes('403')?'🛡️ التحقق الأمني (Turnstile) ما كملش — ماشي مشكل في فكرتك، وفكرتك محفوظة هنا. استنى ثواني واضغط «عاود المحاولة»؛ إذا بقى، عطّل مانع الإعلانات ولا بدّل الشبكة. وتقدر تكمل بمثال محلي موسوم تحت.'
+        :msg.includes('403')?'🛡️ التحقق الأمني ما كملش — ماشي مشكل في فكرتك، وهي محفوظة هنا. اضغط «عاود المحاولة»؛ إذا بقى، عطّل مانع الإعلانات ولا بدّل الشبكة.'
         :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);
       setActs(wait,[['عاود المحاولة',true,()=>{wait.remove();ask(q,{addUser:false,files,inputMode})}],
         ['مثال محلي',false,()=>{wait.classList.remove('err');
@@ -398,7 +418,7 @@ async function ask(q,opts){
           setMsgText(wait._txt,improve(q),true);
           setActs(wait,botActs(()=>improve(q),q));}]]);
     }
-  }finally{clearTimeout(timer);busy=false;abortCtl=null;
+  }finally{clearTimeout(timer);cancelTurnstileWait();busy=false;abortCtl=null;
     document.body.classList.remove('speaking');
     $('send').hidden=false;$('stop').hidden=true;syncComposer();
     const next=sendQueue.shift();if(next)setTimeout(()=>ask(next.q,{files:next.files,inputMode:next.inputMode}),0);}
@@ -416,7 +436,7 @@ function send(q,opts){
   ask(q,{files,inputMode:opts&&opts.inputMode});
 }
 window.MADINDZSend=send;
-on('stop',()=>{cancelTurnstileWait();setTurnstileStatus('⏹ وقّفت التحقق والرد بطلبك — فكرتك باقية في المحادثة.','stopped');if(abortCtl)abortCtl.abort()});
+on('stop',()=>{cancelTurnstileWait();if(abortCtl)abortCtl.abort()});
 on('newChat',()=>{
   if((conversation.length||inp.value.trim()||pendingFiles.length||sendQueue.length)&&
      !confirm('محادثة جديدة؟ القديمة تتمسح من هذا الجهاز وما ترجعش.'))return;

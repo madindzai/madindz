@@ -116,7 +116,7 @@ window.fetch=async(u,o)=>{
    showBanner('🔐 خلصت الجلسة — سجّل من جديد، أعمالك محفوظة.',()=>{
     hideBanner();const b=$('openSettings');if(b)b.click();},'الإعدادات');}
   else if(r.status===403&&/\/api\/(chat|studio|poster|agent)/.test(url))
-   say('🛡️ التحقق الأمني (Turnstile) ما كملش — فكرتك محفوظة، استنى ثواني وعاود المحاولة.');
+   say('🛡️ التحقق الأمني ما كملش — فكرتك محفوظة، استنى ثواني وعاود المحاولة.');
   else if(r.status===429&&url.includes('/api/'))
    say('⏳ بزاف طلبات درك — استنى شوية وعاود، ما ضاع والو.');
   return r;

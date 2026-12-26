@@ -90,13 +90,16 @@ ok(integrated.includes('id="posterWaClear"'), 'WhatsApp can be erased from devic
 ok(integrated.includes("confirm('تفعيل النشر الحقيقي؟"), 'live mode needs explicit confirmation');
 ok(integrated.includes('const missing=posterReady();'), 'publish revalidates before sending');
 
-// Turnstile visible state + stop cancels the wait; retry already in ask().
+// Turnstile silent by default: nothing shown unless a tap is truly
+// needed (then clear status + cancel) or it finally fails (bubble retry).
 ok(html.includes('id="turnstileStatus"'), 'turnstile status region');
-ok(js.includes('التحقق الأمني يخدم'), 'checking state visible');
-ok(js.includes('التحقق الأمني يحتاج ضغطة منك'), 'interactive state visible');
-ok(js.includes('نعاودو التحقق الأمني مرة وحدة'), 'retry state visible');
+ok(!js.includes('التحقق الأمني يخدم'), 'no checking banner');
+ok(!js.includes('كمل التحقق الأمني'), 'no success banner');
+ok(js.includes('ضغطة وحدة في صندوق التحقق'), 'interactive state clear');
+ok(js.includes("'إلغاء'"), 'interactive cancel action');
 ok(js.includes('cancelTurnstileWait();'), 'stop cancels turnstile wait');
-ok(js.includes("setTurnstileStatus('✅ كمل التحقق الأمني"), 'success state visible');
+ok(css.includes('.turnstileStatus[hidden]{display:none}'), 'empty status truly hidden');
+ok(css.includes('bottom:calc(150px'), 'interactive box above composer, in viewport');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
 for (const [name, src] of [['index', html], ['madindz', js], ['integrated', integrated], ['extras', extras]])

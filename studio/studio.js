@@ -1562,25 +1562,44 @@ async function buildSilence(ff, input, vertical){
     "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4"];
 }
 let silenceSegs = [];
-let tsId = null, tsQueue = Promise.resolve();
+let tsId = null, tsQueue = Promise.resolve(), tsPending = null, tsTimer = null;
+/* Silent by default like the main chat: nothing shows unless the widget
+   demands a tap, then the box surfaces in-viewport. Callbacks delegate
+   to the CURRENT resolver — binding them to the first call (old bug)
+   left every later token empty. */
+function tsArm(ms){ clearTimeout(tsTimer);
+  tsTimer = setTimeout(() => { if (tsPending) tsPending(""); }, ms); }
+function tsBox(show){ const b = document.getElementById("turnstileBox");
+  if (!b) return; b.classList.toggle("ts-show", !!show);
+  if (show) b.removeAttribute("aria-hidden"); else b.setAttribute("aria-hidden","true"); }
 function turnstileToken(){
   const job = () => new Promise(resolve => {
     let done = false;
-    const finish = t => { if (!done) { done = true; resolve(t || ""); } };
+    const finish = t => { if (!done) { done = true; clearTimeout(tsTimer);
+      if (tsPending === finish) tsPending = null; tsBox(false); resolve(t || ""); } };
     const started = Date.now();
     const tick = () => {
+      if (done) return;
       if (window.__mdzTsFailed) finish("");
       else if (window.turnstile) {
         try {
+          tsPending = finish;
           if (tsId === null)
             tsId = turnstile.render("#turnstileBox", {
-              sitekey: "0x4AAAAAAGzCIG4gfYKCul8Q", size: "invisible",
-              callback: finish, "error-callback": () => finish(""),
-              "expired-callback": () => finish(""), "timeout-callback": () => finish("") });
+              sitekey: "0x4AAAAAAGzCIG4gfYKCul8Q", size: "flexible",
+              execution: "execute", appearance: "interaction-only",
+              retry: "never", "refresh-expired": "manual",
+              callback: t => { if (tsPending) tsPending(t); },
+              "error-callback": () => { if (tsPending) tsPending(""); },
+              "expired-callback": () => { if (tsPending) tsPending(""); },
+              "timeout-callback": () => { if (tsPending) tsPending(""); },
+              "before-interactive-callback": () => { tsBox(true); tsArm(90000); },
+              "after-interactive-callback": () => tsBox(true),
+              "unsupported-callback": () => { if (tsPending) tsPending(""); } });
           else turnstile.reset(tsId);
+          tsArm(10000);
           turnstile.execute(tsId);
         } catch { finish(""); }
-        setTimeout(() => finish(""), 8000);
       } else if (Date.now() - started > 8000) finish("");
       else setTimeout(tick, 150);
     };
