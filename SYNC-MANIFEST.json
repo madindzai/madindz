@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-25",
- "source": "local pre-upload snapshot after read-only live asset refresh; _worker.js stale vs live and documented in README; index/integrated/skills contain intentional fixed-voice changes not yet published; bridge zip live 404",
- "file_count": 200,
- "total_bytes": 2303019,
+ "generated": "2026-12-26",
+ "source": "local review-branch snapshot at commit 8c05a1a before merge/publish; intentional differences vs live/main: UI/settings and queue/delete/account/extras fixes, fixed MADINDZ voice sample with Iyad/Ritaj removed, unified skills source (81 sources; skills.json 28) while live KV remains 21 until approved main merge/webhook, retrieved live Worker plus /api/voice alias, governance/license/contracts and tests; madindz-bridge.zip remains live 404; manifest excludes itself and untracked local secret material",
+ "file_count": 212,
+ "total_bytes": 2551573,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -26,8 +26,8 @@
   },
   {
    "path": ".github/workflows/tests.yml",
-   "bytes": 1152,
-   "md5": "e7e9bfe9f0394b58e509a53be93749db"
+   "bytes": 1161,
+   "md5": "168fc83372d65b1592dc70606856e1e3"
   },
   {
    "path": ".gitignore",
@@ -55,9 +55,24 @@
    "md5": "57b3cff0bc7c575bb9b819fdf352f352"
   },
   {
+   "path": "CONTRACTS.md",
+   "bytes": 1228,
+   "md5": "a1e2e7c5399f15cbd61b398289afa046"
+  },
+  {
    "path": "CONTRIBUTING.md",
    "bytes": 1173,
    "md5": "f4c1bac2a2f5d365eebf5092b490d2ab"
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 11358,
+   "md5": "3b83ef96387f14655fc854ddc3c6bd57"
+  },
+  {
+   "path": "NOTICE",
+   "bytes": 195,
+   "md5": "657fe4adaadbc0f5f79d2aa28140cf26"
   },
   {
    "path": "PRD-System-Spec.md",
@@ -91,8 +106,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 162889,
-   "md5": "cdbd8a23dd58423bb425b6fabe3bb7aa"
+   "bytes": 188203,
+   "md5": "8603bdb60c227522a91fbda7d161c4ed"
   },
   {
    "path": "app.css",
@@ -111,8 +126,8 @@
   },
   {
    "path": "auth.js",
-   "bytes": 2654,
-   "md5": "468a183d67cdd53f226b9c3930a8a8c7"
+   "bytes": 2873,
+   "md5": "5f2d792dcffe9a5dd77e9a98d4464592"
   },
   {
    "path": "boot.js",
@@ -271,8 +286,8 @@
   },
   {
    "path": "dynamic-voice.js",
-   "bytes": 6430,
-   "md5": "845d59027ec797feb5795bb68956158a"
+   "bytes": 6514,
+   "md5": "e62b0318ec01d1c42a126cc4ff1d226f"
   },
   {
    "path": "eval/README.md",
@@ -293,6 +308,11 @@
    "path": "eval/run_eval.js",
    "bytes": 7453,
    "md5": "96092710a80d2bc5ccd44afffdeb9947"
+  },
+  {
+   "path": "extras.js",
+   "bytes": 39057,
+   "md5": "6f357b1f95d42af8774f027ae7b7c18b"
   },
   {
    "path": "favicon-16.png",
@@ -316,8 +336,8 @@
   },
   {
    "path": "hybrid.js",
-   "bytes": 2126,
-   "md5": "5777a814a8074c0232331d01cabca40f"
+   "bytes": 2426,
+   "md5": "f5a15f128254411ec4d488df0d57087a"
   },
   {
    "path": "icon-192.png",
@@ -326,13 +346,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 40050,
-   "md5": "185bd52362562601cc1f3943becbcdd3"
+   "bytes": 42843,
+   "md5": "e618ed65d01a5f7dabc6acc055ec1b63"
   },
   {
    "path": "integrated.js",
-   "bytes": 163583,
-   "md5": "5643a948b78c88407bbce6b1b29bc988"
+   "bytes": 166290,
+   "md5": "754ff7cbd19429b53f0ff0789e9b3e2d"
   },
   {
    "path": "madindz-bridge.zip",
@@ -341,13 +361,13 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 54134,
-   "md5": "4e75371e3e30775eaecb44b597391dfc"
+   "bytes": 57663,
+   "md5": "7c4b60487a5afeccd910cb2dc646e066"
   },
   {
    "path": "madindz.js",
-   "bytes": 49535,
-   "md5": "1e0bbea1fc4ac6e0b2d83147f8937ef5"
+   "bytes": 53319,
+   "md5": "3816af6661a96486ac901fe5bb3a2803"
   },
   {
    "path": "manifest.webmanifest",
@@ -391,8 +411,8 @@
   },
   {
    "path": "proactive.js",
-   "bytes": 29623,
-   "md5": "3cc0cbd619de36e35dd142c57b0650fb"
+   "bytes": 29666,
+   "md5": "71d00282334525e59b32e2e9aa467042"
   },
   {
    "path": "resilience.css",
@@ -401,8 +421,8 @@
   },
   {
    "path": "resilience.js",
-   "bytes": 8383,
-   "md5": "1dc51b38d31638283c1ac96652fa501f"
+   "bytes": 8426,
+   "md5": "76dd23b0438dfbccd89ce3e660c9fe02"
   },
   {
    "path": "robots.txt",
@@ -421,303 +441,303 @@
   },
   {
    "path": "skills.json",
-   "bytes": 20006,
-   "md5": "96e6c76abde649a55e9ad9c3618b2072"
+   "bytes": 28783,
+   "md5": "58f2e72befbb757307248630a30a5683"
   },
   {
    "path": "skills/README.md",
-   "bytes": 11149,
-   "md5": "feb8279ce06ecf605b7704bf644d6e2c"
+   "bytes": 22141,
+   "md5": "9cec23a0e32dd52861601e57767fa85b"
   },
   {
    "path": "skills/SPEC.md",
-   "bytes": 3963,
-   "md5": "f69e7df0c9567307a3ace233243c4f50"
+   "bytes": 4190,
+   "md5": "ae41bf72a8393a650188f14ab6aa7688"
   },
   {
    "path": "skills/_template.md",
-   "bytes": 867,
-   "md5": "b610445d3df0bb6a00da3972a88e184d"
+   "bytes": 1225,
+   "md5": "4b91d7730d5d1fb7f5062f2913b69725"
   },
   {
    "path": "skills/bridge/audit_tail.md",
-   "bytes": 1204,
-   "md5": "4ff1145b90718c766a3d4dbcc541240e"
+   "bytes": 1839,
+   "md5": "e257556885c0b796054d4eb58a399c4a"
   },
   {
    "path": "skills/bridge/browser_click.md",
-   "bytes": 1370,
-   "md5": "5d279df9c31965a6ae3a9039a15d9827"
+   "bytes": 2005,
+   "md5": "015ee5a9625203adf7c1fd989b118532"
   },
   {
    "path": "skills/bridge/browser_fill.md",
-   "bytes": 1416,
-   "md5": "bd37e118a527d67d93298e5a31151707"
+   "bytes": 2051,
+   "md5": "23fa6f2a6da3789b48dd8c5fcd616be4"
   },
   {
    "path": "skills/bridge/browser_open.md",
-   "bytes": 1479,
-   "md5": "e65489007433f75a2aa93cab42ab670b"
+   "bytes": 2114,
+   "md5": "a94d0f0407a6d28383b5846780f9a391"
   },
   {
    "path": "skills/bridge/browser_snapshot.md",
-   "bytes": 1395,
-   "md5": "859021cb60db5a97c2eb2220e3d6cc24"
+   "bytes": 2030,
+   "md5": "be287dc025b6061b94ccd8e1b37e4384"
   },
   {
    "path": "skills/bridge/cleanup_temp_preview.md",
-   "bytes": 1344,
-   "md5": "ba7d4b866923bfae74d5c249a6b65bf9"
+   "bytes": 1979,
+   "md5": "b0fa1203bc0036f2fcf135d081b8d800"
   },
   {
    "path": "skills/bridge/click.md",
-   "bytes": 1157,
-   "md5": "ae0ab3c6ab417a257969ef7abb608288"
+   "bytes": 1792,
+   "md5": "f0bd62d116697206dbe153f4db094805"
   },
   {
    "path": "skills/bridge/delete_file.md",
-   "bytes": 1245,
-   "md5": "4c33c0bbacd6bda4b7ab6d999c8f5a51"
+   "bytes": 1880,
+   "md5": "dad9a49c7be7882e2e64ff8c40b63725"
   },
   {
    "path": "skills/bridge/disk_report.md",
-   "bytes": 1187,
-   "md5": "515474d490bffed3dcfe396ea60f58b2"
+   "bytes": 1822,
+   "md5": "22b90bb7eb90f1759cd55af7ea67f8c1"
   },
   {
    "path": "skills/bridge/doc_create.md",
-   "bytes": 1356,
-   "md5": "667392ed7f1e25ed7c50198c6c3dd2a8"
+   "bytes": 1991,
+   "md5": "88db04247ea135c10e1bcf0e65123c70"
   },
   {
    "path": "skills/bridge/doc_edit.md",
-   "bytes": 1395,
-   "md5": "89308875ad83dd64af30c7132a2928f1"
+   "bytes": 2030,
+   "md5": "9a1bac62da457ad81f93b1bda912943c"
   },
   {
    "path": "skills/bridge/dom.md",
-   "bytes": 1204,
-   "md5": "f7cc2d3284a95948d39861e088d7e82f"
+   "bytes": 1839,
+   "md5": "01c682ad7fa294fe3554ede705b9cbe9"
   },
   {
    "path": "skills/bridge/edit_file.md",
-   "bytes": 1203,
-   "md5": "fc523ef657a7050a62175b56cbf748cd"
+   "bytes": 1838,
+   "md5": "f741004ffd1858b4285b819c3395518f"
   },
   {
    "path": "skills/bridge/gui_click.md",
-   "bytes": 1441,
-   "md5": "effaaa46175b844ea93230fef4386dac"
+   "bytes": 2076,
+   "md5": "6289e05acd04ce89dedde6f75a1d8eff"
   },
   {
    "path": "skills/bridge/gui_snapshot.md",
-   "bytes": 1413,
-   "md5": "cf3f2dfa9420791f4554fa69d0c68bbe"
+   "bytes": 2048,
+   "md5": "ac8dd3454a08233d85d81a0efe1107c0"
   },
   {
    "path": "skills/bridge/gui_type.md",
-   "bytes": 1287,
-   "md5": "b3cb41a9fea9fc32f5d53b33b446592b"
+   "bytes": 1922,
+   "md5": "b6c4abe0116cd9bd941dbaa19f509d21"
   },
   {
    "path": "skills/bridge/heartbeat.md",
-   "bytes": 1248,
-   "md5": "6542c1b26590296e41c624d023d5aa01"
+   "bytes": 1883,
+   "md5": "e05ab305444137343d8e435fd29ec82e"
   },
   {
    "path": "skills/bridge/history_list.md",
-   "bytes": 1466,
-   "md5": "37f4f7ff0a28fcc3d7cb41a456ba3270"
+   "bytes": 2101,
+   "md5": "d5b1a5e1c216ce95354a83ef05b79256"
   },
   {
    "path": "skills/bridge/history_snapshot.md",
-   "bytes": 1336,
-   "md5": "3928e746abc93a01508306baebd257d0"
+   "bytes": 1971,
+   "md5": "487ff8602c369359a6d44a151285c6d4"
   },
   {
    "path": "skills/bridge/history_undo.md",
-   "bytes": 1931,
-   "md5": "f21e2bee4399f6cc9c3a7efe281024b5"
+   "bytes": 2566,
+   "md5": "a71b44f4f4e109930576c5bcce9e63ca"
   },
   {
    "path": "skills/bridge/key.md",
-   "bytes": 1181,
-   "md5": "38efe7ce71c8c2270ddd1597dbaae3a8"
+   "bytes": 1816,
+   "md5": "d17731b6871687dce2c847ecb82fc25d"
   },
   {
    "path": "skills/bridge/network_check.md",
-   "bytes": 1186,
-   "md5": "1d21004f51f0d9a39035672ada0da9fd"
+   "bytes": 1821,
+   "md5": "e5bd5483c7f86fb58a3d2225c66fc70c"
   },
   {
    "path": "skills/bridge/open_app.md",
-   "bytes": 1251,
-   "md5": "7a9740aece6a434c8ae9810cffe1ef56"
+   "bytes": 1886,
+   "md5": "dd5064f73cf2b625ace49be704627e71"
   },
   {
    "path": "skills/bridge/open_url.md",
-   "bytes": 1199,
-   "md5": "726a2b847e9b98fe2158ef65aebecc86"
+   "bytes": 1834,
+   "md5": "28e16d1e713f1aa53624654be96afeb7"
   },
   {
    "path": "skills/bridge/organize_downloads.md",
-   "bytes": 1380,
-   "md5": "698d6f11d84730433d214b2814e5f832"
+   "bytes": 2015,
+   "md5": "2489ae5795cb52497539ea2fd43844e3"
   },
   {
    "path": "skills/bridge/project_scaffold.md",
-   "bytes": 1365,
-   "md5": "23332e30d99349b34ee11423ae5884ac"
+   "bytes": 2000,
+   "md5": "7f190ba0427eb0265178841f223d3418"
   },
   {
    "path": "skills/bridge/read_file.md",
-   "bytes": 1359,
-   "md5": "8d06a9b58aeb6cf2703ca7b627aff63f"
+   "bytes": 1994,
+   "md5": "5da3d99b77789c07b559caa07344905f"
   },
   {
    "path": "skills/bridge/remote_status.md",
-   "bytes": 2941,
-   "md5": "aa586c06533b7f9dac4772512795c175"
+   "bytes": 3576,
+   "md5": "d6baaea144145c06be4c32ac477d83a5"
   },
   {
    "path": "skills/bridge/run_python.md",
-   "bytes": 1279,
-   "md5": "2b798f5a86737eb4e344bad69d41c9a9"
+   "bytes": 1914,
+   "md5": "45830831f095ab480b60fc4158055795"
   },
   {
    "path": "skills/bridge/schedule_add.md",
-   "bytes": 1608,
-   "md5": "a309d98b9ab9857c401cff4c7746b651"
+   "bytes": 2243,
+   "md5": "3841df75b753228115d98872f90791c6"
   },
   {
    "path": "skills/bridge/schedule_cancel.md",
-   "bytes": 1173,
-   "md5": "44c2516eb2b5518871915a6fbfea4dd6"
+   "bytes": 1808,
+   "md5": "ee515509b2eae2cd67e07a02c619c171"
   },
   {
    "path": "skills/bridge/schedule_list.md",
-   "bytes": 1253,
-   "md5": "cae004e88bf35539259fd424ac1ba534"
+   "bytes": 1888,
+   "md5": "c96c2aeb513758fa28c957e380ebf9a3"
   },
   {
    "path": "skills/bridge/schedule_log.md",
-   "bytes": 1216,
-   "md5": "c069ccc233faf396c7d53d66588593e3"
+   "bytes": 1851,
+   "md5": "e6623e131d1696e89ea452b5ed2ce45c"
   },
   {
    "path": "skills/bridge/screenshot.md",
-   "bytes": 1296,
-   "md5": "c86b8b71800bedbdf1c012439bf27856"
+   "bytes": 1931,
+   "md5": "dc90047225e2e3c52f554f94e5520aef"
   },
   {
    "path": "skills/bridge/search_text.md",
-   "bytes": 1350,
-   "md5": "fa82174967ee5534f03c2565296e10dc"
+   "bytes": 1985,
+   "md5": "f3d905d4bcefe8f01decec709dcbe5fa"
   },
   {
    "path": "skills/bridge/shell.md",
-   "bytes": 1313,
-   "md5": "2aa6ccfa6c436ed4ea479b5d0b3a013d"
+   "bytes": 1948,
+   "md5": "90f7c04ceaffb666e6689e18a04b23a3"
   },
   {
    "path": "skills/bridge/skill_delete.md",
-   "bytes": 1337,
-   "md5": "172197a9c64420f516752b32ed8d333a"
+   "bytes": 1972,
+   "md5": "b18352b6fb7dc21a541e7f8d7363ccfe"
   },
   {
    "path": "skills/bridge/skill_list.md",
-   "bytes": 1432,
-   "md5": "017eaac42a9c0fff1d84b388ef3b355c"
+   "bytes": 2067,
+   "md5": "bc804d2edbb54b59c4275e8a20204a35"
   },
   {
    "path": "skills/bridge/skill_run.md",
-   "bytes": 1536,
-   "md5": "d9bd1b8bb18c06fbb8a05b53faabf073"
+   "bytes": 2171,
+   "md5": "e4b976f8b10b2db270aa3c8e2246e8cd"
   },
   {
    "path": "skills/bridge/skill_save.md",
-   "bytes": 1726,
-   "md5": "9622c746b18e56acd948708b8a8ace77"
+   "bytes": 2361,
+   "md5": "d7b1fc4b17d57d465b67067d89ee5aa2"
   },
   {
    "path": "skills/bridge/system_check.md",
-   "bytes": 1204,
-   "md5": "ae0b385dc2ae8cfd2e16b0be3c887233"
+   "bytes": 1839,
+   "md5": "f41b8a48f86cf2b14cca7fccffad0c29"
   },
   {
    "path": "skills/bridge/template.md",
-   "bytes": 1283,
-   "md5": "1f703dd2d2e92c956480d1811cb4f4bc"
+   "bytes": 1918,
+   "md5": "a8dc7341799049bd53c1ba72bfc0d0b0"
   },
   {
    "path": "skills/bridge/type.md",
-   "bytes": 1143,
-   "md5": "13005378a744696eff3649352e7b2615"
+   "bytes": 1778,
+   "md5": "5103c68d8a785a9058cc0b37a1b1fb6d"
   },
   {
    "path": "skills/bridge/video_auto_edit.md",
-   "bytes": 1818,
-   "md5": "7ff9168517a8d418651a654bb924ac19"
+   "bytes": 2453,
+   "md5": "2f9c8e2ad722d62c013878a21496bc63"
   },
   {
    "path": "skills/bridge/video_install_ffmpeg.md",
-   "bytes": 1462,
-   "md5": "47b08e7c2697be92365ea7e1bcadf2c4"
+   "bytes": 2097,
+   "md5": "845c6ded6fb5f0a335ab64cf89daf60a"
   },
   {
    "path": "skills/bridge/video_setup.md",
-   "bytes": 1457,
-   "md5": "94a9233dc61b59bcbd1b5851a8672fd1"
+   "bytes": 2092,
+   "md5": "2b45483d302c4e9a7bde605dbbdf393f"
   },
   {
    "path": "skills/bridge/video_status.md",
-   "bytes": 1460,
-   "md5": "816c1aa5db1a228e9abec0de5b39ad8d"
+   "bytes": 2095,
+   "md5": "f9204e8395ab3c7226d77102080fc5e7"
   },
   {
    "path": "skills/bridge/video_style_save.md",
-   "bytes": 1586,
-   "md5": "77964490e9e5ba964f5d7dc5cefb2d04"
+   "bytes": 2221,
+   "md5": "ef55452dd303d6d1fac7ba7bfaa01412"
   },
   {
    "path": "skills/bridge/voice_command.md",
-   "bytes": 2348,
-   "md5": "cdf7e1c02bd0d29f9c4a075109e2ef97"
+   "bytes": 2983,
+   "md5": "579551e68a86b6bc3ee29e53f5f050f4"
   },
   {
    "path": "skills/bridge/workspace_list.md",
-   "bytes": 1224,
-   "md5": "9b4ebad19dba22b5d9506549e70d24e2"
+   "bytes": 1859,
+   "md5": "a92636f9acf1bd179e72f5c2a3742d69"
   },
   {
    "path": "skills/bridge/workspace_read.md",
-   "bytes": 1188,
-   "md5": "b65b8fa2f4fa93ce74eb999f72be0804"
+   "bytes": 1823,
+   "md5": "4ce46a6f88d501119990c72403ee6b44"
   },
   {
    "path": "skills/bridge/workspace_search.md",
-   "bytes": 1224,
-   "md5": "e40ce15fd00055f54554229d5b8b0413"
+   "bytes": 1859,
+   "md5": "e72fdfba9a02caf7795644ad443a6935"
   },
   {
    "path": "skills/bridge/write_file.md",
-   "bytes": 1211,
-   "md5": "46ad0a2db87f216faf30fa45951d738c"
+   "bytes": 1846,
+   "md5": "b4bf85a44f099ce3ccb90ac08961df3c"
   },
   {
    "path": "skills/build_index.py",
-   "bytes": 5179,
-   "md5": "c20fc6060b878d15b577be7335c66403"
+   "bytes": 5679,
+   "md5": "be44b59470852c8a0112d531394d31c0"
   },
   {
    "path": "skills/generate_skills_json.py",
-   "bytes": 1370,
-   "md5": "1762a7b1d3f6b9a310de00988e2bea22"
+   "bytes": 240,
+   "md5": "c9e988ef1ab60289732539e1f986e923"
   },
   {
    "path": "skills/index.json",
-   "bytes": 106617,
-   "md5": "1b672e00096a50c4ca3c6b3c6ec65b60"
+   "bytes": 178631,
+   "md5": "21d9dbfbdc420cece70449beebde890b"
   },
   {
    "path": "skills/inspect_skills.py",
@@ -726,108 +746,143 @@
   },
   {
    "path": "skills/site/admin.md",
-   "bytes": 1537,
-   "md5": "6895fa381dca3c0f828c2cc0531d1b49"
+   "bytes": 2179,
+   "md5": "11c1380d5dd8931c63aa90c249d72bae"
   },
   {
    "path": "skills/site/bac.md",
-   "bytes": 1725,
-   "md5": "6730753452dff01e59da40e501220aa7"
+   "bytes": 2367,
+   "md5": "7e2499d5145f5dd39943c24f8dc4c4d2"
+  },
+  {
+   "path": "skills/site/bridge.md",
+   "bytes": 1838,
+   "md5": "14d21c30ad0443013cbfb50f7dfff1a0"
   },
   {
    "path": "skills/site/chat.md",
-   "bytes": 1027,
-   "md5": "562e8a421a0002407c37a1a1bfeb91ef"
+   "bytes": 1881,
+   "md5": "72bdd21acdc26c296f2070fa8dbd5724"
   },
   {
    "path": "skills/site/cinematic.md",
-   "bytes": 3132,
-   "md5": "4dfb3dacc000b37493748b923c24231e"
+   "bytes": 3774,
+   "md5": "7f5a8f25bed0a412e7362755bef57d33"
   },
   {
    "path": "skills/site/code.md",
-   "bytes": 1172,
-   "md5": "515644c7750eba29edd3e9c828c843bb"
+   "bytes": 1927,
+   "md5": "71ecbc618cb88f17e634ba845921277f"
+  },
+  {
+   "path": "skills/site/darija.md",
+   "bytes": 1540,
+   "md5": "aedfe36af7a13fdbaa35b6fbe444570a"
   },
   {
    "path": "skills/site/design.md",
-   "bytes": 1718,
-   "md5": "43afd055a979c57e09f47863b8467882"
+   "bytes": 2360,
+   "md5": "e397bf6a9ca3c7eed7c496d6b9af1dc1"
   },
   {
    "path": "skills/site/explain.md",
-   "bytes": 1046,
-   "md5": "30f6292d0c2313c30e6a9eda186b19fb"
+   "bytes": 1769,
+   "md5": "f45098648f8909dfabdb760551df4636"
   },
   {
    "path": "skills/site/findskills.md",
-   "bytes": 1950,
-   "md5": "c7847a337f70cc27b4ec8bc88dfffc87"
+   "bytes": 2593,
+   "md5": "fe73ef015c7c4df2736c9d4a4522e19e"
   },
   {
    "path": "skills/site/image.md",
-   "bytes": 1530,
-   "md5": "da57b87a6ea993a8a57580fc7ff4fd92"
+   "bytes": 2172,
+   "md5": "d872fec6dca083e92ba3329db2de2b13"
   },
   {
    "path": "skills/site/jobs.md",
-   "bytes": 1333,
-   "md5": "f19e428cd0e747810b59f086f48dc497"
+   "bytes": 1975,
+   "md5": "fa171db85b6cfdf1a5f5700bfcb385cb"
   },
   {
    "path": "skills/site/maps.md",
-   "bytes": 1930,
-   "md5": "9193a1136c1c0715c1f59fbc8759d65e"
+   "bytes": 2572,
+   "md5": "8dffa5f404852afb14c0aacbf27e8628"
   },
   {
    "path": "skills/site/medical.md",
-   "bytes": 1311,
-   "md5": "8548c92bc574441a5c0e842821a202d2"
+   "bytes": 1953,
+   "md5": "c86f7e5d96cac689d7eb73371d2b6cb9"
+  },
+  {
+   "path": "skills/site/memory.md",
+   "bytes": 1586,
+   "md5": "ad42ce9a6bcb10199cfd90a7bc2e8bdb"
   },
   {
    "path": "skills/site/mesh.md",
-   "bytes": 2271,
-   "md5": "ed331da02e6e9e5117a1cbd2d702b583"
+   "bytes": 2914,
+   "md5": "a19b86b0c0ea6ecbbde8ab1947ceae66"
+  },
+  {
+   "path": "skills/site/orchestrate.md",
+   "bytes": 1638,
+   "md5": "159e01891280274d14d07b30cc0de1b8"
+  },
+  {
+   "path": "skills/site/poster.md",
+   "bytes": 1852,
+   "md5": "6541a43509fec230c08f8b9db4cd13ef"
   },
   {
    "path": "skills/site/projectideas.md",
-   "bytes": 1949,
-   "md5": "d16440667016c0e8fb2fa86446cec248"
+   "bytes": 2591,
+   "md5": "9a699f586fd114e3ca62517b5d1f639e"
   },
   {
    "path": "skills/site/proprompt.md",
-   "bytes": 2330,
-   "md5": "9da1fe2733f0f6bb016696ff6b83f69b"
+   "bytes": 2972,
+   "md5": "d397e21891c72988768923839cc8dcab"
+  },
+  {
+   "path": "skills/site/studio.md",
+   "bytes": 1616,
+   "md5": "27d4673ed058985399c1bce5a50cd258"
   },
   {
    "path": "skills/site/summarize.md",
-   "bytes": 1055,
-   "md5": "9db933a9ff60dbb67caf70b8c1f95215"
+   "bytes": 1764,
+   "md5": "f32c21e3d6b18c671b1a7da1d5e2f7ea"
   },
   {
    "path": "skills/site/teacher.md",
-   "bytes": 1333,
-   "md5": "1134d34359254bb9deb4824d9d3b2149"
+   "bytes": 1975,
+   "md5": "e7dc830320e7506a25c31a85f26c8d3b"
   },
   {
    "path": "skills/site/toolconnect.md",
-   "bytes": 1821,
-   "md5": "4637d077a9dde54b2e26212af85af494"
+   "bytes": 2464,
+   "md5": "c9758501de462eed91dddd4214495219"
   },
   {
    "path": "skills/site/training.md",
-   "bytes": 1141,
-   "md5": "73548157d529f842cd81c2f77fcdae39"
+   "bytes": 1843,
+   "md5": "94f0524eefd5a1e236272159935cd49b"
   },
   {
    "path": "skills/site/translate.md",
-   "bytes": 1270,
-   "md5": "d7651bbeccab69d51181c4a1fe5317e3"
+   "bytes": 2025,
+   "md5": "e64ad645b59529b42831c7ef32a52970"
+  },
+  {
+   "path": "skills/site/voice.md",
+   "bytes": 1588,
+   "md5": "5d1b27bf124ee94caca388bfadcc585a"
   },
   {
    "path": "skills/site/write.md",
-   "bytes": 1108,
-   "md5": "4271893a21ac82eb24e477d70ba8ae0f"
+   "bytes": 1892,
+   "md5": "24aa2972b619ef41a1ab3f5e4231927d"
   },
   {
    "path": "studio/404.css",
@@ -901,8 +956,8 @@
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "bytes": 5786,
-   "md5": "e11048eb98cf0e8c86d35c5fb46c8f89"
+   "bytes": 5719,
+   "md5": "001eda4a481da5c50415ee638cb0df38"
   },
   {
    "path": "tests/test_gemini_provider.js",
@@ -936,8 +991,8 @@
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 8242,
-   "md5": "9a4b11d9ec415ce7a68e34309c513687"
+   "bytes": 8391,
+   "md5": "ebc015a125ddb53be535a6db190a12d9"
   },
   {
    "path": "tests/test_tech_vm_plan.js",
@@ -948,6 +1003,11 @@
    "path": "tests/test_turnstile_loop.js",
    "bytes": 3772,
    "md5": "5b0ff8d44685de76e44d76118cc563ed"
+  },
+  {
+   "path": "tests/test_ui_settings.js",
+   "bytes": 6485,
+   "md5": "1d881043369d3af84d68cbec0174431c"
   },
   {
    "path": "tests/test_workflows.js",

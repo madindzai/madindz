@@ -2,10 +2,11 @@
 # Secrets live exclusively in Cloudflare Worker Secrets.
 # Pages projects (Direct Upload today): madindz (madindz.eu.org),
 # madindz-studio (studio.madindz.eu.org, source in studio/).
-# WARNING 2026-12-25: _worker.js here is stale and does NOT match the
-# live Worker (missing /api/auth/google/start and /api/voice; old CSP).
-# Do not deploy the Worker from this snapshot. This file is a names-only
-# deployment map until the live Worker source is recovered without secrets. IDs are filled from the Cloudflare
+# Worker contract 2026-12-25: _worker.js is the live Worker recovered
+# from Cloudflare plus local /api/voice alias/backpressure. It has no
+# /api/auth/google/start and no /api/poster/* routes; UI keeps both soon.
+# Confirm the /api/* owner and CSP in _headers before deploying.
+# Names-only map; IDs are filled from the Cloudflare
 # dashboard at deploy time; keep_bindings preserves live bindings.
 
 name = "madindz-api"

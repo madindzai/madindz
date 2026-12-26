@@ -81,11 +81,11 @@ renderConvs();
 
 /* ---------- TTS read aloud + voice settings ---------- */
 const VOICE_KEY='madindz-voice-prefs';
-let vp={rate:1,pitch:1.28,voice:'',auto:false,ttsDarija:true,edgeVoice:'ar-DZ-IsmaelNeural',...load(VOICE_KEY,{})};
+let vp={rate:1,pitch:1.28,voice:'',auto:false,ttsDarija:false,edgeVoice:'',...load(VOICE_KEY,{})};
 /* Edge voice only: purge any reference-voice prefs saved by older builds. */
-delete vp.refAudioUrl;delete vp.refText;delete vp.refConsent;save(VOICE_KEY,vp);
+delete vp.refAudioUrl;delete vp.refText;delete vp.refConsent;vp.ttsDarija=false;delete vp.edgeVoice;save(VOICE_KEY,vp);
 let ttsConfigured=false,ttsAudio=null,ttsSeq=0;
-fetch('/api/tts/status').then(r=>r.ok?r.json():null).then(d=>{ttsConfigured=!!d?.configured;const el=document.getElementById('ttsState');if(el)el.textContent=ttsConfigured?'صوت جزائري واجد (بيتا)':'الصوت ما تهيّأش بعد — القراءة بصوت المتصفح';}).catch(()=>{const el=document.getElementById('ttsState');if(el)el.textContent='ما قدرناش نتحققو من الصوت الجزائري — القراءة بصوت المتصفح حتى يبان العكس';});
+/* Generic TTS disabled: fixed MADINDZ voice sample is identity; browser reading is labelled generic. */
 /* Clear, higher creator-style voice: pitch follows the tone buttons.
    Formal stays calm, friendly is brighter, marketing is liveliest. */
 const TONE_PITCH={'رسمي':1.22,'ودي':1.28,'تسويقي':1.35,formal:1.22,friendly:1.28,marketing:1.35};
@@ -131,31 +131,8 @@ function browserSpeak(text){
     if(i===chunks.length-1){u.onend=u.onerror=()=>{speaking=false;};}
     speechSynthesis.speak(u);});
   return true;}
-async function modelSpeak(text,seq){
-  const clean=cleanForSpeech(text).slice(0,1000);if(!clean)return false;
-  const body={text:clean,tone:currentTone(),pitch:vp.pitch,rate:vp.rate,voice:vp.edgeVoice||'ar-DZ-IsmaelNeural'};
-  const r=await fetch('/api/tts',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-  if(seq!==ttsSeq)return true;
-  if(!r.ok)throw new Error('tts-'+r.status);
-  let url='';
-  if((r.headers.get('content-type')||'').startsWith('audio/'))url=URL.createObjectURL(await r.blob());
-  else{const d=await r.json();url=d.audio_url||'';}
-  if(!url)throw new Error('tts-empty');
-  ttsAudio=new Audio(url);ttsAudio.playbackRate=Math.min(2,Math.max(.5,vp.rate||1));
-  speaking=true;ttsAudio.onended=ttsAudio.onerror=()=>{speaking=false;if(url.startsWith('blob:'))URL.revokeObjectURL(url);};
-  await ttsAudio.play();return true;}
 function speak(text){
-  const lang=window.__madindzLang||'ar';
-  /* Algerian voice first, always: never gate on the async status fetch,
-     and never fall back silently (owner heard the old voice with no signal). */
-  if(lang==='ar'&&vp.ttsDarija!==false){
-    stopSpeak();const seq=++ttsSeq;speaking=true;
-    modelSpeak(text,seq)
-      .catch(()=>new Promise(r=>setTimeout(r,600)).then(()=>{if(seq!==ttsSeq)throw 0;return modelSpeak(text,seq);}))
-      .catch(()=>{if(seq===ttsSeq){speaking=false;
-        toast('الصوت الجزائري ما جاوبش درك — نقرالك بصوت المتصفح');
-        browserSpeak(text);}});
-    return true;}
+  /* Generic browser reading only; fixed MADINDZ voice clone not proven yet. */
   return browserSpeak(text);}
 function stopSpeak(){ttsSeq++;if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null;}
   if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false;}
@@ -194,32 +171,28 @@ sec.innerHTML=`
  <label class="srow col"><span class="tx"><b>الصوت</b><span>أوضح صوت عربي في جهازك يختار وحدو — بلا رفع وبلا حفظ</span></span>
   <select id="voicePick" aria-label="اختيار الصوت"><option value="">الأوضح للدارجة (تلقائي)</option></select></label>
  <button type="button" class="srow" id="voiceTest"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="tx"><b>جرّب الصوت</b><span>سلام، أنا MADINDZ ونفهمك بالدارجة</span></span><span class="chev" aria-hidden="true">‹</span></button>
- <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tx"><b>صوت جزائري (بيتا)</b><span id="ttsState">نتحقق من التهيئة…</span></span>
-  <button type="button" class="switch" id="swTtsDarija" data-feature="voice.tts" role="switch" aria-checked="${vp.ttsDarija!==false}" aria-label="صوت جزائري بيتا"></button></div>
- <label class="srow col"><span class="tx"><b>الصوت الجزائري</b><span>صوت جزائري للقراءة — إذا ما جاوبش نقولك قبل ما نقرا بصوت المتصفح</span></span>
-  <select id="edgeVoicePick" aria-label="اختيار الصوت الجزائري">
-   <option value="ar-DZ-IsmaelNeural">صوت رجل جزائري</option>
-   <option value="ar-DZ-AminaNeural">صوت مرا جزائرية</option></select></label>
+ <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tx"><b>قراءة عامة بالمتصفح</b><span id="ttsState">ماشي صوت MADINDZ الثابت — العينة الثابتة في الإعدادات</span></span>
+  <button type="button" class="switch" id="swTtsDarija" data-feature="voice.tts" role="switch" aria-checked="${vp.ttsDarija!==false}" aria-label="قراءة عامة بالمتصفح، ماشي الصوت الثابت" disabled></button></div>
 </div>
 <p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
 <div class="setcard">
- <p class="panel" style="border:0">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
- <div id="memList"><p class="lead" style="padding:0 14px">اضغط «جيب ذكرياتي» باش تشوف واش تحفظ.</p></div>
+ <p class="panel noBorder">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
+ <div id="memList"><p class="lead padInline">اضغط «جيب ذكرياتي» باش تشوف واش تحفظ.</p></div>
  <button type="button" class="srow" id="memLoad" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>جيب ذكرياتي</b><span id="memSource">من ذاكرتك المحفوظة إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <label class="srow col"><span class="tx"><b>زيد ذكرى بيدك</b><span>نص قصير برك</span></span>
   <input id="memNew" maxlength="300" placeholder="مثال: محلي يبيع عسل طبيعي" aria-label="ذكرى جديدة"></label>
- <label class="chk" style="padding:0 14px"><input type="checkbox" id="memConsent"> نوافق على حفظ هذا النص في الذاكرة</label>
+ <label class="chk padInline"><input type="checkbox" id="memConsent"> نوافق على حفظ هذا النص في الذاكرة</label>
  <button type="button" class="srow" id="memAdd" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>احفظ الذكرى</b><span>بلا موافقة ما يتحفظ والو</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>
 <p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> لوحة أعمالي</p>
 <div class="setcard">
- <p class="panel" style="border:0" id="dashState">كل واحد يشوف أعمالو برك: مهام، وسائط، ذاكرة، محادثات.</p>
+ <p class="panel noBorder" id="dashState">كل واحد يشوف أعمالو برك: مهام، وسائط، ذاكرة، محادثات.</p>
  <div id="dashList"></div>
  <button type="button" class="srow" id="dashLoad" data-feature="dashboard"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b>جيب أعمالي</b><span>أعمالك من الخادم إذا واجدة — المزامنة بين الأجهزة قريباً</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>
 <p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> حسابي والنقل بين الأجهزة</p>
 <div class="setcard">
- <p class="panel" style="border:0" id="accountState"></p>
+ <p class="panel noBorder" id="accountState"></p>
  <label class="srow col"><span class="tx"><b>اسم الحساب المحلي</b><span>بلا كلمة سر وبلا إيميل — المزامنة بين الأجهزة قريباً</span></span>
   <input id="accountName" maxlength="40" placeholder="اسمك ولا اسم محلك" aria-label="اسم الحساب المحلي"></label>
  <button type="button" class="srow" id="accountCreate" data-feature="account.local"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span class="tx"><b>أنشئ حسابي المحلي</b><span>يبدّل «ضيف» باسمك على هذا الجهاز</span></span><span class="chev" aria-hidden="true">‹</span></button>
@@ -258,10 +231,8 @@ function fillVoices(){const sel=$('voicePick');if(!sel||!('speechSynthesis' in w
 if('speechSynthesis' in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices;}
 $('voicePick').onchange=e=>{vp.voice=e.target.value;saveVp();};
 $('voiceTest').onclick=()=>speak('سلام، أنا MADINDZ ونفهمك بالدارجة.');
-$('swTtsDarija').onclick=()=>{vp.ttsDarija=vp.ttsDarija===false;$('swTtsDarija').setAttribute('aria-checked',String(vp.ttsDarija));saveVp();
-  toast(vp.ttsDarija?(ttsConfigured?'🇩🇿 الصوت الجزائري خدام (بيتا).':'🇩🇿 الصوت ما تهيّأش بعد — يبقى صوت المتصفح.'):'🔊 القراءة بصوت المتصفح.');};
-$('edgeVoicePick').value=vp.edgeVoice||'ar-DZ-IsmaelNeural';
-$('edgeVoicePick').onchange=e=>{vp.edgeVoice=e.target.value;saveVp();};
+$('swTtsDarija').onclick=()=>{vp.ttsDarija=false;$('swTtsDarija').setAttribute('aria-checked',String(vp.ttsDarija));saveVp();
+  toast('🔊 القراءة العامة بصوت المتصفح — ماشي صوت MADINDZ الثابت.');};
 /* Auto-read only a newly finished reply: wait until its text is stable,
    never replay old replies on load or when the toggle is switched on. */
 let lastSpoken=[...document.querySelectorAll('#msgs .msg.bot .txt')].at(-1)?.textContent||'';
@@ -304,7 +275,7 @@ function renderMems(){const box=$('memList');
     <span class="convOpen"><b>${esc(m.text)}</b><span>${esc(m.kind||'note')}</span></span>
     <button type="button" data-medit="${esc(m.id)}" aria-label="عدّل الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button>
     <button type="button" data-mdel="${esc(m.id)}" aria-label="امسح الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')
-    :'<p class="lead" style="padding:0 14px">ما كاش ذكريات محفوظة درك.</p>';
+    :'<p class="lead padInline">ما كاش ذكريات محفوظة درك.</p>';
   box.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
     try{await memFetch('/api/memory/'+encodeURIComponent(b.dataset.mdel),{method:'DELETE'});}
     catch(e){save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));}
@@ -349,7 +320,7 @@ async function loadDashboard(){const st=$('dashState'),box=$('dashList');
    d.media.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>',m.kind+' · '+m.provider,m.status+' · '+m.ownerLabel)).join('')+
    d.memory.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg>',m.text||m.kind,m.kind)).join('')+
    d.chats.slice(0,10).map(c=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',c.title||('محادثة · '+c.messages+' رسالة'),'محادثة')).join('')||
-   '<p class="lead" style="padding:0 14px">ما كاش أعمال هنا درك.</p>';
+   '<p class="lead padInline">ما كاش أعمال هنا درك.</p>';
  }catch(e){st.textContent='ما قدرناش نجيبو أعمالك درك — عاود بعد شوية.';}}
 $('dashLoad').onclick=loadDashboard;
 

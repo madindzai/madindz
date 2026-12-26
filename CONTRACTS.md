@@ -15,5 +15,13 @@
 - بعد الدمج يتحقق من `/api/skills` ومن عدد KV قبل إعلان التحديث.
 
 ## Worker
-- لا ينشر `_worker.js` القديم كما هو.
-- مصدر النشر المعتمد هو Worker الحي المسترجع من Cloudflare بعد مقارنة endpoints وCSP والاختبار.
+- `_worker.js` هو Worker الحي المسترجع من Cloudflare في 2026-12-25 + alias `/api/voice` وحد ضغط خلفي.
+- مثبت: health/chat/tts/transcribe/voice/memory/skills. غائب: `/api/auth/google/start` و`/api/poster/*`؛ Google وPoster في حالة `soon` حتى الربط والاختبار.
+- قبل النشر: تأكيد مالك `/api/*`، مقارنة CSP مع `_headers`، معاينة وبوابة خضراء ورجوع جاهز.
+
+## الصوت
+- عينة `voice-madindz.mp3` هي صوت MADINDZ الثابت في الإعدادات.
+- قراءة الردود الحالية عامة بصوت المتصفح وموسومة هكذا؛ الأصوات العامة الخارجية معطلة حتى يثبت استنساخ الصوت الثابت بالاستماع والرخصة.
+
+## CSP
+- `_headers` يفرض `style-src-attr 'none'`؛ الواجهة الحية بلا سمات `style=`، والعرض بالكلاسات أو CSSOM فقط.

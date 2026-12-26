@@ -735,3 +735,5 @@ body.light .settingsStatus{background:#fff;color:#1b1738}
  .passbar button small{font-size:9.5px}
 }
 @media(max-width:340px){.brand .sub{display:none}.btnLbl{font-size:9px}}
+.noMargin{margin:0}.leadTight{margin:2px 0 0}.panel.noBorder{border:0}.padInline{padding:0 14px}.mediaFit{max-width:100%}
+/* CSP: style-src-attr 'none' — presentation via classes/CSSOM only, no style attributes in live UI. */

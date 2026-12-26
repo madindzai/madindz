@@ -12,7 +12,7 @@ const MADINDZ_FEATURES={
  'chat':{state:'live',label:'المحادثة تخدم'},
  'voice.mic':{state:'beta',label:'الميك بيتا — حسب المتصفح'},
  'voice.mode':{state:'beta',label:'محادثة صوتية بيتا — متتابعة، ماشي لحظية'},
- 'voice.tts':{state:'beta',label:'صوت جزائري بيتا'},
+ 'voice.tts':{state:'soon',label:'قراءة بصوت MADINDZ الثابت قريباً — درك قراءة عامة بالمتصفح برك'},
  'upload':{state:'live',label:'الرفع يخدم'},
  'one-click':{state:'beta',label:'وان-كليك بيتا'},
  'chat.image-card':{state:'beta',label:'تصميم صورة على جهازك — ماشي توليد ذكاء'},
@@ -20,10 +20,10 @@ const MADINDZ_FEATURES={
  'studio.video3':{state:'beta',label:'فيديو حركة متصفح — بيتا، ماشي توليد ذكاء'},
  'studio.auto-montage':{state:'beta',label:'مونتاج على جهازك بلا صوت — بيتا'},
  'studio.edit-video':{state:'beta',label:'قص على جهازك بلا صوت أصلي — بيتا'},
- 'poster.publish':{state:'beta',label:'نشر Poster بيتا — بموافقتك برك'},
- 'poster.orders':{state:'beta',label:'طلبيات واتساب بيتا'},
- 'poster.schedule':{state:'beta',label:'جدولة بيتا — الوقت مقترح وموسوم'},
- 'poster.shop-page':{state:'beta',label:'مسودة صفحة محل — بيتا، ما تتنشرش وحدها'},
+ 'poster.publish':{state:'soon',label:'Poster قريباً — مسارات النشر ما هيش مربوطة في Worker درك'},
+ 'poster.orders':{state:'soon',label:'طلبيات Poster قريباً — ما هيش مربوطة درك'},
+ 'poster.schedule':{state:'soon',label:'جدولة Poster قريباً — ما هيش مربوطة درك'},
+ 'poster.shop-page':{state:'soon',label:'صفحة محل Poster قريباً — ما هيش مربوطة درك'},
  'poster.fb-ig':{state:'soon',label:'نشر فيسبوك/إنستغرام قريباً — قيد مراجعة Meta'},
  'auth.google':{state:'soon',label:'دخول Google (قريباً)'},
  'auth.email':{state:'beta',label:'حساب بالبريد بيتا'},
@@ -732,7 +732,7 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
   try{out(await studioJob(()=>editVideo(f,plan)),'madindz-video-9x16.webm',{video:true});
    $('studioOut').insertAdjacentHTML('beforeend','<p>✅ تقصّ 9:16 مع ترجمة على جهازك. الصوت الأصلي ما يمرش في هذا التصدير.</p>');}
   catch(err){if(err.studioRefusal){$('studioOut').textContent='⚠️ '+err.studioRefusal;return}
-   $('studioOut').innerHTML='<video controls style="max-width:100%" src="'+
+   $('studioOut').innerHTML='<video controls class="mediaFit" src="'+
    URL.createObjectURL(f)+'"></video><p>القص على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.</p>';}};}
 /* Job status: SSE first, light poll fallback (5s, max ~2min). */
 function watchJob(id,outEl){let done=false;const out=outEl||$('posterOut');
@@ -759,16 +759,16 @@ window.madindzApprovalToken=madindzApprovalToken;
 /* Poster approval publish + schedule + WhatsApp orders + instant R2 delete */
 function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools'))return;
  const d=document.createElement('div');d.id='posterTools';d.className='panel';
- d.className='panel toolForm posterForm';d.innerHTML='<p><b>Poster بموافقتك</b> — تخطيط، نشر، ورد، وحتى حاجة ما تتنشر ولا تترد بلا ما توافق.</p>'+
+ d.className='panel toolForm posterForm';d.innerHTML='<p><b>Poster قريباً</b> — مسارات النشر والجدولة ما هيش مربوطة في Worker درك، والتخطيط برك يبقى هنا. <b>Poster بموافقتك</b> — تخطيط، نشر، ورد، وحتى حاجة ما تتنشر ولا تترد بلا ما توافق.</p>'+
  '<p id="posterModeLine">وضع اختبار افتراضي: النشر تجريبي (dry-run) حتى تفعّل الحقيقي بضغطة صريحة.</p>'+
- '<button type="button" id="posterModeBtn">فعّل النشر الحقيقي</button>'+
+ '<button type="button" id="posterModeBtn" disabled>النشر الحقيقي قريباً</button>'+
  '<label>النص <textarea id="posterCaption" rows="3" aria-describedby="posterReadyHint"></textarea></label>'+
  '<label>الجدولة (اختيارية — خليها فارغة للنشر درك) <input type="datetime-local" id="posterWhen"></label>'+
  '<label>واتساب الطلبيات <input id="posterWa" inputmode="tel" autocomplete="tel" placeholder="+213…" aria-describedby="posterWaNote posterReadyHint"></label>'+
  '<p class="posterWaNote" id="posterWaNote">رقم واتساب يتحفظ على جهازك برك باش ما تعاودش تكتبو، وما يتبعث غير مع طلب النشر بموافقتك. <button type="button" id="posterWaClear">امسح الرقم من الجهاز</button></p>'+
  '<label><input type="checkbox" id="posterApprove"> نوافق على النشر</label>'+
  '<p class="posterReadyHint" id="posterReadyHint" role="status" aria-live="polite"></p>'+
- '<button type="button" id="posterPublish" disabled>انشر بموافقتي</button><div id="posterOut" role="status"></div>';
+ '<button type="button" id="posterPublish" disabled>Poster قريباً — ما يتنشر والو درك</button><div id="posterOut" role="status"></div>';
  sheet.insertBefore(d,sheet.querySelector('.primary'));
  const wa=$('posterWa');
  try{wa.value=localStorage.getItem('madindz-poster-wa')||''}catch(e){}
@@ -783,7 +783,7 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    const when=$('posterWhen').value;
    if(when&&(!(new Date(when).getTime()>Date.now()+60000)))missing.push('الجدولة لازم تكون في المستقبل ولا خليها فارغة للنشر درك');
    if(!$('posterApprove').checked)missing.push('وافق على النشر');
-   const btn=$('posterPublish');btn.disabled=missing.length>0;
+   const btn=$('posterPublish');btn.disabled=true; /* Poster routes absent in Worker: fail closed */
    btn.setAttribute('aria-disabled',String(missing.length>0));
    $('posterReadyHint').textContent=missing.length?'باش يخدم زر النشر: '+missing.join('، ')+'.':'واجد — راجع مليح، ومن بعد اضغط «انشر بموافقتي».';
    return missing;}
