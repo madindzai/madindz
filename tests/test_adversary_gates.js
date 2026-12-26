@@ -75,3 +75,30 @@ ok(studioCspH&&studioCspH===studioCspW,'studio CSP identical in _headers and Wor
 for(const h of inlineHashes('studio/index.html'))ok(studioCspH.includes("'"+h+"'"),'studio inline hash in CSP '+h);
 ok(read('studio/_headers').includes('Cross-Origin-Embedder-Policy: require-corp'),'studio COEP in _headers fallback');
 console.log('adversary gates CSP unity OK',n,'checks');
+
+// Skills sync must not strip safety metadata: mode=human (approval) and
+// governance (licence/origin honesty) survive cleanSkills into KV, and
+// duplicate ids are dropped (first wins). Malformed governance fails
+// closed to "unverified", never to a claimed licence.
+{
+  const src = w.slice(w.indexOf('function cleanSkills'),
+    w.indexOf('async function handleSkills'));
+  const PERSONAS = { general: 1, content: 1, code: 1, tech: 1 };
+  const cleanSkills = eval('(' + src.replace('function cleanSkills',
+    'function') + ')');
+  const raw = JSON.parse(read('skills.json'));
+  const out = cleanSkills(raw);
+  ok(out.length === 28, 'cleanSkills keeps 28 skills');
+  ok(out.filter(s => s.mode === 'human').length === 6,
+    'cleanSkills preserves 6 human-approval skills');
+  ok(out.every(s => s.governance && s.governance.license === 'Apache-2.0'
+    && s.governance.cost === 'zero-dollar-policy'),
+    'cleanSkills preserves governance');
+  const dup = cleanSkills({ skills: [raw.skills[0], raw.skills[0]] });
+  ok(dup.length === 1, 'cleanSkills dedupes duplicate ids');
+  const bad = cleanSkills({ skills: [{ id: 'x', title: 't', prompt: 'p',
+    mode: 'root', governance: { license: '<script>' } }] });
+  ok(bad[0].mode === 'auto' && bad[0].governance.license === 'unverified',
+    'cleanSkills fails closed on malformed mode/governance');
+  console.log('adversary gates skills-sync OK', n, 'checks');
+}
