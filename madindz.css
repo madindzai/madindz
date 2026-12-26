@@ -745,6 +745,22 @@ body.light .settingsStatus{background:#fff;color:#1b1738}
 .toolForm [data-tool-panel][hidden]{display:none!important}
 #sheetPlatform .secondaryNote{order:9.5;opacity:.78}
 
+
+/* Simple open chat: one conversation for everyone and every field.
+   Examples/tools stay folded until asked; composer is the one clear action. */
+.hero{max-width:640px;margin:6vh auto 18px;padding:26px 18px 22px}
+.hero h2{font-size:clamp(28px,6vw,40px);line-height:1.35}
+.hero p{max-width:560px;font-size:16.5px;line-height:1.9}
+.moreIdeas{max-width:640px;margin:0 auto 16px;border:1px solid var(--line);border-radius:18px;padding:6px 14px;background:rgba(255,255,255,.04)}
+.moreIdeas>summary{min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:800;opacity:.88;list-style:none}
+.moreIdeas>summary::-webkit-details-marker{display:none}
+.moreIdeas>summary::after{content:"▾";margin-inline-start:8px;transition:transform .2s ease}
+.moreIdeas[open]>summary::after{transform:rotate(180deg)}
+.moreIdeas .oneClick{margin-top:8px}
+.composerHint{margin:8px 4px 0;text-align:center;font-size:12.5px;line-height:1.6;opacity:.72}
+.composer .card:focus-within{box-shadow:0 0 0 3px rgba(123,77,219,.28),0 -14px 44px rgba(0,0,0,.42)}
+@media(max-width:600px){.hero{margin-top:3vh;padding:20px 14px 18px}}
+
 /* ===== Light Mode plan: warm neutrals + royal blue + emerald (60-30-10).
    Dark mode is untouched: every rule below is scoped to body.light.
    60% #F8FAFC/#FFFFFF surfaces, 30% #0F172A/#475569/#E2E8F0 text+borders,
@@ -851,3 +867,8 @@ body.light main{padding:16px 14px 10px}
   body.light .places button,body.light .passbar button{padding:9px 4px}
   body.light .tile{padding:14px}
 }
+
+body.light .moreIdeas{background:var(--light-card);border:1px solid var(--light-border);box-shadow:0 4px 16px rgba(15,23,42,.06)}
+body.light .moreIdeas>summary{color:var(--light-text)}
+body.light .composerHint{color:var(--light-muted);opacity:1}
+body.light .composer .card:focus-within{border-color:var(--light-primary);box-shadow:0 0 0 3px rgba(37,99,235,.22),0 -8px 28px rgba(15,23,42,.10)}

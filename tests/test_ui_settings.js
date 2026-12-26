@@ -31,10 +31,21 @@ ok(html.includes('Poster <small>منشور وطلبيات</small>'), 'Poster exp
 ok(html.includes('<span>صور وفيديو على جهازك</span>'), 'place Studio explained');
 ok(html.includes('<span>منشورات وطلبيات بموافقتك</span>'), 'place Poster explained');
 
-// One-Click reachable again.
+// One-Click reachable again, folded with optional examples/tools.
 ok(!/\.oneClick\{display:none\}/.test(css.slice(css.lastIndexOf('UI/settings audit'))), 'oneClick not hidden by audit CSS');
 ok(css.includes('.oneClick{display:flex;flex-wrap:wrap}'), 'oneClick visible');
 ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick actions present');
+
+
+// Simple open chat: one conversation, every field, no category wall first.
+ok(html.includes('سلام! واش حاب تدير؟') && html.includes('في أي مجال') && html.includes('محادثة وحدة'),'hero open to every field');
+ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes('<details class="moreIdeas" id="moreIdeas" open'),'examples/tools folded by default');
+ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
+ok(html.includes('placeholder="اكتب طلبك هنا… أي مجال، بكلامك"'),'clear open input');
+ok(html.includes('النتيجة تجيك هنا'),'ready result promised in place');
+ok(css.includes('Simple open chat: one conversation for everyone and every field'),'simple chat CSS contract');
+ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIdeas').style.display=''"),'folded block hides in chat, returns on reset');
+ok(integrated.includes('في أي مجال') && integrated.includes('any field'),'open wording in Darija and English');
 
 // Icon labels visible in header + composer.
 for (const label of ['جديدة', 'الإعدادات', 'ارفع', 'صوت', 'ابعت', 'وقّف'])

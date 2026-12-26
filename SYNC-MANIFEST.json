@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local MADINDZ organized snapshot; skills sync preserves human-approval mode and governance into KV; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material",
+ "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material",
  "file_count": 220,
- "total_bytes": 2689575,
+ "total_bytes": 2838552,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -356,13 +356,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 41918,
-   "md5": "33d70e4899232c97190ac2f35e06a8ea"
+   "bytes": 42253,
+   "md5": "0f5e1cc50060c0ea3d3baac3085583b5"
   },
   {
    "path": "integrated.js",
-   "bytes": 167868,
-   "md5": "11626d6a0d57616ea347b73f39cf6eaf"
+   "bytes": 168167,
+   "md5": "cc28ba47ea9f70febbfcf90675c8e43e"
   },
   {
    "path": "madindz-bridge.zip",
@@ -376,13 +376,13 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 65349,
-   "md5": "a39a3f334628f8365b4f2696553560fa"
+   "bytes": 66884,
+   "md5": "14de8dcb3d7bf1773be9d27a511349b8"
   },
   {
    "path": "madindz.js",
-   "bytes": 53319,
-   "md5": "3816af6661a96486ac901fe5bb3a2803"
+   "bytes": 53455,
+   "md5": "a7aa59c7e633d54dedbd9f004ba5e512"
   },
   {
    "path": "manifest.webmanifest",
@@ -1036,8 +1036,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 9241,
-   "md5": "15c5a7fd017f2a6916a690a014aeda2c"
+   "bytes": 10443,
+   "md5": "34f551fddb8a5c5ca0cfb5d209519323"
   },
   {
    "path": "tests/test_workflows.js",
@@ -1096,8 +1096,8 @@
   },
   {
    "path": "voice-madindz.mp3",
-   "bytes": 147567,
-   "md5": "e3c02639d9d605c2fb41bd29b86e2b0f"
+   "bytes": 293037,
+   "md5": "4407fb3729a0f0de86fe262079546258"
   },
   {
    "path": "wrangler.toml",

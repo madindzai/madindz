@@ -39,10 +39,13 @@
 <main id="chat" aria-live="polite">
   <div class="hero" id="hero">
     <span class="badge">بيتا</span>
-    <h2>سلام! واش تخدم؟</h2>
-    <p>قولي برك بكلامك الطبيعي، نفهمك ونجهّز النتيجة هنا.</p>
+    <h2>سلام! واش حاب تدير؟</h2>
+    <p>اكتب أي حاجة بكلامك، في أي مجال. نفهم قصدك ونجهّزلك نتيجة واجدة هنا، في محادثة وحدة.</p>
   </div>
 
+  <div class="ctx" id="ctx"><span>كمّل وين حبست.</span><button type="button" id="ctxBtn">كمّل من هنا</button></div>
+  <details class="moreIdeas" id="moreIdeas">
+    <summary>أمثلة وأدوات اختيارية</summary>
   <div class="oneClick" id="oneClick">
     <div class="ocText"><b><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg> وان-كليك</b><span>صورة ولا فكرة، وانت توافق.</span></div>
     <button type="button" id="ocStart" data-primary="chat" data-feature="one-click"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ابدأ</button>
@@ -50,7 +53,6 @@
     <input type="file" id="ocFile" hidden accept="image/*" capture="environment">
   </div>
 
-  <div class="ctx" id="ctx"><span>كمّل وين حبست.</span><button type="button" id="ctxBtn">كمّل من هنا</button></div>
   <div class="chips" id="chips">
     <button type="button" data-q="عندي سلعة للبيع، عاونّي نبيعها"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h15l-1.5 12h-12z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b>عندي سلعة للبيع</b><span>منشور جاهز من صورة</span></button>
     <button type="button" data-q="حاب نصنع صورة ولا فيديو"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2-5h16l-2 5M8 4l2 5M13 4l2 5M18 4l2 5"/></svg><b>نصنع صورة ولا فيديو</b><span>هنا في الشات</span></button>
@@ -63,6 +65,7 @@
     <button type="button" id="placeStudio" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><b>Studio</b> <span>صور وفيديو على جهازك</span></button>
     <button type="button" id="placePoster" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><b>Poster</b> <span>منشورات وطلبيات بموافقتك</span></button>
   </div>
+  </details>
   <div id="msgs"></div>
 </main>
 
@@ -71,10 +74,11 @@
   <div class="row">
     <button type="button" class="tool labeled" id="attach" data-feature="upload" aria-label="ارفع ملف ولا صورة في المحادثة" title="ارفع ملف ولا صورة"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.8 1.8 0 0 1-2.6-2.6L15 8.2"/></svg><span class="btnLbl">ارفع</span></button>
     <button type="button" class="tool labeled" id="mic" data-feature="voice.mic" aria-label="اكتب بصوتك بالدارجة" title="اكتب بصوتك بالدارجة" aria-pressed="false"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="btnLbl" id="micLbl">صوت</span></button>
-    <textarea id="inp" rows="1" placeholder="اكتب ولا تكلّم بالدارجة…" aria-label="فكرتك" autocomplete="off"></textarea>
+    <textarea id="inp" rows="1" placeholder="اكتب طلبك هنا… أي مجال، بكلامك" aria-label="طلبك" autocomplete="off"></textarea>
     <button type="button" class="send labeled" id="stop" aria-label="وقّف الرد" title="وقّف الرد" hidden><span aria-hidden="true">⏹</span><span class="btnLbl">وقّف</span></button>
     <button type="button" class="send labeled" id="send" aria-label="ابعت" title="ابعت" disabled><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg><span class="btnLbl">ابعت</span></button>
   </div>
+  <p class="composerHint">ابعت بكلامك ولا بصوتك، وارفع ملف إذا حبيت. النتيجة تجيك هنا.</p>
   <div class="turnstileStatus" id="turnstileStatus" role="status" aria-live="polite" hidden></div>
   <input type="file" id="fileInput" hidden multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.zip">
 
