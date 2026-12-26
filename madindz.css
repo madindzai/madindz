@@ -737,3 +737,10 @@ body.light .settingsStatus{background:#fff;color:#1b1738}
 @media(max-width:340px){.brand .sub{display:none}.btnLbl{font-size:9px}}
 .noMargin{margin:0}.leadTight{margin:2px 0 0}.panel.noBorder{border:0}.padInline{padding:0 14px}.mediaFit{max-width:100%}
 /* CSP: style-src-attr 'none' — presentation via classes/CSSOM only, no style attributes in live UI. */
+
+/* Studio/Poster are features inside one MADINDZ chat: compact state badge,
+   clear selected category, one visible tool panel at a time. */
+.tile .featureState{align-self:flex-start;width:fit-content;max-width:100%;margin-top:auto;line-height:1.5}
+.tile[aria-expanded="true"]{border-color:#e2497f;box-shadow:0 0 0 2px rgba(226,73,127,.5)}
+.toolForm [data-tool-panel][hidden]{display:none!important}
+#sheetPlatform .secondaryNote{order:9.5;opacity:.78}
