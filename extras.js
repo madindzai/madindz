@@ -79,101 +79,22 @@ $('newChat').addEventListener('click',()=>{syncActive();
   activeId='';localStorage.removeItem(ACTIVE_KEY);},true);
 renderConvs();
 
-/* ---------- TTS read aloud + voice settings ---------- */
+/* ---------- fixed MADINDZ voice only ----------
+   Generic browser reading is removed: no pitch, no generic voice picker,
+   and no reply read-aloud until the fixed-voice clone is proven. The
+   approved sample in index.html is the only voice identity shown. */
 const VOICE_KEY='madindz-voice-prefs';
-let vp={rate:1,pitch:1.28,voice:'',auto:false,ttsDarija:false,edgeVoice:'',...load(VOICE_KEY,{})};
-/* Edge voice only: purge any reference-voice prefs saved by older builds. */
-delete vp.refAudioUrl;delete vp.refText;delete vp.refConsent;vp.ttsDarija=false;delete vp.edgeVoice;save(VOICE_KEY,vp);
-let ttsConfigured=false,ttsAudio=null,ttsSeq=0;
-/* Generic TTS disabled: fixed MADINDZ voice sample is identity; browser reading is labelled generic. */
-/* Clear, higher creator-style voice: pitch follows the tone buttons.
-   Formal stays calm, friendly is brighter, marketing is liveliest. */
-const TONE_PITCH={'رسمي':1.22,'ودي':1.28,'تسويقي':1.35,formal:1.22,friendly:1.28,marketing:1.35};
-const TONE_RATE={'رسمي':.98,'ودي':1.02,'تسويقي':1.08,formal:.98,friendly:1.02,marketing:1.08};
-function currentTone(){return document.querySelector('.tones button[aria-pressed="true"]')?.dataset.tone||
-  document.querySelector('[data-settone][aria-pressed="true"]')?.dataset.settone||'ودي';}
-function pitchForTone(tone=currentTone()){return TONE_PITCH[tone]||1.28;}
-function cleanForSpeech(text){return String(text||'')
-  .replace(/```[\s\S]*?```/g,' ').replace(/[#>*_`~|]/g,' ')
-  .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,' ')
-  .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,' ')
-  .replace(/\s+/g,' ').trim();}
-function splitSentences(text,max=150){const clean=cleanForSpeech(text).slice(0,6000);if(!clean)return[];
-  const parts=clean.match(/[^.!?؟؛\n]+[.!?؟؛]?/g)||[clean],out=[];
-  for(const raw of parts){let s=raw.trim();while(s.length>max){
-      let cut=Math.max(s.lastIndexOf('،',max),s.lastIndexOf(',',max),s.lastIndexOf(' ',max));
-      if(cut<50)cut=max;out.push(s.slice(0,cut+1).trim());s=s.slice(cut+1).trim();}
-    if(s)out.push(s);}
-  return out;}
-function voiceScore(v,lang){const name=(v.name||'').toLowerCase(),vl=(v.lang||'').toLowerCase();let s=0;
-  if(lang==='ar'){if(vl==='ar-dz')s+=100;else if(vl.startsWith('ar'))s+=80;}
-  else if(vl.startsWith(lang))s+=80;
-  if(/natural|neural|premium|enhanced|google|microsoft/.test(name))s+=20;
-  if(/female|zira|salma|amina|hoda|leila|laila|mariam|noura|zeina/.test(name))s+=8;
-  if(/novelty|whisper|bells|bad news|cellos|organ|trinoids|zarvox/.test(name))s-=60;
-  if(v.default)s+=3;return s;}
-function chooseVoice(lang=window.__madindzLang||'ar'){if(!('speechSynthesis' in window))return null;
-  const voices=speechSynthesis.getVoices();if(!voices.length)return null;
-  return voices.find(v=>v.name===vp.voice)||
-    [...voices].sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang))[0];}
+let vp={auto:false};
+save(VOICE_KEY,vp);
 let speaking=false;
-function browserSpeak(text){
-  if(!('speechSynthesis' in window)){toast('🔊 القراءة ما تخدمش في هذا المتصفح.');return false}
-  const chunks=splitSentences(text);if(!chunks.length)return false;
-  speechSynthesis.cancel();speaking=true;
-  const lang=window.__madindzLang||'ar',tone=currentTone(),voice=chooseVoice(lang);
-  chunks.forEach((chunk,i)=>{const u=new SpeechSynthesisUtterance(chunk);
-    u.lang=lang==='fr'?'fr-FR':lang==='en'?'en-US':'ar-DZ';
-    u.rate=Math.min(2,Math.max(.5,vp.rate||1));
-    /* A manual slider value wins only inside the clear 1.22–1.35 band. */
-    u.pitch=(vp.pitch>=1.22&&vp.pitch<=1.35)?vp.pitch:pitchForTone(tone);
-    if(voice)u.voice=voice;
-    if(i===chunks.length-1){u.onend=u.onerror=()=>{speaking=false;};}
-    speechSynthesis.speak(u);});
-  return true;}
-function speak(text){
-  /* Generic browser reading only; fixed MADINDZ voice clone not proven yet. */
-  return browserSpeak(text);}
-function stopSpeak(){ttsSeq++;if(ttsAudio){try{ttsAudio.pause()}catch(e){}ttsAudio=null;}
-  if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false;}
-window.MADINDZSpeak=speak;
-window.MADINDZVoice={pitchForTone,splitSentences,chooseVoice,voiceScore,currentTone,stopSpeak,browserSpeak,get speaking(){return speaking},get ttsConfigured(){return ttsConfigured}};
-/* add 🔊 to every bot message, including streamed/future ones */
-function addSpeak(d){if(!d||d.querySelector('.speakBtn'))return;
-  let acts=d.querySelector('.acts');
-  if(!acts){acts=document.createElement('div');acts.className='acts';d.appendChild(acts);}
-  const b=document.createElement('button');b.type='button';b.className='speakBtn';
-  b.classList.add('iconAct');
-  const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-  const STP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
-  b.innerHTML=SPK;b.setAttribute('aria-label','اسمع الرد');b.title='اسمع';
-  b.onclick=()=>{if(speaking){stopSpeak();b.innerHTML=SPK;return}
-    if(speak(d.querySelector('.txt')?.textContent||''))b.innerHTML=STP;};acts.appendChild(b);}
-new MutationObserver(recs=>{for(const r of recs)for(const n of r.addedNodes){
-   if(n.nodeType!==1)continue;
-   if(n.matches?.('.msg.bot'))addSpeak(n);
-   n.querySelectorAll?.('.msg.bot').forEach(addSpeak);}})
-  .observe($('msgs'),{childList:true,subtree:true});
-document.querySelectorAll('#msgs .msg.bot').forEach(addSpeak);
+function stopSpeak(){speaking=false;}
+window.MADINDZSpeak=()=>false;
+window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured(){return false}};
 
 /* ---------- settings injections: voice, memories, account ---------- */
 const settings=$('sheetSettings'),closeBtn=settings.querySelector('[data-close]');
 const sec=document.createElement('div');sec.id='extrasSettings';
 sec.innerHTML=`
-<p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg> الصوت والقراءة</p>
-<div class="setcard">
- <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="tx"><b>اقرأ الردود وحدك</b><span>كل رد يتقرا بصوت بعد ما يكمل</span></span>
-  <button type="button" class="switch" id="swAutoRead" role="switch" aria-checked="${!!vp.auto}" aria-label="اقرأ الردود وحدك"></button></div>
- <label class="srow col"><span class="tx"><b>سرعة القراءة</b><span id="rateVal">${vp.rate}×</span></span>
-  <input type="range" id="voiceRate" min="0.5" max="2" step="0.1" value="${vp.rate}" aria-label="سرعة القراءة"></label>
- <label class="srow col"><span class="tx"><b>طبقة الصوت</b><span id="pitchVal"></span></span>
-  <input type="range" id="voicePitch" min="1.22" max="1.35" step="0.01" aria-label="طبقة الصوت"></label>
- <label class="srow col"><span class="tx"><b>الصوت</b><span>أوضح صوت عربي في جهازك يختار وحدو — بلا رفع وبلا حفظ</span></span>
-  <select id="voicePick" aria-label="اختيار الصوت"><option value="">الأوضح للدارجة (تلقائي)</option></select></label>
- <button type="button" class="srow" id="voiceTest"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span class="tx"><b>جرّب الصوت</b><span>سلام، أنا MADINDZ ونفهمك بالدارجة</span></span><span class="chev" aria-hidden="true">‹</span></button>
- <div class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="tx"><b>قراءة عامة بالمتصفح</b><span id="ttsState">ماشي صوت MADINDZ الثابت — العينة الثابتة في الإعدادات</span></span>
-  <button type="button" class="switch" id="swTtsDarija" data-feature="voice.tts" role="switch" aria-checked="${vp.ttsDarija!==false}" aria-label="قراءة عامة بالمتصفح، ماشي الصوت الثابت" disabled></button></div>
-</div>
 <p class="setsec"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
 <div class="setcard">
  <p class="panel noBorder">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
@@ -206,50 +127,6 @@ sec.innerHTML=`
  <button type="button" class="srow" id="linkUse" data-feature="sync.devices" disabled><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>اربط هذا الجهاز</b><span>الرمز الغالط ولا المنتهي يترفض</span></span><span class="chev" aria-hidden="true">‹</span></button>
 </div>`;
 settings.insertBefore(sec,closeBtn);
-/* voice wiring */
-const saveVp=()=>save(VOICE_KEY,vp);
-$('swAutoRead').onclick=()=>{vp.auto=!vp.auto;
-  if(vp.auto)lastSpoken=[...document.querySelectorAll('#msgs .msg.bot .txt')].at(-1)?.textContent?.trim()||'';
-  else{clearTimeout(autoTimer);stopSpeak();}
-  $('swAutoRead').setAttribute('aria-checked',String(vp.auto));saveVp();
-  toast(vp.auto?'🔊 الردود الجديدة تتقرا وحدها بعد ما تكمل.':'🔇 القراءة التلقائية توقفت.');};
-$('voiceRate').oninput=e=>{vp.rate=+e.target.value;$('rateVal').textContent=vp.rate+'×';saveVp();};
-function syncPitch(){vp.pitch=pitchForTone();const slider=$('voicePitch');
-  if(slider)slider.value=vp.pitch;
-  if($('pitchVal'))$('pitchVal').textContent=vp.pitch.toFixed(2);saveVp();}
-$('voicePitch').oninput=e=>{vp.pitch=+e.target.value;
-  $('pitchVal').textContent=vp.pitch.toFixed(2);saveVp();};
-document.querySelectorAll('.tones button,[data-settone]').forEach(b=>
-  b.addEventListener('click',()=>setTimeout(syncPitch,0)));
-syncPitch();
-function fillVoices(){const sel=$('voicePick');if(!sel||!('speechSynthesis' in window))return;
-  const lang=window.__madindzLang||'ar',cur=sel.value||vp.voice;
-  const voices=[...speechSynthesis.getVoices()].sort((a,b)=>voiceScore(b,lang)-voiceScore(a,lang));
-  sel.innerHTML='<option value="">الأوضح للدارجة (تلقائي)</option>'+
-    voices.map((v,i)=>`<option value="${esc(v.name)}">${i===0?'⭐ ':''}${esc(v.name)} (${esc(v.lang)})</option>`).join('');
-  sel.value=cur;}
-if('speechSynthesis' in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices;}
-$('voicePick').onchange=e=>{vp.voice=e.target.value;saveVp();};
-$('voiceTest').onclick=()=>speak('سلام، أنا MADINDZ ونفهمك بالدارجة.');
-$('swTtsDarija').onclick=()=>{vp.ttsDarija=false;$('swTtsDarija').setAttribute('aria-checked',String(vp.ttsDarija));saveVp();
-  toast('🔊 القراءة العامة بصوت المتصفح — ماشي صوت MADINDZ الثابت.');};
-/* Auto-read only a newly finished reply: wait until its text is stable,
-   never replay old replies on load or when the toggle is switched on. */
-let lastSpoken=[...document.querySelectorAll('#msgs .msg.bot .txt')].at(-1)?.textContent||'';
-let autoTimer=null;
-let autoQueued=false;
-new MutationObserver(recs=>{if(!vp.auto||autoQueued)return;
-  if(!recs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.classList?.contains('acts')||n.querySelector?.('.acts')))))return;
-  autoQueued=true;setTimeout(()=>{autoQueued=false;
-  const bots=[...document.querySelectorAll('#msgs .msg.bot')];const last=bots[bots.length-1];
-  if(!last||!last.querySelector('.acts'))return;
-  const t=(last.querySelector('.txt')?.textContent||'').trim();
-  if(!t||t===lastSpoken||t.includes('راني نفكر'))return;
-  clearTimeout(autoTimer);
-  autoTimer=setTimeout(()=>{const now=(last.querySelector('.txt')?.textContent||'').trim();
-    if(vp.auto&&now===t&&now!==lastSpoken){lastSpoken=now;speak(now);}},650);},120);})
-  .observe($('msgs'),{childList:true,subtree:true});
-
 /* memories: mock D1 via /api/memory, honest local fallback */
 const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */
