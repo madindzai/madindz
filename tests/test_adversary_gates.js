@@ -14,3 +14,5 @@ const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voic
 ok(!w.includes('/api/poster/')&&!w.includes('/api/auth/google/start'),'absent routes honest');
 for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
 console.log('adversary gates OK',n,'checks');
+
+assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
