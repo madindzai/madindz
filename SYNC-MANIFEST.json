@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-26",
- "source": "local MADINDZ organized snapshot; WORKFLOW.md sequential structure; Algerian-reply/PWA/SEO honesty and shaped non-repetitive Open SEO language prepared for next PR; manifest excludes itself and untracked local secret material",
+ "source": "local MADINDZ organized snapshot; WORKFLOW.md sequential structure; Algerian-reply/PWA/SEO honesty, shaped non-repetitive Open SEO language, and CSP unity between _headers and Workers prepared for next PR; manifest excludes itself and untracked local secret material",
  "file_count": 220,
- "total_bytes": 2672517,
+ "total_bytes": 2675299,
  "files": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
@@ -56,8 +56,8 @@
   },
   {
    "path": "CONTRACTS.md",
-   "bytes": 2652,
-   "md5": "b135d95f587ad5d75825f62e1e2aecc7"
+   "bytes": 2934,
+   "md5": "d0ef4133ed8b88cf65e1b7289cb5fb45"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -106,13 +106,13 @@
   },
   {
    "path": "_headers",
-   "bytes": 1626,
-   "md5": "59b7217e4a798460e0b0400c08e44e73"
+   "bytes": 1647,
+   "md5": "78fa490350eb8eced5f0e9386b90c5f5"
   },
   {
    "path": "_worker.js",
-   "bytes": 189862,
-   "md5": "3cf68a1fb41437b018c00376e25f836a"
+   "bytes": 189808,
+   "md5": "211f2ee69b60cb675c23b3ea1da611b5"
   },
   {
    "path": "app.css",
@@ -371,8 +371,8 @@
   },
   {
    "path": "madindz-publish-next.md",
-   "bytes": 1318,
-   "md5": "f86716c056882190fafbdff9c74dfa50"
+   "bytes": 1445,
+   "md5": "27fc79aa0e1ff1451592d1954829770d"
   },
   {
    "path": "madindz.css",
@@ -921,8 +921,8 @@
   },
   {
    "path": "studio/_headers",
-   "bytes": 129,
-   "md5": "0334f3f949c2b61d1706212c7c28f3a7"
+   "bytes": 1279,
+   "md5": "c16a4e189467b48932d9e30c3fab95b2"
   },
   {
    "path": "studio/_worker.js",
@@ -971,8 +971,8 @@
   },
   {
    "path": "tests/test_adversary_gates.js",
-   "bytes": 4521,
-   "md5": "351c6b5a7f0c0d05aee69892d976c3da"
+   "bytes": 5777,
+   "md5": "0d6b9dd4227f5d877cced47ea4b127f5"
   },
   {
    "path": "tests/test_agent_safety.py",
