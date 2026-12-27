@@ -30,12 +30,12 @@ const cases=[['عندي درس وامتحان بكالوريا','study'],['اك�
  ['وصفة طبخ للبيت','home'],['رحلة وخريطة لوهران','travel'],
  ['سقي القمح في الفلاحة','farm'],['كلام عام بلا نية','general']];
 for(const [q,m] of cases) ok(adaptive.adaptiveDetect(q)===m,'intent '+m);
-ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===11,'eleven light intents, one general interface');
+ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===12,'twelve light intents, one general interface');
 ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
  'health/legal caution, no separate interfaces');
 ok(adaptive.adaptiveDetect('', [{type:'image/jpeg'}]) === 'merchant', 'raw product photo morphs merchant');
 // PR35 retest natural intents
-ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='developer','phone issue is technical not writing');
+ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='support','phone issue is user support not owner command');
 ok(adaptive.adaptiveDetect('عاونني في تنظيم النهار')==='home','day planning is general/home not admin');
 ok(adaptive.adaptiveDetect('حاب صورة منتج وفيديو إعلان للسلعة')==='media','product visual is media with commerce context');
 ok(adaptive.adaptiveIsPipeline('حاب صورة منتج وفيديو إعلان للسلعة',[]),'media commerce enters result pipeline');
@@ -98,4 +98,34 @@ ok(css.includes('scroll-margin-bottom:220px')&&css.includes('.passbar .navLbl')&
  'narrow nav/settings not clipped');
 ok(html.includes('preload="metadata"')&&html.includes('0:18')&&js.includes('صوت مصطفى · 0:18'),
  'fixed voice duration visible before play');
+
+// PR37 sequence: support/health/local results, no echo, tone reset rules.
+const localCode=extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface');
+const local=new Function(localCode+';return{adaptiveLocalResult,adaptiveCleanSubject};')();
+ok(adaptive.adaptiveDetect('راسي يوجع وعندي حمى ودوخة')==='health','natural symptoms health');
+ok(adaptive.adaptiveDetect('راجع الكود والجسر في GitHub')==='developer','explicit code/bridge owner command');
+ok(adaptive.adaptiveToneFor('راسي يوجع','health')==='ودي','health friendly tone');
+const support=local.adaptiveLocalResult('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث','support','رسمي');
+ok(support.includes('فحص آمن')&&support.includes('نسخة احتياطية')&&!support.includes('Owner bridge')&&!support.includes('Command Center'),'support local safe steps');
+const health=local.adaptiveLocalResult('راسي يوجع وعندي حمى','health','تسويقي');
+ok(health.includes('ماشي تشخيص')&&health.includes('طوارئ')&&health.includes('طبيب'),'health caution and escalation');
+for(const [q,m,needle] of [
+ ['عاونني في تنظيم النهار','home','خطة نهار'],
+ ['اكتب لي رسالة رسمية للإدارة','writing','الموضوع:'],
+ ['عندي درس وامتحان','study','خطة دراسة'],
+ ['حاب فيديو إعلان لمنتج','media','ما تولد حتى'],
+ ['ننظم وثائق وفاتورة','admin','ملف منظم'],
+ ['وصفة طبخ للبيت','home','خطة نهار'],
+ ['رحلة لوهران','travel','ما كان حتى حجز'],
+ ['سقي القمح','farm','التربة والرطوبة']]){
+ const out=local.adaptiveLocalResult(q,m,'ودي');
+ ok(out.includes(needle)&&out.includes('ما تبعث والو')&&!out.startsWith(q),'local result '+m);}
+ok(js.includes("data-local-result")&&js.includes("adaptiveLocalResult(idea,adaptiveMode,tone)"),'continue generates local result');
+ok(js.includes("nextMode!==prevMode")&&js.includes("adaptiveToneFor(nextIdea,nextMode)"),'tone syncs on intent change');
+ok(html.includes('data-madindz-sync="pending"')&&css.includes('html[data-madindz-sync="pending"]')&&
+ js.includes('madindz-draft-sync-v1')&&js.includes("addEventListener('pageshow',syncAfterReturn)"),'reload/today return sync before contextual reveal');
+ok(integrated.includes('ocUniqueHashtags')&&integrated.includes('ocCaptionParts')&&
+ integrated.includes('__studioPreviewFingerprint===current.fingerprint')&&
+ integrated.includes('ما تولد حتى صورة ولا فيديو بعد'),'hashtags dedupe and Studio fingerprint sync');
+
 console.log('adaptive OK', n, 'checks');

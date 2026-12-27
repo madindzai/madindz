@@ -178,6 +178,8 @@ ok(hybridJs.includes("extras.js") && !initialJs.includes("extras.js"),
    "extras lazy, not initial");
 ok(hybridJs.includes("dynamic-voice.js") && !initialJs.includes("dynamic-voice.js"),
    "dynamic voice lazy, not initial");
+ok(hybridJs.includes("proactive.js") && !initialJs.includes("proactive.js"),
+   "proactive lazy, not initial");
 const cssText = fs.readFileSync(path.join(ROOT, "madindz.css"), "utf8");
 ok(cssText.includes("content-visibility:auto") &&
    cssText.includes("contain-intrinsic-size:auto 96px"),

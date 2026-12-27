@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),msgs=$('msgs'),inp=$('inp'),chat=$('chat
 
 const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
 /* State&Truth */
-const MADINDZState=(()=>{const subs=new Set();const state={idea:'',orchestration:null,studio:null,poster:null,job:null,payload:null,
+const MADINDZState=(()=>{try{document.documentElement.dataset.madindzSync='pending'}catch(e){}const subs=new Set();const state={idea:'',orchestration:null,studio:null,poster:null,job:null,payload:null,
 ui:{surface:'general'},result:null,truth:{status:'unknown',checkedAt:0,config:null},
 features:{chat:'unknown',turnstile:'unknown',oauth:'unknown',poster:'unknown',webhook:'unknown',memory:'unknown'},
 draft:{status:'empty',updatedAt:0,expiresAt:0,hasImage:false}};const emit=(name)=>{subs.forEach(f=>{try{f(state,name)}catch(e){}});try{document.dispatchEvent(new CustomEvent('madindz:state',{detail:{name}}))}catch(e){}};
@@ -18,19 +18,32 @@ email:c.email===true,phoneOtp:c.phoneOtp===true,role:c.role||'guest'}};}catch(e)
 poster:'unknown',webhook:'unknown',memory:'unknown'};state.truth={status:'unknown',checkedAt:Date.now(),config:null}}applyTruthDom();emit('truth');return state})();try{return await inflight}finally{inflight=null}}async function requireTruth(kind){
 if(state.truth.status!=='known'||Date.now()-state.truth.checkedAt>5000)
 await refreshTruth(true);return state.features[kind]==='live'}let draftMod=null,pendingDraft=null,saveTimer=0;const draftWaiters=[];function registerDraft(m){draftMod=m;if(pendingDraft){const p=pendingDraft;pendingDraft=null;m.save(p).catch(()=>{})}
-draftWaiters.splice(0).forEach(r=>r(m))}function saveDraft(d){pendingDraft={...(pendingDraft||{}),...(d||{})};clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const p=pendingDraft;if(draftMod){pendingDraft=null;draftMod.save(p).catch(()=>{})}
+draftWaiters.splice(0).forEach(r=>r(m))}function draftMirror(d){try{const text=String(d?.text||d?.idea||'').slice(0,1200);
+ if(!text){localStorage.removeItem('madindz-draft-sync-v1');return}
+ localStorage.setItem('madindz-draft-sync-v1',JSON.stringify({text,idea:text,
+ surface:d.surface||d.intent||'general',intent:d.intent||d.surface||'general',
+ tone:d.tone||'',fingerprint:d.fingerprint||'',expiresAt:Date.now()+86400000}))}catch(e){}}
+function readDraftMirror(){try{const d=JSON.parse(localStorage.getItem('madindz-draft-sync-v1')||'null');
+ if(!d||!d.text||d.expiresAt<Date.now()){localStorage.removeItem('madindz-draft-sync-v1');return null}return d}catch(e){return null}}
+function saveDraft(d){pendingDraft={...(pendingDraft||{}),...(d||{})};draftMirror(pendingDraft);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const p=pendingDraft;if(draftMod){pendingDraft=null;draftMod.save(p).catch(()=>{})}
 else{state.draft={status:'memory',updatedAt:Date.now(),expiresAt:Date.now()+86400000,hasImage:!!p.imageBlob};showDraftBar();emit('draft')}},600)}async function loadDraft(){if(draftMod)return draftMod.load();const m=await Promise.race([new Promise(r=>draftWaiters.push(r)),
-new Promise(r=>setTimeout(()=>r(null),3500))]);return m?m.load():null}async function clearDraft(){clearTimeout(saveTimer);pendingDraft=null;try{localStorage.removeItem('madindz-draft-v1')}catch(e){}if(draftMod)await draftMod.clear().catch(()=>{});state.draft={status:'empty',updatedAt:0,expiresAt:0,hasImage:false};
+new Promise(r=>setTimeout(()=>r(null),3500))]);return m?m.load():null}async function clearDraft(){clearTimeout(saveTimer);pendingDraft=null;try{localStorage.removeItem('madindz-draft-v1');localStorage.removeItem('madindz-draft-sync-v1')}catch(e){}if(draftMod)await draftMod.clear().catch(()=>{});state.draft={status:'empty',updatedAt:0,expiresAt:0,hasImage:false};
 showDraftBar();emit('draft')}function showDraftBar(){const bar=$('draftBar');if(!bar)return;const has=state.draft.status==='saved'||state.draft.status==='memory';bar.hidden=!has;const t=$('draftBarText');if(t&&has)t.textContent=state.draft.status==='saved'
 ?'مسودة محفوظة على جهازك برك · تتمسح وحدها بعد 24 ساعة'
 :'المسودة في ذاكرة الصفحة برك درك · ما ترفعتش';}const api={state,set,subscribe,refreshTruth,requireTruth,applyTruthDom,
 saveDraft,loadDraft,clearDraft,showDraftBar,registerDraft,
 get features(){return state.features},get truth(){return state.truth}};window.MADINDZState=api;const boot=()=>{refreshTruth().catch(()=>{});const del=$('draftDelete');if(del)del.onclick=()=>{clearDraft();if(inp&&inp.dataset.fromDraft){inp.value='';
-delete inp.dataset.fromDraft;window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}};loadDraft().then(rec=>{if(!rec)return;
-const recText=rec.text||rec.idea||'',detected=window.MADINDZAdaptive?.detect(recText);
-const mode=detected&&detected!=='general'?detected:(rec.surface||detected);
-if(inp&&!inp.value.trim()&&recText){inp.value=recText;inp.dataset.fromDraft='1';window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}
-if(mode)window.MADINDZAdaptive?.set(mode,recText);}).catch(()=>{})};if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1500});else setTimeout(boot,0);return api})();
+delete inp.dataset.fromDraft;window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}};const reveal=()=>{try{document.documentElement.dataset.madindzSync='ready'}catch(e){}};
+const applyDraft=(rec,force=false)=>{if(!rec)return false;const recText=rec.text||rec.idea||'';
+ const current=inp?.value.trim()||'';if(current&&current!==recText&&!force)return false;
+ const detected=window.MADINDZAdaptive?.detect(recText);
+ const mode=detected&&detected!=='general'?detected:(rec.intent||rec.surface||detected);
+ if(rec.tone&&window.MADINDZAdaptive?.setTone)window.MADINDZAdaptive.setTone(rec.tone);
+ if(inp&&recText){inp.value=recText;inp.dataset.fromDraft='1';window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}
+ if(mode)window.MADINDZAdaptive?.set(mode,recText);return true};
+applyDraft(readDraftMirror(),true);reveal();
+loadDraft().then(rec=>{if(rec)applyDraft(rec)}).catch(()=>{}).finally(reveal);
+setTimeout(reveal,1200)};if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1500});else setTimeout(boot,0);return api})();
 let tech=false,tone='ودي',lastIdea='',autoImprove=true,carryOn=true,memoryOn=false,confirmSave=true,zTop=9;
 
 const CHAT_KEY='madindz-real-chat-v1',CONSENT_KEY='madindz-memory-consent';
@@ -210,8 +223,9 @@ study:{title:'دراسة',hero:'واش تقرا؟',sub:'اشرح، لخّص، و
 writing:{title:'كتابة',hero:'واش نكتبو؟',sub:'نص واجد بنبرتك، تراجعو قبل ما يخرج.',ph:'اكتب الفكرة ولا النص…',truth:'نص هنا · ما يتبعث والو بلا موافقتك',re:/اكتبلي|نكتب|نص|رسالة|منشور|مقال|سيرة ذاتية|cv|خطاب|قصة/i},
 media:{title:'صورة وفيديو',hero:'واش نصنعو؟',sub:'تصميم على جهازك، بصدق وبلا ادعاء.',ph:'اوصف الصورة ولا الفيديو…',truth:'Studio على جهازك · ماشي توليد ذكاء',re:/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر|شعار|لوغو/i},
 admin:{title:'إدارة ووثائق',hero:'واش ننظمو؟',sub:'وثيقة، جدول، ولا خطوات واضحة.',ph:'اكتب الوثيقة ولا المهمة…',truth:'تحضير هنا · الإرسال بموافقتك',re:/وثيقة|وثائق|جدول|فاتورة|وظيفة|ملف إداري|موعد عمل|حسابات|طلب إداري/i},
-developer:{title:'Command Center',hero:'واش نبنيو؟',sub:'خطة آمنة، بلا تنفيذ بلا موافقة.',ph:'اكتب المهمة التقنية…',truth:'الجسر للمالك فقط · كل فعل بموافقة',re:/كود|برمج|مطور|تقني|جسر|bridge|api|github|worker|debug|javascript|python|deploy|هاتف.*(يطفى|يطفي|يعلق|بطارية|تحديث)|بطارية|يطفى وحدو|يطفي وحدو|تحديث الهاتف|الشاشة|تطبيق يعلق|الانترنت تقطع|wifi/i},
-health:{title:'صحة',hero:'واش حاب تفهم؟',sub:'معلومة عامة بحذر، ماشي تشخيص.',ph:'اكتب سؤالك الصحي…',truth:'معلومة عامة · ماشي تشخيص ولا علاج',re:/صحة|طبيب|دواء|ألم|مرض|تحليل|ضغط|سكر|حساسية/i},
+support:{title:'دعم تقني',hero:'واش المشكل؟',sub:'خطوات فحص عامة هنا، بلا تنفيذ وبلا جسر.',ph:'اوصف المشكل في هاتفك ولا جهازك…',truth:'إرشاد عام على جهازك · بلا أوامر تنفيذ',re:/هاتف|بطارية|يطفى|يطفي|تحديث|شاشة|تطبيق يعلق|انترنت|wifi|واي فاي|شاحن|يسخن|ما يشعلش|يتجمد/i},
+developer:{title:'Command Center',hero:'واش نبنيو؟',sub:'خطة آمنة، بلا تنفيذ بلا موافقة.',ph:'اكتب المهمة التقنية…',truth:'الجسر للمالك فقط · كل فعل بموافقة',re:/كود|برمج|مطور|جسر|bridge|api|github|worker|debug|javascript|python|deploy|أوامر|command/i},
+health:{title:'صحة',hero:'واش حاس؟',sub:'معلومة عامة بحذر، ماشي تشخيص.',ph:'اوصف واش حاس…',truth:'معلومة عامة · ماشي تشخيص ولا علاج',re:/صحة|طبيب|دواء|ألم|وجع|يوجع|حمى|سخونية|دوخة|دوار|صداع|كحة|سعال|قيء|إسهال|غثيان|حلق|بطن|ظهر|تنفس|مرض|تحليل|ضغط|سكر|حساسية|راسي|رأس/i},
 legal:{title:'قانون وإدارة',hero:'واش حاب تفهم؟',sub:'توضيح عام، ماشي استشارة ملزمة.',ph:'اكتب سؤالك…',truth:'توضيح عام · ماشي استشارة ملزمة',re:/قانون|محامي|عقد|محكمة|بلدية|إدارة|رخصة|ضريبة|شكوى/i},
 home:{title:'بيت وعائلة',hero:'واش يحتاج البيت؟',sub:'قائمة، وصفة، ولا تنظيم بسيط.',ph:'اكتب حاجة البيت…',truth:'تحضير محلي · بلا إرسال',re:/بيت|دار|عائلة|وصفة|طبخ|مقادير|تنظيف|أولاد|قائمة قضيان|تنظيم النهار|نهاري|روتين/i},
 travel:{title:'سفر وخرائط',hero:'لوين رايح؟',sub:'طريق وخطة بلا ادعاء حجز.',ph:'اكتب الوجهة…',truth:'خطة هنا · الحجز ما هوش مربوط',re:/سفر|رحلة|خريطة|طريق|فندق|طائرة|نروح|وجهة/i},
@@ -219,20 +233,21 @@ farm:{title:'فلاحة وحرف',hero:'واش تخدم؟',sub:'موسم، أد�
 const ADAPTIVE_ACTION=/عندي|حاب|نحب|جهّز|جهز|حضّر|حضر|اصنع|دير|اكتب|انشر|نبيع|منشور|بوستر|طلبيات|صورة/i;
 function adaptiveDetect(text,files){
  const t=String(text||'');
- if(/هاتف|بطارية|يطفى|يطفي|تحديث|شاشة|تطبيق يعلق|انترنت|wifi/i.test(t)&&
-    !/للبيع|نبيع|سعر|طلبيات/i.test(t))return'developer';
+ if(/وجع|يوجع|حمى|سخونية|دوخة|دوار|صداع|كحة|سعال|قيء|إسهال|غثيان|ألم/i.test(t))return'health';
+ if(/هاتف|بطارية|يطفى|يطفي|تحديث|شاشة|تطبيق يعلق|انترنت|wifi|واي فاي|شاحن|يسخن|ما يشعلش|يتجمد/i.test(t)&&
+    !/للبيع|نبيع|سعر|طلبيات|كود|جسر|bridge|api|github|worker|debug|javascript|python|deploy|أوامر/i.test(t))return'support';
  if(/تنظيم النهار|روتين|نهاري/i.test(t))return'home';
  if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'writing';
  if(/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر/i.test(t)&&
     /منتج|سلعة|إعلان|اعلان|للبيع|نبيع|محل/i.test(t))return'media';
- for(const k of['developer','health','legal','study','media','merchant','admin','travel','farm','home','writing'])
+ for(const k of['developer','support','health','legal','study','media','merchant','admin','travel','farm','home','writing'])
   if(ADAPTIVE_INTENTS[k].re.test(t))return k;
  if((files||[]).some(f=>f.type&&f.type.startsWith('image/'))&&(!t.trim()||/صورة|سلعة|منتج/i.test(t)))return'merchant';
  return'general';}
 function adaptiveToneFor(text,mode){
  const t=String(text||''),m=mode||adaptiveDetect(t);
  if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'رسمي';
- if(m==='health'||m==='legal')return'ودي';
+ if(['health','legal','support','home','study','general'].includes(m))return'ودي';
  return null;}
 function adaptiveIsPipeline(text,files){
  const mode=adaptiveDetect(text,files),t=String(text||'');
@@ -323,6 +338,27 @@ function renderContextBar(host){
   if(!host||host.querySelector('.contextBar'))return;
   const d=document.createElement('div');d.innerHTML=contextBarHtml();
   host.appendChild(d.firstElementChild);bindContextControls(host);}
+
+function adaptiveCleanSubject(idea,mode){
+ let s=String(idea||'').replace(/\s+/g,' ').trim()
+  .replace(/^(?:عاونني|ساعدني|اكتبلي|اكتب لي|اكتب|جهّزلي|جهزلي|جهّز|جهز|حضّرلي|حضرلي|حضّر|حضر|ديرلي|اعمللي|اصنعلي|اشرحلي|اشرح لي)\s*/i,'')
+  .replace(/^(?:في|على|عن)\s+/,'').replace(/[؟?]+$/,'').trim();
+ if(mode==='writing')s=s.replace(/رسالة رسمية(?:\s+للإدارة|\s+لإدارة)?/,'رسالة رسمية').trim();
+ return s.slice(0,90)||'طلبك';}
+function adaptiveLocalResult(idea,mode,toneName){
+ const raw=String(idea||'').trim(),subject=adaptiveCleanSubject(raw,mode);
+ const head='نتيجة محلية واجدة — ما تبعث والو.\n\n';
+ if(mode==='support')return head+'فحص آمن خطوة بخطوة:\n1) اشحن الهاتف بشاحن وكابل معروفين 20 دقيقة، وشوف إذا السخونية ولا الانتفاخ باينين؛ إذا كاين انتفاخ ولا ريحة، وقّف الشحن وراجع مختص.\n2) عاود تشغيل الهاتف مرة وحدة، ولاحظ إذا المشكل يرجع مع تطبيق معين.\n3) شوف مساحة التخزين وصحّة البطارية من الإعدادات، واحذف غير الملفات اللي تعرفها.\n4) إذا بدا المشكل بعد تحديث، حدّث التطبيقات، وخلي تحديث النظام الرسمي يكمل وهو في الشحن والواي فاي.\n5) ما تديرش إعادة ضبط المصنع قبل نسخة احتياطية؛ إذا يطفى وهو في الشحن ولا ما يشعلش، راجع صيانة موثوقة.';
+ if(mode==='health')return head+'معلومة عامة برك، ماشي تشخيص ولا علاج.\n• ارتاح، اشرب الماء بانتظام، وراقب الحرارة والأعراض بلا ما تخلط أدوية.\n• ما تاخذش دواء جديد ولا جرعة من عندك، خاصة مع الحمل، الأمراض المزمنة، ولا أدوية أخرى.\n• راجع طبيب إذا الألم قوي، الحمى تبقى ولا ترجع، ولا الأعراض تزيد بعد 24–48 ساعة.\n• طوارئ فورًا مع صعوبة تنفس، ألم صدر، إغماء، ضعف مفاجئ، نزيف، ولا ألم شديد ما يتحملش.';
+ if(mode==='home')return head+'خطة نهار بسيطة:\n• الصباح: أهم مهمة وحدة، ماء وفطور، و25 دقيقة تركيز.\n• الظهر: مهمة ثانية، راحة قصيرة، ومراجعة واش بقى.\n• العشية: قضيان ولا دار ولا عائلة، بلا ما تعمر كل دقيقة.\n• الليل: حضّر غدوة في 10 دقائق، نقص الشاشة، ونوم في وقت ثابت.\nخلي بين كل كتلة وكتلة فراغ صغير؛ الخطة اللي تتنفس هي اللي تكمل.';
+ if(mode==='writing')return head+'[المدينة]، في [التاريخ]\n\nإلى السيد/ة [الجهة أو المسؤول]\nالموضوع: طلب بخصوص '+subject.replace(/^رسالة رسمية\s*/,'')+'\n\nتحية طيبة وبعد،\nأتقدم إليكم بهذا الطلب قصد [اكتب الهدف في جملة واضحة]. أرجو منكم دراسة طلبي وإفادتي بالإجراء المناسب، وأبقى رهن إشارتكم لتقديم أي وثيقة أو معلومة إضافية.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\nالاسم: [اسمك]\nالهاتف: [رقمك]\nالإمضاء:';
+ if(mode==='study')return head+'خطة دراسة لـ«'+subject+'»:\n1) اكتب واش فهمت في 3 سطور بلا ما تشوف الدرس.\n2) قسم الدرس لأجزاء صغيرة، وكل جزء مثال واحد.\n3) حل تمرين قصير، وصحح الغلطة بسببها ماشي بالجواب برك.\n4) عاود بعد ساعة، ومن بعد غدوة، في 10 دقائق.\nإذا بقات نقطة غامضة، اكتبها وحدها ونفككوها هنا.';
+ if(mode==='media')return head+'موجز تصميم محلي لـ«'+subject+'»:\n• المقاس: 4:5 للبوست ولا 9:16 للريلز.\n• العنوان: جملة قصيرة وحدة، بلا نسخ الطلب كامل.\n• المشاهد: افتتاح واضح، تفاصيل، وخاتمة فيها فعل واحد.\n• الصوت: صامت ولا صوت مصطفى الثابت، بلا ادعاء فيديو مولّد.\nاختار صورك في Studio؛ ما تولد حتى صورة ولا فيديو بعد، هذي خطة برك.';
+ if(mode==='admin')return head+'ملف منظم لـ«'+subject+'»:\n1) الهدف في جملة.\n2) الوثائق: الهوية، الطلب، وأي إثبات مطلوب.\n3) نسخة أصلية ونسخة احتياطية.\n4) تاريخ الإيداع، رقم الملف، واسم الجهة.\n5) متابعة بعد أجل واضح، بلا إرسال حتى تراجع كلش.';
+ if(mode==='legal')return head+'توضيح عام برك، ماشي استشارة ملزمة:\n1) اجمع العقد ولا القرار والتواريخ في ملف واحد.\n2) اكتب الوقائع بترتيب زمني، بلا استنتاجات.\n3) شوف الآجال المكتوبة في الوثيقة، خاطر فوات الأجل يقدر يبدل الخيارات.\n4) قبل الإمضاء ولا الإرسال، راجع محامي ولا جهة مختصة بالوثائق الأصلية.';
+ if(mode==='travel')return head+'خطة سفر خفيفة لـ«'+subject+'»:\n• الطريق والوقت التقريبي، مع بديل إذا تعطلت وسيلة.\n• وثائق، شحن، ماء، ومبلغ احتياطي.\n• 3 محطات برك في النهار باش ما توليش الرحلة سباق.\n• ما كان حتى حجز مربوط هنا؛ أكد الأسعار والمواعيد من المصدر الرسمي قبل ما تروح.';
+ if(mode==='farm')return head+'خطوات عملية لـ«'+subject+'»:\n1) شوف التربة والرطوبة قبل السقي ولا التسميد.\n2) بدا بمساحة صغيرة وقارن النتيجة.\n3) سجل التاريخ، الكمية، والطقس.\n4) راجع مختص محلي قبل مبيد ولا علاج، والتزم بتعليمات الملصق والسلامة.';
+ return head+'نتيجة أولى لـ«'+subject+'»:\n1) الهدف في جملة وحدة.\n2) أصغر خطوة تقدر تديرها درك.\n3) واش تحتاج، وواش تقدر تأجلو.\n4) مراجعة قصيرة قبل أي إرسال ولا نشر.';}
 function renderAdaptiveSurface(){
   const host=$('adaptiveSurface');if(!host)return;
   if(host.dataset.resultReady==='1'){
@@ -346,14 +382,23 @@ function renderAdaptiveSurface(){
   }else if(intent){
     host.innerHTML='<article class="adaptiveCard intentCard" data-intent="'+adaptiveMode+'"><div class="adaptiveTop"><b>'+intent.title+'</b><span class="contextChip" data-context-chip data-intent="'+adaptiveMode+'">'+adaptiveIntentLabel(adaptiveMode)+'</span><span class="localBadge">'+intent.truth+'</span><button type="button" class="adaptiveReset" data-adaptive-reset>رجوع عام</button></div>'+
      '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||intent.sub)+'</p>'+
-     '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-continue>أكمل هنا</button></div>'+contextBarHtml()+'</article>';
+     '<label class="adaptiveLocalLabel">النتيجة المحلية<textarea class="adaptiveLocalResult" data-local-result rows="9" hidden readonly></textarea></label>'+
+     '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-continue>أكمل هنا</button><button type="button" data-local-copy hidden>انسخ النتيجة</button></div>'+contextBarHtml()+'</article>';
   }
   bindContextControls(host);
   host.querySelector('[data-adaptive-reset]').onclick=()=>setAdaptive('general',adaptiveIdea);
   const pipe=host.querySelector('[data-adaptive-pipeline]');
   if(pipe)pipe.onclick=()=>window.MADINDZPipeline?.start({idea:adaptiveIdea||inp.value.trim(),files:pendingFiles});
   const cont=host.querySelector('[data-adaptive-continue]');
-  if(cont)cont.onclick=()=>{if(adaptiveIdea&&!inp.value.trim())inp.value=adaptiveIdea;syncComposer();inp.focus()};
+  if(cont)cont.onclick=()=>{const idea=(inp.value.trim()||adaptiveIdea||'').trim();
+   if(!idea){inp.focus();return}const mode=adaptiveDetect(idea,pendingFiles);
+   if(mode!==adaptiveMode){setAdaptive(mode,idea);host.querySelector('[data-adaptive-continue]')?.click();return}
+   const out=host.querySelector('[data-local-result]'),copy=host.querySelector('[data-local-copy]');
+   if(out){out.value=adaptiveLocalResult(idea,adaptiveMode,tone);out.hidden=false;out.removeAttribute('readonly');
+    out.dataset.fingerprint=adaptiveFingerprint(idea,adaptiveMode,tone,pendingFiles);
+    setAdaptiveResult({idea,intent:adaptiveMode,tone,fingerprint:out.dataset.fingerprint,localText:out.value});
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});}
+   if(copy){copy.hidden=false;copy.onclick=()=>copyText(out.value)}};
   syncContextChip();
   const plan=host.querySelector('[data-adaptive-plan]');
   if(plan)plan.onclick=()=>{
@@ -366,6 +411,9 @@ function setAdaptive(mode,idea){
   const prevMode=adaptiveMode;
   const nextMode=ADAPTIVE_INTENTS[mode]?mode:'general';
   const nextIdea=idea!==undefined?String(idea||'').trim():adaptiveIdea;
+  if(nextMode!==prevMode){const forced=adaptiveToneFor(nextIdea,nextMode);
+   const nextTone=forced||(nextMode==='admin'?'رسمي':null);
+   if(nextTone&&nextTone!==tone){tone=nextTone;window.__tone=tone;syncContextControls();}}
   if(adaptiveResult&&!adaptiveResultMatches(adaptiveResult,nextIdea,nextMode,tone))
    invalidateAdaptiveResult(nextMode!==adaptiveResult.intent?'intent-changed':'draft-changed');
   adaptiveMode=nextMode;adaptiveIdea=nextIdea;
@@ -384,7 +432,7 @@ function setAdaptive(mode,idea){
   syncContextChip();renderAdaptiveSurface();
   const host=$('adaptiveSurface');
   if(host&&!host.hidden&&mode!==prevMode)requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'nearest'}));}
-window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,toneFor:adaptiveToneFor,set:setAdaptive,intents:ADAPTIVE_INTENTS,
+window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,toneFor:adaptiveToneFor,localResult:adaptiveLocalResult,cleanSubject:adaptiveCleanSubject,set:setAdaptive,intents:ADAPTIVE_INTENTS,
  fingerprint:adaptiveFingerprint,resultMatches:adaptiveResultMatches,intentLabel:adaptiveIntentLabel,
  setResult:setAdaptiveResult,invalidateResult:invalidateAdaptiveResult,syncContextChip,
  get mode(){return adaptiveMode},get idea(){return adaptiveIdea},get result(){return adaptiveResult},log:adaptiveLogAdd,
@@ -425,11 +473,9 @@ async function readAttachments(files){
 
 async function renderStudioCard(host,q){
  try{
-  const prior=[...conversation].reverse().find(x=>x.role==='user'&&x.content!==q);
   const subject=(typeof window.MADINDZStudioSubject==='function')
-   ?window.MADINDZStudioSubject(q,prior?prior.content:'')
-   :(q||'خدمتك');
-  const blob=await window.MADINDZOneClick.generatePoster(subject,{caption:subject});
+   ?window.MADINDZStudioSubject(q,''):(adaptiveCleanSubject(q,'media')||'خدمتك');
+  const blob=await window.MADINDZOneClick.generatePoster(subject,{caption:subject,product:subject});
   const url=URL.createObjectURL(blob);
   const d=document.createElement('div');d.className='studioCard';
   d.innerHTML='<img class="proImg" alt="صورة توضيحية من Studio" src="'+url+'">'+
@@ -441,10 +487,9 @@ async function renderStudioCard(host,q){
 
 function renderSiteCard(host,q){
  try{
-  const prior=[...conversation].reverse().find(x=>x.role==='user'&&x.content!==q);
   const subject=(typeof window.MADINDZStudioSubject==='function')
-   ?window.MADINDZStudioSubject(q.replace(/موقع|صفحة هبوط|نموذج موقع|html/gi,' '),prior?prior.content:'')
-   :'خدمتك';
+   ?window.MADINDZStudioSubject(q.replace(/موقع|صفحة هبوط|نموذج موقع|html/gi,' '),'')
+   :adaptiveCleanSubject(q,'media');
   const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const title=esc(subject.slice(0,60));
   const siteCta=esc((typeof window.MADINDZStudioCategory==='function'?window.MADINDZStudioCategory(subject).cta:'اطلب درك').replace(/ 📲$/,''));
@@ -886,9 +931,8 @@ document.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{
   const sheet=t.closest('.sheet');
   sheet.querySelectorAll('[data-tile]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
   const typed=inp.value.trim();
-  if(!typed){lastIdea=t.dataset.idea;inp.value=t.dataset.idea;
-   setAdaptive(adaptiveDetect(lastIdea),lastIdea);}
-  else{lastIdea=typed;setAdaptive(adaptiveDetect(typed),typed);}
+  if(typed){lastIdea=typed;setAdaptive(adaptiveDetect(typed),typed);}
+  else{lastIdea='';setAdaptive('general','');}
   carry();syncComposer();});
 
 function bindPanel(btnId,panelId){const btn=$(btnId),panel=$(panelId);
@@ -988,6 +1032,12 @@ if(!SR){
   };
 }
 
+function syncAfterReturn(){const text=inp.value.trim();const mode=text?adaptiveDetect(text,pendingFiles):'general';
+ const forced=text?adaptiveToneFor(text,mode):'ودي';if(forced&&forced!==tone)setContextTone(forced);
+ setAdaptive(mode,text);carry();syncComposer();
+ document.dispatchEvent(new CustomEvent('madindz:return-sync',{detail:{idea:text,intent:mode}}));}
+window.addEventListener('pageshow',syncAfterReturn);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAfterReturn()});
 syncComposer();setInterval(()=>{if(document.activeElement!==inp)syncComposer()},700);
 window.__madindzBooted=true;
 
