@@ -210,7 +210,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27h'),
+  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27k'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -261,7 +261,7 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27h'),
+  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27k'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
