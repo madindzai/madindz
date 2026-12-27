@@ -23,7 +23,7 @@ const simCode=extract(integrated,'function ocSimulationHtml','function ocWhatsAp
 const ocEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tools=new Function('window','$','MADINDZStore','ocDraft','lang','ocEsc',
  helperCode+captionCode+categoryCode+simCode+
- ';return{ocValidWhatsApp,ocNormalizeWhatsApp,ocExplicitWhatsApp,ocLocalCaption,studioCategory,ocSimulationHtml};')(
+ ';return{ocValidWhatsApp,ocNormalizeWhatsApp,ocExplicitWhatsApp,ocLocalCaption,ocCaptionParts,ocUniqueHashtags,studioCategory,ocSimulationHtml};')(
  {__tone:'ودي'},()=>null,{state:{idea:''}},null,'ar',ocEsc);
 
 const olive='عندي زيت زيتون للبيع في سطيف، قرعة لتر بـ 1200 دج، التوصيل داخل الولاية، اكتب لي إعلان بيع محلي واجد للنشر';
@@ -47,11 +47,11 @@ ok(!adaptive.adaptiveResultMatches(result,olive,'merchant','تسويقي'),
  'tone change invalidates unless regenerated');
 
 const phone='هاتفي يطفى وحدو والبطارية تخلص بعد التحديث، كيفاه نصلحو؟';
-ok(adaptive.adaptiveDetect(phone)==='developer','sequence phone technical');
+ok(adaptive.adaptiveDetect(phone)==='support','sequence phone user support');
 ok(!adaptive.adaptiveIsPipeline(phone,[]),'phone never generates sale ad');
-ok(!adaptive.adaptiveResultMatches(result,phone,'developer','ودي'),
+ok(!adaptive.adaptiveResultMatches(result,phone,'support','ودي'),
  'olive result cannot mix into phone context');
-ok(adaptive.adaptiveIntentLabel('developer')==='Command Center','chip technical label');
+ok(adaptive.adaptiveIntentLabel('support')==='دعم تقني'&&adaptive.adaptiveIntentLabel('developer')==='Command Center','support and owner labels separate');
 
 const day='عاونني في تنظيم النهار';
 ok(adaptive.adaptiveDetect(day)==='home','sequence day home/general');
@@ -82,8 +82,8 @@ ok(tools.ocExplicitWhatsApp(olive)===''&&
  tools.ocExplicitWhatsApp(olive+' 0550 12 34 56')==='213550123456',
  'WhatsApp only explicit in current draft');
 const simNo=tools.ocSimulationHtml({when:new Date(Date.now()+86400000),whatsapp:''});
-ok(simNo.includes('id="ocWhatsApp" disabled')&&simNo.includes('واتساب معطّل'),
- 'simulation WhatsApp disabled without number');
+ok(!simNo.includes('id="ocWhatsApp"')&&simNo.includes('id="ocSaveLocal"')&&
+ !simNo.includes('id="ocApprove" disabled'),'simulation local path, no dead buttons');
 const simYes=tools.ocSimulationHtml({when:new Date(Date.now()+86400000),whatsapp:'0550123456'});
 ok(!simYes.includes('id="ocWhatsApp" disabled'),'simulation WhatsApp enabled with valid number');
 
@@ -94,7 +94,7 @@ ok(js.includes("invalidateAdaptiveResult(nextMode!==adaptiveResult.intent?'inten
  integrated.includes("document.addEventListener('madindz:invalidate-result'"),
  'draft/intent change clears result state');
 ok(integrated.includes('const idea=ocCurrentIdea()')&&
- integrated.includes("const typed=($('inp').value||'').trim()")&&
+ integrated.includes("const typed=($('inp')?.value||'').trim()")&&
  !integrated.includes('toolState.typedIdea||')&&
  !js.includes('typed===lastIdea'),'Studio/tool use current idea, never old message');
 ok(!integrated.includes("wa.value=localStorage.getItem('madindz-poster-wa')")&&
@@ -108,4 +108,13 @@ ok(css.includes('.passbar .navLbl{max-width:100%')&&
 ok(!js.includes("toast(to==='sheetStudio'")&&!js.includes("toast('اخترت «'")&&
  css.includes('.toast{top:auto!important;bottom:calc(var(--bottom-nav-space) + 14px)!important'),
  'navigation toast does not cover Studio/Poster titles or repeat');
+
+const dup=tools.ocCaptionParts(cap.caption+'\n#زيت_زيتون #سطيف #زيت_زيتون','#سطيف #الجزائر #سطيف');
+ok((dup.text.match(/#زيت_زيتون/g)||[]).length===1&&(dup.text.match(/#سطيف/g)||[]).length===1,
+ 'hashtags never duplicate across caption and field');
+ok(integrated.includes('window.__studioPreviewFingerprint===current.fingerprint')&&
+ integrated.includes('ما نستعملوش فكرة قديمة')&&
+ !integrated.includes("return typed||tile?.dataset.idea"),'Studio/tool current fingerprint only');
+ok(js.includes("adaptiveDetect('هاتف")||js.includes("return'support'"),'support split shipped');
+
 console.log('coherence OK',n,'checks');
