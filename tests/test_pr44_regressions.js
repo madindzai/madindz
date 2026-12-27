@@ -45,7 +45,7 @@ class El{
   extract(js,'let adaptiveResult=null;','function adaptiveCleanSubject')+
   extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface')+
   extract(js,'function renderAdaptiveSurface','window.MADINDZAdaptive=')+
-  extract(js,"inp.addEventListener('input',()=>{\n  const text",'function consentPrompt')+
+  extract(js,"inp.addEventListener('input',()=>{\nconst text",'function consentPrompt')+
   extract(js,'const CATEGORY_EXAMPLES=',"document.querySelectorAll('#chips button')");
  const A=new Function('window','document','$','inp','tone','pendingFiles','toast',
   'copyText','effectiveMemory','MADINDZState','CustomEvent','requestAnimationFrame',
@@ -197,7 +197,7 @@ class El{
   'restored Poster refreshes safe draft context after load');
  ok(integrated.trimEnd().endsWith('})();')&&integrated.indexOf('function drawLivePrev')<integrated.lastIndexOf('})();'),
   'live preview stays inside integrated scope with Poster context');
- ok(html.includes('madindz.js?v=2026d27ad')&&html.includes('integrated.js?v=2026d27ad'),
+ ok(html.includes('madindz.js?v=2026d27ae')&&html.includes('integrated.js?v=2026d27ae'),
   'cache bump for PR44 fixes');
 
  console.log('pr44 regressions OK',n,'checks');
