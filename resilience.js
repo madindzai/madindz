@@ -10,6 +10,7 @@ if(!banner){banner=document.createElement('div');banner.id='netBanner';banner.cl
  banner.setAttribute('role','status');banner.hidden=true;document.body.appendChild(banner);}
 function showBanner(text,action,label){banner.textContent='';const s=document.createElement('span');s.textContent=text;banner.appendChild(s);
  if(action){const b=document.createElement('button');b.type='button';b.textContent=label||'عاود';b.onclick=action;banner.appendChild(b);}
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','أغلق التنبيه');close.onclick=hideBanner;banner.appendChild(close);
  banner.hidden=false;}
 const hideBanner=()=>{banner.hidden=true;banner.textContent='';};
 

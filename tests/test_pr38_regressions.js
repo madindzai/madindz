@@ -75,7 +75,7 @@ const olive='عندي زيت زيتون للبيع في سطيف، قرعة لت
  ok(!studio.studioCategory('صورة غروب وفيديو').cta.includes('توصيل'),
   'studio new media carries no delivery context');
  ok(integrated.includes('ocDraft.fingerprint===current0.fingerprint')&&
-  integrated.includes('commerceMedia')&&integrated.includes('studioCleanSubject(idea)'),
+  integrated.includes('posterContext(idea).commerce')&&integrated.includes('studioCleanSubject(idea)'),
   'studio context only from current fingerprint');
 
  // 4) Settings close + copy toast position.
@@ -83,7 +83,7 @@ const olive='عندي زيت زيتون للبيع في سطيف، قرعة لت
   js.includes("on('settingsClose',closeSheets)")&&
   js.includes("if(to==='chat')")&&js.includes('closeSheets();chat.scrollTo'),
   'chat nav and visible button close Settings');
- ok(css.includes('.toast{top:calc(84px')&&css.includes('bottom:auto!important}'),
+ ok(css.includes('.toast{top:calc(8px')&&css.includes('bottom:auto!important}'),
   'copy toast at top, never covers draft note');
 
  // 5) Poster leave-empty, clear disabled, semantic hashtags.

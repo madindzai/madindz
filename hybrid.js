@@ -12,7 +12,7 @@ async function publicGet(url,ttl=60000){const u=new URL(url,location.href);
 let extrasP=null,dynamicP=null,proactiveP=null;
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');
  s.src=src;s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27r');return extrasP}
+function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27w');return extrasP}
 function loadDynamic(){if(!dynamicP)dynamicP=loadScript('dynamic-voice.js?v=2026d27i');return dynamicP}
 function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27v');return proactiveP}
 window.MDZHybrid={debounce,publicGet,loadExtras,loadDynamic,loadProactive};
@@ -25,6 +25,7 @@ document.addEventListener('input',e=>{const t=e.target;
 const idle=window.requestIdleCallback?cb=>requestIdleCallback(cb,{timeout:3000}):cb=>setTimeout(cb,1500);
 const extrasFail=()=>{if(window.__extrasFailed)return;window.__extrasFailed=true;if(typeof window.toast==='function')window.toast('⚠️ بعض الإضافات (محادثات/ذاكرة/قراءة الردود) ما تحملتش — الأساسي خدام، عاود التحميل.');};
 if(/^#(?:a|s)=/.test(location.hash))loadProactive().catch(()=>{});
+try{if(['fr','en'].includes(localStorage.getItem('madindz-lang')))loadExtras().catch(()=>{})}catch(e){}
 idle(async()=>{try{await loadDynamic()}catch(e){}
  loadExtras().catch(extrasFail);loadProactive().catch(()=>{})});
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#mic,#inp'))loadDynamic().catch(()=>{})},{capture:true,passive:true,once:true});
