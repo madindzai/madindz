@@ -59,7 +59,7 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d27ai'),'draft bar visible + cache bump');
+    html.includes('madindz.js?v=2026d27aj'),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),

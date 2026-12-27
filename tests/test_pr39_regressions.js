@@ -124,13 +124,13 @@ class El{
  const catInp={value:'',dataset:{},focus(){}};
  const catButtons=Object.keys(examples).map(m=>{const b=new El();b.dataset.category=m;return b;});
  const activate=new Function('window','document','$','inp','ADAPTIVE_INTENTS',
-  'adaptiveIntentLabel','setAdaptive','syncComposer','adaptiveMode','syncContextChip','returnGeneral',
+  'adaptiveIntentLabel','setAdaptive','syncComposer','adaptiveMode','syncContextChip','returnGeneral','MADINDZState','tone','pendingFiles','adaptiveFingerprint',
   catCode+';return activateCategory;')(
   {confirm:()=>confirmAnswer},
   {querySelectorAll:s=>s==='[data-category]'?catButtons:[]},
   id=>id==='adaptiveSurface'?host:null,catInp,
   Object.fromEntries(Object.keys(examples).filter(m=>m!=='general').map(m=>[m,{}])),
-  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{},'health',()=>{},()=>{});
+  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{},'health',()=>{},()=>{},{saveDraft:()=>{}},'ودي',[],()=> 'fp');
  ok(activate('health')&&catInp.value==='راسي يوجع وعندي حمى'&&lastSet[0]==='health',
   'category shortcut prepares example and switches context');
  catInp.value='فكرتي الخاصة';confirmAnswer=false;
