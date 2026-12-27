@@ -18,17 +18,28 @@ const ok = (cond, name) => { checks++; if (!cond) failures.push(name); };
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 /* --- Backend: mock siteverify only; any other network call fails loudly. --- */
-let verifyMode = "reject"; // reject | wrong-host | accept
+let verifyMode = "reject"; // reject | wrong-host | stale | transient-accept | accept
 let verifyCalls = 0;
+let verifyKeys = [];
 const realFetch = globalThis.fetch;
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, opts = {}) => {
   if (String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
     verifyCalls++;
-    const body = verifyMode === "accept"
-      ? { success: true, hostname: "madindz.eu.org" }
-      : verifyMode === "wrong-host"
-        ? { success: true, hostname: "evil.example" }
-        : { success: false, "error-codes": ["invalid-input-response"] };
+    verifyKeys.push(opts.body && opts.body.get
+      ? opts.body.get("idempotency_key") : null);
+    if (verifyMode === "transient-accept" && verifyKeys.length === 1)
+      return new Response(JSON.stringify({ success: false }),
+        { status: 503, headers: { "content-type": "application/json" } });
+    const now = new Date().toISOString();
+    const body = verifyMode === "accept" || verifyMode === "transient-accept"
+      ? { success: true, hostname: "madindz.eu.org", action: "madindz",
+          challenge_ts: now }
+      : verifyMode === "stale"
+        ? { success: true, hostname: "madindz.eu.org", action: "madindz",
+            challenge_ts: new Date(Date.now() - 600000).toISOString() }
+        : verifyMode === "wrong-host"
+          ? { success: true, hostname: "evil.example", challenge_ts: now }
+          : { success: false, "error-codes": ["invalid-input-response"] };
     return new Response(JSON.stringify(body),
       { status: 200, headers: { "content-type": "application/json" } });
   }
@@ -80,9 +91,13 @@ verifyMode = "wrong-host";
 res = await chat({ messages: msg, turnstile: "replayed-token" });
 ok(res.status === 403, "token from foreign hostname -> 403");
 
+verifyMode = "stale";
+res = await chat({ messages: msg, turnstile: "stale-token" });
+ok(res.status === 403, "stale solved-at token -> 403");
+
 verifyMode = "accept";
 before = verifyCalls;
-res = await chat({ messages: msg, turnstile: "x".repeat(5000) });
+res = await chat({ messages: msg, turnstile: "x".repeat(2049) });
 ok(res.status === 403 && verifyCalls === before, "oversized token -> 403, no siteverify");
 
 res = await chat({ messages: msg, turnstile: "good" },
@@ -96,6 +111,22 @@ ok(res.status === 403, "missing secret fails closed -> 403");
 env.TURNSTILE_SECRET = savedSecret;
 
 ok(aiCalls === 0, "AI never ran for any fake request");
+
+/* Transient siteverify 503: one idempotent retry, same key, then the
+   real request proceeds — no duplicate-token dead end for the visitor. */
+verifyMode = "transient-accept";
+verifyKeys = [];
+res = await call("/api/places", {
+  method: "POST",
+  headers: { "content-type": "application/json",
+             origin: "https://madindz.eu.org" },
+  body: JSON.stringify({ query: "", turnstile: "good-token" }),
+});
+ok(res.status === 200, "transient siteverify failure retries and succeeds");
+ok(verifyKeys.length === 2 && verifyKeys[0] &&
+   verifyKeys[0] === verifyKeys[1],
+   "siteverify retry reuses one idempotency key");
+ok(aiCalls === 0, "verified retry needed no AI for empty places query");
 
 res = await call("/api/nope");
 ok(res.status === 404, "unknown api -> JSON 404");
@@ -153,5 +184,5 @@ if (failures.length) {
 }
 console.log(
   `SMOKE_OK checks=${checks} health_median_ms=${median(healthTimes).toFixed(1)} ` +
-  `fake_rejected=6 ai_calls=0 scripts=${initialJs.length} ` +
+  `fake_rejected=7 ai_calls=0 scripts=${initialJs.length} ` +
   `raw=${rawBytes} gzip=${gzipBytes} brotli=${brotliBytes}`);
