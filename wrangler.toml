@@ -1,10 +1,14 @@
 # MADINDZ deployment map — names only, NO secret values.
 # Secrets live exclusively in Cloudflare Worker Secrets.
-# Pages projects (Direct Upload today): madindz (madindz.eu.org),
-# madindz-studio (studio.madindz.eu.org, source in studio/).
+# Pages projects: madindz (madindz.eu.org),
+# madindz-studio (studio.madindz.eu.org, source in studio/),
+# madindz-poster (poster.madindz.eu.org, source in poster/, opens
+# Poster inside MADINDZ; connect the custom domain in Cloudflare).
 # Worker contract 2026-12-25: _worker.js is the live Worker recovered
-# from Cloudflare plus local /api/voice alias/backpressure. It has no
-# /api/auth/google/start and no /api/poster/* routes; UI keeps both soon.
+# from Cloudflare plus local routes. Google OAuth, sessions/roles and
+# Poster drafts are implemented fail-closed: they activate only when
+# the owner sets the secret NAMES below on the Worker serving /api/*
+# and binds CACHE there. External Poster publishing stays 501.
 # Confirm the /api/* owner and CSP in _headers before deploying.
 # Names-only map; IDs are filled from the Cloudflare
 # dashboard at deploy time; keep_bindings preserves live bindings.
@@ -54,7 +58,9 @@ binding = "ANALYTICS"
 dataset = "madindz_events"
 
 # Secret NAMES expected in Worker Secrets (values never in git):
-# TURNSTILE_SECRET, SESSION_SECRET, GITHUB_CLIENT_ID,
+# TURNSTILE_SECRET, SESSION_SECRET, GOOGLE_CLIENT_ID,
+# GOOGLE_CLIENT_SECRET, MADINDZ_OWNER_EMAILS, MADINDZ_MANAGER_EMAILS,
+# MADINDZ_STAFF_EMAILS, GITHUB_CLIENT_ID,
 # GITHUB_CLIENT_SECRET, GITHUB_WEBHOOK_SECRET, TAVILY_API_KEY,
 # OPENROUTER_API_KEY, CF_AIG_TOKEN, CF_ACCOUNT_ID
 # Optional, owner-entered only: GROQ_API_KEY, GEMINI_API_KEY,

@@ -204,7 +204,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27c'),
+  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27e'),
      'drawer assets cache-busted');
   console.log('ui/settings drawer OK', n, 'checks');
 }
@@ -252,7 +252,7 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27c'),
+  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27e'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
@@ -279,9 +279,10 @@ console.log('ui/settings OK', n, 'checks');
   ok(integrated.includes("'auth.google':{state:'soon'") &&
      integrated.includes('دخول Gmail قريباً — OAuth ما هوش مربوط درك'),
      'feature registry starts fail-closed for Gmail');
-  ok(worker.includes('google: false') &&
-     worker.includes('auth_not_connected'),
-     'server still honestly reports Google OAuth not connected');
+  ok(worker.includes('googleConfigured(env)') &&
+     worker.includes('auth_not_connected') &&
+     worker.includes('accounts.google.com/o/oauth2/v2/auth'),
+     'server OAuth implemented fail-closed until owner secrets');
   ok(auth.includes("setF('auth.google',c.google?'live':'soon')") &&
      auth.includes('gmailState(') && auth.includes('كمّل الدخول عند Google'),
      'auth.js activates Gmail only when server config proves it');
@@ -303,8 +304,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
   ok(html.includes('madindz.css?v=2026d27d') &&
-     html.includes('integrated.js?v=2026d27d') &&
-     html.includes('auth.js?v=2026d27d'),
+     html.includes('integrated.js?v=2026d27e') &&
+     html.includes('auth.js?v=2026d27e'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }

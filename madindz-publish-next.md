@@ -48,3 +48,9 @@
 الملفات الزائدة: `index.html`, `madindz.css`, `integrated.js`, `auth.js`, `tests/test_ui_settings.js`, `SYNC-MANIFEST.json`.
 التغيير: دخول Gmail ولى ظاهر في الواجهة الأولى باسم `koudri` وبلا كلمة سر هنا، ونفس الزر في حساب الإعدادات. الحالة صادقة: OAuth ما هوش مربوط درك في الخادم (`google:false` ومسار البدء يرد `auth_not_connected`)، فالزر يبان معطّلًا بشارة «قريبًا» وعبارة واضحة، ويتفعّل غير كي تهيئة الخادم تثبت الربط. ما تزاد حتى حقل كلمة سر.
 الدليل: UI/settings ‏163 فحصًا منها Gmail ‏12 فحصًا.
+
+## إضافة باقي الخطة داخل MADINDZ (PR جاي)
+الملفات الزائدة: `_worker.js`, `integrated.js`, `auth.js`, `madindz.js`, `index.html`, `wrangler.toml`, `poster/index.html`, `poster/_worker.js`, `poster/_headers`, `tests/test_auth_poster_webhook.js`, `tests/test_adversary_gates.js`, `tests/test_ui_settings.js`, `SYNC-MANIFEST.json`.
+التغيير: Google OAuth رسمي بـ PKCE وبلا كلمة سر هنا، جلسات خادمية KV بكوكي HttpOnly، أدوار owner/manager/staff من قوائم بريد في بيئة الخادم برك، لوحة أعمال محروسة، وPoster داخل MADINDZ (مسودة/جدولة مسودة/طلبيات/صفحة محل بموافقة وidempotency) مع بقاء النشر الخارجي 501 صادقًا حتى ربط Meta الرسمي. جناح `poster/` يفتح Poster داخل MADINDZ. Webhook المهارات HMAC مع تشخيص bool برك بلا كشف سر. صوت مصطفى الثابت يبقى العينة المعتمدة برك.
+التفعيل بعد النشر يحتاج بيد المالك في Cloudflare على الـ Worker اللي يخدم `/api/*`: ربط CACHE ووضع أسماء الأسرار GOOGLE_CLIENT_ID وGOOGLE_CLIENT_SECRET وSESSION_SECRET وGITHUB_WEBHOOK_SECRET وقوائم الأدوار، وربط نطاق poster.madindz.eu.org بمشروع Pages من `poster/`، وRedirect URI في Google: `https://madindz.eu.org/api/auth/google/callback`.
+الدليل المحلي: `tests/test_auth_poster_webhook.js` ‏26 فحصًا.

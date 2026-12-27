@@ -5,16 +5,17 @@ const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
 ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
 ok(!/speechSynthesis|voicePitch|voicePick|قراءة عامة بالمتصفح|browserSpeak/.test(ex),'generic browser reading removed');
 ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى الثابت'),'fixed voice sample only');
-for(const k of ['poster.publish','poster.orders','poster.schedule','poster.shop-page'])
- ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
-ok(ig.includes('btn.disabled=true; /* Poster routes absent'),'poster fail closed');
+ok(/'poster\.publish':\{state:'soon'/.test(ig),'poster external publish soon');
+for(const k of ['poster.orders','poster.schedule','poster.shop-page'])
+ ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'beta'").test(ig),k+' beta inside MADINDZ');
+ok(ig.includes("/api/poster/prepare")&&ig.includes('external publish fail-closed'),'poster draft inside, external fail closed');
 for(const f of ['index.html','extras.js','integrated.js'])ok(!read(f).includes('style="'),f+' no style attr');
 ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
 const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
-ok(w.includes('feature_not_connected')&&w.includes('/api/poster/'),'poster routes fail closed 501');
-ok(w.includes('url.pathname === "/api/auth/me"')&&w.includes('role: "guest"'),'guest fail-closed');
+ok(w.includes('feature_not_connected')&&w.includes('handlePoster')&&w.includes('published: false'),'poster external fail closed 501');
+ok(w.includes('handleAuth')&&w.includes('s ? s.role : "guest"'),'guest fail-closed');
 ok(w.includes('bridge_not_connected')&&w.includes('auth_not_connected'),'guard routes fail closed');
-for(const k of ['auth.email','dashboard','bridge'])
+for(const k of ['auth.email','bridge'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
 for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
 console.log('adversary gates OK',n,'checks');
@@ -24,7 +25,7 @@ assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
 for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml'])
  ok(!/CloudDZ|clouddz/.test(read(f)),f+' no CloudDZ identity mixing');
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
-ok(read('integrated.js').includes('النشر قريباً وما يتنشر والو درك'),'poster hint honest');
+ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');
 for(const u of ['guide.html','faq.html','privacy.html','terms.html'])
  ok(!sm.includes(u),'sitemap no missing '+u);
@@ -130,3 +131,11 @@ console.log('adversary gates CSP unity OK',n,'checks');
     'local skill save preserves approval mode');
   console.log('adversary gates skill-link OK', n, 'checks');
 }
+
+// Remaining-plan gates: OAuth/sessions/roles/Poster/webhook/voice.
+ok(w.includes('code_challenge_method')&&w.includes('mdz_session')&&w.includes('roleForEmail'),'google oauth pkce + server session + roles');
+ok(!/type="password"/i.test(idx),'no password field');
+ok(fs.existsSync('poster/index.html')&&read('poster/_worker.js').includes('madindz.eu.org/#poster'),'poster wing opens inside MADINDZ');
+ok(w.includes('webhook_ready')&&w.includes('x-hub-signature-256'),'skills webhook hmac + diagnostic');
+ok(idx.includes('voice-madindz.mp3')&&!ig.includes('speechSynthesis'),'fixed Mustafa voice only');
+console.log('adversary gates remaining-plan OK',n,'checks');
