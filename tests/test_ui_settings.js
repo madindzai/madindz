@@ -9,6 +9,9 @@ const css = read('madindz.css');
 const js = read('madindz.js');
 const integrated = read('integrated.js');
 const extras = read('extras.js');
+const hybrid = read('hybrid.js');
+const resilience = read('resilience.js');
+const resilienceCss = read('resilience.css');
 let n = 0;
 const ok = (c, m) => { assert(c, m); n++; };
 
@@ -23,13 +26,69 @@ ok(html.includes('id="confirmRule"') && html.includes('قاعدة ثابتة'), 
 ok(!html.includes('id="swConfirm"') && !js.includes('swConfirm'), 'no fake confirm switch');
 ok(js.includes('confirmSave=true; /* old saved false'), 'restore forces confirmSave');
 
-// Balanced passbar: settings is a real fourth place, columns adapt.
-ok((html.match(/data-pass="sheetSettings"/g) || []).length >= 3, 'settings in every static passbar');
-ok(css.includes('grid-template-columns:repeat(auto-fit,minmax(0,1fr))'), 'passbar columns adapt to count');
-ok(html.includes('Studio <small>صور وفيديو</small>'), 'Studio explained in Darija');
-ok(html.includes('Poster <small>منشور وطلبيات</small>'), 'Poster explained in Darija');
-ok(html.includes('<b>Studio</b></button>'), 'place Studio clear button only');
-ok(html.includes('<b>Poster</b></button>'), 'place Poster clear button only');
+// One fixed bottom navigation only: never repeated inside sheets/drawer,
+// never created again by extras, and always usable above an open sheet.
+{
+  const passbar = html.slice(html.indexOf('<nav class="passbar"'), html.indexOf('</nav>', html.indexOf('<nav class="passbar"')));
+  const destinations = [...passbar.matchAll(/data-pass="([^"]+)"/g)].map(m => m[1]);
+  const labels = [...passbar.matchAll(/class="navLbl">([^<]+)</g)].map(m => m[1]);
+  ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one static passbar');
+  ok(!extras.includes('passbar'), 'extras creates no second passbar');
+  ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform','sheetSettings']),
+     'bottom nav destinations chat Studio Poster settings');
+  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','الإعدادات']),
+     'bottom nav labels are clear with no subtitles');
+  ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
+     html.indexOf('<nav class="passbar"') < html.indexOf('id="turnstileBox"'),
+     'bottom nav lives outside every sheet');
+  ok(!html.includes('id="places"') && !html.includes('placeChat') &&
+     !html.includes('placeStudio') && !html.includes('placePoster') &&
+     !html.includes('id="openSettings"') && !html.includes('data-close'),
+     'no repeated place buttons, header settings button, or back buttons');
+  ok(css.includes('--bottom-nav-height:64px') &&
+     css.includes('--bottom-nav-space:calc(var(--bottom-nav-height) + env(safe-area-inset-bottom))') &&
+     css.includes('body{margin:0;padding-bottom:var(--bottom-nav-space)'),
+     'body reserves exactly the bottom-nav safe-area space');
+  ok(css.includes('.passbar{position:fixed;left:50%;bottom:0;z-index:40') &&
+     css.includes('grid-template-columns:repeat(4,minmax(0,1fr))') &&
+     css.includes('height:var(--bottom-nav-space)') &&
+     css.includes('env(safe-area-inset-left)') && css.includes('env(safe-area-inset-right)'),
+     'fixed bottom bar is centred, four columns, safe-area aware');
+  ok(css.includes('bottom:var(--bottom-nav-space)') &&
+     css.includes('max-height:calc(100dvh - var(--bottom-nav-space) - 12px)'),
+     'sheets end above the bottom nav instead of sliding under it');
+  ok(css.includes('body.keyboard-open{--bottom-nav-space:0px;padding-bottom:0}') &&
+     css.includes('body.keyboard-open .passbar{transform:translate(-50%,110%);visibility:hidden;pointer-events:none}'),
+     'keyboard hides the bottom nav so composer stays visible');
+  ok(!css.includes('.places') && !css.includes('#place') &&
+     !css.includes('#sheetSettings .passbar') && !css.includes('position:sticky;top:30px'),
+     'old places and in-sheet passbar CSS removed, not contradicted');
+  ok(js.includes("document.querySelectorAll('.passbar [data-pass]')") &&
+     js.includes("b.setAttribute('aria-pressed',String(on))") &&
+     js.includes("b.classList.toggle('here',on)"),
+     'bottom nav active state and aria-pressed stay synchronised');
+  ok(js.includes("querySelectorAll('header,main,.composer')") &&
+     js.includes('Background is inert, but .passbar deliberately is not'),
+     'sheet background is inert while bottom nav remains clickable');
+  ok(js.includes("el.setAttribute('aria-modal','false')") &&
+     js.includes('const f=[...focusablesIn(sheet),...(nav?focusablesIn(nav):[])]'),
+     'modeless sheets keep focus trap across sheet plus bottom nav');
+  ok(js.includes("if(b.closest('.passbar'))returnFocus=b") &&
+     js.includes("const fallback=document.querySelector('.passbar [data-pass=\"chat\"]')"),
+     'closing restores focus to nav instead of losing it');
+  ok(resilience.includes("document.querySelector('.passbar [data-pass=\"sheetSettings\"]')"),
+     'session banner opens settings through the one bottom nav');
+  ok(integrated.includes("qa('.passbar [data-pass]')") &&
+     integrated.includes("b.querySelector('.navLbl')") &&
+     !integrated.includes('passSub'),
+     'language switch translates only the one bottom nav labels');
+  ok(html.includes('مونتاج صامت (بدون موسيقى)') &&
+     html.includes('قص صامت (بدون موسيقى)') &&
+     integrated.includes('مونتاج صامت (بدون موسيقى) على جهازك') &&
+     integrated.includes('قص صامت (بدون موسيقى) على جهازك') &&
+     !html.includes('بلا صوت') && !integrated.includes('بلا صوت'),
+     'Studio silent montage/cut is a clear feature, never broken-tool wording');
+}
 
 // One-Click reachable again, folded with optional examples/tools.
 ok(!/\.oneClick\{display:none\}/.test(css.slice(css.lastIndexOf('UI/settings audit'))), 'oneClick not hidden by audit CSS');
@@ -48,8 +107,9 @@ ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIde
 ok(integrated.includes('اكتب بكلامك، النتيجة هنا.') && integrated.includes('Write in your words, result here.'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
-for (const label of ['جديدة', 'الإعدادات', 'ارفع', 'صوت', 'ابعت', 'وقّف'])
+for (const label of ['جديدة', 'ارفع', 'صوت', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
+ok(html.includes('class="navLbl">الإعدادات<'), 'settings label visible in bottom nav');
 ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
 
 // Composer: expanding textarea, send disabled when empty, Shift+Enter newline.
@@ -66,7 +126,7 @@ ok(css.includes('#send:disabled'), 'disabled send styled clearly');
 for (const id of ['sheetStudio', 'sheetPlatform', 'sheetSettings'])
   ok(new RegExp('id="' + id + '"[^>]*role="dialog"[^>]*aria-labelledby=').test(html), id + ' dialog labelled');
 ok(extras.includes("sheet.setAttribute('role','dialog')"), 'chats sheet dialog');
-ok(js.includes("el.setAttribute('aria-modal',String(on))"), 'aria-modal follows open sheet');
+ok(js.includes("el.setAttribute('aria-modal','false')"), 'sheets are modeless so bottom nav stays usable');
 ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet open');
 for (const sel of ['a[href]', 'select:not([disabled])', 'textarea:not([disabled])', 'audio[controls]', '[contenteditable="true"]'])
   ok(js.includes(sel), 'focus trap includes ' + sel);
@@ -99,11 +159,12 @@ ok(js.includes('ضغطة وحدة في صندوق التحقق'), 'interactive s
 ok(js.includes("'إلغاء'"), 'interactive cancel action');
 ok(js.includes('cancelTurnstileWait();'), 'stop cancels turnstile wait');
 ok(css.includes('.turnstileStatus[hidden]{display:none}'), 'empty status truly hidden');
-ok(css.includes('bottom:calc(150px'), 'interactive box above composer, in viewport');
+ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactive box above composer and bottom nav, in viewport');
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d27m'),
+ok(html.includes('resilience.js?v=2026d27p') && html.includes('resilience.css?v=2026d27p') &&
+   hybrid.includes('extras.js?v=2026d27p'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -129,11 +190,34 @@ console.log('ui/settings OK', n, 'checks');
   ok(lightCss.includes('60-30-10'), 'light 60-30-10 rule documented');
   const badLines = lightCss.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l => /^[.#a-zA-Z]/.test(l) && !l.startsWith('body.light'));
   ok(badLines.length === 0, 'light rules scoped to body.light only');
-  ok(lightCss.includes('box-shadow:0 8px 24px rgba(15,23,42,.07)'), 'soft shadows not thick borders');
-  ok(lightCss.includes('body.light .places,body.light .passbar,body.light .chips,body.light .tiles{gap:12px}'),
+  ok(lightCss.includes('box-shadow:0 -8px 24px rgba(15,23,42,.07)'), 'soft upward shadow on fixed bottom nav');
+  ok(lightCss.includes('body.light .passbar,body.light .chips,body.light .tiles{gap:8px}'),
     'card/button spacing gap');
-  ok(lightCss.includes('body.light .places button b,body.light .places button span'), 'nav title/description separate lines');
-  ok(html.includes('<b>المظهر</b></span>') && html.includes('id="swTheme"') && html.includes('aria-label="تبديل المظهر"'), 'one theme switch, no extra copy');
+  ok(lightCss.includes('body.light .passbar{background:rgba(255,255,255,.97)') &&
+     lightCss.includes('border-top:1px solid var(--light-border)') &&
+     lightCss.includes('body.light .passbar button[aria-pressed=true]') &&
+     lightCss.includes('background:var(--light-primary)'),
+     'light bottom nav uses fixed palette with blue active state');
+  ok(html.includes('<b>المظهر</b>') &&
+     html.includes('class="seg themeSeg" role="group" aria-label="المظهر"') &&
+     html.includes('data-theme-choice="dark" aria-pressed="true">داكن</button>') &&
+     html.includes('data-theme-choice="light" aria-pressed="false">نهاري</button>') &&
+     !html.includes('id="swTheme"') && !js.includes('swTheme'),
+     'appearance is a clear dark/light segmented choice, no vague switch');
+  ok(js.includes('function syncTheme()') && js.includes('function setTheme(light)') &&
+     js.includes("b.setAttribute('aria-pressed',String((b.dataset.themeChoice==='light')===light))") &&
+     js.includes("meta.setAttribute('content',light?'#F8FAFC':'#14112a')") &&
+     js.includes("setTheme(b.dataset.themeChoice==='light');savePrefs();"),
+     'theme choice syncs pressed state, icon/meta, and saved preference');
+  ok(js.includes('if(!p){syncTheme();return}') && js.includes('syncTheme();'),
+     'theme preference restored or default dark state synchronised');
+  ok(css.includes('#sheetSettings .themeSeg{flex:none;width:min(224px,52vw)') &&
+     css.includes('#sheetSettings .themeSeg button{min-height:48px'),
+     'theme segmented control is thumb-size and fits phone');
+  ok(integrated.includes("theme:['داكن','نهاري']") &&
+     integrated.includes("theme:['Sombre','Clair']") &&
+     integrated.includes("theme:['Dark','Light']"),
+     'theme choices translated in Arabic French English');
   ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
   ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
   ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
@@ -145,9 +229,9 @@ console.log('ui/settings OK', n, 'checks');
      'theme switch clears toast and settings status so nothing covers buttons');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
   ok(html.includes('>واش ننشر اليوم؟</a>'), 'today link clear button only');
-  ok(html.includes('<b>المحادثة</b></button>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
+  ok(html.includes('class="navLbl">المحادثة</span>') && !html.includes('المحادثة <small>'), 'nav label is one clear line');
   ok((html.match(/class="sheet(?: settingsDrawer)?"[^>]*inert aria-hidden="true"/g) || []).length === 3,
-    'closed sheets inert+aria-hidden: one visible nav at a time');
+    'closed sheets inert+aria-hidden while fixed nav stays outside');
   ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
   console.log('ui/settings light OK', n, 'checks');
 }
@@ -163,13 +247,12 @@ console.log('ui/settings OK', n, 'checks');
   ok(layoutCss.includes('--space-3:12px') && layoutCss.includes('--layout-max:860px') && layoutCss.includes('--content-max:680px'), 'layout spacing scale and aligned columns');
   ok(layoutCss.includes('padding-inline:max(var(--space-4),calc((100vw - var(--layout-max))/2 + var(--space-4)))'), 'header aligns with chat column on desktop');
   ok(layoutCss.includes('.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)'), 'example cards equal two-column grid');
-  ok(layoutCss.includes('.places.optional{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'), 'optional place cards equal width');
   ok(layoutCss.includes('.composer .row{gap:var(--space-2);align-items:flex-end}'), 'composer controls aligned');
-  ok(layoutCss.includes('.passbar{gap:var(--space-2);padding:var(--space-2);margin-bottom:var(--space-4);top:36px}'), 'sheet nav spacing and sticky offset');
+  ok(layoutCss.includes('.passbar{gap:6px}'), 'fixed bottom nav keeps compact layout spacing');
   ok(layoutCss.includes('.tile{gap:var(--space-2);min-height:124px;padding:var(--space-4)'), 'tool cards consistent padding');
   ok(layoutCss.includes('@media(max-width:420px)') && layoutCss.includes('@media(max-width:340px)'), 'phone layout breakpoints');
   ok(!css.includes('body.light .hero{padding:14px 8px 6px}') && !css.includes('body.light main{padding:16px 14px 10px}'), 'light mode does not shift hero or page geometry');
-  ok(css.includes('body.light .places{padding:0;margin:12px auto 0}'), 'light optional places match shared geometry');
+  ok(!css.includes('.places') && css.includes('body.light .passbar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}'), 'light fixed nav matches shared geometry, places gone');
   ok(!/posterReadyHint\{[^}]+\}\s+color:var\(--light-muted\)/.test(css), 'no stray malformed light CSS declarations');
   ok(studioCss.includes('Layout & spacing system: same geometry in dark and light'), 'Studio layout system present');
   ok(studioCss.includes('.actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto'), 'Studio phone actions aligned');
@@ -186,20 +269,71 @@ console.log('ui/settings OK', n, 'checks');
 {
   const drawerCss = css.slice(css.indexOf('/* ===== Settings Drawer:'), css.indexOf('/* ===== Light Mode plan'));
   ok(html.includes('class="sheet settingsDrawer" id="sheetSettings"'), 'settings is a drawer');
-  ok(html.includes('class="settingsNav"') && html.includes('data-settings-target="settingsVoice"') &&
-     html.includes('data-settings-target="settingsMemory"') && html.includes('data-settings-target="settingsBridge"'),
-     'drawer nav reaches voice memory bridge');
-  const order = ['settingsInterface','settingsVoice','settingsMemory','settingsBridge','settingsAssistant','settingsCarry','settingsAccount']
-    .map(id => html.indexOf('id="' + id + '"'));
-  ok(order.every((v,i) => v >= 0 && (i === 0 || v > order[i-1])), 'drawer groups ordered interface voice memory bridge assistant carry account');
+  const tabs = [...html.matchAll(/role="tab" id="([^"]+)" data-settings-target="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" aria-current="([^"]+)"/g)];
+  const panels = [...html.matchAll(/<section class="settingsPanel" id="([^"]+)" role="tabpanel" aria-labelledby="([^"]+)" data-settings-panel([^>]*)>/g)];
+  ok(html.includes('class="settingsNav" role="tablist"') && tabs.length === 5 && panels.length === 5,
+     'settings has five real tabs and five panels');
+  ok(JSON.stringify(tabs.map(t => t[2])) ===
+     JSON.stringify(['settingsInterface','settingsVoice','settingsMemory','settingsBridge','settingsAccount']) &&
+     tabs.every(t => t[2] === t[3]),
+     'settings tab order and aria-controls are exact');
+  ok(tabs[0][4] === 'true' && tabs[0][5] === 'true' &&
+     tabs.slice(1).every(t => t[4] === 'false' && t[5] === 'false'),
+     'interface tab selected/current by default only');
+  ok(panels[0][1] === 'settingsInterface' && !panels[0][3].includes('hidden') &&
+     panels.slice(1).every(p => p[3].includes('hidden inert aria-hidden="true"')),
+     'only interface panel visible by default, rest hidden and inert');
+  ok(panels.every((p,i) => p[2] === tabs[i][1]),
+     'every settings panel is labelled by its tab');
+  const panelSlice = id => {
+    const start = html.indexOf('id="' + id + '"');
+    const next = html.indexOf('<section class="settingsPanel"', start + 1);
+    return html.slice(start, next < 0 ? html.indexOf('<nav class="passbar"') : next);
+  };
+  const interfacePanel = panelSlice('settingsInterface');
+  const memoryPanel = panelSlice('settingsMemory');
+  const bridgePanel = panelSlice('settingsBridge');
+  const accountPanel = panelSlice('settingsAccount');
+  ok(interfacePanel.includes('data-theme-choice="dark"') &&
+     interfacePanel.includes('id="settingsAssistant"') &&
+     interfacePanel.includes('id="settingsCarry"'),
+     'interface panel holds appearance assistant and carry');
+  ok(memoryPanel.includes('id="extrasMemorySlot"') &&
+     accountPanel.includes('id="extrasAccountSlot"') &&
+     accountPanel.includes('كيف يخدم وشروط الاستخدام'),
+     'memory/account extras and guide live in their own tabs');
+  ok(html.includes('id="settingsTabBridge"') && html.includes('data-owner-only hidden>الجسر</button>') &&
+     bridgePanel.includes('id="bridgeCard" data-owner-only hidden'),
+     'bridge tab and card remain owner-only');
+  ok(js.includes('function selectSettingsTab(targetId,focusTab=false)') &&
+     js.includes('panel.hidden=!on') && js.includes("panel.setAttribute('inert','')") &&
+     js.includes("panel.removeAttribute('inert')") &&
+     js.includes("b.setAttribute('aria-selected',String(on))") &&
+     js.includes("b.setAttribute('aria-current',String(on))"),
+     'selecting a settings tab actually hides and inerts the other panels');
+  ok(!js.includes('target.scrollIntoView') &&
+     js.includes("if(id==='sheetSettings')selectSettingsTab(settingsTabId)"),
+     'settings tabs switch panels, never scroll a long list');
+  ok(js.includes("e.key==='Home'") && js.includes("e.key==='End'") &&
+     js.includes("e.key==='ArrowLeft'") && js.includes("e.key==='ArrowRight'"),
+     'settings tabs support keyboard navigation');
+  ok(drawerCss.includes('#sheetSettings .settingsPanel[hidden]{display:none!important}') &&
+     drawerCss.includes('#sheetSettings .settingsNav{position:sticky;top:12px') &&
+     drawerCss.includes('overflow-x:auto'),
+     'settings tab bar stays reachable and hidden panels stay hidden');
+  ok(integrated.includes("tabs:['الواجهة','الصوت','الذاكرة','الجسر','الحساب']") &&
+     integrated.includes("tabs:['Interface','Voix','Mémoire','Pont','Compte']") &&
+     integrated.includes("tabs:['Interface','Voice','Memory','Bridge','Account']"),
+     'settings tabs translated in Arabic French English');
   ok(html.includes('id="extrasMemorySlot"') && html.includes('id="extrasAccountSlot"'), 'extras have drawer slots');
   ok(extras.includes("data-settings-extra=\"memory\"") && extras.includes("data-settings-extra=\"account\"") &&
      extras.includes("memorySlot.appendChild") && extras.includes("accountSlot.appendChild"),
      'extras memories and account distributed into their groups');
   ok(html.includes('صوت مصطفى') && html.includes('عينة صوت مصطفى المعتمدة'), 'fixed voice named مصطفى in drawer');
-  ok(drawerCss.includes('width:min(440px,100vw)') && drawerCss.includes('height:100dvh') &&
+  ok(drawerCss.includes('width:min(440px,100vw)') && drawerCss.includes('height:calc(100dvh - var(--bottom-nav-space))') &&
+     drawerCss.includes('bottom:var(--bottom-nav-space)') &&
      drawerCss.includes('inset-inline-start:0') && drawerCss.includes('transform:translateX(105%)'),
-     'drawer is a full-height side panel');
+     'drawer is a side panel ending above the bottom nav');
   ok(drawerCss.includes('--set-blue:#2563EB') && drawerCss.includes('--set-purple:#7C3AED'),
      'drawer accents are blue and purple');
   ok(drawerCss.includes('body.light #sheetSettings') && drawerCss.includes('--set-bg:#F8FAFC') &&
@@ -211,11 +345,12 @@ console.log('ui/settings OK', n, 'checks');
   ok(drawerCss.includes('.switch[aria-checked=true]{background:var(--set-purple)') &&
      drawerCss.includes('.seg button[aria-pressed=true]{background:var(--set-blue)'),
      'purple approves, blue navigates');
-  ok(js.includes("document.querySelectorAll('[data-settings-target]')") && js.includes('target.scrollIntoView'),
-     'drawer nav scrolls to its section');
+  ok(js.includes("document.querySelectorAll('[data-settings-target]')") &&
+     js.includes('b.onclick=()=>selectSettingsTab(b.dataset.settingsTarget)'),
+     'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27n') && html.includes('madindz.js?v=2026d27n'),
+  ok(html.includes('madindz.css?v=2026d27p') && html.includes('madindz.js?v=2026d27p'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -266,12 +401,12 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27n') && html.includes('madindz.js?v=2026d27n'),
+  ok(html.includes('madindz.css?v=2026d27p') && html.includes('madindz.js?v=2026d27p'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
 
-// Gmail entry: visible in the hero for koudri, no password here, and
+// Gmail entry: visible folded entry, no password here, and
 // honest while OAuth is not connected (server config says google:false).
 {
   const auth = read('auth.js');
@@ -281,8 +416,9 @@ console.log('ui/settings OK', n, 'checks');
   const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
   const folded = html.slice(html.indexOf('id="moreIdeas"'), html.indexOf('id="msgs"'));
   ok(!hero.includes('id="gmailBtn"') && folded.includes('id="gmailBtn"') &&
-     folded.includes('الدخول بـ Gmail') && folded.includes('>koudri</small>'),
-     'Gmail koudri entry folded in optional tools, hero stays one action');
+     folded.includes('<b class="gmailLabel">الدخول بـ Gmail</b>') &&
+     !html.includes('koudri'),
+     'Gmail entry folded in optional tools with exact label only');
   ok(folded.includes('data-feature="auth.google"') &&
      folded.includes('href="/api/auth/google/start"') &&
      folded.includes('aria-describedby="gmailState"'),
@@ -300,9 +436,10 @@ console.log('ui/settings OK', n, 'checks');
   ok(auth.includes("setF('auth.google',c.google?'live':'soon')") &&
      auth.includes('gmailState(') && auth.includes('كمّل الدخول عند Google'),
      'auth.js activates Gmail only when server config proves it');
-  ok(html.includes('id="googleBtn"') && html.includes('الدخول بـ Gmail —') &&
+  ok(html.includes('id="googleBtn"') &&
+     html.includes('href="/api/auth/google/start">الدخول بـ Gmail</a>') &&
      (html.match(/data-feature="auth\.google"/g) || []).length === 2,
-     'settings account keeps the same Gmail entry, one feature state');
+     'settings account keeps the same exact Gmail label, one feature state');
   ok(gmailCss.includes('--gmail-blue:#2563EB') &&
      gmailCss.includes('--gmail-green:#059669') &&
      !/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(gmailCss),
@@ -317,8 +454,9 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27n') &&
-     html.includes('integrated.js?v=2026d27o') &&
+  ok(html.includes('madindz.css?v=2026d27p') &&
+     html.includes('integrated.js?v=2026d27p') &&
+     html.includes('hybrid.js?v=2026d27p') &&
      html.includes('auth.js?v=2026d27o'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
