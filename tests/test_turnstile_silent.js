@@ -7,6 +7,8 @@ const assert = require('assert');
 const src = fs.readFileSync(__dirname + '/../madindz.js', 'utf8');
 const worker = fs.readFileSync(__dirname + '/../_worker.js', 'utf8');
 const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const integrated = fs.readFileSync(__dirname + '/../integrated.js', 'utf8');
+const resilience = fs.readFileSync(__dirname + '/../resilience.js', 'utf8');
 let n = 0;
 const ok = (c, name) => { assert(c, name); n++; };
 
@@ -30,8 +32,13 @@ ok(src.includes('const TS_PREWARM_MAX_AGE=120000'),
    'prewarmed token discarded after 2 min, always fresh at send');
 ok(src.includes('const gen=tsGen; /* capture at enqueue'),
    'cancel/reset generation captured at enqueue, queued calls die too');
-ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة هنا'),
+ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة.'),
    'final failure copy is short and calm, no technical instructions');
+ok(!integrated.includes('عطّل مانع الإعلانات') &&
+   integrated.includes('ما كملش التحقق. نكملو بخطة على جهازك.'),
+   'tool fallback copy is short, no old ad-block/network instructions');
+ok(!resilience.includes('التحقق الأمني ما كملش'),
+   'no duplicate verification toast beside the chat retry bubble');
 ok(worker.includes('idempotency_key') && worker.includes('crypto.randomUUID()'),
    'siteverify retries transient failures idempotently, same verdict');
 ok(worker.includes('token.length > 2048') && worker.includes('challenge_ts'),

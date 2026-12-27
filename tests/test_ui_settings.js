@@ -100,6 +100,11 @@ ok(js.includes("'إلغاء'"), 'interactive cancel action');
 ok(js.includes('cancelTurnstileWait();'), 'stop cancels turnstile wait');
 ok(css.includes('.turnstileStatus[hidden]{display:none}'), 'empty status truly hidden');
 ok(css.includes('bottom:calc(150px'), 'interactive box above composer, in viewport');
+ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
+   css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
+   'light message actions are readable, primary is never white-on-white');
+ok(html.includes('resilience.js?v=2026d27m'),
+   'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
 for (const [name, src] of [['index', html], ['madindz', js], ['integrated', integrated], ['extras', extras]])
@@ -210,7 +215,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27l'),
+  ok(html.includes('madindz.css?v=2026d27m') && html.includes('madindz.js?v=2026d27m'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -261,7 +266,7 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27i') && html.includes('madindz.js?v=2026d27l'),
+  ok(html.includes('madindz.css?v=2026d27m') && html.includes('madindz.js?v=2026d27m'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
@@ -312,8 +317,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27i') &&
-     html.includes('integrated.js?v=2026d27h') &&
+  ok(html.includes('madindz.css?v=2026d27m') &&
+     html.includes('integrated.js?v=2026d27m') &&
      html.includes('auth.js?v=2026d27g'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
