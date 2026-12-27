@@ -1303,9 +1303,7 @@ function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface
     ocDraft.blob=blob;ocDraft.preview=URL.createObjectURL(blob);
     const img=document.querySelector('#ocCard img');if(img)img.src=ocDraft.preview;
     const dl=$('ocDownload');if(dl)dl.href=ocDraft.preview;renderSheetPosters();}catch(err){}},350)});
- $('ocDraftDelete').onclick=async()=>{await window.MADINDZState?.clearDraft();
-  window.MADINDZAdaptive?.invalidateResult('draft-cleared');
-  window.MADINDZAdaptive?.set(window.MADINDZAdaptive.mode,ocDraft?.idea||'');};
+ $('ocDraftDelete').onclick=()=>window.MADINDZDeleteDraft?.();
  saveOcDraft();
  $('ocVideo').onclick=async e=>{const b=e.currentTarget,st=$('ocMediaStatus');
   b.disabled=true;st.textContent='نصنع فيديو 9:16 على جهازك…';
@@ -1708,11 +1706,16 @@ function refreshLivePrev(){const idea=ocCurrentIdea();
   window.__studioPreview=null;window.__studioBlob=null;window.__studioPreviewFingerprint=null;renderSheetPosters();}
  drawLivePrev($('studioCanvas'),window.MADINDZAdaptive?.cleanSubject?.(idea,intent)||'فكرتك تبان هنا','Studio · MADINDZ');
  const posterCtx=posterContext(idea),manual=posterManualCaption();
- const posterFig=$('posterCanvas')?.closest('.livePrev');
+ const posterCanvas=$('posterCanvas'),posterFig=posterCanvas?.closest('.livePrev');
+ const posterCap=$('posterPrevCap');
  const showPoster=posterCtx.commerce||!!manual;
- if(posterFig)posterFig.hidden=!showPoster;
- if(showPoster)drawLivePrev($('posterCanvas'),(manual||cap).split('\n')[0]||'منشور جديد','Poster · بموافقتك');
- else{const cv=$('posterCanvas');cv?.getContext?.('2d')?.clearRect(0,0,cv.width,cv.height);}
+ if(posterFig){posterFig.hidden=!showPoster;posterFig.setAttribute('aria-hidden',String(!showPoster));}
+ if(posterCanvas){posterCanvas.hidden=!showPoster;
+  posterCanvas.setAttribute('aria-hidden',String(!showPoster));
+  posterCanvas.style.display=showPoster?'':'none';}
+ if(posterCap)posterCap.hidden=!showPoster;
+ if(showPoster)drawLivePrev(posterCanvas,(manual||cap).split('\n')[0]||'منشور جديد','Poster · بموافقتك');
+ else posterCanvas?.getContext?.('2d')?.clearRect(0,0,posterCanvas.width,posterCanvas.height);
  const guide=$('posterPosterPreview');
  if(guide&&!showPoster)guide.innerHTML='<div class="posterPreviewGuide"><b>Poster للتجارة والمحتوى</b><p>سياقك الحالي يبقى في المحادثة وما يتحولش لبطاقة مشاركة. اكتب محتوى تجاري ولا منشور بنفسك في Poster.</p></div>';}
 document.addEventListener('input',e=>{if(e.target.id==='posterCaption'){

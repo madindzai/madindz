@@ -46,8 +46,7 @@ showDraftBar();emit('draft')}function showDraftBar(){const bar=$('draftBar');if(
 ?'مسودة محفوظة على جهازك برك · تتمسح وحدها بعد 24 ساعة'
 :'المسودة في ذاكرة الصفحة برك درك · ما ترفعتش';}const api={state,set,subscribe,refreshTruth,requireTruth,applyTruthDom,
 saveDraft,loadDraft,clearDraft,showDraftBar,registerDraft,
-get features(){return state.features},get truth(){return state.truth}};window.MADINDZState=api;const boot=()=>{refreshTruth().catch(()=>{});const del=$('draftDelete');if(del)del.onclick=()=>{clearDraft();if(inp&&inp.dataset.fromDraft){inp.value='';
-delete inp.dataset.fromDraft;window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}};const reveal=()=>{try{document.documentElement.dataset.madindzSync='ready'}catch(e){}};
+get features(){return state.features},get truth(){return state.truth}};window.MADINDZState=api;const boot=()=>{refreshTruth().catch(()=>{});const del=$('draftDelete');if(del)del.onclick=()=>window.MADINDZDeleteDraft?window.MADINDZDeleteDraft():clearDraft();const reveal=()=>{try{document.documentElement.dataset.madindzSync='ready'}catch(e){}};
 const applyDraft=(rec,force=false)=>{if(!rec)return false;const recText=rec.text||rec.idea||'';
  const current=inp?.value.trim()||'';if(current&&current!==recText&&!force)return false;
  const detected=window.MADINDZAdaptive?.detect(recText);
@@ -243,7 +242,8 @@ support:{title:'دعم تقني',hero:'واش المشكل؟',sub:'خطوات ف
 developer:{title:'Command Center',hero:'واش نبنيو؟',sub:'خطة آمنة، بلا تنفيذ بلا موافقة.',ph:'اكتب المهمة التقنية…',truth:'الجسر للمالك فقط · كل فعل بموافقة',re:/كود|برمج|مطور|جسر|bridge|api|github|worker|debug|javascript|python|deploy|أوامر|command/i},
 health:{title:'صحة',hero:'واش حاس؟',sub:'معلومة عامة بحذر، ماشي تشخيص.',ph:'اوصف واش حاس…',truth:'معلومة عامة · ماشي تشخيص ولا علاج',re:/صحة|طبيب|دواء|ألم|وجع|يوجع|حمى|سخونية|دوخة|دوار|صداع|كحة|سعال|قيء|إسهال|غثيان|حلق|بطن|ظهر|تنفس|مرض|تحليل|ضغط|سكر|حساسية|راسي|رأس/i},
 legal:{title:'قانون وإدارة',hero:'واش حاب تفهم؟',sub:'توضيح عام، ماشي استشارة ملزمة.',ph:'اكتب سؤالك…',truth:'توضيح عام · ماشي استشارة ملزمة',re:/قانون|محامي|عقد|محكمة|بلدية|إدارة|رخصة|ضريبة|شكوى/i},
-home:{title:'بيت وعائلة',hero:'واش يحتاج البيت؟',sub:'قائمة، وصفة، ولا تنظيم بسيط.',ph:'اكتب حاجة البيت…',truth:'تحضير محلي · بلا إرسال',re:/بيت|دار|عائلة|وصفة|طبخ|مقادير|تنظيف|أولاد|قائمة قضيان|تنظيم النهار|نهاري|روتين/i},
+organize:{title:'تنظيم',hero:'نظّم نهارك',sub:'خطة نهار خفيفة، خطوة خطوة.',ph:'اكتب واش عندك اليوم…',truth:'تحضير محلي · بلا إرسال',re:/تنظيم النهار|نظّم.*نهار|نظم.*نهار|نهاري|روتيني|روتين اليوم/i},
+home:{title:'بيت وعائلة',hero:'واش يحتاج البيت؟',sub:'قائمة، وصفة، ولا تنظيم بسيط.',ph:'اكتب حاجة البيت…',truth:'تحضير محلي · بلا إرسال',re:/بيت|دار|عائلة|وصفة|طبخ|مقادير|تنظيف|أولاد|قائمة قضيان/i},
 travel:{title:'سفر وخرائط',hero:'لوين رايح؟',sub:'طريق وخطة بلا ادعاء حجز.',ph:'اكتب الوجهة…',truth:'خطة هنا · الحجز ما هوش مربوط',re:/سفر|رحلة|خريطة|طريق|فندق|طائرة|نروح|وجهة/i},
 farm:{title:'فلاحة وحرف',hero:'واش تخدم؟',sub:'موسم، أدوات، وخطوات عملية.',ph:'اكتب المحصول ولا الحرفة…',truth:'إرشاد عام · راجع مختص محلي',re:/فلاحة|زراعة|محصول|قمح|زيتون|سقي|حرفة|نجارة|حدادة|بناء/i}};
 const ADAPTIVE_ACTION=/عندي|حاب|نحب|جهّز|جهز|حضّر|حضر|اصنع|دير|اكتب|انشر|نبيع|منشور|بوستر|طلبيات|صورة/i;
@@ -252,18 +252,18 @@ function adaptiveDetect(text,files){
  if(/وجع|يوجع|حمى|سخونية|دوخة|دوار|صداع|كحة|سعال|قيء|إسهال|غثيان|ألم/i.test(t))return'health';
  if(/هاتف|بطارية|يطفى|يطفي|تحديث|شاشة|تطبيق يعلق|انترنت|wifi|واي فاي|شاحن|يسخن|ما يشعلش|يتجمد/i.test(t)&&
     !/للبيع|نبيع|سعر|طلبيات|كود|جسر|bridge|api|github|worker|debug|javascript|python|deploy|أوامر/i.test(t))return'support';
- if(/تنظيم النهار|روتين|نهاري/i.test(t))return'home';
+ if(/تنظيم النهار|نظّم.*نهار|نظم.*نهار|نهاري|روتيني|روتين اليوم/i.test(t))return/بيت|دار|عائلة|أولاد|قضيان/i.test(t)?'home':'organize';
  if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'writing';
  if(/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر/i.test(t)&&
     /منتج|سلعة|إعلان|اعلان|للبيع|نبيع|محل/i.test(t))return'media';
- for(const k of['developer','support','health','legal','study','media','merchant','admin','travel','farm','home','writing'])
+ for(const k of['developer','support','health','legal','study','media','merchant','admin','travel','farm','organize','home','writing'])
   if(ADAPTIVE_INTENTS[k].re.test(t))return k;
  if((files||[]).some(f=>f.type&&f.type.startsWith('image/'))&&(!t.trim()||/صورة|سلعة|منتج/i.test(t)))return'merchant';
  return'general';}
 function adaptiveToneFor(text,mode){
  const t=String(text||''),m=mode||adaptiveDetect(t);
  if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'رسمي';
- if(['health','legal','support','home','study','general'].includes(m))return'ودي';
+ if(['health','legal','support','organize','home','study','general'].includes(m))return'ودي';
  return null;}
 function adaptiveIsPipeline(text,files){
  const mode=adaptiveDetect(text,files),t=String(text||'');
@@ -367,7 +367,8 @@ function adaptiveLocalResult(idea,mode,toneName){
  const head='نتيجة محلية واجدة — ما تبعث والو.\n\n';
  if(mode==='support')return head+'فحص آمن خطوة بخطوة:\n1) اشحن الهاتف بشاحن وكابل معروفين 20 دقيقة، وشوف إذا السخونية ولا الانتفاخ باينين؛ إذا كاين انتفاخ ولا ريحة، وقّف الشحن وراجع مختص.\n2) عاود تشغيل الهاتف مرة وحدة، ولاحظ إذا المشكل يرجع مع تطبيق معين.\n3) شوف مساحة التخزين وصحّة البطارية من الإعدادات، واحذف غير الملفات اللي تعرفها.\n4) إذا بدا المشكل بعد تحديث، حدّث التطبيقات، وخلي تحديث النظام الرسمي يكمل وهو في الشحن والواي فاي.\n5) ما تديرش إعادة ضبط المصنع قبل نسخة احتياطية؛ إذا يطفى وهو في الشحن ولا ما يشعلش، راجع صيانة موثوقة.';
  if(mode==='health')return head+'معلومة عامة برك، ماشي تشخيص ولا علاج.\n• ارتاح، اشرب الماء بانتظام، وراقب الحرارة والأعراض بلا ما تخلط أدوية.\n• ما تاخذش دواء جديد ولا جرعة من عندك، خاصة مع الحمل، الأمراض المزمنة، ولا أدوية أخرى.\n• راجع طبيب إذا الألم قوي، الحمى تبقى ولا ترجع، ولا الأعراض تزيد بعد 24–48 ساعة.\n• طوارئ فورًا مع صعوبة تنفس، ألم صدر، إغماء، ضعف مفاجئ، نزيف، ولا ألم شديد ما يتحملش.';
- if(mode==='home')return head+'خطة نهار بسيطة:\n• الصباح: أهم مهمة وحدة، ماء وفطور، و25 دقيقة تركيز.\n• الظهر: مهمة ثانية، راحة قصيرة، ومراجعة واش بقى.\n• العشية: قضيان ولا دار ولا عائلة، بلا ما تعمر كل دقيقة.\n• الليل: حضّر غدوة في 10 دقائق، نقص الشاشة، ونوم في وقت ثابت.\nخلي بين كل كتلة وكتلة فراغ صغير؛ الخطة اللي تتنفس هي اللي تكمل.';
+ if(mode==='organize')return head+'خطة نهار بسيطة:\n• الصباح: أهم مهمة وحدة، ماء وفطور، و25 دقيقة تركيز.\n• الظهر: مهمة ثانية، راحة قصيرة، ومراجعة واش بقى.\n• العشية: قضيان ولا دار ولا عائلة، بلا ما تعمر كل دقيقة.\n• الليل: حضّر غدوة في 10 دقائق، نقص الشاشة، ونوم في وقت ثابت.\nخلي بين كل كتلة وكتلة فراغ صغير؛ الخطة اللي تتنفس هي اللي تكمل.';
+ if(mode==='home')return head+'خطة بيت وعائلة بسيطة:\n• اكتب القضيان والحاجات في قائمة وحدة، ورتبها حسب الأهمية.\n• قسم خدمة الدار على دفعات قصيرة، وخلي وقت راحة بيناتهم.\n• حضّر واش يخص العائلة من قبل، بلا ما تعمر النهار كامل.\n• في الليل راجع القائمة وخلّي غير واش بقى لغدوة.';
  if(mode==='writing'){const topic=subject&&subject!=='طلبك'?subject:'[اكتب موضوع الطلب هنا]';
   return head+'[المدينة]، في [التاريخ]\n\nإلى السيد/ة [الجهة أو المسؤول]\nالموضوع: '+topic+'\n\nتحية طيبة وبعد،\nأتقدم إليكم بهذا الطلب قصد [اكتب الهدف في جملة واضحة]. أرجو منكم دراسة طلبي وإفادتي بالإجراء المناسب، وأبقى رهن إشارتكم لتقديم أي وثيقة أو معلومة إضافية.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\nالاسم: [اسمك]\nالهاتف: [رقمك]\nالإمضاء:';}
  if(mode==='merchant'){const price=(raw.match(/(\d[\d\s.,]*)\s*(دج|دينار)/i)||[])[0]||'';
@@ -531,6 +532,17 @@ document.addEventListener('click',e=>{
  if(btn&&!btn.disabled)startAdaptivePipeline(btn);});
 document.addEventListener('madindz:draft-cleared',()=>{
  if(adaptiveResult)invalidateAdaptiveResult('draft-cleared');renderAdaptiveSurface();});
+async function deleteDraftEverywhere(){
+ if(!window.confirm('تمسح المسودة والنتيجة وحقل الإدخال معًا؟'))return false;
+ await MADINDZState.clearDraft();
+ invalidateAdaptiveResult('draft-cleared');
+ if(inp){inp.value='';delete inp.dataset.fromDraft;}
+ setAdaptive('general','');
+ const host=$('adaptiveSurface');if(host){host.hidden=true;host.innerHTML='';delete host.dataset.resultReady;delete host.dataset.fingerprint;}
+ if(typeof syncComposer==='function')syncComposer();
+ toast('تمسحت المسودة والنتيجة — ما بقى حتى نص سلعة.');
+ inp?.focus();return true}
+window.MADINDZDeleteDraft=deleteDraftEverywhere;
 inp.addEventListener('input',()=>{
   const text=inp.value.trim();
   const mode=text?adaptiveDetect(text,pendingFiles):'general';
@@ -807,7 +819,7 @@ inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposi
 inp.addEventListener('focus',()=>{document.body.classList.add('typing');prewarmTurnstile();});
 inp.addEventListener('input',()=>{document.body.classList.add('typing');syncComposer();if(inp.value.trim())prewarmTurnstile();delete inp.dataset.fromDraft;MADINDZState.saveDraft({text:inp.value,idea:inp.value,surface:adaptiveMode,intent:adaptiveMode,tone,fingerprint:adaptiveFingerprint(inp.value,adaptiveMode,tone,pendingFiles)});});
 inp.addEventListener('blur',()=>document.body.classList.remove('typing'));
-const CATEGORY_EXAMPLES={general:'اشرح لي ببساطة',merchant:'عندي سلعة للبيع، عاونّي نبيعها',study:'عندي درس وامتحان، عاونّي نراجع',writing:'عاونّي نكتب حاجة',media:'حاب نصنع صورة ولا فيديو',admin:'ننظم وثائق وفاتورة',support:'هاتفي يطفى وحدو والبطارية تخلص',developer:'راجع الكود والجسر',health:'راسي يوجع وعندي حمى',legal:'عندي عقد وحاب نفهمو',home:'عاونني في تنظيم النهار',travel:'حاب رحلة لوهران',farm:'سقي القمح في الفلاحة'};
+const CATEGORY_EXAMPLES={general:'اشرح لي ببساطة',merchant:'عندي سلعة للبيع، عاونّي نبيعها',study:'عندي درس وامتحان، عاونّي نراجع',writing:'عاونّي نكتب حاجة',media:'حاب نصنع صورة ولا فيديو',admin:'ننظم وثائق وفاتورة',support:'هاتفي يطفى وحدو والبطارية تخلص',developer:'راجع الكود والجسر',health:'راسي يوجع وعندي حمى',legal:'عندي عقد وحاب نفهمو',organize:'نظّم لي نهاري',home:'نظّم قضيان البيت والعائلة',travel:'حاب رحلة لوهران',farm:'سقي القمح في الفلاحة'};
 function activateCategory(mode,example){
  const next=mode==='general'||ADAPTIVE_INTENTS[mode]?mode:'general';
  const sample=example||CATEGORY_EXAMPLES[next]||'',current=inp.value.trim();
