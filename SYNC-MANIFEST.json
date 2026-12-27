@@ -2,7 +2,7 @@
   "generated": "2026-12-27",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site",
   "file_count": 228,
-  "total_bytes": 2917442,
+  "total_bytes": 2924944,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -162,9 +162,9 @@
     },
     {
       "path": "auth.js",
-      "bytes": 2873,
-      "md5": "5f2d792dcffe9a5dd77e9a98d4464592",
-      "size": 2873
+      "bytes": 3364,
+      "md5": "c0521dee569108cdfe2cc8ebbce4340c",
+      "size": 3364
     },
     {
       "path": "boot.js",
@@ -432,15 +432,15 @@
     },
     {
       "path": "index.html",
-      "bytes": 45733,
-      "md5": "4ffb7748faef081f55f18b418a182b01",
-      "size": 45733
+      "bytes": 46498,
+      "md5": "fc30fcac3bf7f6705c8817bb5f689967",
+      "size": 46498
     },
     {
       "path": "integrated.js",
-      "bytes": 169791,
-      "md5": "bc49d39327e98bd8dda584d5ff0ae184",
-      "size": 169791
+      "bytes": 170286,
+      "md5": "f69cec705ec3753b687f5b06d3989339",
+      "size": 170286
     },
     {
       "path": "madindz-bridge.zip",
@@ -450,15 +450,15 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 8124,
-      "md5": "892e40976b3777d2d8b35d5b0f658017",
-      "size": 8124
+      "bytes": 8959,
+      "md5": "c2088e94a0752e49a1af78cd97be685f",
+      "size": 8959
     },
     {
       "path": "madindz.css",
-      "bytes": 83505,
-      "md5": "76a6cd8e89d85f60841ae6e073d66618",
-      "size": 83505
+      "bytes": 85503,
+      "md5": "ba743997f040e1dee7a7ad549887a0b6",
+      "size": 85503
     },
     {
       "path": "madindz.js",
@@ -1284,9 +1284,9 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 20339,
-      "md5": "7d6ba4a2f0be38808574e3738b4693f4",
-      "size": 20339
+      "bytes": 23257,
+      "md5": "824a69b71f21a120948ee30b1e358416",
+      "size": 23257
     },
     {
       "path": "tests/test_voice_guard.js",

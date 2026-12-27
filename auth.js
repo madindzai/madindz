@@ -1,13 +1,17 @@
 'use strict';
 (function(){const $=id=>document.getElementById(id);if(!$('regForm'))return;
  const setF=(id,st)=>{if(window.MADINDZFeatureSet)window.MADINDZFeatureSet(id,st)};
+ const gmailState=t=>{const el=$('gmailState');if(el)el.textContent=t};
  fetch('/api/auth/config').then(r=>r.json()).then(c=>{
   setF('auth.google',c.google?'live':'soon');
-  if(c.google)$('googleBtn').textContent='الدخول بـ Google';
+  if(c.google){document.querySelectorAll('.gmailLabel').forEach(el=>{el.textContent='الدخول بـ Gmail'});
+   gmailState('بلا كلمة سر هنا — كمّل الدخول عند Google.')}
+  else gmailState('بلا كلمة سر هنا. OAuth ما هوش مربوط درك — الزر يبان ويتفعّل كي يتربط.');
   setF('auth.phone-otp',c.phoneOtp?'live':'soon');
   if(!c.phoneOtp)$('otpMsg').textContent=window.MADINDZ_FEATURES?.['auth.phone-otp']?.label||'دخول الهاتف قريباً.';
   if(!c.email)$('regNote').textContent='إرسال رابط الدخول ما هوش مهيّأ درك — ما نقولوش تبعث وهو ما تبعثش. كمّل كضيف، كلش خدام.';
  }).catch(()=>{setF('auth.google','soon');setF('auth.phone-otp','soon');
+  gmailState('بلا كلمة سر هنا. ما قدرناش نتحققو من ربط Gmail درك — الزر معطّل، كمّل كضيف.');
   $('otpMsg').textContent='ما قدرناش نتحققو من تهيئة الدخول — الهاتف وGoogle معطّلين درك، كمّل كضيف.';});
  $('regForm').addEventListener('submit',async e=>{e.preventDefault();
   const msg=$('regMsg');msg.textContent='نرسلو…';

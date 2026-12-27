@@ -901,6 +901,38 @@ button.resultGo:disabled{border-color:var(--rc-line);background:transparent;
 }
 @media(prefers-reduced-motion:reduce){.resultCard{transition:none}.resultCard:hover{transform:none}}
 
+/* ===== Gmail entry: visible in the hero, no password on this site.
+   Blue = entry action, green = focus/ready only; neutrals elsewhere.
+   While OAuth is not connected the feature stamp disables the link
+   and adds the honest soon badge. ===== */
+.gmailEntry{--gmail-blue:#2563EB;--gmail-green:#059669;
+  --gmail-card:rgba(255,255,255,.06);--gmail-line:rgba(255,255,255,.16);
+  --gmail-text:#F8FAFC;--gmail-muted:#CBD5E1;
+  display:grid;justify-items:center;gap:8px;margin-top:16px}
+body.light .gmailEntry{--gmail-card:#FFFFFF;--gmail-line:#E2E8F0;
+  --gmail-text:#0F172A;--gmail-muted:#475569}
+.gmailBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:52px;max-width:100%;padding:8px 18px;border:1px solid var(--gmail-blue);
+  border-radius:14px;background:var(--gmail-blue);color:#FFFFFF;
+  font:inherit;font-weight:800;text-decoration:none;cursor:pointer;
+  box-shadow:0 8px 24px rgba(2,6,23,.18)}
+body.light .gmailBtn{box-shadow:0 4px 16px rgba(15,23,42,.08)}
+.gmailBtn[aria-disabled=true]{border-color:var(--gmail-line);
+  background:var(--gmail-card);color:var(--gmail-text);cursor:not-allowed;box-shadow:none}
+.gmailBtn:focus-visible{outline:3px solid var(--gmail-green);outline-offset:2px}
+.gmailIcon{display:grid;place-items:center;width:36px;height:36px;flex:none;
+  border-radius:10px;background:rgba(255,255,255,.16)}
+.gmailBtn[aria-disabled=true] .gmailIcon{background:rgba(37,99,235,.12);color:var(--gmail-blue)}
+.gmailIcon .icSvg{width:20px;height:20px}
+.gmailText{display:flex;align-items:baseline;gap:8px;min-width:0;line-height:1.5}
+.gmailText small{color:inherit;opacity:.78;font-size:13px}
+.gmailBtn .featureState{margin:0;background:rgba(37,99,235,.12);
+  border-color:var(--gmail-line);color:var(--gmail-muted)}
+.hero .gmailState{margin:0;max-width:520px;color:var(--gmail-muted);
+  font-size:13px;line-height:1.7}
+@media(max-width:420px){.gmailBtn{width:100%;padding-inline:12px}
+  .gmailText{flex-wrap:wrap;justify-content:center}}
+
 /* ===== Settings Drawer: voice, memory and bridge organised in one side panel.
    Colour rule in both modes: blue = primary/navigation, green = approval,
    fixed voice, memory and bridge state. Neutrals carry surfaces and text;
