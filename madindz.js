@@ -812,7 +812,8 @@ function activateCategory(mode,example){
  const next=mode==='general'||ADAPTIVE_INTENTS[mode]?mode:'general';
  const sample=example||CATEGORY_EXAMPLES[next]||'',current=inp.value.trim();
  if(current&&current!==sample&&!window.confirm('عندك فكرة مكتوبة. نبدلها بمثال '+adaptiveIntentLabel(next)+'؟')){
-  setAdaptive(next,current);inp.focus();return false}
+  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===adaptiveMode)));
+  syncContextChip();inp.focus();return false}
  inp.value=sample;delete inp.dataset.fromDraft;syncComposer();setAdaptive(next,sample);
  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===next)));
  $('adaptiveSurface')?.scrollIntoView({behavior:'smooth',block:'nearest'});inp.focus();return true}
@@ -828,9 +829,13 @@ function setMode(t){setAdaptive(t?'developer':'general',inp.value.trim()||adapti
 on('mNormal',()=>setMode(false));on('mTech',()=>setMode(true));
 
 const sheets=['sheetStudio','sheetPlatform','sheetSettings','sheetChats'];
-function carry(){['carryStudio','carryPlatform'].forEach(id=>{const el=$(id);el.textContent='';
-  el.appendChild(document.createTextNode(carryOn?'فكرتك تمر معاك: ':'فكرتك ما تمرش: '));
+function carry(){['carryStudio','carryPlatform'].forEach(id=>{const el=$(id);if(!el)return;el.textContent='';
   const b=document.createElement('b');
+  if(id==='carryPlatform'&&!['merchant','media'].includes(adaptiveMode)){
+   const manual=($('posterCaption')?.value||'').trim();
+   b.textContent=manual?'محتواك المكتوب في Poster برك':'اكتب محتوى تجاري ولا منشور بنفسك في Poster';
+   el.appendChild(document.createTextNode('سياق المحادثة ما يمرش هنا: '));el.appendChild(b);return}
+  el.appendChild(document.createTextNode(carryOn?'فكرتك تمر معاك: ':'فكرتك ما تمرش: '));
   if(!carryOn){b.textContent='التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك';}
   else{b.appendChild(document.createTextNode((inp.value.trim()||adaptiveIdea||'اكتب فكرة في المحادثة وتمر معاك هنا')+' '));}
   el.appendChild(b);});}

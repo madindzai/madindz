@@ -12,7 +12,7 @@ async function publicGet(url,ttl=60000){const u=new URL(url,location.href);
 let extrasP=null,dynamicP=null,proactiveP=null;
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');
  s.src=src;s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27w');return extrasP}
+function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27x');return extrasP}
 function loadDynamic(){if(!dynamicP)dynamicP=loadScript('dynamic-voice.js?v=2026d27i');return dynamicP}
 function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27v');return proactiveP}
 window.MDZHybrid={debounce,publicGet,loadExtras,loadDynamic,loadProactive};
