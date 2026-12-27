@@ -97,7 +97,7 @@ ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick a
 
 
 // Simple open chat: one conversation, every field, no category wall first.
-ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.') && html.includes('بلا حساب · النشر بموافقتك'),'five-second hero: what, where, trust');
+ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.') && html.includes('النتيجة هنا · النشر بموافقتك'),'five-second hero: what, where, trust');
 ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes('<details class="moreIdeas" id="moreIdeas" open'),'examples/tools folded by default');
 ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
@@ -163,8 +163,8 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d27p') && html.includes('resilience.css?v=2026d27p') &&
-   hybrid.includes('extras.js?v=2026d27p'),
+ok(html.includes('resilience.js?v=2026d27q') && html.includes('resilience.css?v=2026d27q') &&
+   hybrid.includes('extras.js?v=2026d27q'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -350,7 +350,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27p') && html.includes('madindz.js?v=2026d27p'),
+  ok(html.includes('madindz.css?v=2026d27q') && html.includes('madindz.js?v=2026d27q'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -358,52 +358,63 @@ console.log('ui/settings OK', n, 'checks');
   console.log('ui/settings drawer OK', n, 'checks');
 }
 
-// Result Cards: two small modern cards in the chat, honest Poster state,
-// technical help inside the conversation (no independent tech site).
+// Adaptive morphing + invisible pipeline: one surface, no manual pass
+// buttons in the primary flow, contextual controls, visual trust.
 {
-  const cards = html.slice(html.indexOf('id="resultCards"'), html.indexOf('id="msgs"'));
-  const cardCss = css.slice(css.indexOf('/* ===== Result Cards:'), css.indexOf('/* ===== Settings Drawer:'));
-  ok(html.indexOf('id="moreIdeas"') < html.indexOf('id="resultCards"') &&
-     html.indexOf('id="resultCards"') < html.indexOf('id="msgs"'),
-     'result cards live inside the conversation, before messages');
-  ok((cards.match(/<article class="resultCard"/g) || []).length === 2,
-     'exactly two result cards');
-  ok(cards.includes('href="https://studio.madindz.eu.org/"') &&
-     cards.includes('target="_blank" rel="noopener"') &&
-     cards.includes('>studio.madindz.eu.org</span>') && cards.includes('مرّر لـ Studio'),
-     'Studio quick-pass to studio.madindz.eu.org');
-  ok(cards.includes('>poster.madindz.eu.org</span>') &&
-     cards.includes('class="resultGo" disabled') && cards.includes('قريبًا') &&
-     cards.includes('ما زال ما تربطش'),
-     'Poster shown honestly as not connected yet');
-  ok(!cards.includes('href="https://poster.madindz.eu.org'),
-     'no live Poster link before it is connected');
-  ok(cards.includes('data-pass="sheetStudio"') && cards.includes('data-pass="sheetPlatform"') &&
-     cards.includes('حضّر هنا'),
-     'both cards can also open inside the conversation');
-  ok(cards.includes('التقني هنا:') && cards.includes('نمشيو خطوة بخطوة'),
-     'technical help stays inside the conversation');
-  ok(!/tech\.madindz|madindz\.eu\.org\.tch|stodio|madindz\.er\.org/i.test(html + js + css),
-     'no invented technical or misspelled subdomain');
-  ok(cardCss.includes('grid-template-columns:repeat(2,minmax(0,1fr))') &&
-     cardCss.includes('width:min(100%,680px)'),
-     'two equal small cards aligned with the chat column');
-  ok(cardCss.includes('--rc-blue:#2563EB') && cardCss.includes('--rc-green:#059669') &&
-     !/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(cardCss),
-     'result card accents are blue and green only');
-  ok(cardCss.includes('body.light .resultCards') && cardCss.includes('--rc-card:#FFFFFF') &&
-     cardCss.includes('--rc-line:#E2E8F0') && cardCss.includes('--rc-text:#0F172A') &&
-     cardCss.includes('--rc-muted:#475569'),
-     'result cards use the fixed light palette, same geometry');
-  ok(cardCss.includes('min-height:44px') && cardCss.includes('@media(max-width:420px)') &&
-     cardCss.includes('button.resultGo:disabled'),
-     '44px actions, phone stacking, disabled Poster pass styled');
-  ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
-     (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
-     'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27p') && html.includes('madindz.js?v=2026d27p'),
-     'result card assets cache-busted');
-  console.log('ui/settings result-cards OK', n, 'checks');
+  ok(html.includes('id="adaptiveSurface"') &&
+     html.indexOf('id="chips"') < html.indexOf('id="adaptiveSurface"') &&
+     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="moreIdeas"'),
+     'one adaptive surface inside the conversation');
+  ok(!html.includes('id="resultCards"') && !html.includes('افتح هنا') &&
+     !html.includes('حضّر هنا') && !html.includes('مرّر لـ Studio') &&
+     !html.includes('مرّر لـ Poster') && !integrated.includes('ocPass') &&
+     !integrated.includes('passPoster') && !js.includes('كمّل في Studio') &&
+     !js.includes('ابعث لـ Poster'),
+     'primary flow has no open/pass Studio or Poster buttons');
+  ok(js.includes('function adaptiveDetect') && js.includes("return 'merchant'") &&
+     js.includes("return 'developer'") && js.includes("return 'general'") &&
+     js.includes('window.MADINDZAdaptive') && js.includes("document.body.dataset.adaptive=adaptiveMode"),
+     'explicit intent morphs general merchant developer');
+  ok(js.includes('تجارة حية') && js.includes('Command Center') &&
+     js.includes('للمالك فقط · غير مربوط') && js.includes('بلا صلاحية تنفيذ') &&
+     js.includes('مرفوض: الجسر للمالك فقط، ما تنفذ والو.'),
+     'merchant commerce and developer command centre without bridge authority');
+  ok(js.includes('adaptiveIsPipeline(q,files)') &&
+     js.includes('window.MADINDZPipeline.start({idea:lastIdea,files})') &&
+     integrated.includes('async function adaptivePipeline') &&
+     integrated.includes('window.MADINDZPipeline={start:adaptivePipeline'),
+     'raw merchant input enters the invisible pipeline');
+  ok(integrated.includes('enhancePhoto(file,idea)') &&
+     integrated.includes('ocGeneratePoster(idea,cap)') &&
+     integrated.includes('ocLocalCaption(idea,window.__tone') &&
+     integrated.includes('localOnly:true') && integrated.includes('adaptive:true'),
+     'pipeline processes image or poster and caption locally');
+  ok(integrated.includes('النتيجة واجدة') && integrated.includes('معالجة محلية على جهازك') &&
+     integrated.includes("d.localOnly") && integrated.includes('الصورة على جهازك'),
+     'local badge is truthful and scoped to local processing');
+  ok(js.includes('data-context-tone') && js.includes('data-context-voice') &&
+     js.includes('data-context-memory') && js.includes("new Audio('voice-madindz.mp3')") &&
+     js.includes('عينة مصطفى الثابتة، ما تقراش النص') &&
+     integrated.includes('contextBarHtml()'),
+     'tone voice and memory controls live inside the result card');
+  ok(integrated.includes('id="ocSimulation"') && integrated.includes('قبل ما يخرج والو') &&
+     integrated.includes('<dt>يخرج</dt>') && integrated.includes('<dt>لوين</dt>') &&
+     integrated.includes('<dt>وقتاش</dt>') && integrated.includes('<dt>ما يخرجش</dt>') &&
+     integrated.includes('id="ocReview">راجع قبل النشر') &&
+     integrated.includes('id="ocApprove">أكّد الجدولة') &&
+     integrated.includes('id="ocSimulation" hidden') && integrated.includes("$('ocReview').onclick") && integrated.includes('sim.hidden=false'),
+     'external action is simulated before explicit confirmation');
+  ok(integrated.includes("window.open('https://wa.me/'") &&
+     integrated.indexOf('id="ocWhatsApp"') > integrated.indexOf('id="ocSimulation"'),
+     'WhatsApp opens only from inside the simulation confirmation');
+  ok(css.includes('Adaptive calm luxury') && css.includes('.adaptiveSurface') &&
+     css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
+     css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
+     'calm luxury adaptive surface in dark and light with reduced motion');
+  ok(html.includes('madindz.css?v=2026d27q') && html.includes('madindz.js?v=2026d27q') &&
+     html.includes('integrated.js?v=2026d27q') && html.includes('hybrid.js?v=2026d27q'),
+     'adaptive assets cache-busted together');
+  console.log('ui/settings adaptive OK', n, 'checks');
 }
 
 // Gmail entry: visible folded entry, no password here, and
@@ -454,9 +465,9 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27p') &&
-     html.includes('integrated.js?v=2026d27p') &&
-     html.includes('hybrid.js?v=2026d27p') &&
+  ok(html.includes('madindz.css?v=2026d27q') &&
+     html.includes('integrated.js?v=2026d27q') &&
+     html.includes('hybrid.js?v=2026d27q') &&
      html.includes('auth.js?v=2026d27o'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
@@ -472,9 +483,9 @@ console.log('ui/settings OK', n, 'checks');
      !first.includes('resultCard'),
      'first screen: hero and pills only, no secondary writing');
   ok(html.includes('<summary>أدوات اختيارية</summary>') &&
-     html.indexOf('id="chips"') < html.indexOf('id="moreIdeas"') &&
-     html.indexOf('id="resultCards"') > html.indexOf('id="moreIdeas"'),
-     'tools and result cards folded after the pills');
+     html.indexOf('id="chips"') < html.indexOf('id="adaptiveSurface"') &&
+     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="moreIdeas"'),
+     'adaptive surface before folded optional tools');
   ok(!html.includes('composerHint') && !html.includes('يكبّر كلام المحادثة برك') &&
      !html.includes('الرد دائماً بلغتك ولهجتك') &&
      !integrated.includes('يكبّر كلام المحادثة برك'),
