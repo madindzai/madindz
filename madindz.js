@@ -38,7 +38,7 @@ const applyDraft=(rec,force=false)=>{if(!rec)return false;const recText=rec.text
 const current=inp?.value.trim()||'';if(current&&current!==recText&&!force)return false;
 const detected=window.MADINDZAdaptive?.detect(recText);
 const savedMode=rec.intent||rec.surface;
-const mode=window.MADINDZAdaptive?.intents?.[savedMode]||savedMode==='general'?savedMode:detected;
+const mode=savedMode&&savedMode!=='general'&&window.MADINDZAdaptive?.intents?.[savedMode]?savedMode:detected||savedMode||'general';
 if(inp&&recText){inp.value=recText;inp.dataset.fromDraft='1';window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}
 if(window.MADINDZAdaptive?.restoreResult?.(rec))return true;
 if(rec.tone&&window.MADINDZAdaptive?.setTone)window.MADINDZAdaptive.setTone(rec.tone);
@@ -206,6 +206,7 @@ if(/هاتف|بطارية|يطفى|يطفي|تحديث|شاشة|تطبيق يع�
 !/للبيع|نبيع|سعر|طلبيات|كود|جسر|bridge|api|github|worker|debug|javascript|python|deploy|أوامر/i.test(t))return'support';
 if(/تنظيم النهار|نظّم.*نهار|نظم.*نهار|نهاري|روتيني|روتين اليوم/i.test(t))return/بيت|دار|عائلة|أولاد|قضيان/i.test(t)?'home':'organize';
 if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'writing';
+if(/كسور|رياضيات|معادلات|نفهم الدرس|اشرح.*درس/i.test(t))return'study';
 if(/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر/i.test(t)&&
 /منتج|سلعة|إعلان|اعلان|للبيع|نبيع|محل/i.test(t))return'media';
 for(const k of['developer','support','health','legal','study','media','merchant','admin','travel','farm','organize','home','writing'])
@@ -323,15 +324,14 @@ const d=document.createElement('div');d.innerHTML=contextBarHtml();
 host.appendChild(d.firstElementChild);bindContextControls(host);}
 function adaptiveCleanSubject(idea,mode){
 let s=String(idea||'').replace(/\s+/g,' ').trim()
-.replace(/^(?:نحب نكتب|حاب نكتب|نحب|حاب|عاونني|ساعدني|اكتبلي|اكتب لي|اكتب|جهّزلي|جهزلي|جهّز|جهز|حضّرلي|حضرلي|حضّر|حضر|ديرلي|اعمللي|اصنعلي|اشرحلي|اشرح لي)\s*/i,'')
+.replace(/^(?:نحب نكتب|حاب نكتب|نحب نفهم|حاب نفهم|نفهم|أفهم|افهم|نحب|حاب|عاونني|ساعدني|اكتبلي|اكتب لي|اكتب|جهّزلي|جهزلي|جهّز|جهز|حضّرلي|حضرلي|حضّر|حضر|ديرلي|اعمللي|اصنعلي|اشرحلي|اشرح لي)\s*/i,'')
 .replace(/^(?:في|على|عن)\s+/,'').replace(/[؟?]+$/,'').trim();
 if(mode==='writing'){const purpose=s.match(/(?:الموضوع|بموضوع|موضوعها|موضوعه|موضوع|بخصوص|لأجل|من أجل|حول|قصد|بغرض)\s*[:：]?\s*(.+)$/)||
-s.match(/(?:رسالة رسمية|خطاب رسمي)\s+(?:لطلب|بطلب|طلب)\s+(.+)$/)||
+s.match(/(?:لطلب|بطلب|لاستخراج|لتجديد)\s+(.+)$/)||
 s.match(/(?:رسالة رسمية|خطاب رسمي)\s+(?:على|عن|لـ)\s*(.+)$/)||
-s.match(/(?:رسالة رسمية|خطاب رسمي)\s+ل(?=شهادة|طلب|تصريح|رخصة|وثيقة|استخراج|تجديد)(.+)$/)||
-s.match(/(?:رسالة رسمية|خطاب رسمي)\s+(شهادة\s+.+|طلب\s+.+|تصريح\s+.+|رخصة\s+.+)$/)||
-s.match(/طلب رسمي\s+(?!للإدارة\b|لإدارة\b|للبلدية\b)(?:ل|بخصوص\s+)?(.+)$/);
-const clean=purpose?purpose[1].replace(/^(?:للإدارة|لإدارة|للبلدية)\s+/,'').trim():'';
+s.match(/\sل(?=شهادة|تصريح|رخصة|وثيقة)(.+)$/)||
+s.match(/(?:رسالة رسمية|خطاب رسمي|طلب رسمي)\s+(شهادة\s+.+|طلب\s+.+|تصريح\s+.+|رخصة\s+.+)$/);
+const clean=purpose?purpose[1].replace(/^(?:للإدارة|لإدارة|للبلدية)\s+/,'').replace(/\s+(?:(?:إلى|الى|لدى)\s+(?:الإدارة|البلدية|المديرية|الجامعة|المدرسة|المسؤول)|للإدارة|لإدارة|للبلدية|للمديرية|للجامعة|للمدرسة)$/,'').replace(/[،,؛.]+$/,'').trim():'';
 s=clean&&!/^(?:الإدارة|البلدية|المسؤول)$/.test(clean)?clean:'طلبك';}
 return s.slice(0,90)||'طلبك';}
 function adaptiveLocalResult(idea,mode,toneName){
@@ -341,7 +341,7 @@ if(mode==='support')return head+'فحص آمن خطوة بخطوة:\n1) اشحن
 if(mode==='health')return head+'معلومة عامة برك، ماشي تشخيص ولا علاج.\n• ارتاح، اشرب الماء بانتظام، وراقب الحرارة والأعراض بلا ما تخلط أدوية.\n• ما تاخذش دواء جديد ولا جرعة من عندك، خاصة مع الحمل، الأمراض المزمنة، ولا أدوية أخرى.\n• راجع طبيب إذا الألم قوي، الحمى تبقى ولا ترجع، ولا الأعراض تزيد بعد 24–48 ساعة.\n• طوارئ فورًا مع صعوبة تنفس، ألم صدر، إغماء، ضعف مفاجئ، نزيف، ولا ألم شديد ما يتحملش.';
 if(mode==='organize')return head+'خطة نهار بسيطة:\n• الصباح: أهم مهمة وحدة، ماء وفطور، و25 دقيقة تركيز.\n• الظهر: مهمة ثانية، راحة قصيرة، ومراجعة واش بقى.\n• العشية: قضيان ولا دار ولا عائلة، بلا ما تعمر كل دقيقة.\n• الليل: حضّر غدوة في 10 دقائق، نقص الشاشة، ونوم في وقت ثابت.\nخلي بين كل كتلة وكتلة فراغ صغير؛ الخطة اللي تتنفس هي اللي تكمل.';
 if(mode==='home')return head+'خطة بيت وعائلة بسيطة:\n• اكتب القضيان والحاجات في قائمة وحدة، ورتبها حسب الأهمية.\n• قسم خدمة الدار على دفعات قصيرة، وخلي وقت راحة بيناتهم.\n• حضّر واش يخص العائلة من قبل، بلا ما تعمر النهار كامل.\n• في الليل راجع القائمة وخلّي غير واش بقى لغدوة.';
-if(mode==='writing'){const topic=subject&&subject!=='طلبك'?subject:'[اكتب موضوع الطلب هنا]';const goal=topic.startsWith('[')?'[اكتب الهدف في جملة واضحة]':/^(?:شهادة|تصريح|رخصة|وثيقة)/.test(topic)?'الحصول على '+topic:/^طلب/.test(topic)?'إيداع '+topic:/^(?:استخراج|تجديد)/.test(topic)?topic:'النظر في موضوع '+topic;
+if(mode==='writing'){const topic=subject&&subject!=='طلبك'?subject:'[اكتب موضوع الطلب هنا]';const goal=topic.startsWith('[')?'[اكتب الهدف في جملة واضحة]':/^(?:شهادة|تصريح|رخصة|وثيقة)/.test(topic)?'الحصول على الوثيقة المذكورة أعلاه':'النظر في الموضوع المذكور أعلاه';
 return head+'[المدينة]، في [التاريخ]\n\nإلى السيد/ة [الجهة أو المسؤول]\nالموضوع: '+topic+'\n\nتحية طيبة وبعد،\nأتقدم إليكم بهذا الطلب قصد '+goal+'. أرجو منكم دراسة طلبي وإفادتي بالإجراء المناسب، وأبقى رهن إشارتكم لتقديم أي وثيقة أو معلومة إضافية.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\nالاسم: [اسمك]\nالهاتف: [رقمك]\nالإمضاء:';}
 if(mode==='merchant'){const price=(raw.match(/(\d[\d\s.,]*)\s*(دج|دينار)/i)||[])[0]||'';
 const place=['الجزائر العاصمة','وهران','قسنطينة','سطيف','عنابة','البليدة','تلمسان','ورقلة','بجاية','مستغانم'].find(x=>raw.includes(x))||'';
@@ -492,7 +492,7 @@ if(title)title.textContent=intent?intent.hero:'واش حاب تدير؟';
 if(sub)sub.textContent=intent?intent.sub:'اكتب بكلامك، النتيجة هنا.';
 if(trust)trust.textContent=intent?intent.truth:'النتيجة هنا · النشر بموافقتك';
 inp.placeholder=intent?intent.ph:'اكتب طلبك هنا…';
-document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===adaptiveMode&&!(adaptiveMode==='general'&&!nextIdea))));
+document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(adaptiveMode!=='general'&&b.dataset.category===adaptiveMode)));
 syncContextChip();renderAdaptiveSurface();syncGeneralShortcuts();syncResumeShortcut();
 const host=$('adaptiveSurface');
 if(host&&!host.hidden&&mode!==prevMode)requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'nearest'}));}
@@ -785,12 +785,12 @@ inp.addEventListener('blur',()=>document.body.classList.remove('typing'));
 const CATEGORY_EXAMPLES=ADAPTIVE_EXAMPLES;
 function activateCategory(mode,example){
 let next=mode==='general'||ADAPTIVE_INTENTS[mode]?mode:'general';
-let sample=example||CATEGORY_EXAMPLES[next]||'';const explain=next==='general'&&/اشرح/.test(example||'');
+let sample=example||CATEGORY_EXAMPLES[next]||'';const explain=(next==='general'||next==='study')&&/اشرح/.test(example||'');
 if(explain){next='study';sample='اشرح لي درس الكسور ببساطة';}
 const current=inp.value.trim();
 const currentIsExample=!!current&&(inp.dataset.exampleText===current||Object.values(CATEGORY_EXAMPLES).includes(current));
 if(current&&current!==sample&&!(next==='general'&&currentIsExample)&&!window.confirm('عندك فكرة مكتوبة. نبدلها بمثال '+adaptiveIntentLabel(next)+'؟')){
-document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===adaptiveMode)));
+document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(adaptiveMode!=='general'&&b.dataset.category===adaptiveMode)));
 syncContextChip();inp.focus();return false}
 inp.value=sample;delete inp.dataset.fromDraft;inp.dataset.exampleMode=next;inp.dataset.exampleText=sample;
 syncComposer();if(next==='general')returnGeneral();else{setAdaptive(next,sample);if(explain)$('adaptiveSurface')?.querySelector('[data-adaptive-continue]')?.click?.();}
