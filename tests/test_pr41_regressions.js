@@ -33,7 +33,7 @@ class El{
   extract(js,'let adaptiveResult=null;','function adaptiveCleanSubject')+
   extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface')+
   extract(js,'function renderAdaptiveSurface','window.MADINDZAdaptive=')+
-  extract(js,'async function deleteDraftEverywhere',"\ninp.addEventListener('input'");
+  extract(js,'async function deleteDraftEverywhere',";inp.addEventListener('input'");
  const win={confirm:()=>confirmAnswer};
  const A=new Function('window','document','$','inp','tone','pendingFiles','toast',
   'copyText','effectiveMemory','MADINDZState','CustomEvent','requestAnimationFrame','syncComposer',
