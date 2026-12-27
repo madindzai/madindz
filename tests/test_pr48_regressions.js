@@ -60,11 +60,11 @@ class El{
    ';return{adaptiveCleanSubject,adaptiveLocalResult};';
   const A=new Function(code)();
   const cases=[
-   ['نحب نكتب رسالة رسمية بخصوص شهادة إقامة','شهادة إقامة','الحصول على شهادة إقامة'],
-   ['رسالة رسمية لطلب شهادة إقامة','شهادة إقامة','الحصول على شهادة إقامة'],
-   ['رسالة رسمية لشهادة إقامة','شهادة إقامة','الحصول على شهادة إقامة'],
-   ['رسالة رسمية شهادة إقامة','شهادة إقامة','الحصول على شهادة إقامة'],
-   ['رسالة رسمية بموضوع طلب شهادة عمل','طلب شهادة عمل','إيداع طلب شهادة عمل']];
+   ['نحب نكتب رسالة رسمية بخصوص شهادة إقامة','شهادة إقامة','الحصول على الوثيقة المذكورة أعلاه'],
+   ['رسالة رسمية لطلب شهادة إقامة','شهادة إقامة','الحصول على الوثيقة المذكورة أعلاه'],
+   ['رسالة رسمية لشهادة إقامة','شهادة إقامة','الحصول على الوثيقة المذكورة أعلاه'],
+   ['رسالة رسمية شهادة إقامة','شهادة إقامة','الحصول على الوثيقة المذكورة أعلاه'],
+   ['رسالة رسمية بموضوع طلب شهادة عمل','طلب شهادة عمل','النظر في الموضوع المذكور أعلاه']];
   for(const [idea,subject,goal] of cases){
    const out=A.adaptiveLocalResult(idea,'writing','رسمي');
    ok(A.adaptiveCleanSubject(idea,'writing')===subject&&
@@ -196,9 +196,9 @@ class El{
    'invalid saved settings tab falls back safely');
  }
 
- ok(html.includes('madindz.js?v=2026d27af')&&
-    html.includes('integrated.js?v=2026d27af')&&
-    hybrid.includes('extras.js?v=2026d27af'),
+ ok(html.includes('madindz.js?v=2026d27ag')&&
+    html.includes('integrated.js?v=2026d27ag')&&
+    hybrid.includes('extras.js?v=2026d27ag'),
   'cache bump for PR48 fixes');
  console.log('pr48 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});
