@@ -145,7 +145,7 @@ ok(integrated.includes("window.MADINDZAdaptive?.mode==='general'")&&
    integrated.includes("madindz:resume-context")&&
    integrated.includes('ocDraft.status=(d.notice'),
  'integrated commerce card cannot render under general and re-renders on resume');
-ok(html.includes('madindz.js?v=2026d27ae')&&html.includes('integrated.js?v=2026d27ae'),
+ok(html.includes('madindz.js?v=2026d27af')&&html.includes('integrated.js?v=2026d27af'),
  'cache bump for resume fix');
 
 console.log('pr43 regressions OK',n,'checks');

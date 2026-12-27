@@ -21,7 +21,7 @@ class El{
 }
 function makeEnv(storage=new Map()){
  const settings=new El('fixedVoiceSettings');
- const duration=new El();duration.textContent='0:15';
+ const duration=new El();duration.textContent='المدة الأصلية 0:18، عند 1.25× حوالي 0:15';
  const context=new El();
  const rates=[.75,1,1.25,1.5].map(rate=>{const b=new El();
   b.dataset.voiceRate=String(rate);b.setAttribute('aria-pressed',String(rate===1.25));return b;});
@@ -30,7 +30,7 @@ function makeEnv(storage=new Map()){
  const document={body:new El('body'),
   querySelectorAll(sel){
    if(sel==='[data-voice-rate]')return rates;
-   if(sel==='[data-voice-duration]')return [duration];
+   if(sel==='[data-voice-duration-note]')return [duration];
    if(sel==='[data-context-voice]')return [context];
    return[];}};
  const localStorage={getItem:k=>storage.get(k)||null,
@@ -54,13 +54,13 @@ const pressed=env=>env.rates.filter(b=>b.getAttribute('aria-pressed')==='true')
 // HTML default is truthful before JS: 1.25x selected, 18.257/1.25 shown as 0:15.
 ok(html.includes('id="fixedVoiceSettings" data-fixed-voice')&&
    html.includes('data-voice-rate="1.25" aria-pressed="true">1.25×')&&
-   html.includes('data-voice-duration aria-hidden="true">0:15')&&
+   html.includes('data-voice-duration-note>المدة الأصلية 0:18، عند 1.25× حوالي 0:15</p>')&&
    html.includes('15 ثانية بسرعة 1.25'),
  'settings player defaults visibly to 1.25x and 0:15');
 for(const rate of['0.75','1','1.25','1.5'])
  ok(html.includes(`data-voice-rate="${rate}"`),'speed control offers '+rate+'x');
 ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
-   html.includes('madindz.js?v=2026d27ae')&&hybrid.includes('extras.js?v=2026d27ae'),
+   html.includes('madindz.js?v=2026d27af')&&hybrid.includes('extras.js?v=2026d27af'),
  'cache bumped for voice-rate change');
 
 // No saved preference: restore applies 1.25x to settings + context players.
@@ -75,15 +75,15 @@ ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
  ok(env.settings.preservesPitch&&env.settings.mozPreservesPitch&&
     contextAudio.preservesPitch&&contextAudio.mozPreservesPitch,
   'pitch preservation enabled where supported');
- ok(env.duration.textContent==='0:15'&&env.api.voiceDurationLabel()==='0:15',
-  'displayed duration syncs to 1.25x');
+ ok(env.duration.textContent==='المدة الأصلية 0:18، عند 1.25× حوالي 0:15'&&env.api.voiceDurationLabel()==='0:15',
+  'displayed duration note explains original and 1.25x');
  env.api.toggleFixedVoice();
  ok(env.context.textContent==='صوت مصطفى · 0:15 · 1.25×',
   'context button shows synced duration and speed');
  // Changing speed updates both existing players and persists in prefs.
  env.api.setVoiceRate(.75);
  ok(env.settings.playbackRate===.75&&contextAudio.playbackRate===.75&&
-    env.duration.textContent==='0:24'&&pressed(env).join()==='0.75',
+    env.duration.textContent==='المدة الأصلية 0:18، عند 0.75× حوالي 0:24'&&pressed(env).join()==='0.75',
   '0.75x updates every player, duration and pressed control');
  ok(JSON.parse(env.storage.get('madindz-v7-prefs')).voiceRate===.75,
   'chosen voice rate persists locally');
@@ -94,7 +94,7 @@ ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
  // Native player speed change to an offered rate syncs back and saves.
  env.settings.playbackRate=1.5;env.settings.emit('ratechange');
  ok(env.api.voiceRate===1.5&&contextAudio.playbackRate===1.5&&
-    env.duration.textContent==='0:12'&&
+    env.duration.textContent==='المدة الأصلية 0:18، عند 1.5× حوالي 0:12'&&
     JSON.parse(env.storage.get('madindz-v7-prefs')).voiceRate===1.5,
   'native 1.5x change syncs context player, duration and prefs');
  // Reload with the same local prefs restores the user's choice everywhere.
