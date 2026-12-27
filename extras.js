@@ -33,16 +33,12 @@ $('newChat').before(btn);
 const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';
 sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
 sheet.innerHTML=`<div class="gripwrap" data-grip><div class="grip"></div></div>
-<nav class="passbar" aria-label="التمرير بين الأماكن">
-<button type="button" data-pass="chat" aria-pressed="false">💬 المحادثة<small>يفهم</small></button>
-<button type="button" data-pass="sheetChats" aria-pressed="true">📚 محادثاتي<small>محفوظة هنا</small></button>
-<button type="button" data-pass="sheetSettings" aria-pressed="false">⚙ الإعدادات<small>تنظّم الكل</small></button></nav>
 <h3 id="chatsTitle">📚 محادثاتي</h3>
 <p class="lead">محفوظة على هذا الجهاز. الحساب والمزامنة بين الأجهزة قريباً — اليوم انقل بالتصدير والاستيراد من الإعدادات.</p>
 <label class="srch">🔍 <input id="convSearch" type="search" placeholder="ابحث في محادثاتك…" aria-label="ابحث في محادثاتك"></label>
 <label class="chk"><input type="checkbox" id="showArchived"> بيّن المؤرشفة</label>
 <div id="convList"></div>
-<button type="button" class="ghost" data-close>ارجع للمحادثة</button>`;
+`;
 document.body.appendChild(sheet);
 function renderConvs(){const list=$('convList');if(!list)return;
   const q=($('convSearch')?.value||'').trim().toLowerCase(),showA=$('showArchived')?.checked;
@@ -72,8 +68,6 @@ function openConv(id){const c=convs.find(x=>x.id===id);if(!c)return;syncActive()
 $('convSearch').addEventListener('input',renderConvs);
 $('showArchived').addEventListener('change',renderConvs);
 btn.onclick=()=>{syncActive();renderConvs();openSheet('sheetChats');};
-sheet.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>openSheet(b.dataset.pass));
-sheet.querySelector('[data-close]').onclick=()=>openSheet('chat');
 /* new chat: keep the old one in the list instead of wiping it */
 $('newChat').addEventListener('click',()=>{syncActive();
   activeId='';localStorage.removeItem(ACTIVE_KEY);},true);
@@ -92,7 +86,7 @@ window.MADINDZSpeak=()=>false;
 window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured(){return false}};
 
 /* ---------- settings injections: voice, memories, account ---------- */
-const settings=$('sheetSettings'),closeBtn=settings.querySelector('[data-close]');
+const settings=$('sheetSettings');
 const sec=document.createElement('div');sec.id='extrasSettings';
 sec.innerHTML=`
 <p class="setsec settingsExtraTitle" data-settings-extra="memory"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
@@ -132,7 +126,7 @@ const memorySlot=$('extrasMemorySlot'),accountSlot=$('extrasAccountSlot');
 if(memorySlot&&accountSlot){
   sec.querySelectorAll('[data-settings-extra="memory"]').forEach(el=>memorySlot.appendChild(el));
   sec.querySelectorAll('[data-settings-extra="account"]').forEach(el=>accountSlot.appendChild(el));
-}else settings.insertBefore(sec,closeBtn);
+}else settings.appendChild(sec);
 /* memories: mock D1 via /api/memory, honest local fallback */
 const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */

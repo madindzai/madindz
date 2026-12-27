@@ -114,7 +114,7 @@ window.fetch=async(u,o)=>{
   const r=await innerFetch(u,o);
   if(r.status===401&&url.includes('/api/')){
    showBanner('🔐 خلصت الجلسة — سجّل من جديد، أعمالك محفوظة.',()=>{
-    hideBanner();const b=$('openSettings');if(b)b.click();},'الإعدادات');}
+    hideBanner();const b=document.querySelector('.passbar [data-pass="sheetSettings"]');if(b)b.click();},'الإعدادات');}
   else if(r.status===429&&url.includes('/api/'))
    say('⏳ بزاف طلبات درك — استنى شوية وعاود، ما ضاع والو.');
   return r;

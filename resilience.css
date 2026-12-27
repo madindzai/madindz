@@ -1,7 +1,7 @@
 /* Usage resilience: keyboard, large text, light/dark, touch targets. */
 :root{--kb:0px}
 /* composer never covers reply: body shrinks to visual viewport instead */
-body.keyboard-open .composer{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+body.keyboard-open .composer{padding-bottom:8px}
 body.keyboard-open main{scroll-padding-bottom:calc(120px + var(--kb))}
 .netBanner{position:fixed;top:calc(68px + env(safe-area-inset-top));inset-inline:12px;z-index:120;
  max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;
@@ -20,10 +20,10 @@ body.large{font-size:18px}
 body.large .composer .row{flex-wrap:wrap}
 body.large #inp{flex:1 1 160px;min-height:52px;font-size:18px}
 body.large button,body.large .srow,body.large .tile{min-height:48px}
-body.large .places button,body.large .chips button,body.large .passbar button{
+body.large .chips button,body.large .passbar button{
  white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 body.large .msg{overflow-wrap:anywhere}
-body.large .sheet{max-height:92dvh}
+body.large .sheet{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}
 /* Every tappable thing is at least 44px, in both themes. */
 button{min-height:44px}
 .iconbtn,.tool,.send{min-width:44px;min-height:44px}
