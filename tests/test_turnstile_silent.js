@@ -6,6 +6,7 @@ const fs = require('fs');
 const assert = require('assert');
 const src = fs.readFileSync(__dirname + '/../madindz.js', 'utf8');
 const worker = fs.readFileSync(__dirname + '/../_worker.js', 'utf8');
+const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 let n = 0;
 const ok = (c, name) => { assert(c, name); n++; };
 
@@ -35,6 +36,19 @@ ok(worker.includes('idempotency_key') && worker.includes('crypto.randomUUID()'),
    'siteverify retries transient failures idempotently, same verdict');
 ok(worker.includes('token.length > 2048') && worker.includes('challenge_ts'),
    'server bounds token size and checks solved-at freshness');
+
+ok(html.includes('id="hp"') && html.includes('tabindex="-1"') &&
+   src.includes("hp:($('hp')||{}).value||''"),
+   'honeypot field hidden from visitors, sent empty by real chat');
+const guard = worker.slice(worker.indexOf('async function guardSend'));
+ok(guard.indexOf('honeypotTripped(body)') <
+   guard.indexOf('rateLimit(request, env, bucket, limit)') &&
+   guard.indexOf('rateLimit(request, env, bucket, limit)') <
+   guard.indexOf('verifyTurnstile(request, env, body && body.turnstile)'),
+   'order: honeypot -> rate limit -> Turnstile, cheapest first');
+ok(src.includes('وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.') &&
+   worker.includes('وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.'),
+   'rate-limit copy short and reassuring, same in UI and Worker');
 
 /* Fake DOM: status region + box + buttons. */
 function fakeEl() {
