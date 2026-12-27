@@ -38,7 +38,7 @@ function stampFeature(el){
  if('disabled' in el)el.disabled=off;
  if(el.tagName==='A'){el.setAttribute('aria-disabled',String(off));
   if(off&&el.getAttribute('href')){el.dataset.href=el.getAttribute('href');el.removeAttribute('href')}
-  if(!off&&el.dataset.href){el.setAttribute('href',el.dataset.href);delete el.dataset.href}}
+  if(!off&&el.dataset.href){el.setAttribute('href',el.dataset.href);delete el.dataset.href;el.removeAttribute('tabindex')}}
  if(off)el.setAttribute('aria-label',f.label);
  if(f.state==='live')return;
  if(el.classList.contains('tool')||el.classList.contains('switch')){el.title=f.label;return}
@@ -401,19 +401,19 @@ function studioSubject(q,prior){const own=studioCleanSubject(q);
 const STUDIO_CATS=[
  [/تبريد|مكيف|ثلاجة|فريجيدار|clim/i,'❄️','صيانة وتبريد — احجز خدمتك'],
  [/صيانة|تصليح|سباكة|كهرباء|ميكانيك|réparation/i,'🔧','تصليح وصيانة — احجز خدمتك'],
- [/عسل|miel|honey/i,'🍯','اطلب في واتساب المحل 📲'],
- [/هاتف|هواتف|سمارتفون|téléphone|phone/i,'📱','اطلب في واتساب المحل 📲'],
- [/ملابس|قميص|فستان|حذاء|chaussure/i,'👕','اطلب في واتساب المحل 📲'],
- [/تجميل|مكياج|عطر|parfum|beauté/i,'💄','اطلب في واتساب المحل 📲'],
+ [/عسل|miel|honey/i,'🍯','اطلب درك 📲'],
+ [/هاتف|هواتف|سمارتفون|téléphone|phone/i,'📱','اطلب درك 📲'],
+ [/ملابس|قميص|فستان|حذاء|chaussure/i,'👕','اطلب درك 📲'],
+ [/تجميل|مكياج|عطر|parfum|beauté/i,'💄','اطلب درك 📲'],
  [/قهوة|مقهى|café/i,'☕','مرحبا بيك عندنا'],
- [/مطعم|أكل|بيتزا|حلويات|gâteau/i,'🍽️','اطلب في واتساب المحل 📲'],
+ [/مطعم|أكل|بيتزا|حلويات|gâteau/i,'🍽️','اطلب درك 📲'],
  [/دراسة|بكالوريا|درس|تعليم|مدرسة|cours/i,'📚','ابدأ درك — خطوة بخطوة'],
  [/سيارة|سيارات|voiture/i,'🚗','احجز خدمتك'],
  [/رياضة|كرة|gym|fitness/i,'⚽','ابدأ درك']];
 function studioCategory(text){const t=String(text||'');
  for(const [re,icon,cta] of STUDIO_CATS)if(re.test(t))return{icon,cta};
  if(/بيع|للبيع|سعر|توصيل|محل|اطلب|عرض|promo/i.test(t))
-  return{icon:'🛍️',cta:/توصيل/.test(t)?'التوصيل لكل الولايات 🚚':'اطلب في واتساب المحل 📲'};
+  return{icon:'🛍️',cta:/توصيل/.test(t)?'التوصيل لكل الولايات 🚚':'اطلب درك 📲'};
  return{icon:'✨',cta:'MADINDZ Studio — تصميم على جهازك'}}
 window.MADINDZStudioSubject=studioSubject;
 window.MADINDZStudioCategory=studioCategory;
@@ -667,7 +667,8 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
    ocDraft={idea,blob,preview:url,hasPhoto:true,generated:false,...cap,when:ocBestTime(),
     status:'',linkNote:'',jobId:null,adaptive:true,localOnly:true,whatsapp:$('posterWa')?.value||'',price:cap.price||'',tone:window.__tone||'ودي'};
    window.__studioBlob=blob;window.__studioPreview=url;window.__mediaUrl=null;
-   window.MADINDZAdaptive?.set('merchant',idea);prefillPosterFields();
+   const surface=input.surface||window.MADINDZAdaptive?.detect(idea,files)||'merchant';
+ window.MADINDZAdaptive?.set(surface==='media'?'media':'merchant',idea);prefillPosterFields();
    document.querySelector('.passbar [data-pass="chat"]')?.click();ocRender();};};
  sheet.querySelectorAll('[data-studio-format]').forEach(b=>b.onclick=()=>{
   studioFormat=b.dataset.studioFormat;
@@ -883,25 +884,37 @@ let ocDraft=null;
 const ocEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function ocBestTime(now=new Date()){const d=new Date(now);d.setHours(19,0,0,0);
  if(now.getTime()>d.getTime()-30*60e3)d.setDate(d.getDate()+1);return d;}
-function ocLocalCaption(idea,toneName){
+function ocLocalCaption(idea,toneName,opts={}){
  const raw=String(idea||'منتجنا الجديد').replace(/\s+/g,' ').trim();
  const priceM=raw.match(/(\d[\d\s.,]*)\s*(دج|دينار|da\b)/i);
- const price=priceM?priceM[1].replace(/\s+/g,'').trim()+' دج':'';
+ const price=priceM?priceM[1].replace(/[\s.,]/g,'')+' دج':'';
  const places=['الجزائر العاصمة','وهران','قسنطينة','سطيف','عنابة','البليدة','تلمسان','ورقلة','بجاية','مستغانم'];
  const place=places.find(x=>raw.includes(x))||'';
- let product=raw.replace(priceM?priceM[0]:'','')
-  .replace(/^(عندي|حاب نبيع|نحب نبيع|نبيع|للبيع|سلعة للبيع|منتج للبيع)[:\s]*/,'')
-  .replace(/\s*(للبيع|في السوق)\s*$/,'').trim().slice(0,70)||'منتجنا الجديد';
- const stop=new Set(['عندي','حاب','نبيع','للبيع','سلعة','منتج','جديد','في','من','على','مع','هذا','هذي']);
- const words=product.split(' ').filter(w=>w.length>2&&!stop.has(w)).slice(0,3)
-  .map(w=>'#'+w.replace(/[^\p{L}\p{N}_]/gu,'')).filter(w=>w.length>2);
- const tags=[...new Set([...words,...(place?['#'+place.replace(/\s+/g,'_')]:[]),'#الجزائر'])].slice(0,5).join(' ');
+ const deliveryM=raw.match(/توصيل[^،,.]*/);
+ const delivery=deliveryM?deliveryM[0].trim():'';
+ const unitM=raw.match(/(قرعة\s+(?:لتر|\d+\s*(?:لتر|مل|غ|كغ))|\d+\s*(?:لتر|مل|غ|كغ|حبة|قطعة))/);
+ const unit=unitM?unitM[0].trim():'';
+ let product=raw
+  .replace(priceM?priceM[0]:'','')
+  .replace(delivery,'')
+  .replace(/(?:اكتبلي|اكتب لي|اكتب|جهّزلي|جهزلي|حضّرلي|حضرلي|ديرلي|اعمللي)\s+(?:إعلان|اعلان|منشور|نص|بوستر)?/g,' ')
+  .replace(/(?:عندي|حاب نبيع|نحب نبيع|نبيع|للبيع|سلعة للبيع|منتج للبيع|إعلان|اعلان|منشور)/g,' ')
+  .replace(place,'').replace(unit,'')
+  .replace(/(^|\s)في(?=\s|$)/g,' ').replace(/[،,:؛.-]+/g,' ')
+  .replace(/\s+/g,' ').trim().slice(0,60)||'منتجنا الجديد';
+ const words=product.split(' ').filter(w=>w.length>1);
+ const compound=words.length>1?'#'+words.slice(0,2).join('_'):'';
+ const tags=[...new Set([compound,...words.slice(0,2).map(w=>'#'+w),
+  ...(place?['#'+place.replace(/\s+/g,'_')]:[]),'#منتجات_جزائرية','#الجزائر'])]
+  .filter(Boolean).slice(0,5).join(' ');
  const open={'رسمي':'يسرّنا أن نقدّم لكم','تسويقي':'وصل الجديد','ودي':'أهلاً بيكم'}[toneName||window.__tone||'ودي']||'أهلاً بيكم';
- const lines=[open+': '+product+'.'];
+ const lines=[open+': '+product+(unit?' — '+unit:'')+(place?' من '+place:'')+'.'];
  if(price)lines.push('السعر: '+price+'.');
- lines.push(place?'التوصيل في '+place+' وحسب الولاية.':'التوصيل حسب الولاية.');
- lines.push('للطلب، ابعث في واتساب المحل.');
- return{caption:lines.join('\n'),hashtags:tags,source:'local',price,place,product};}
+ if(delivery)lines.push(delivery.charAt(0).toUpperCase()+delivery.slice(1)+'.');
+ else if(place)lines.push('التوصيل داخل '+place+' وحسب الولاية.');
+ const wa=String(opts.whatsapp||'').replace(/\D/g,'');
+ if(wa.length>=9)lines.push('للطلب، ابعث في واتساب: '+wa+'.');
+ return{caption:lines.join('\n'),hashtags:tags,source:'local',price,place,product,unit,delivery,whatsapp:wa};}
 async function ocOrchestrate(idea){
  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
   const r=await fetch('/api/agent/orchestrate',{method:'POST',signal:ctl.signal,
@@ -974,15 +987,14 @@ function ocPosterCanvas(idea,cap){const c=document.createElement('canvas');c.wid
  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=3;x.strokeRect(42,42,996,1266);
  const cat=studioCategory(idea+' '+(cap?.caption||''));
  x.textAlign='center';x.fillStyle='#fff';x.font='150px sans-serif';x.fillText(cat.icon,540,330);
- const price=(String(idea).match(/(\d[\d\s.,]*)\s*(دج|دينار|DA|DZD)/i)||[])[0]||'';
- const title=studioHeadline(studioCleanSubject(String(idea||'').replace(price,''))||
-  studioCleanSubject(cap?.caption||'')||'منتجنا الجديد').slice(0,70);
+ const price=cap?.price||(String(idea).match(/(\d[\d\s.,]*)\s*(دج|دينار|DA|DZD)/i)||[])[0]||'';
+ const title=studioHeadline(cap?.product||studioCleanSubject(String(idea||'').replace(price,''))||'منتجنا الجديد').slice(0,70);
  x.font='800 84px sans-serif';let y=520;
  for(const line of ocWrap(x,title,900)){x.fillText(line,540,y);y+=104;}
  if(price){y+=26;x.font='800 72px sans-serif';const w=Math.min(760,x.measureText(price).width+120);
   x.fillStyle='#e2497f';x.beginPath();x.roundRect(540-w/2,y-78,w,116,58);x.fill();
   x.fillStyle='#fff';x.fillText(price,540,y+6);y+=110;}
- const sub=cat.cta;
+ const sub=cap?.delivery||(cap?.place?'التوصيل داخل '+cap.place+' 🚚':cat.cta);
  x.fillStyle='rgba(255,255,255,.94)';studioFitFont(x,sub,920,52,'700');
  x.fillText(sub,540,Math.max(y+70,1080));
  x.font='600 34px sans-serif';x.fillStyle='rgba(255,255,255,.78)';
@@ -1131,7 +1143,7 @@ function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface
   '<button type="button" class="ocUndo" id="ocUndo">تراجع</button></div>'+
   ocSimulationHtml(d)+
   '<div class="ocStatus" id="ocMediaStatus" role="status"></div></div>';
- if(scroll)host.scrollIntoView({behavior:'smooth',block:'center'});
+ if(scroll)requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'nearest'}));
  renderSheetPosters();
  window.MADINDZAdaptive?.bindContextControls(host);
  $('ocUndo').onclick=ocUndo;
@@ -1175,16 +1187,18 @@ async function adaptivePipeline(input={}){
  const files=[...(input.files||[])];
  const file=input.file||files.find(f=>f.type&&f.type.startsWith('image/'))||null;
  const host=$('adaptiveSurface')||$('ocHost');
- window.MADINDZAdaptive?.set('merchant',idea);
+ const surface=input.surface||window.MADINDZAdaptive?.detect(idea,files)||'merchant';
+ window.MADINDZAdaptive?.set(surface==='media'?'media':'merchant',idea);
  if(host){host.hidden=false;delete host.dataset.resultReady;
-  host.innerHTML='<article class="adaptiveCard"><div class="adaptiveTop"><b>تجارة حية</b><span class="localBadge">معالجة محلية على جهازك</span></div><p class="adaptiveIdea">نجهّز النتيجة هنا…</p></article>';}
+  host.innerHTML='<article class="adaptiveCard"><div class="adaptiveTop"><b>'+(surface==='media'?'صورة وفيديو · تجارة':'تجارة حية')+'</b><span class="localBadge">معالجة محلية على جهازك</span></div><p class="adaptiveIdea">نجهّز النتيجة هنا…</p></article>';}
  try{
   let blob=null,preview=null,generated=false;
   if(file){blob=await enhancePhoto(file,idea);preview=URL.createObjectURL(blob);}
-  const cap=ocLocalCaption(idea,window.__tone||'ودي');
+  let whatsapp='';try{whatsapp=localStorage.getItem('madindz-poster-wa')||''}catch(e){}
+  if(!whatsapp){const m0=idea.match(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/);if(m0)whatsapp=m0[0].replace(/[ .-]/g,'');}
+  const cap=ocLocalCaption(idea,window.__tone||'ودي',{whatsapp});
   if(!file){blob=await ocGeneratePoster(idea,cap);preview=URL.createObjectURL(blob);generated=true;}
   if(ocDraft?.preview&&ocDraft.preview!==preview)URL.revokeObjectURL(ocDraft.preview);
-  let whatsapp='';try{whatsapp=localStorage.getItem('madindz-poster-wa')||''}catch(e){}
   if(!whatsapp){const m=idea.match(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/);
    if(m)whatsapp=m[0].replace(/[ .-]/g,'');}
   ocDraft={idea,blob,preview,hasPhoto:!!file,generated,...cap,when:ocBestTime(),

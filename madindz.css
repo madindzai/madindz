@@ -1039,6 +1039,29 @@ html[dir=ltr] body.light #sheetSettings{box-shadow:-24px 0 64px rgba(15,23,42,.1
 #panelAccount p{overflow-wrap:anywhere}
 .gmailBtn{box-sizing:border-box;max-width:100%}
 @media(max-width:420px){.adaptiveSurface{margin-inline:0}.srow{gap:8px;padding-inline:10px}.srow .ic{width:38px;height:38px}}
+/* PR35 retest fixes: narrow viewport, no clipped nav/settings/toast */
+.adaptiveSurface,.moreIdeas{scroll-margin-bottom:220px}
+#chat{scroll-padding-bottom:220px}
+.moreIdeas[open]{margin-bottom:28px}
+.passbar{height:auto;min-height:var(--bottom-nav-space);overflow:visible}
+.passbar button{min-height:48px;overflow:visible}
+.passbar .icSvg{width:20px;height:20px;flex:none}
+.passbar .navLbl{font-size:11.5px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
+#sheetSettings{padding-bottom:calc(var(--bottom-nav-space) + 28px);
+ scroll-padding-bottom:calc(var(--bottom-nav-space) + 28px)}
+.sheet{padding-bottom:calc(24px + env(safe-area-inset-bottom));
+ scroll-padding-bottom:calc(var(--bottom-nav-space) + 24px)}
+.toast{bottom:calc(var(--bottom-nav-space) + 14px);z-index:35}
+.voiceDuration{display:inline-block;margin-inline-start:8px;font-variant-numeric:tabular-nums;opacity:.8}
+#regForm[hidden],#otpForm[hidden]{display:none!important}
+@media(max-width:420px){
+ .passbar{gap:4px;padding-inline:max(4px,env(safe-area-inset-left))}
+ .passbar button{padding:4px 1px;font-size:11.5px}
+ .passbar .navLbl{font-size:11px}
+ #sheetSettings{padding-inline:12px}
+ .adaptiveSurface,.moreIdeas{scroll-margin-bottom:240px}
+}
+
 /* ===== Light Mode plan: warm neutrals + royal blue + emerald (60-30-10).
    Dark mode is untouched: every rule below is scoped to body.light.
    60% #F8FAFC/#FFFFFF surfaces, 30% #0F172A/#475569/#E2E8F0 text+borders,
