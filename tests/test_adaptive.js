@@ -46,8 +46,9 @@ ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant ac
 ok(!adaptive.adaptiveIsPipeline('واش هي التجارة؟', []), 'merchant question does not force pipeline');
 ok(!adaptive.adaptiveIsPipeline('راجع الكود', []), 'developer does not enter commerce pipeline');
 
-const captionCode = extract(integrated, 'function ocLocalCaption', 'async function ocOrchestrate');
-const ocLocalCaption = new Function('window', captionCode + '; return ocLocalCaption;')({__tone:'ودي'});
+const captionCode = extract(integrated, 'const ocValidWhatsApp=', 'function ocClearResultState') +
+ extract(integrated, 'function ocLocalCaption', 'async function ocOrchestrate');
+const ocLocalCaption = new Function('window','$','MADINDZStore','ocDraft', captionCode + '; return ocLocalCaption;')({__tone:'ودي'},()=>null,{state:{idea:''}},null);
 ok(ocLocalCaption('عسل حر', 'ودي').caption.startsWith('أهلاً بيكم'), 'friendly local caption');
 ok(ocLocalCaption('عسل حر', 'تسويقي').caption.startsWith('وصل الجديد'), 'marketing local caption');
 ok(ocLocalCaption('عسل حر', 'رسمي').caption.startsWith('يسرّنا'), 'formal local caption');
