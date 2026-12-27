@@ -418,8 +418,8 @@ async function ask(q,opts){
       const msg=String(e&&e.message||e);
       wait.classList.add('err');
       setMsgText(wait._txt,msg.includes('429')?'وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.'
-        :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالمحادثة الذكية متوقفة درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
-        :msg.includes('403')?'🛡️ ما كملش التحقق. فكرتك محفوظة هنا، عاود المحاولة.'
+        :msg.includes('turnstile-not-configured')?'التحقق ما تفعّلش درك. فكرتك محفوظة.'
+        :msg.includes('403')?'ما كملش التحقق. فكرتك محفوظة.'
         :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);
       setActs(wait,[['عاود المحاولة',true,()=>{resetTurnstile();wait.remove();ask(q,{addUser:false,files,inputMode})}],
         ['مثال محلي',false,()=>{wait.classList.remove('err');

@@ -424,8 +424,9 @@ body.light input::placeholder{color:rgba(27,23,56,.72)}
 body.light .ocCard{background:#fff;border-color:rgba(27,23,56,.3)}
 body.light .oneClick{background:linear-gradient(135deg,rgba(11,94,215,.14),rgba(123,77,219,.14),rgba(226,73,127,.12));border-color:rgba(27,23,56,.3)}
 body.light .composer .card{background:rgba(255,255,255,.96);border-color:rgba(27,23,56,.32)}
-body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff}
-body.light .msg .acts button.go{color:#fff}
+body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}
+body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}
+body.light .msg .acts button.iconAct{background:transparent;color:#0F172A}
 body.light a{color:#7a0c3f}
 
 /* Screenshot defects 2026-12-20 night: tiles, places cover, sheet poster */
