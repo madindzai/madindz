@@ -1,6 +1,5 @@
 const $=id=>document.getElementById(id),msgs=$('msgs'),inp=$('inp'),chat=$('chat');
 const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
-/* State&Truth */
 const MADINDZState=(()=>{try{document.documentElement.dataset.madindzSync='pending'}catch(e){}const subs=new Set();const state={idea:'',orchestration:null,studio:null,poster:null,job:null,payload:null,
 ui:{surface:'general'},result:null,truth:{status:'unknown',checkedAt:0,config:null},
 features:{chat:'unknown',turnstile:'unknown',oauth:'unknown',poster:'unknown',webhook:'unknown',memory:'unknown'},
@@ -537,12 +536,11 @@ function returnGeneral(){
  const exampleMode=inp?.dataset.exampleMode;
  const isExample=!!idea&&(inp?.dataset.exampleText===idea||
   ADAPTIVE_EXAMPLES[adaptiveMode]===idea||ADAPTIVE_EXAMPLES[exampleMode]===idea);
- if(isExample){clearAdaptiveResume();invalidateAdaptiveResult('example-general');
-  if(inp){inp.value='';delete inp.dataset.fromDraft;delete inp.dataset.exampleMode;delete inp.dataset.exampleText;}
-  MADINDZState.clearDraft();setAdaptive('general','');syncResumeShortcut();
-  if(typeof syncComposer==='function')syncComposer();inp?.focus();return true}
- captureAdaptiveResume(idea);setAdaptive('general',idea);syncResumeShortcut();
- inp?.focus();return false}
+ if(isExample){clearAdaptiveResume();invalidateAdaptiveResult('example-general');MADINDZState.clearDraft();}
+ else captureAdaptiveResume(idea);
+ if(inp){inp.value='';['fromDraft','exampleMode','exampleText'].forEach(k=>delete inp.dataset[k]);}
+ setAdaptive('general','');syncResumeShortcut();
+ syncComposer?.();inp?.focus();return isExample}
 window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,toneFor:adaptiveToneFor,localResult:adaptiveLocalResult,cleanSubject:adaptiveCleanSubject,set:setAdaptive,intents:ADAPTIVE_INTENTS,
  fingerprint:adaptiveFingerprint,resultMatches:adaptiveResultMatches,intentLabel:adaptiveIntentLabel,
  setResult:setAdaptiveResult,restoreResult:restoreAdaptiveResult,returnGeneral,examples:ADAPTIVE_EXAMPLES,invalidateResult:invalidateAdaptiveResult,syncContextChip,
@@ -1040,7 +1038,7 @@ on('wipeBtn',async()=>{
     return}
   wipeArm=false;clearInterval(wipeT);wipeDisarm();
   let serverOk=false,serverMsg='';
-  try{const r=await fetch('/api/memory',{method:'DELETE'});
+  try{const r=await fetch('/api/memory',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'*',confirm:true})});
     serverOk=r.ok;if(!r.ok)serverMsg='الخادم رد '+r.status;
   }catch(e){serverMsg='ما وصلناش للخادم';}
   MADINDZState.clearDraft();
