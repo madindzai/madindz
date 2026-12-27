@@ -19,11 +19,20 @@ function extract(src, start, end) {
   return src.slice(a, b);
 }
 
-const adaptiveCode = extract(js, 'const ADAPTIVE_MERCHANT=', 'function adaptiveEsc');
-const adaptive = new Function(adaptiveCode + '; return {adaptiveDetect, adaptiveIsPipeline};')();
+const adaptiveCode = extract(js, 'const ADAPTIVE_INTENTS=', 'function adaptiveEsc');
+const adaptive = new Function(adaptiveCode + '; return {adaptiveDetect, adaptiveIsPipeline, ADAPTIVE_INTENTS};')();
 ok(adaptive.adaptiveDetect('عندي سلعة للبيع') === 'merchant', 'merchant intent');
 ok(adaptive.adaptiveDetect('عندي خطأ في الكود وراجع الجسر') === 'developer', 'developer intent');
 ok(adaptive.adaptiveDetect('اشرح لي ببساطة') === 'general', 'general intent');
+const cases=[['عندي درس وامتحان بكالوريا','study'],['اكتبلي رسالة','writing'],
+ ['حاب نصنع فيديو ريلز','media'],['ننظم وثائق وفاتورة','admin'],
+ ['عندي ألم ونحب نفهم الدواء','health'],['عندي عقد ومحامي','legal'],
+ ['وصفة طبخ للبيت','home'],['رحلة وخريطة لوهران','travel'],
+ ['سقي القمح في الفلاحة','farm'],['كلام عام بلا نية','general']];
+for(const [q,m] of cases) ok(adaptive.adaptiveDetect(q)===m,'intent '+m);
+ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===11,'eleven light intents, one general interface');
+ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
+ 'health/legal caution, no separate interfaces');
 ok(adaptive.adaptiveDetect('', [{type:'image/jpeg'}]) === 'merchant', 'raw product photo morphs merchant');
 ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant action enters pipeline');
 ok(!adaptive.adaptiveIsPipeline('واش هي التجارة؟', []), 'merchant question does not force pipeline');
@@ -35,6 +44,10 @@ ok(ocLocalCaption('عسل حر', 'ودي').caption.startsWith('أهلاً بيك
 ok(ocLocalCaption('عسل حر', 'تسويقي').caption.startsWith('وصل الجديد'), 'marketing local caption');
 ok(ocLocalCaption('عسل حر', 'رسمي').caption.startsWith('يسرّنا'), 'formal local caption');
 ok(ocLocalCaption('عسل حر', 'ودي').source === 'local', 'caption source stays local');
+const cap=ocLocalCaption('عندي عسل حر للبيع في سطيف 1500 دج','ودي');
+ok(cap.price==='1500 دج'&&cap.place==='سطيف'&&cap.caption.includes('السعر: 1500 دج')&&
+   !cap.caption.includes('عندي عسل'),'caption extracts product place price');
+ok(cap.hashtags.split(' ').length<=5&&cap.hashtags.includes('#سطيف'),'useful limited hashtags');
 
 ok((html.match(/id="adaptiveSurface"/g) || []).length === 1, 'exactly one adaptive surface');
 ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one bottom nav');
@@ -54,7 +67,7 @@ ok(js.includes('data-context-tone') && js.includes('data-context-voice') &&
 ok(integrated.includes('id="ocSimulation" hidden') &&
    integrated.includes('قبل ما يخرج والو') &&
    integrated.includes('id="ocReview">راجع قبل النشر') &&
-   integrated.includes('id="ocApprove">أكّد الجدولة'),
+   integrated.includes('id="ocApprove"') && integrated.includes('أكّد الجدولة') && integrated.includes('posterLive'),
    'simulation before external confirmation');
 ok(css.includes('Adaptive calm luxury') && css.includes('@media(prefers-reduced-motion:reduce)') &&
    css.includes('body.light .adaptiveCard'), 'calm luxury dark light reduced-motion');

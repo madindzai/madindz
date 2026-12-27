@@ -1,12 +1,4 @@
-/* MADINDZ proactive chat-first (owner 21 Dec): everything inside chat.
-   Welcome choices -> plan card (skippable, first step runs immediately,
-   no gate) -> inline execution stream copy/design-or-code/publish ->
-   next-step suggestion -> shareable artifact link (#a= encoded, no server
-   storage; user shares explicitly). Merchant path is the MVP first.
-   Reuses /api/agent/orchestrate, /api/poster/* tool plans,
-   /api/poster/dispatch and MADINDZOneClick poster generation.
-   Publishing ALWAYS needs explicit approval; free models only via
-   existing Worker chain, labelled local fallback. */
+
 (()=>{const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICO={check:'M5 12l4 4L19 6',copy:'M9 9h11v11H9zM5 15V4h11',share:'M12 3v13M7 8l5-5 5 5M5 15v6h14v-6',down:'M12 4v11M7 11l5 5 5-5M5 20h14',pause:'M9 5v14M15 5v14',undo:'M9 14L4 9l5-5M4 9h9a7 7 0 017 7v1',edit:'M4 20h4L19 9l-4-4L4 16z',chev:'M6 9l6 6 6-6',send:'M4 12L20 4l-4 16-4-6z'};
@@ -30,11 +22,7 @@ function bubble(cls,html){const d=document.createElement('div');d.className='msg
 function userSay(t){bubble('me',esc(t))}
 function hideHero(){$('hero').style.display='none';$('chips').style.display='none';$('places').classList.add('compact')}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.innerHTML=ico('check')+' تنسخ'}catch(e){if(btn)btn.innerHTML=ico('copy')+' عاود النسخ'}}
-/* ---- shareable artifact, SHORT link (owner 22 Dec: old #a= link
-   was ~330 chars). On the share tap only (explicit consent) the
-   result is stored 30 days in KV -> /#s=<8 chars>. If that fails,
-   fallback is a compressed compact #a= link storing nothing
-   server-side. Old long #a= links keep working. ---- */
+
 const b64url=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)
   s+=String.fromCharCode(...bytes.subarray(i,i+8192));
  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -87,13 +75,10 @@ function showShared(a){if(!a)return;hideHero();
   '<div class="acts"><button type="button" class="go" data-pro-try> جرّب تصنع تاعك</button></div>');
  d.querySelector('[data-pro-try]').onclick=()=>{history.replaceState(null,'',location.pathname);
   d.remove();welcome(true);inp.focus()};scroll()}
-/* ---- welcome: MADINDZ speaks first ---- */
+
 let welcomed=false;
 const SERVICE_KEY='madindz-service-memory',CONSENT_KEY='madindz-memory-consent';
-/* Memory rule (owner): consent once, text only, NEVER phone/email/
-   secret/price (wholesale above all) or media — stripped before any
-   save, local or server. Corrupted storage heals to null, never a
-   freeze/crash (observer lesson: no whole-DOM scans here either). */
+
 function cleanServiceText(t){return String(t??'')
  .replace(/data:(?:image|video|audio)\/[^\s]+/gi,' ')
  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,' ')
@@ -132,7 +117,7 @@ function welcome(force){if(welcomed&&!force)return;
  d.querySelectorAll('[data-pro-path]').forEach(b=>b.onclick=()=>{
   const p=PATHS[b.dataset.proPath];userSay(p.label);
   startPlan(b.dataset.proPath,(inp.value||'').trim()||p.idea)});scroll()}
-/* ---- plan card: skippable, first step executes immediately ---- */
+
 function detect(q){if(/^(شحال|واش|كيفاه|كيفاش|علاه|علاش|وقتاش|وين|من هو|ما هو)/.test(q.trim()))return null;if(/فيديو|ريلز|reels|مونتاج|ستوديو|studio|صورة.*(نصنع|اصنع|ولد|عدل)|اصنع صورة/i.test(q))return'video';if(/انشر|نشر|بوستر|poster/i.test(q))return'sell';
  if(/موقع|صفحة هبوط|كود|أداة|تطبيق|landing/i.test(q))return'code';
  if(/مقاول|عرض سعر|وثيقة|وثائق|مشروع.*عرض/i.test(q))return'docs';
@@ -176,7 +161,7 @@ async function runPlan(path,idea){
   auditLog.push(row);try{const k='madindz-proactive-audit';
    const old=JSON.parse(localStorage.getItem(k)||'[]');old.push(row);
    localStorage.setItem(k,JSON.stringify(old.slice(-50)))}catch(e){}
-  /* audit stays in local storage only — no technical log for visitors */};
+  };
  audit('plan-shown-first-step-started');
  const gate=async()=>{while(state.paused&&!state.cancelled)
    await new Promise(r=>setTimeout(r,250));return!state.cancelled};
@@ -197,11 +182,9 @@ async function runPlan(path,idea){
     if(r.ok){(card.querySelector('.proStatus')||{}).textContent='تلغى الطلب قبل ما يتبعث — ما تنشر والو.';return}}catch(e){audit('cancel-failed')}}
   cancelled=true;audit('draft-discarded');card.remove();
   if(window.toast)toast('تراجعت — ما تنشر والو.')};
- /* STEP 1 immediately: copy (orchestrate, labelled local fallback) */
+
  const b1=step();
- /* result-first: instant local draft + design in parallel while AI
-    copy runs in background — visitor sees a result in <1s, no signup,
-    AI upgrades the caption in place when it answers (9s cap). */
+
  const copy=localCopy(idea);let tags=(copy.hashtags||[]).join(' ');
  const renderCopy=(note)=>{b1.innerHTML='<p>'+esc(copy.caption)+'</p>'+(tags?'<p class="proTags">'+esc(tags)+'</p>':'')+(note?'<p class="proMeta">'+note+'</p>':'')};
  renderCopy('مسودة سريعة على جهازك — الذكاء يكمل في الخلفية…');
@@ -210,7 +193,7 @@ async function runPlan(path,idea){
  sec.innerHTML='<div class="acts"><button type="button" data-pro-copy>'+ico('copy')+'انسخ النص</button></div>';
  sec.querySelector('[data-pro-copy]').onclick=e=>copy(copy.caption+'\n'+tags,e.currentTarget);scroll();
  if(!(await gate()))return;audit('design-started');
- /* STEP 2: design / code / doc inline artifact */
+
  const b2=step();
  let artifact={title:(window.MADINDZStudioSubject?window.MADINDZStudioSubject(idea,''):idea).slice(0,60),body:copy.caption,tags};
  try{
@@ -246,7 +229,7 @@ async function runPlan(path,idea){
  if(orch&&orch.copywriter.source!=='local-fallback-labelled'){copy.caption=orch.copywriter.caption;copy.hashtags=orch.copywriter.hashtags||[];copy.source='ai';copy.bestTime=orch.copywriter.best_time;tags=(copy.hashtags||[]).join(' ');artifact.body=copy.caption;artifact.tags=tags;renderCopy('')}
  else renderCopy('مسودة محلية واجدة — الذكاء ما ردش درك، تقدر تعدلها ولا تعاود.');
  if(!(await gate()))return;audit('publish-gate-shown-awaiting-approval');
- /* STEP 3: publish / share — explicit approval only */
+
  const b3=card.querySelector('[data-pro-primary]');
  let linkPromise=null;
  const getLink=()=>linkPromise??=(async()=>
@@ -285,12 +268,11 @@ async function runPlan(path,idea){
    pub.innerHTML=ico('check')+(d.sandbox?'تجربة برك':'تجدولت');
    if(d.sandbox)pub.disabled=false;}
   catch(e){pub.disabled=false;audit('publish-failed-retry-available');
-   /* never show raw error codes (approval-not-configured…) */
+
    status.textContent=/not-configured/.test(e.message)
     ?'النشر مزال ما تربطش من جهة الموقع — ما تنشر والو، والنتيجة بقات عندك هنا. شاركها بالرابط ولا واتساب.'
     :'ما تجدولش درك — ما تنشر والو، والنتيجة بقات عندك. عاود بعد شوية.'}};
- /* service memory: consent ONCE (shared key with chat), text only,
-    stripped of phone/email/secret/price; refusal is remembered too */
+
  const mem=rememberService(path,idea);
  const mc=card.querySelector('[data-pro-memory]');
  const consent=memoryConsent();
@@ -319,8 +301,7 @@ async function runPlan(path,idea){
   inp.value=b.dataset.proNext+' — '+idea;window.MADINDZSyncComposer?.();inp.focus();
   if(window.toast)toast('راجعة في الشات — ابعثها ولا عدّلها.')});
  scroll();return card}
-/* actionable typed idea -> plan in chat instead of plain reply */
-/* capture on document: fires before the send button / input handlers */
+
 document.addEventListener('click',e=>{if(e.target.id!=='send')return;
  if(document.querySelector('#pending .chip'))return;
  const q=(inp.value||'').trim();const path=detect(q);if(!path)return;

@@ -24,7 +24,7 @@ ok(!js.includes("removeAttribute('title')"), 'titles kept for icon explanation')
 // Locked approval rule, not a fake switch; old saved false cannot unlock it.
 ok(html.includes('id="confirmRule"') && html.includes('قاعدة ثابتة'), 'locked rule shown');
 ok(!html.includes('id="swConfirm"') && !js.includes('swConfirm'), 'no fake confirm switch');
-ok(js.includes('confirmSave=true; /* old saved false'), 'restore forces confirmSave');
+ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
 
 // One fixed bottom navigation only: never repeated inside sheets/drawer,
 // never created again by extras, and always usable above an open sheet.
@@ -164,7 +164,7 @@ ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);bac
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
 ok(html.includes('resilience.js?v=2026d27q') && html.includes('resilience.css?v=2026d27q') &&
-   hybrid.includes('extras.js?v=2026d27q'),
+   hybrid.includes('extras.js?v=2026d27r'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -350,7 +350,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27q') && html.includes('madindz.js?v=2026d27q'),
+  ok(html.includes('madindz.css?v=2026d27r') && html.includes('madindz.js?v=2026d27r'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -371,8 +371,7 @@ console.log('ui/settings OK', n, 'checks');
      !integrated.includes('passPoster') && !js.includes('كمّل في Studio') &&
      !js.includes('ابعث لـ Poster'),
      'primary flow has no open/pass Studio or Poster buttons');
-  ok(js.includes('function adaptiveDetect') && js.includes("return 'merchant'") &&
-     js.includes("return 'developer'") && js.includes("return 'general'") &&
+  ok(js.includes('function adaptiveDetect') && js.includes('ADAPTIVE_INTENTS') && js.includes("return'general'") &&
      js.includes('window.MADINDZAdaptive') && js.includes("document.body.dataset.adaptive=adaptiveMode"),
      'explicit intent morphs general merchant developer');
   ok(js.includes('تجارة حية') && js.includes('Command Center') &&
@@ -401,7 +400,7 @@ console.log('ui/settings OK', n, 'checks');
      integrated.includes('<dt>يخرج</dt>') && integrated.includes('<dt>لوين</dt>') &&
      integrated.includes('<dt>وقتاش</dt>') && integrated.includes('<dt>ما يخرجش</dt>') &&
      integrated.includes('id="ocReview">راجع قبل النشر') &&
-     integrated.includes('id="ocApprove">أكّد الجدولة') &&
+     integrated.includes('id="ocApprove"') && integrated.includes('أكّد الجدولة') && integrated.includes('posterLive') &&
      integrated.includes('id="ocSimulation" hidden') && integrated.includes("$('ocReview').onclick") && integrated.includes('sim.hidden=false'),
      'external action is simulated before explicit confirmation');
   ok(integrated.includes("window.open('https://wa.me/'") &&
@@ -411,8 +410,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d27q') && html.includes('madindz.js?v=2026d27q') &&
-     html.includes('integrated.js?v=2026d27q') && html.includes('hybrid.js?v=2026d27q'),
+  ok(html.includes('madindz.css?v=2026d27r') && html.includes('madindz.js?v=2026d27r') &&
+     html.includes('integrated.js?v=2026d27r') && html.includes('hybrid.js?v=2026d27q'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -465,10 +464,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27q') &&
-     html.includes('integrated.js?v=2026d27q') &&
+  ok(html.includes('madindz.css?v=2026d27r') &&
+     html.includes('integrated.js?v=2026d27r') &&
      html.includes('hybrid.js?v=2026d27q') &&
-     html.includes('auth.js?v=2026d27o'),
+     html.includes('auth.js?v=2026d27r'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
@@ -507,8 +506,8 @@ console.log('ui/settings OK', n, 'checks');
 {
   const authJs = read('auth.js');
   const ig2 = read('integrated.js');
-  ok(authJs.includes('turnstileStatus') && authJs.includes('c.chat===false'),
-    'chat not-activated shown before visitor tries');
+  ok(!authJs.includes('turnstileStatus') && js.includes('__madindzSendTried'),
+    'chat not-activated truth kept, banner only after send attempt');
   ok(authJs.includes('authParam') && authJs.includes('logoutBtn') &&
      authJs.includes('/api/auth/logout'),
     'oauth return + logout handled in UI');

@@ -37,7 +37,7 @@ const css = fs.readFileSync(__dirname + '/../madindz.css', 'utf8');
 ok(css.includes('.turnstileBox{') &&
    css.includes('width:min(340px,calc(100vw - 24px));min-height:65px'),
    'flexible widget box has explicit width/height, never 0px');
-ok(src.includes('const gen=tsGen; /* capture at enqueue'),
+ok(src.includes('const gen=tsGen;'),
    'cancel/reset generation captured at enqueue, queued calls die too');
 ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة.'),
    'final failure copy is short and calm, no technical instructions');
