@@ -14,7 +14,7 @@ const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('sc
  s.src=src;s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27r');return extrasP}
 function loadDynamic(){if(!dynamicP)dynamicP=loadScript('dynamic-voice.js?v=2026d27i');return dynamicP}
-function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27u');return proactiveP}
+function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27v');return proactiveP}
 window.MDZHybrid={debounce,publicGet,loadExtras,loadDynamic,loadProactive};
 
 document.addEventListener('input',e=>{const t=e.target;

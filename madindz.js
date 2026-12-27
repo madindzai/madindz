@@ -17,17 +17,31 @@ webhook:bool(s.webhook),memory:bool(s.memory)};state.truth={status:'known',check
 email:c.email===true,phoneOtp:c.phoneOtp===true,role:c.role||'guest'}};}catch(e){state.features={chat:'unknown',turnstile:'unknown',oauth:'unknown',
 poster:'unknown',webhook:'unknown',memory:'unknown'};state.truth={status:'unknown',checkedAt:Date.now(),config:null}}applyTruthDom();emit('truth');return state})();try{return await inflight}finally{inflight=null}}async function requireTruth(kind){
 if(state.truth.status!=='known'||Date.now()-state.truth.checkedAt>5000)
-await refreshTruth(true);return state.features[kind]==='live'}let draftMod=null,pendingDraft=null,saveTimer=0;const draftWaiters=[];function registerDraft(m){draftMod=m;if(pendingDraft){const p=pendingDraft;pendingDraft=null;m.save(p).catch(()=>{})}
-draftWaiters.splice(0).forEach(r=>r(m))}function draftMirror(d){try{const text=String(d?.text||d?.idea||'').slice(0,1200);
+await refreshTruth(true);return state.features[kind]==='live'}let draftMod=null,pendingDraft=null,saveTimer=0,lastResultDraft=null;const draftWaiters=[];function registerDraft(m){draftMod=m;if(pendingDraft){const p=pendingDraft;pendingDraft=null;m.save(p).catch(()=>{})}
+draftWaiters.splice(0).forEach(r=>r(m))}const cleanMirror=(v,max)=>String(v||'').slice(0,max)
+ .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]')
+ .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');
+function draftMirror(d){try{const text=cleanMirror(d?.text||d?.idea,1200);
  if(!text){localStorage.removeItem('madindz-draft-sync-v1');return}
  localStorage.setItem('madindz-draft-sync-v1',JSON.stringify({text,idea:text,
  surface:d.surface||d.intent||'general',intent:d.intent||d.surface||'general',
- tone:d.tone||'',fingerprint:d.fingerprint||'',expiresAt:Date.now()+86400000}))}catch(e){}}
+ tone:d.tone||'',fingerprint:d.fingerprint||'',
+ caption:cleanMirror(d.caption||d.resultText,2200),resultText:cleanMirror(d.resultText||d.caption,2200),
+ hashtags:cleanMirror(d.hashtags,240),price:cleanMirror(d.price,40),
+ expiresAt:Date.now()+86400000}))}catch(e){}}
 function readDraftMirror(){try{const d=JSON.parse(localStorage.getItem('madindz-draft-sync-v1')||'null');
  if(!d||!d.text||d.expiresAt<Date.now()){localStorage.removeItem('madindz-draft-sync-v1');return null}return d}catch(e){return null}}
-function saveDraft(d){pendingDraft={...(pendingDraft||{}),...(d||{})};draftMirror(pendingDraft);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const p=pendingDraft;if(draftMod){pendingDraft=null;draftMod.save(p).catch(()=>{})}
+function saveDraft(d){const incoming={...(d||{})};
+ if(incoming.caption||incoming.resultText)lastResultDraft={caption:incoming.caption||incoming.resultText,
+  resultText:incoming.resultText||incoming.caption,hashtags:incoming.hashtags||'',price:incoming.price||'',
+  fingerprint:incoming.fingerprint||'',intent:incoming.intent||incoming.surface||'',tone:incoming.tone||''};
+ else if(lastResultDraft&&incoming.fingerprint&&incoming.fingerprint!==lastResultDraft.fingerprint)lastResultDraft=null;
+ if(lastResultDraft&&(!incoming.fingerprint||incoming.fingerprint===lastResultDraft.fingerprint))
+  Object.assign(incoming,{caption:lastResultDraft.caption,resultText:lastResultDraft.resultText,
+   hashtags:lastResultDraft.hashtags,price:lastResultDraft.price});
+ pendingDraft={...(pendingDraft||{}),...incoming};draftMirror(pendingDraft);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const p=pendingDraft;if(draftMod){pendingDraft=null;draftMod.save(p).catch(()=>{})}
 else{state.draft={status:'memory',updatedAt:Date.now(),expiresAt:Date.now()+86400000,hasImage:!!p.imageBlob};showDraftBar();emit('draft')}},600)}async function loadDraft(){if(draftMod)return draftMod.load();const m=await Promise.race([new Promise(r=>draftWaiters.push(r)),
-new Promise(r=>setTimeout(()=>r(null),3500))]);return m?m.load():null}async function clearDraft(){clearTimeout(saveTimer);pendingDraft=null;try{localStorage.removeItem('madindz-draft-v1');localStorage.removeItem('madindz-draft-sync-v1')}catch(e){}if(draftMod)await draftMod.clear().catch(()=>{});state.draft={status:'empty',updatedAt:0,expiresAt:0,hasImage:false};
+new Promise(r=>setTimeout(()=>r(null),3500))]);return m?m.load():null}async function clearDraft(){clearTimeout(saveTimer);pendingDraft=null;lastResultDraft=null;try{document.dispatchEvent(new CustomEvent('madindz:draft-cleared'))}catch(e){}try{localStorage.removeItem('madindz-draft-v1');localStorage.removeItem('madindz-draft-sync-v1')}catch(e){}if(draftMod)await draftMod.clear().catch(()=>{});state.draft={status:'empty',updatedAt:0,expiresAt:0,hasImage:false};
 showDraftBar();emit('draft')}function showDraftBar(){const bar=$('draftBar');if(!bar)return;const has=state.draft.status==='saved'||state.draft.status==='memory';bar.hidden=!has;const t=$('draftBarText');if(t&&has)t.textContent=state.draft.status==='saved'
 ?'مسودة محفوظة على جهازك برك · تتمسح وحدها بعد 24 ساعة'
 :'المسودة في ذاكرة الصفحة برك درك · ما ترفعتش';}const api={state,set,subscribe,refreshTruth,requireTruth,applyTruthDom,
@@ -211,7 +225,7 @@ function botActs(getText,q){const t=(q+' '+getText());
   const acts=[['انسخ',false,()=>copyText(getText()),ICO.copy],
     ['عاود الرد',false,()=>{if(!busy)ask(q,{addUser:false})},ICO.retry]];
   if(adaptiveIsPipeline(q,[]))
-    acts.push(['جهّز النتيجة',true,()=>window.MADINDZPipeline?.start({idea:q})]);
+    acts.push(['جهّز النتيجة',true,()=>startAdaptivePipeline(null,q)]);
   if(adaptiveMode==='developer')
     acts.push(['Command Center',false,()=>setAdaptive('developer',q)]);
   return acts;}
@@ -343,7 +357,8 @@ function adaptiveCleanSubject(idea,mode){
  let s=String(idea||'').replace(/\s+/g,' ').trim()
   .replace(/^(?:عاونني|ساعدني|اكتبلي|اكتب لي|اكتب|جهّزلي|جهزلي|جهّز|جهز|حضّرلي|حضرلي|حضّر|حضر|ديرلي|اعمللي|اصنعلي|اشرحلي|اشرح لي)\s*/i,'')
   .replace(/^(?:في|على|عن)\s+/,'').replace(/[؟?]+$/,'').trim();
- if(mode==='writing')s=s.replace(/رسالة رسمية(?:\s+للإدارة|\s+لإدارة)?/,'رسالة رسمية').trim();
+ if(mode==='writing'){const purpose=s.match(/(?:بخصوص|لأجل|من أجل|حول)\s+(.+)$/);
+  s=purpose?purpose[1].trim():s.replace(/رسالة رسمية(?:\s+للإدارة|\s+لإدارة)?/,'').trim();}
  return s.slice(0,90)||'طلبك';}
 function adaptiveLocalResult(idea,mode,toneName){
  const raw=String(idea||'').trim(),subject=adaptiveCleanSubject(raw,mode);
@@ -351,7 +366,14 @@ function adaptiveLocalResult(idea,mode,toneName){
  if(mode==='support')return head+'فحص آمن خطوة بخطوة:\n1) اشحن الهاتف بشاحن وكابل معروفين 20 دقيقة، وشوف إذا السخونية ولا الانتفاخ باينين؛ إذا كاين انتفاخ ولا ريحة، وقّف الشحن وراجع مختص.\n2) عاود تشغيل الهاتف مرة وحدة، ولاحظ إذا المشكل يرجع مع تطبيق معين.\n3) شوف مساحة التخزين وصحّة البطارية من الإعدادات، واحذف غير الملفات اللي تعرفها.\n4) إذا بدا المشكل بعد تحديث، حدّث التطبيقات، وخلي تحديث النظام الرسمي يكمل وهو في الشحن والواي فاي.\n5) ما تديرش إعادة ضبط المصنع قبل نسخة احتياطية؛ إذا يطفى وهو في الشحن ولا ما يشعلش، راجع صيانة موثوقة.';
  if(mode==='health')return head+'معلومة عامة برك، ماشي تشخيص ولا علاج.\n• ارتاح، اشرب الماء بانتظام، وراقب الحرارة والأعراض بلا ما تخلط أدوية.\n• ما تاخذش دواء جديد ولا جرعة من عندك، خاصة مع الحمل، الأمراض المزمنة، ولا أدوية أخرى.\n• راجع طبيب إذا الألم قوي، الحمى تبقى ولا ترجع، ولا الأعراض تزيد بعد 24–48 ساعة.\n• طوارئ فورًا مع صعوبة تنفس، ألم صدر، إغماء، ضعف مفاجئ، نزيف، ولا ألم شديد ما يتحملش.';
  if(mode==='home')return head+'خطة نهار بسيطة:\n• الصباح: أهم مهمة وحدة، ماء وفطور، و25 دقيقة تركيز.\n• الظهر: مهمة ثانية، راحة قصيرة، ومراجعة واش بقى.\n• العشية: قضيان ولا دار ولا عائلة، بلا ما تعمر كل دقيقة.\n• الليل: حضّر غدوة في 10 دقائق، نقص الشاشة، ونوم في وقت ثابت.\nخلي بين كل كتلة وكتلة فراغ صغير؛ الخطة اللي تتنفس هي اللي تكمل.';
- if(mode==='writing')return head+'[المدينة]، في [التاريخ]\n\nإلى السيد/ة [الجهة أو المسؤول]\nالموضوع: طلب بخصوص '+subject.replace(/^رسالة رسمية\s*/,'')+'\n\nتحية طيبة وبعد،\nأتقدم إليكم بهذا الطلب قصد [اكتب الهدف في جملة واضحة]. أرجو منكم دراسة طلبي وإفادتي بالإجراء المناسب، وأبقى رهن إشارتكم لتقديم أي وثيقة أو معلومة إضافية.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\nالاسم: [اسمك]\nالهاتف: [رقمك]\nالإمضاء:';
+ if(mode==='writing'){const topic=subject&&subject!=='طلبك'?subject:'[اكتب موضوع الطلب هنا]';
+  return head+'[المدينة]، في [التاريخ]\n\nإلى السيد/ة [الجهة أو المسؤول]\nالموضوع: '+topic+'\n\nتحية طيبة وبعد،\nأتقدم إليكم بهذا الطلب قصد [اكتب الهدف في جملة واضحة]. أرجو منكم دراسة طلبي وإفادتي بالإجراء المناسب، وأبقى رهن إشارتكم لتقديم أي وثيقة أو معلومة إضافية.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\nالاسم: [اسمك]\nالهاتف: [رقمك]\nالإمضاء:';}
+ if(mode==='merchant'){const price=(raw.match(/(\d[\d\s.,]*)\s*(دج|دينار)/i)||[])[0]||'';
+  const place=['الجزائر العاصمة','وهران','قسنطينة','سطيف','عنابة','البليدة','تلمسان','ورقلة','بجاية','مستغانم'].find(x=>raw.includes(x))||'';
+  const delivery=/توصيل[^،,.]*داخل الولاية/.test(raw)?'التوصيل داخل الولاية.':/توصيل/.test(raw)?'التوصيل حسب الاتفاق.':'';
+  const product=subject.replace(/^(?:عندي|للبيع|نبيع)\s*/,'').replace(price,'').replace(place,'').replace(/قرعة\s+لتر/,'').replace(/التوصيل.*$/,'').replace(/[،,:؛.-]+/g,' ').replace(/\s+/g,' ').trim()||'منتجنا الجديد';
+  const unit=/قرعة\s+لتر/.test(raw)?' — قرعة لتر':'';
+  return head+'أهلاً بيكم: '+product+unit+(place?' من '+place:'')+'.'+(price?'\nالسعر: '+price.replace(/\s+/g,' ')+'.':'')+(delivery?'\n'+delivery:'')+'\nراجع النص والثمن قبل النشر؛ ما خرج والو.';}
  if(mode==='study')return head+'خطة دراسة لـ«'+subject+'»:\n1) اكتب واش فهمت في 3 سطور بلا ما تشوف الدرس.\n2) قسم الدرس لأجزاء صغيرة، وكل جزء مثال واحد.\n3) حل تمرين قصير، وصحح الغلطة بسببها ماشي بالجواب برك.\n4) عاود بعد ساعة، ومن بعد غدوة، في 10 دقائق.\nإذا بقات نقطة غامضة، اكتبها وحدها ونفككوها هنا.';
  if(mode==='media')return head+'موجز تصميم محلي لـ«'+subject+'»:\n• المقاس: 4:5 للبوست ولا 9:16 للريلز.\n• العنوان: جملة قصيرة وحدة، بلا نسخ الطلب كامل.\n• المشاهد: افتتاح واضح، تفاصيل، وخاتمة فيها فعل واحد.\n• الصوت: صامت ولا صوت مصطفى الثابت، بلا ادعاء فيديو مولّد.\nاختار صورك في Studio؛ ما تولد حتى صورة ولا فيديو بعد، هذي خطة برك.';
  if(mode==='admin')return head+'ملف منظم لـ«'+subject+'»:\n1) الهدف في جملة.\n2) الوثائق: الهوية، الطلب، وأي إثبات مطلوب.\n3) نسخة أصلية ونسخة احتياطية.\n4) تاريخ الإيداع، رقم الملف، واسم الجهة.\n5) متابعة بعد أجل واضح، بلا إرسال حتى تراجع كلش.';
@@ -359,6 +381,41 @@ function adaptiveLocalResult(idea,mode,toneName){
  if(mode==='travel')return head+'خطة سفر خفيفة لـ«'+subject+'»:\n• الطريق والوقت التقريبي، مع بديل إذا تعطلت وسيلة.\n• وثائق، شحن، ماء، ومبلغ احتياطي.\n• 3 محطات برك في النهار باش ما توليش الرحلة سباق.\n• ما كان حتى حجز مربوط هنا؛ أكد الأسعار والمواعيد من المصدر الرسمي قبل ما تروح.';
  if(mode==='farm')return head+'خطوات عملية لـ«'+subject+'»:\n1) شوف التربة والرطوبة قبل السقي ولا التسميد.\n2) بدا بمساحة صغيرة وقارن النتيجة.\n3) سجل التاريخ، الكمية، والطقس.\n4) راجع مختص محلي قبل مبيد ولا علاج، والتزم بتعليمات الملصق والسلامة.';
  return head+'نتيجة أولى لـ«'+subject+'»:\n1) الهدف في جملة وحدة.\n2) أصغر خطوة تقدر تديرها درك.\n3) واش تحتاج، وواش تقدر تأجلو.\n4) مراجعة قصيرة قبل أي إرسال ولا نشر.';}
+async function startAdaptivePipeline(btn,ideaOverride){
+ const idea=String(ideaOverride||inp.value.trim()||adaptiveIdea||'').trim();
+ const host=$('adaptiveSurface');
+ if(!idea){inp.focus();toast('اكتب السلعة أولاً، ومن بعد جهّز النتيجة.');return null}
+ if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='نجهّز النتيجة…';}
+ if(host){host.hidden=false;host.setAttribute('aria-busy','true');
+  const status=host.querySelector('[data-pipeline-status]');
+  if(status)status.textContent='نجهّز النتيجة على جهازك…';}
+ try{
+  const out=window.MADINDZPipeline?.start
+   ?await window.MADINDZPipeline.start({idea,files:pendingFiles,force:true}):null;
+  if(out||host?.dataset.resultReady==='1')return out;
+  throw new Error('pipeline-unavailable');
+ }catch(e){
+  const mode=adaptiveDetect(idea,pendingFiles)==='media'?'media':'merchant';
+  setAdaptive(mode,idea);
+  const text=adaptiveLocalResult(idea,mode==='media'?'merchant':mode,tone);
+  const fingerprint=adaptiveFingerprint(idea,mode,tone,pendingFiles);
+  setAdaptiveResult({idea,intent:mode,tone,fingerprint,localText:text});
+  MADINDZState.saveDraft({idea,text:idea,surface:mode,intent:mode,tone,fingerprint,
+   caption:text,resultText:text,hashtags:'',price:''});
+  if(host){host.hidden=false;host.dataset.resultReady='1';
+   host.innerHTML='<article class="adaptiveCard adaptiveResult" data-result-intent="'+mode+'" data-fingerprint="'+fingerprint+'">'+
+    '<div class="adaptiveTop"><b>تجارة حية — النتيجة واجدة</b><span class="contextChip" data-context-chip data-result-intent="'+mode+'">تجارة</span><span class="localBadge">معالجة محلية على جهازك</span></div>'+
+    '<p class="adaptiveIdea" data-pipeline-status>النتيجة واجدة هنا — ما خرج والو.</p>'+
+    '<label class="adaptiveLocalLabel">النتيجة المحلية<textarea class="adaptiveLocalResult" data-local-result rows="8">'+adaptiveEsc(text)+'</textarea></label>'+
+    '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-local-copy>انسخ النتيجة</button>'+
+    '<button type="button" data-adaptive-pipeline>عاود التجهيز</button></div>'+contextBarHtml()+'</article>';
+   bindContextControls(host);syncContextChip();
+   const copy=host.querySelector('[data-local-copy]');
+   if(copy)copy.onclick=()=>copyText(host.querySelector('[data-local-result]').value);
+   host.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  return{idea,intent:mode,tone,fingerprint,localText:text,fallback:true};
+ }finally{if(host)host.removeAttribute('aria-busy');
+  if(btn&&document.contains(btn)){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent='جهّز النتيجة';}}}
 function renderAdaptiveSurface(){
   const host=$('adaptiveSurface');if(!host)return;
   if(host.dataset.resultReady==='1'){
@@ -369,7 +426,7 @@ function renderAdaptiveSurface(){
   const intent=ADAPTIVE_INTENTS[adaptiveMode];
   if(adaptiveMode==='merchant'){
     host.innerHTML='<article class="adaptiveCard merchantCard"><div class="adaptiveTop"><b>تجارة حية</b><span class="contextChip" data-context-chip data-intent="merchant">تجارة حية</span><button type="button" class="adaptiveReset" data-adaptive-reset>رجوع عام</button></div>'+
-     '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||'ارمِ صورة السلعة ولا اكتبها، والنتيجة تتجهز هنا.')+'</p>'+
+      '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea?adaptiveCleanSubject(adaptiveIdea,'merchant'):'ارمِ صورة السلعة ولا اكتبها، والنتيجة تتجهز هنا.')+'</p><p class="adaptiveIdea" data-pipeline-status role="status"></p>'+
      '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-pipeline>جهّز النتيجة</button></div>'+contextBarHtml()+'</article>';
   }else if(adaptiveMode==='developer'){
     const owner=!!($('bridgeCard')&&!$('bridgeCard').hidden);
@@ -381,14 +438,12 @@ function renderAdaptiveSurface(){
      '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-plan>راجع الخطة</button></div>'+contextBarHtml()+'</article>';
   }else if(intent){
     host.innerHTML='<article class="adaptiveCard intentCard" data-intent="'+adaptiveMode+'"><div class="adaptiveTop"><b>'+intent.title+'</b><span class="contextChip" data-context-chip data-intent="'+adaptiveMode+'">'+adaptiveIntentLabel(adaptiveMode)+'</span><span class="localBadge">'+intent.truth+'</span><button type="button" class="adaptiveReset" data-adaptive-reset>رجوع عام</button></div>'+
-     '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||intent.sub)+'</p>'+
+      '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea?adaptiveCleanSubject(adaptiveIdea,adaptiveMode):intent.sub)+'</p>'+
      '<label class="adaptiveLocalLabel">النتيجة المحلية<textarea class="adaptiveLocalResult" data-local-result rows="9" hidden readonly></textarea></label>'+
      '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-continue>أكمل هنا</button><button type="button" data-local-copy hidden>انسخ النتيجة</button></div>'+contextBarHtml()+'</article>';
   }
   bindContextControls(host);
   host.querySelector('[data-adaptive-reset]').onclick=()=>setAdaptive('general',adaptiveIdea);
-  const pipe=host.querySelector('[data-adaptive-pipeline]');
-  if(pipe)pipe.onclick=()=>window.MADINDZPipeline?.start({idea:adaptiveIdea||inp.value.trim(),files:pendingFiles});
   const cont=host.querySelector('[data-adaptive-continue]');
   if(cont)cont.onclick=()=>{const idea=(inp.value.trim()||adaptiveIdea||'').trim();
    if(!idea){inp.focus();return}const mode=adaptiveDetect(idea,pendingFiles);
@@ -397,6 +452,8 @@ function renderAdaptiveSurface(){
    if(out){out.value=adaptiveLocalResult(idea,adaptiveMode,tone);out.hidden=false;out.removeAttribute('readonly');
     out.dataset.fingerprint=adaptiveFingerprint(idea,adaptiveMode,tone,pendingFiles);
     setAdaptiveResult({idea,intent:adaptiveMode,tone,fingerprint:out.dataset.fingerprint,localText:out.value});
+    MADINDZState.saveDraft({idea,text:idea,surface:adaptiveMode,intent:adaptiveMode,tone,
+     fingerprint:out.dataset.fingerprint,caption:out.value,resultText:out.value});
     out.scrollIntoView({behavior:'smooth',block:'nearest'});}
    if(copy){copy.hidden=false;copy.onclick=()=>copyText(out.value)}};
   syncContextChip();
@@ -438,6 +495,11 @@ window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,tone
  get mode(){return adaptiveMode},get idea(){return adaptiveIdea},get result(){return adaptiveResult},log:adaptiveLogAdd,
  contextBarHtml,bindContextControls,setTone:setContextTone,toggleVoice:toggleFixedVoice,
  toggleMemory:toggleContextMemory,syncContextControls};
+document.addEventListener('click',e=>{
+ const btn=e.target.closest?.('[data-adaptive-pipeline]');
+ if(btn&&!btn.disabled)startAdaptivePipeline(btn);});
+document.addEventListener('madindz:draft-cleared',()=>{
+ if(adaptiveResult)invalidateAdaptiveResult('draft-cleared');renderAdaptiveSurface();});
 inp.addEventListener('input',()=>{
   const text=inp.value.trim();
   const mode=text?adaptiveDetect(text,pendingFiles):'general';
@@ -793,7 +855,7 @@ function closeSheets(){const was=openId;openId=null;
   const target=returnFocus&&document.contains(returnFocus)&&!returnFocus.closest('[hidden],[inert],.sheet')
     ?returnFocus:fallback;
   if(target)target.focus({preventScroll:true});}
-on('scrim',closeSheets);
+on('scrim',closeSheets);on('settingsClose',closeSheets);
 on('ctxBtn',()=>{$('ctx').classList.remove('show');chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});inp.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 

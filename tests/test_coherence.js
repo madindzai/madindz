@@ -106,7 +106,7 @@ ok(css.includes('#sheetSettings{left:auto;right:0')&&
 ok(css.includes('.passbar .navLbl{max-width:100%')&&
  css.includes('overflow-wrap:anywhere'),'bottom nav labels not clipped');
 ok(!js.includes("toast(to==='sheetStudio'")&&!js.includes("toast('اخترت «'")&&
- css.includes('.toast{top:auto!important;bottom:calc(var(--bottom-nav-space) + 14px)!important'),
+ css.includes('.toast{top:calc(84px + env(safe-area-inset-top))!important;bottom:auto!important}'),
  'navigation toast does not cover Studio/Poster titles or repeat');
 
 const dup=tools.ocCaptionParts(cap.caption+'\n#زيت_زيتون #سطيف #زيت_زيتون','#سطيف #الجزائر #سطيف');
