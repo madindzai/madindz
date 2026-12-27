@@ -43,7 +43,7 @@ class El{
   media:'حاب صورة منتج وفيديو إعلان',admin:'ننظم وثائق وفاتورة',
   support:'هاتفي يطفى وحدو والبطارية تخلص',developer:'راجع الكود والجسر',
   health:'راسي يوجع وعندي حمى ودوخة',legal:'عندي عقد وحاب نفهمو',
-  home:'عاونني في تنظيم النهار',travel:'حاب رحلة لوهران',farm:'سقي القمح في الفلاحة'};
+  organize:'نظّم لي نهاري',home:'نظّم قضيان البيت والعائلة',travel:'حاب رحلة لوهران',farm:'سقي القمح في الفلاحة'};
  for(const [mode,idea] of Object.entries(examples)){
   const toneName=mode==='writing'?'رسمي':'ودي';
   const text=A.adaptiveLocalResult(idea,mode,toneName);

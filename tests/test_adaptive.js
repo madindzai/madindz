@@ -30,13 +30,13 @@ const cases=[['عندي درس وامتحان بكالوريا','study'],['اك�
  ['وصفة طبخ للبيت','home'],['رحلة وخريطة لوهران','travel'],
  ['سقي القمح في الفلاحة','farm'],['كلام عام بلا نية','general']];
 for(const [q,m] of cases) ok(adaptive.adaptiveDetect(q)===m,'intent '+m);
-ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===12,'twelve light intents, one general interface');
+ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===13,'thirteen light intents, one general interface');
 ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
  'health/legal caution, no separate interfaces');
 ok(adaptive.adaptiveDetect('', [{type:'image/jpeg'}]) === 'merchant', 'raw product photo morphs merchant');
 // PR35 retest natural intents
 ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='support','phone issue is user support not owner command');
-ok(adaptive.adaptiveDetect('عاونني في تنظيم النهار')==='home','day planning is general/home not admin');
+ok(adaptive.adaptiveDetect('نظّم لي نهاري')==='organize','day planning is organize/general not home/admin');
 ok(adaptive.adaptiveDetect('حاب صورة منتج وفيديو إعلان للسلعة')==='media','product visual is media with commerce context');
 ok(adaptive.adaptiveIsPipeline('حاب صورة منتج وفيديو إعلان للسلعة',[]),'media commerce enters result pipeline');
 ok(adaptive.adaptiveDetect('اكتبلي رسالة رسمية للإدارة')==='writing','formal letter writing');
@@ -110,12 +110,12 @@ ok(support.includes('فحص آمن')&&support.includes('نسخة احتياطي�
 const health=local.adaptiveLocalResult('راسي يوجع وعندي حمى','health','تسويقي');
 ok(health.includes('ماشي تشخيص')&&health.includes('طوارئ')&&health.includes('طبيب'),'health caution and escalation');
 for(const [q,m,needle] of [
- ['عاونني في تنظيم النهار','home','خطة نهار'],
+ ['نظّم لي نهاري','organize','خطة نهار'],
  ['اكتب لي رسالة رسمية للإدارة','writing','الموضوع:'],
  ['عندي درس وامتحان','study','خطة دراسة'],
  ['حاب فيديو إعلان لمنتج','media','ما تولد حتى'],
  ['ننظم وثائق وفاتورة','admin','ملف منظم'],
- ['وصفة طبخ للبيت','home','خطة نهار'],
+ ['وصفة طبخ للبيت','home','خطة بيت وعائلة'],
  ['رحلة لوهران','travel','ما كان حتى حجز'],
  ['سقي القمح','farm','التربة والرطوبة']]){
  const out=local.adaptiveLocalResult(q,m,'ودي');

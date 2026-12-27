@@ -7,10 +7,10 @@ function extract(src,start,end){const a=src.indexOf(start),b=src.indexOf(end,a);
  assert(a>=0&&b>a,'extract '+start);return src.slice(a,b);}
 class El{
  constructor(){this.dataset={};this.hidden=false;this.value='';this.textContent='';
-  this._html='';this.children=[];this.classList={add(){},remove(){},toggle(){}};}
+  this._html='';this.children=[];this.style={};this.attrs={};this.classList={add(){},remove(){},toggle(){}};}
  set innerHTML(v){this._html=String(v);this._els={};}
  get innerHTML(){return this._html;}
- setAttribute(k,v){this.dataset[k]=v;}removeAttribute(k){delete this.dataset[k];}
+ setAttribute(k,v){this.attrs[k]=String(v);this.dataset[k]=v;}removeAttribute(k){delete this.dataset[k];}
  addEventListener(k,f){(this._on??={})[k]=f;}
  append(...x){this.children.push(...x);}
  appendChild(x){this.children.push(x);return x;}
@@ -103,12 +103,12 @@ class El{
  ok(pEls.posterCaption.value===''&&pEls.posterWa.value===''&&pEls.posterWhen.value===''&&
   pEls.posterTools.dataset.commerce==='0'&&pEls.posterContextNotice.hidden===false,
   'health Poster context fields empty');
- ok(figure.hidden===true&&cleared===1&&!drawn.some(d=>d[0])&&
+ ok(figure.hidden===true&&canvas.hidden===true&&canvas.style.display==='none'&&cleared===1&&!drawn.some(d=>d[0])&&
   guide.innerHTML.includes('posterPreviewGuide')&&
   !guide.innerHTML.includes(healthIdea)&&!guide.innerHTML.includes('يوجع')&&
   sheetHtml.includes('posterPreviewGuide')&&!sheetHtml.includes('يوجع'),
   'health Poster: no black/empty canvas, clean guide, no health text');
- ok(css.includes('.livePrev[hidden]{display:none!important}')&&
+ ok(css.includes('.livePrev[hidden],.livePrev canvas[hidden],.livePrev figcaption[hidden]{display:none!important}')&&
   css.includes('.posterPreviewGuide{'),'guide replaces preview in layout');
 
  // User writes own content in Poster: preserved and preview returns, still no health.
@@ -116,7 +116,7 @@ class El{
  pEls.posterCaption.dataset.manual='1';pEls.posterCaption.dataset.fingerprint=healthFp;
  drawn=[];P.prefillPosterFields();P.refreshLivePrev();
  ok(P.posterManualCaption()==='منشور تعريفي بخدمة جديدة'&&
-  pEls.posterCaption.value==='منشور تعريفي بخدمة جديدة'&&figure.hidden===false&&
+  pEls.posterCaption.value==='منشور تعريفي بخدمة جديدة'&&figure.hidden===false&&canvas.hidden===false&&canvas.style.display===''&&
   drawn.some(d=>d[0]&&d[1]==='منشور تعريفي بخدمة جديدة')&&
   P.sheetPosterHtml(true).includes('محتواك في Poster')&&
   !P.sheetPosterHtml(true).includes('يوجع'),
@@ -126,7 +126,7 @@ class El{
  currentIdea='عندي عقد وحاب نفهمو';currentMode='legal';
  P.prefillPosterFields();P.refreshLivePrev();
  ok(pEls.posterCaption.value===''&&!pEls.posterCaption.dataset.manual&&
-  figure.hidden===true,'new non-commerce idea clears manual Poster context');
+  figure.hidden===true&&canvas.hidden===true,'new non-commerce idea clears manual Poster context');
 
  console.log('pr40 regressions OK',n,'checks');
 })().catch(e=>{console.error(e);process.exit(1)});
