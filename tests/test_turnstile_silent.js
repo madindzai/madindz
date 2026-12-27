@@ -19,8 +19,10 @@ ok(!src.includes('نعاودو التحقق الأمني'), 'no retry banner');
 ok(src.includes("add('bot','MADINDZ','راني نفكر…')"), 'wait bubble is plain thinking');
 ok(src.includes("if(!tok){if(attempt===0)continue;throw new Error('http 403 turnstile');}"),
    'empty token never sent to server, one fresh retry then honest failure');
-ok(worker.includes('verifyTurnstile(request, env, body.turnstile)'),
-   'server verification unchanged');
+ok(worker.includes('verifyTurnstile(request, env, body.turnstile)') &&
+   worker.includes('turnstile-not-configured') &&
+   worker.includes('bucket + ":" + verdict.reason'),
+   'server verification unchanged, honest not-configured, audited reason');
 ok(src.includes("['عاود المحاولة',true,()=>{resetTurnstile();wait.remove();ask("),
    'retry button resets Turnstile before resending');
 ok(src.includes('if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}catch(e){}}'),
@@ -28,8 +30,13 @@ ok(src.includes('if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}ca
 ok(src.includes("action:'madindz'") && src.includes("language:'ar'") &&
    src.includes("appearance:'interaction-only'") && src.includes("execution:'execute'"),
    'modern widget: execute-on-send, interaction-only, Arabic, scoped action');
-ok(src.includes('const TS_PREWARM_MAX_AGE=120000'),
-   'prewarmed token discarded after 2 min, always fresh at send');
+ok(src.includes('function prewarmTurnstile(){return tsLoadScript()') &&
+   !src.includes('TS_PREWARM_MAX_AGE'),
+   'prewarm loads script only, never executes before send');
+const css = fs.readFileSync(__dirname + '/../madindz.css', 'utf8');
+ok(css.includes('.turnstileBox{') &&
+   css.includes('width:min(340px,calc(100vw - 24px));min-height:65px'),
+   'flexible widget box has explicit width/height, never 0px');
 ok(src.includes('const gen=tsGen; /* capture at enqueue'),
    'cancel/reset generation captured at enqueue, queued calls die too');
 ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة.'),
@@ -45,13 +52,15 @@ ok(worker.includes('token.length > 2048') && worker.includes('challenge_ts'),
    'server bounds token size and checks solved-at freshness');
 
 ok(html.includes('id="hp"') && html.includes('tabindex="-1"') &&
+   html.includes('name="hp_field"') && html.includes('readonly') &&
+   !html.includes('name="website"') &&
    src.includes("hp:($('hp')||{}).value||''"),
-   'honeypot field hidden from visitors, sent empty by real chat');
+   'honeypot hidden, anti-autofill name/readonly, sent empty by real chat');
 const guard = worker.slice(worker.indexOf('async function guardSend'));
 ok(guard.indexOf('honeypotTripped(body)') <
    guard.indexOf('rateLimit(request, env, bucket, limit)') &&
    guard.indexOf('rateLimit(request, env, bucket, limit)') <
-   guard.indexOf('verifyTurnstile(request, env, body && body.turnstile)'),
+   guard.indexOf('verifyTurnstileDetailed('),
    'order: honeypot -> rate limit -> Turnstile, cheapest first');
 ok(src.includes('وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.') &&
    worker.includes('وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.'),
@@ -102,14 +111,15 @@ eval(src.slice(start, end));
   ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
      'nothing shown on normal check');
 
-  /* 2) Prewarm needing a tap: abandons silently, no box over composer. */
+  /* 2) Prewarm = script only: never executes, never pops a box, and
+     cannot poison the widget for the real send. */
   mode = 'interactive';
   const before = issued;
   const t2 = await prewarmTurnstile();
-  ok(t2 === '', 'silent prewarm gives up instead of popping a box');
+  ok(t2 === '', 'prewarm mints no token');
   ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
-     'prewarm interactive stays invisible');
-  ok(issued === before + 1, 'prewarm tries once only');
+     'prewarm stays invisible');
+  ok(issued === before, 'prewarm never executes the challenge');
 
   /* 3) Send-time interactive: box + clear status + cancel action. */
   const pending = turnstileToken();
@@ -135,10 +145,11 @@ eval(src.slice(start, end));
   const t4 = await turnstileToken();
   ok(Boolean(t4) && statusEl.hidden, 'fresh token after cancel, still silent');
 
-  /* 6) Retry reset: prewarmed token is discarded, widget reset is
-     called, and the resend mints a different token silently. */
-  const prewarmed = await prewarmTurnstile();
-  ok(Boolean(prewarmed), 'prewarm token ready before retry');
+  /* 6) Retry reset: widget reset is called and the resend mints a
+     different token silently. */
+  mode = 'ok';
+  const prewarmed = await turnstileToken();
+  ok(Boolean(prewarmed), 'token ready before retry');
   const issuedBeforeReset = issued, resetsBeforeReset = resets;
   resetTurnstile();
   ok(resets === resetsBeforeReset + 1, 'retry reset calls turnstile.reset() once');
@@ -146,7 +157,7 @@ eval(src.slice(start, end));
      'retry reset shows no obstacle');
   const t5 = await takeTurnstile();
   ok(Boolean(t5) && t5 !== prewarmed && t5 !== t4,
-     'resend uses a brand-new token, never the prewarmed one');
+     'resend uses a brand-new token, never the previous one');
   ok(issued > issuedBeforeReset, 'resend re-executes the widget after reset');
   ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
      'new token after retry reset stays silent');

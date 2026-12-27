@@ -107,7 +107,9 @@ ok(res.status === 403 && (await res.json()).error === "origin", "foreign origin 
 const savedSecret = env.TURNSTILE_SECRET;
 delete env.TURNSTILE_SECRET;
 res = await chat({ messages: msg, turnstile: "good" });
-ok(res.status === 403, "missing secret fails closed -> 403");
+ok(res.status === 503 &&
+   (await res.json()).error === "turnstile-not-configured",
+   "missing secret fails closed, honest not-configured -> 503");
 env.TURNSTILE_SECRET = savedSecret;
 
 /* Honeypot first: filled trap -> generic 403, siteverify never called,

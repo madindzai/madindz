@@ -552,11 +552,17 @@ async function rateLimit(request, env, bucket, limit) {
   return true;
 }
 
-async function verifyTurnstile(request, env, token) {
+/* Detailed verdict for audit/diagnosis: the client only ever sees a
+   generic "turnstile" (bots learn nothing), except a missing secret,
+   which is OUR misconfiguration and must be honest, not a visitor
+   failure loop. Reasons never carry secret/token/content. */
+async function verifyTurnstileDetailed(request, env, token) {
   // Fail closed: a missing secret used to silently disable bot protection
   // on every AI endpoint. Misconfiguration must not open the quota.
-  if (!env.TURNSTILE_SECRET) return false;
-  if (!token || typeof token !== "string" || token.length > 2048) return false;
+  if (!env.TURNSTILE_SECRET) return { ok: false, reason: "not_configured" };
+  if (!token || typeof token !== "string")
+    return { ok: false, reason: "missing_token" };
+  if (token.length > 2048) return { ok: false, reason: "oversized_token" };
   // One idempotency key per token: a transient siteverify network/5xx
   // failure can retry safely and gets the SAME verdict instead of a
   // timeout-or-duplicate for a token that was already spent.
@@ -573,24 +579,35 @@ async function verifyTurnstile(request, env, token) {
         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
         { method: "POST", body: form });
       if (res.status >= 500 && attempt === 0) continue;
-      if (!res.ok) return false;
+      if (!res.ok) return { ok: false, reason: "siteverify_http_" + res.status };
       const data = await res.json();
-      if (!data || !data.success) return false;
+      if (!data || !data.success) {
+        const code = Array.isArray(data && data["error-codes"])
+          ? String(data["error-codes"][0] || "") : "";
+        return { ok: false, reason: "siteverify_" +
+          (/^[a-z0-9-]{1,60}$/.test(code) ? code : "rejected") };
+      }
       // Token must have been solved on our own hostname, not replayed from
       // another site that happens to share the widget.
       const host = String(data.hostname || "");
       if (!(host === "madindz.eu.org" || host.endsWith(".madindz.eu.org")))
-        return false;
+        return { ok: false, reason: "hostname" };
       // Scoped action when the client sends one; legacy clients without
       // an action still pass hostname + freshness (no weakening).
-      if (data.action && data.action !== "madindz") return false;
+      if (data.action && data.action !== "madindz")
+        return { ok: false, reason: "action" };
       // Freshness: solved within the 5-minute token life (30s clock skew).
       const solvedAt = Date.parse(data.challenge_ts || "");
       const age = Date.now() - solvedAt;
-      return Number.isFinite(solvedAt) && age >= -30000 && age <= 300000;
-    } catch { if (attempt === 1) return false; }
+      if (!(Number.isFinite(solvedAt) && age >= -30000 && age <= 300000))
+        return { ok: false, reason: "stale" };
+      return { ok: true, reason: "ok" };
+    } catch { if (attempt === 1) return { ok: false, reason: "network" }; }
   }
-  return false;
+  return { ok: false, reason: "network" };
+}
+async function verifyTurnstile(request, env, token) {
+  return (await verifyTurnstileDetailed(request, env, token)).ok;
 }
 
 /* Cheapest first: a filled honeypot is rejected locally, before the KV
@@ -608,8 +625,14 @@ async function guardSend(request, env, ctx, body, bucket, limit) {
     audit(env, ctx, "rate_limited", bucket);
     return rateLimited();
   }
-  if (!(await verifyTurnstile(request, env, body && body.turnstile))) {
-    audit(env, ctx, "turnstile_failed", bucket);
+  const verdict = await verifyTurnstileDetailed(
+    request, env, body && body.turnstile);
+  if (!verdict.ok) {
+    audit(env, ctx, "turnstile_failed", bucket + ":" + verdict.reason);
+    // Our missing secret is not the visitor's failed check: say so
+    // honestly (UI already handles it) instead of an endless retry.
+    if (verdict.reason === "not_configured")
+      return json({ error: "turnstile-not-configured" }, 503);
     return json({ error: "turnstile" }, 403);
   }
   return null;

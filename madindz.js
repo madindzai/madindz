@@ -72,16 +72,14 @@ function improve(q){ /* honest offline example only, labelled as such */
 }
 let pendingFiles=[];
 /* Turnstile: fresh single-use token per call, lazy script (CSP allows it).
-   22 Dec owner failure: one transient widget error / an expired prewarmed
-   token (tokens live 5 min, single-use) became a dead 403 with no retry,
-   and the widget sat in a hidden box so an interactive check could never
-   be shown or tapped. Rules now: acquisition retries 3x (script reload
-   included), interactive check surfaces in a visible box with time to tap,
-   prewarmed tokens carry their age and are discarded before expiry, any
-   direct token call invalidates the prewarm (reset kills the old token),
-   and ask() retries ONCE with a fresh token after a 403 turnstile. */
-let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null;
-const TS_PREWARM_MAX_AGE=120000; /* mint close to send: fresher than the 5-min life */
+   Rules: acquisition retries 3x (script reload included), interactive
+   check surfaces in a visible, explicitly-sized box with time to tap,
+   and ask() retries ONCE with a fresh token after a 403 turnstile.
+   Owner real-send failure (27 Dec, 3 tries): prewarm EXECUTED the
+   challenge while typing; an interactive prewarm was abandoned in an
+   invisible box, poisoning the widget for the real send. Prewarm now
+   loads the script only — execution happens at send time, once. */
+let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null,tsScriptPromise=null;
 /* Silent by default (owner, 26 Dec: "ما نزيدش نشوفو"): a normal
    invisible check shows NOTHING — no checking/ok/retry banner, no box.
    The status region appears only when the widget truly needs a tap
@@ -103,9 +101,12 @@ function tsBox(show){const b=$('turnstileBox');
   if(show)setTurnstileStatus('🛡️ ضغطة وحدة في صندوق التحقق اللي بان، وطلبك يتبعث وحدو — فكرتك محفوظة.','interactive',
     [['إلغاء',()=>{cancelTurnstileWait();if(abortCtl)abortCtl.abort();}]]);}
 function tsLoadScript(){
-  return new Promise(resolve=>{
-    if(window.turnstile)return resolve(true);
-    let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};
+  if(window.turnstile)return Promise.resolve(true);
+  if(tsScriptPromise)return tsScriptPromise;
+  tsScriptPromise=new Promise(resolve=>{
+    let done=false;const finish=v=>{if(!done){done=true;
+      if(!v)tsScriptPromise=null; /* failed load may retry on next send */
+      resolve(v)}};
     const old=document.querySelector('script[data-ts]');
     if(old){const t0=Date.now();const poll=()=>{
         if(window.turnstile)return finish(true);
@@ -118,7 +119,8 @@ function tsLoadScript(){
     sc.onerror=()=>{sc.remove();finish(false);};
     document.head.appendChild(sc);
     setTimeout(()=>{if(!window.turnstile){sc.remove();finish(false);}},6000);
-  });}
+  });
+  return tsScriptPromise;}
 function tsExecuteOnce(silent){
   tsSilent=!!silent; /* widget callbacks are bound once at render:
      they must read the CURRENT call's silence, not the first call's */
@@ -162,29 +164,20 @@ async function tsRawToken(silent,gen){
 function tsQueued(silent){const gen=tsGen; /* capture at enqueue: cancel kills queued calls too */
   const run=tsQueue.then(()=>tsRawToken(silent,gen),()=>tsRawToken(silent,gen));
   tsQueue=run.then(()=>{},()=>{});return run;}
-/* Speed: prewarm while the user types so sending does not wait for the
-   challenge. Token stays memory-only and age-stamped: discard after
-   2 min (life is 5) so the sent token is always fresh, never near-dead. */
-let tsPrewarm=null;
-function prewarmTurnstile(){
-  if(tsPrewarm&&Date.now()-tsPrewarm.at<TS_PREWARM_MAX_AGE)return tsPrewarm.p;
-  const rec={at:Date.now(),doneAt:0,p:null};
-  rec.p=tsQueued(true).then(t=>{rec.doneAt=Date.now();return t;})
-    .catch(()=> '');
-  tsPrewarm=rec;return rec.p;}
-async function takeTurnstile(){
-  const rec=tsPrewarm;tsPrewarm=null;
-  if(!rec||Date.now()-rec.at>TS_PREWARM_MAX_AGE)return tsQueued();
-  const t=await rec.p;
-  if(t&&Date.now()-(rec.doneAt||rec.at)<TS_PREWARM_MAX_AGE)return t;
-  return tsQueued();}
-function turnstileToken(){tsPrewarm=null;return tsQueued();}
+/* Speed without poisoning: typing/focus preloads the Turnstile
+   SCRIPT only. Executing early minted tokens that could need a tap
+   in an invisible box and left the widget challenged for the real
+   send (owner failure, 27 Dec). The challenge now executes once,
+   at send time, fresh and visible-if-needed. */
+function prewarmTurnstile(){return tsLoadScript().then(()=>'');}
+function takeTurnstile(){return tsQueued();}
+function turnstileToken(){return tsQueued();}
 window.turnstileToken=turnstileToken;
-/* Retry button: discard any prewarmed/pending token and reset the
+/* Retry button: discard any pending token and reset the
    widget BEFORE resending, so ask() must mint a brand-new token.
    Silent: no banner/box unless the new check truly needs a tap;
    server verification is unchanged. */
-function resetTurnstile(){tsPrewarm=null;tsGen++;clearTimeout(tsTimer);
+function resetTurnstile(){tsGen++;clearTimeout(tsTimer);
   if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');
   if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}catch(e){}}}
 window.MADINDZResetTurnstile=resetTurnstile;
