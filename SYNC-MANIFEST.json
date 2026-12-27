@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-27; PR46 retest fixes: Settings returns to origin sheet/context, all-sheet session restore ids only, cache 2026d27ad",
+  "generated": "2026-12-27; Mustafa voice speed default 1.25x with persisted 0.75/1/1.25/1.5 control, pitch preservation, synced duration, cache 2026d27ae",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound; one fixed bottom navigation only (chat/Studio/Poster/settings) above sheets with safe-area and composer reserve, no repeated passbar/places; settings real tabs showing one panel only (interface incl. assistant/carry, voice, memory+extras, owner-only bridge, account+guide+extras); appearance segmented dark/light with silent saved choice; Gmail label exact; Studio silent montage/cut feature wording; cache 2026d27q; adaptive morphing one surface general/merchant/developer, invisible local pipeline to one result card, contextual tone/fixed-voice/memory controls, truthful local badge, simulation before external confirmation, bridge owner-only fail-closed, calm luxury dark/light; PR36 coherence: one state source, result fingerprint invalidation, contextual chip, honest WhatsApp simulation, drawer bounds; PR37: support/health/local-result/Studio-sync/boot-coherence fixes; PR38: olive click/persistence/Studio/settings/poster/letter regressions; PR39: restore all categories/health, Poster suggestion-only time/context gate, toast header dock, category rail, no invented Studio delivery; PR40: Poster non-commerce preview guide/manual content, cancelled category switch coherence; PR41: hidden Poster preview, organize intent, delete everywhere; PR42: Studio guide-first preview, explicit-purpose letter subject, draft-delete sync, example provenance clean general; PR44: scoped resume notice, single draft copy, explain study result, Poster title unit/place wrap, session Poster restore; PR45: memory-delete contract + Studio field fingerprint + clean general field; PR46: Settings overlay return stack for Poster/Studio/Chats/chat + reload/session restore",
-  "file_count": 245,
-  "total_bytes": 3224006,
+  "file_count": 246,
+  "total_bytes": 3232885,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -421,7 +421,7 @@
     {
       "path": "hybrid.js",
       "bytes": 2671,
-      "md5": "512a48de479950b8fd8c6bed0775b3cb",
+      "md5": "f0ff0b7a38a750fc593ed309b039cd34",
       "size": 2671
     },
     {
@@ -438,9 +438,9 @@
     },
     {
       "path": "index.html",
-      "bytes": 39004,
-      "md5": "e5919c3348994c8f9f7f82557ff8a7da",
-      "size": 39004
+      "bytes": 39461,
+      "md5": "4703e0993580f03853d2f26372c9254a",
+      "size": 39461
     },
     {
       "path": "integrated.js",
@@ -456,9 +456,9 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 67478,
-      "md5": "49a688cf5f9954e27bb021db6e2a016d",
-      "size": 67478
+      "bytes": 69783,
+      "md5": "2e489563d23c590042e85b78cf5dedac",
+      "size": 69783
     },
     {
       "path": "madindz.css",
@@ -468,9 +468,9 @@
     },
     {
       "path": "madindz.js",
-      "bytes": 104432,
-      "md5": "68c597d953004f61fac4c96f04974a9c",
-      "size": 104432
+      "bytes": 104085,
+      "md5": "52b045b50ce62805e32d415c261187be",
+      "size": 104085
     },
     {
       "path": "manifest.webmanifest",
@@ -1212,9 +1212,9 @@
     },
     {
       "path": "tests/test_adaptive.js",
-      "bytes": 10638,
-      "md5": "a3938d1b905d0f4c621e8f95e5800a18",
-      "size": 10638
+      "bytes": 10633,
+      "md5": "a6e9107e96bf16c6c303a5f0e46c599a",
+      "size": 10633
     },
     {
       "path": "tests/test_adversary_gates.js",
@@ -1308,32 +1308,32 @@
     },
     {
       "path": "tests/test_pr42_regressions.js",
-      "bytes": 10230,
-      "md5": "a0e5cc0d71c1c1da778b9c21e82e6242",
-      "size": 10230
+      "bytes": 10228,
+      "md5": "b0c02b0f2a892471fb2eb554cc1419d6",
+      "size": 10228
     },
     {
       "path": "tests/test_pr43_regressions.js",
-      "bytes": 9059,
-      "md5": "4f88860e64cc5e38cf8164611b11c6f7",
-      "size": 9059
+      "bytes": 9057,
+      "md5": "583cd8365dceb098efd6e6e086f21b06",
+      "size": 9057
     },
     {
       "path": "tests/test_pr44_regressions.js",
-      "bytes": 12249,
-      "md5": "52c7b87e7dfb30b1ff5e6af7e3686edc",
-      "size": 12249
+      "bytes": 12247,
+      "md5": "f20e797df11e1006a15a47f76168f331",
+      "size": 12247
     },
     {
       "path": "tests/test_pr45_regressions.js",
-      "bytes": 10283,
-      "md5": "dc88b9256d1f5d0c226f40d81dee4746",
-      "size": 10283
+      "bytes": 10281,
+      "md5": "ff4d362b95394c0ee7e75491d4ad45d0",
+      "size": 10281
     },
     {
       "path": "tests/test_pr46_regressions.js",
       "bytes": 11585,
-      "md5": "67b3a5f17b25c009464ce048177ba357",
+      "md5": "387be04b5a7422bab0fb851657d32ab5",
       "size": 11585
     },
     {
@@ -1351,7 +1351,7 @@
     {
       "path": "tests/test_state_truth.js",
       "bytes": 5697,
-      "md5": "9e2b24f2e7f8c81a2cff9335ee583e84",
+      "md5": "3a47e577aea37e4ff3b3ee17141b471d",
       "size": 5697
     },
     {
@@ -1386,15 +1386,21 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 37647,
-      "md5": "b449abf420d1bcaab838fad9123535d1",
-      "size": 37647
+      "bytes": 37663,
+      "md5": "602c5b88007323fc9c45b3aade8439c9",
+      "size": 37663
     },
     {
       "path": "tests/test_voice_guard.js",
       "bytes": 1597,
       "md5": "fc02fc3a589964ca5cb404ff3b62d835",
       "size": 1597
+    },
+    {
+      "path": "tests/test_voice_rate.js",
+      "bytes": 6461,
+      "md5": "e92673aa486931f92904442e07fa87e0",
+      "size": 6461
     },
     {
       "path": "tests/test_workflows.js",

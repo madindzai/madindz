@@ -10,9 +10,9 @@ inflight.set(u.href,p);return (await p).clone()}
 let extrasP=null,dynamicP=null,proactiveP=null;
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');
 s.src=src;s.defer=true;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
-function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27ad');return extrasP}
+function loadExtras(){if(!extrasP)extrasP=loadScript('extras.js?v=2026d27ae');return extrasP}
 function loadDynamic(){if(!dynamicP)dynamicP=loadScript('dynamic-voice.js?v=2026d27i');return dynamicP}
-function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27ad');return proactiveP}
+function loadProactive(){if(!proactiveP)proactiveP=loadScript('proactive.js?v=2026d27ae');return proactiveP}
 window.MDZHybrid={debounce,publicGet,loadExtras,loadDynamic,loadProactive};
 document.addEventListener('input',e=>{const t=e.target;
 if(t.matches&&t.matches('input[type=search],[data-debounce]')&&!t.dataset.debounced){
