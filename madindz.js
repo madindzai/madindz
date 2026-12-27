@@ -318,7 +318,6 @@ async function ask(q,opts){
   if(!q)q='شوف هذا المرفق وقلّي واش فيه';
   lastIdea=q;
   $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';$('resultCards').style.display='none';
-  $('places').classList.add('compact');
   if(opts.addUser!==false){
     add('me','',q+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));
     conversation.push({role:'user',content:q});persistChat();
@@ -448,7 +447,7 @@ on('newChat',()=>{
   conversation=[];lastIdea='';msgs.innerHTML='';inp.value='';
   pendingFiles=[];renderPending();persistChat();
   $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';$('resultCards').style.display='';
-  $('places').classList.remove('compact');$('ctx').classList.remove('show');
+$('ctx').classList.remove('show');
   carry();syncComposer();toast('✚ محادثة جديدة — القديمة تمسحت من هذا الجهاز.');inp.focus();});
 function restoreChat(){
   let s=null;try{s=JSON.parse(localStorage.getItem(CHAT_KEY)||'null')}catch(e){}
@@ -458,7 +457,6 @@ function restoreChat(){
   lastIdea=s.lastIdea||'';
   if(!conversation.length)return;
   $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';$('resultCards').style.display='none';
-  $('places').classList.add('compact');
   let lastQ='';
   conversation.forEach(m=>{
     if(m.role==='user'){lastQ=m.content;add('me','',m.content);}
@@ -484,8 +482,8 @@ document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{
 function setMode(t){tech=t;$('mNormal').setAttribute('aria-pressed',String(!t));$('mTech').setAttribute('aria-pressed',String(t));
   inp.placeholder=t?'اكتب المشكل ولا المهمة، نشرح خطوة بخطوة…':'اكتب فكرتك في سطر واحد بالدارجة…'}
 on('mNormal',()=>setMode(false));on('mTech',()=>setMode(true));
-/* Sheets slide over the chat — the chat never leaves.
-   Place cards point to their place; there is no bottom bar. */
+/* Sheets slide over the chat — the chat never leaves. One fixed bottom
+   navigation stays visible and usable above every sheet/drawer. */
 const sheets=['sheetStudio','sheetPlatform','sheetSettings','sheetChats'];
 function carry(){['carryStudio','carryPlatform'].forEach(id=>{const el=$(id);el.textContent='';
   el.appendChild(document.createTextNode(carryOn?'فكرتك تمر معاك: ':'فكرتك ما تمرش: '));
@@ -494,39 +492,70 @@ function carry(){['carryStudio','carryPlatform'].forEach(id=>{const el=$(id);el.
   else{b.appendChild(document.createTextNode((lastIdea||inp.value.trim()||'اكتب فكرة في المحادثة وتمر معاك هنا')+' '));}
   el.appendChild(b);});}
 function markPlace(id){
-  $('placeChat').classList.toggle('here',!id);
-  $('placeChat').setAttribute('aria-pressed',String(!id));
-  $('placeStudio').classList.toggle('here',id==='sheetStudio');
-  $('placeStudio').setAttribute('aria-pressed',String(id==='sheetStudio'));
-  $('placePoster').classList.toggle('here',id==='sheetPlatform');
-  $('placePoster').setAttribute('aria-pressed',String(id==='sheetPlatform'));}
+  const active=!id?'chat':id;
+  document.querySelectorAll('.passbar [data-pass]').forEach(b=>{
+    const on=b.dataset.pass===active;
+    b.classList.toggle('here',on);
+    b.setAttribute('aria-pressed',String(on));});}
+let settingsTabId='settingsInterface';
+function selectSettingsTab(targetId,focusTab=false){
+  const tabs=[...document.querySelectorAll('[data-settings-target]')];
+  const panels=[...document.querySelectorAll('[data-settings-panel]')];
+  let tab=tabs.find(b=>b.dataset.settingsTarget===targetId&&!b.hidden);
+  if(!tab)tab=tabs.find(b=>b.dataset.settingsTarget==='settingsInterface');
+  if(!tab)return;
+  settingsTabId=tab.dataset.settingsTarget;
+  const active=document.activeElement;
+  tabs.forEach(b=>{const on=b===tab;
+    b.setAttribute('aria-selected',String(on));
+    b.setAttribute('aria-current',String(on));
+    b.tabIndex=on?0:-1;});
+  panels.forEach(panel=>{const on=panel.id===settingsTabId;
+    panel.hidden=!on;
+    panel.setAttribute('aria-hidden',String(!on));
+    if(on)panel.removeAttribute('inert');else panel.setAttribute('inert','');});
+  const drawer=$('sheetSettings');
+  if(drawer)drawer.scrollTop=0;
+  if(focusTab||(active&&active.closest&&active.closest('[data-settings-panel][hidden]')))
+    tab.focus({preventScroll:true});}
+function focusablesIn(root){
+  return [...root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),audio[controls],video[controls],[contenteditable="true"],[tabindex]:not([tabindex="-1"])')]
+    .filter(el=>!el.closest('[hidden],[inert]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');}
 let returnFocus=null,openId=null;
-function openSheet(id){if(id==='chat'){closeSheets();chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});return}carry();
+function openSheet(id){if(id==='chat'){closeSheets();chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});return}
+  if(openId===id){markPlace(id);
+    const current=focusablesIn($(id))[0];
+    if(current)setTimeout(()=>current.focus({preventScroll:true}),0);return}
+  carry();
   const ae=document.activeElement;
   if(ae&&ae!==document.body&&!ae.closest('.sheet'))returnFocus=ae;
   openId=id;$(id).style.zIndex=10+(++zTop%8);
+  if(id==='sheetSettings')selectSettingsTab(settingsTabId);
   sheets.forEach(s=>{const el=$(s);if(!el)return;const on=s===id;el.classList.toggle('show',on);
-    el.setAttribute('role','dialog');el.setAttribute('aria-modal',String(on));
+    el.setAttribute('role','dialog');
+    /* Modeless by design: the one bottom navigation remains operable. */
+    el.setAttribute('aria-modal','false');
     if(on){el.removeAttribute('inert');el.setAttribute('aria-hidden','false');}
     else{el.setAttribute('inert','');el.setAttribute('aria-hidden','true');}});
+  /* Background is inert, but .passbar deliberately is not. */
   document.querySelectorAll('header,main,.composer').forEach(el=>el.setAttribute('inert',''));
   $('scrim').classList.add('show');markPlace(id);
   if(window.__madindzSheetOpened)try{window.__madindzSheetOpened(id)}catch(e){}
-  document.querySelectorAll('[data-pass]').forEach(b=>{if(b.closest('.passbar'))b.setAttribute('aria-pressed',String(b.dataset.pass===id))});
-  const first=$(id).querySelector('.passbar button[aria-pressed=true]')||$(id).querySelector('button');
+  const first=id==='sheetSettings'
+    ?document.querySelector('[data-settings-target][aria-selected="true"]')
+    :focusablesIn($(id))[0];
   if(first)setTimeout(()=>first.focus({preventScroll:true}),60);}
 function closeSheets(){const was=openId;openId=null;
   sheets.forEach(s=>{const el=$(s);if(!el)return;el.classList.remove('show');el.style.transform='';el.setAttribute('inert','');el.setAttribute('aria-hidden','true');el.setAttribute('aria-modal','false');});
   document.querySelectorAll('header,main,.composer').forEach(el=>el.removeAttribute('inert'));
   $('scrim').classList.remove('show');markPlace(null);
   if(lastIdea)$('ctx').classList.add('show');
-  if(was&&returnFocus&&document.contains(returnFocus))returnFocus.focus({preventScroll:true});}
-on('placeStudio',()=>openSheet('sheetStudio'));
-on('placePoster',()=>openSheet('sheetPlatform'));
-on('placeChat',()=>{closeSheets();chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'})});
-on('openSettings',()=>openSheet('sheetSettings'));
+  if(!was)return;
+  const fallback=document.querySelector('.passbar [data-pass="chat"]');
+  const target=returnFocus&&document.contains(returnFocus)&&!returnFocus.closest('[hidden],[inert],.sheet')
+    ?returnFocus:fallback;
+  if(target)target.focus({preventScroll:true});}
 on('scrim',closeSheets);
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 on('ctxBtn',()=>{$('ctx').classList.remove('show');inp.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 /* ===== Living eye: follows you, wanders when idle, looks down when you type ===== */
@@ -549,20 +578,38 @@ let toastT;function toast(t){const el=$('toast');
   el.textContent=t;el.classList.add('show');
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
 window.toast=toast;
-/* Pass directly between places — chat stays underneath, idea travels */
+/* Pass directly between places — chat stays underneath, idea travels.
+   Bottom-nav taps keep focus on the tapped destination when returning
+   to chat; contextual result/workflow buttons keep their own focus path. */
 document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
   const to=b.dataset.pass;
-  if(to==='chat'){closeSheets();chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});return}
+  if(to==='chat'){
+    if(b.closest('.passbar'))returnFocus=b;
+    closeSheets();chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});return}
+  if(openId===to){openSheet(to);return}
   openSheet(to);
   toast(to==='sheetStudio'?'🎬 راك في Studio — فكرتك معاك، والمحادثة تستنى تحت.':
         to==='sheetPlatform'?'🛍️ راك في Poster — فكرتك معاك، والنشر بموافقتك.':
         '⚙ الإعدادات — كل تبديل يخدم الأماكن كامل.');});
 function bindSwitch(id,fn){const el=$(id);el.onclick=()=>{const on=el.getAttribute('aria-checked')!=='true';
   el.setAttribute('aria-checked',String(on));fn(on)}}
-bindSwitch('swTheme',on=>{document.body.classList.toggle('light',on);
-  /* Theme switch is silent: no toast/status text covering the buttons. */
+const THEME_ICONS={
+  light:'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>',
+  dark:'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>'};
+function syncTheme(){
+  const light=document.body.classList.contains('light');
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>
+    b.setAttribute('aria-pressed',String((b.dataset.themeChoice==='light')===light)));
+  const icon=$('themeIcon');if(icon)icon.innerHTML=light?THEME_ICONS.light:THEME_ICONS.dark;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',light?'#F8FAFC':'#14112a');}
+function setTheme(light){
+  document.body.classList.toggle('light',!!light);syncTheme();
+  /* Theme choice is silent: no toast/status text covering the buttons. */
   const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';
-  const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}});
+  const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}}
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{
+  setTheme(b.dataset.themeChoice==='light');savePrefs();});
 bindSwitch('swFont',on=>{document.body.classList.toggle('large',on);
   toast(on?'🔤 الخط كبر في المحادثة.':'🔤 الخط رجع عادي.')});
 bindSwitch('swImprove',on=>{autoImprove=on;
@@ -630,7 +677,7 @@ on('wipeBtn',async()=>{
     localStorage.removeItem(k)}catch(e){}
   $('swMemory').setAttribute('aria-checked','false');
   $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';$('resultCards').style.display='';
-  $('places').classList.remove('compact');$('ctx').classList.remove('show');
+$('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
   toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
 
@@ -660,11 +707,21 @@ function bindPanel(btnId,panelId){const btn=$(btnId),panel=$(panelId);
     panel.hidden=!open;btn.setAttribute('aria-expanded',String(open));
     if(open)setTimeout(()=>panel.scrollIntoView({block:'nearest',behavior:'smooth'}),60);};}
 bindPanel('langBtn','panelLang');bindPanel('accountBtn','panelAccount');bindPanel('guideBtn','panelGuide');
-/* Settings Drawer sections: one tap reaches voice, memory, bridge or account. */
-document.querySelectorAll('[data-settings-target]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-settings-target]').forEach(x=>x.setAttribute('aria-current',String(x===b)));
-  const target=$(b.dataset.settingsTarget);
-  if(target&&!target.hidden)target.scrollIntoView({block:'start',behavior:'smooth'});});
+/* Settings Drawer tabs: only the selected panel is shown or focusable. */
+document.querySelectorAll('[data-settings-target]').forEach(b=>{
+  b.onclick=()=>selectSettingsTab(b.dataset.settingsTarget);
+  b.addEventListener('keydown',e=>{
+    const tabs=[...document.querySelectorAll('[data-settings-target]')].filter(x=>!x.hidden);
+    const i=tabs.indexOf(b);if(i<0)return;
+    const rtl=document.documentElement.dir!=='ltr';
+    let next=null;
+    if(e.key==='Home')next=tabs[0];
+    else if(e.key==='End')next=tabs[tabs.length-1];
+    else if(e.key==='ArrowLeft')next=tabs[(i+(rtl?1:-1)+tabs.length)%tabs.length];
+    else if(e.key==='ArrowRight')next=tabs[(i+(rtl?-1:1)+tabs.length)%tabs.length];
+    if(!next)return;
+    e.preventDefault();selectSettingsTab(next.dataset.settingsTarget,true);});});
+selectSettingsTab(settingsTabId);
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   if(b.dataset.lang==='دارجة'){document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     $('langVal').textContent='دارجة';toast('🌍 اللغة: دارجة — خدامة درك.');}
@@ -684,11 +741,12 @@ document.querySelectorAll('[data-grip]').forEach(g=>{
     sheet.classList.remove('dragging');sheet.style.transform='';
     if(close)closeSheets();};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);});
-/* Focus trap: Tab stays inside the open sheet */
+/* Focus trap: Tab cycles through the open sheet plus the one bottom
+   navigation, never into the inert background behind them. */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||!openId)return;const sheet=$(openId);
-  const f=[...sheet.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),audio[controls],video[controls],[contenteditable="true"],[tabindex]:not([tabindex="-1"])')]
-    .filter(el=>!el.closest('[hidden],[inert]')&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+  const nav=document.querySelector('.passbar');
+  const f=[...focusablesIn(sheet),...(nav?focusablesIn(nav):[])];
   if(!f.length)return;const first=f[0],last=f[f.length-1];
   if(!f.includes(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus();}
   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
@@ -699,12 +757,11 @@ function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({
   light:document.body.classList.contains('light'),large:document.body.classList.contains('large'),
   tech,tone,autoImprove,carryOn,memoryOn,confirmSave}));}catch(e){}}
 function restorePrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(PREF_KEY)||'null')}catch(e){}
-  if(!p)return;
+  if(!p){syncTheme();return}
   document.body.classList.toggle('light',!!p.light);
   document.body.classList.toggle('large',!!p.large);
-  $('swTheme').setAttribute('aria-checked',String(!!p.light));
+  syncTheme();
   $('swFont').setAttribute('aria-checked',String(!!p.large));
-  $('themeIcon').innerHTML=p.light?'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>':'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>';
   if(typeof p.autoImprove==='boolean'){autoImprove=p.autoImprove;$('swImprove').setAttribute('aria-checked',String(p.autoImprove));}
   if(typeof p.carryOn==='boolean'){carryOn=p.carryOn;$('swCarry').setAttribute('aria-checked',String(p.carryOn));}
   if(typeof p.memoryOn==='boolean'){memoryOn=p.memoryOn&&memoryConsent()==='yes';$('swMemory').setAttribute('aria-checked',String(memoryOn));}
@@ -713,42 +770,7 @@ function restorePrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(PREF_KE
   if(typeof p.tech==='boolean')setMode(p.tech);
   carry();}
 try{restorePrefs()}catch(e){}try{carry()}catch(e){}try{restoreChat()}catch(e){}try{carry()}catch(e){}
-/* theme icon follows the switch; every settings click persists */
-{const _st=$('swTheme');if(_st)_st.addEventListener('click',()=>{
-  $('themeIcon').innerHTML=document.body.classList.contains('light')?'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>':'<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>';});}
-document.addEventListener('click',()=>setTimeout(savePrefs,0));
-
-/* ===== Mic + upload inside the chat composer (not separate tools) =====
-   Memory rule: text only, with approval before saving; images/videos are
-   never saved. In this local model files stay on the device and are not
-   analysed or uploaded — the chip only carries the name into the chat. */
-function renderPending(){
-  document.body.classList.toggle('has-files',!!pendingFiles.length);
-  if(typeof syncComposer==='function')syncComposer();
-  const box=$('pending');box.innerHTML='';box.hidden=!pendingFiles.length;
-  pendingFiles.forEach((f,i)=>{
-    const chip=document.createElement('span');chip.className='chip';
-    const icon=f.type.startsWith('image/')?'🖼️':f.type.startsWith('video/')?'🎞️':f.type.startsWith('audio/')?'🎵':'📄';
-    if(f.type.startsWith('image/')){const im=document.createElement('img');
-      im.className='thumb';im.alt='معاينة '+f.name;im.src=URL.createObjectURL(f);
-      im.onload=()=>setTimeout(()=>URL.revokeObjectURL(im.src),60000);chip.appendChild(im);}
-    const b=document.createElement('b');b.textContent=icon+' '+f.name;
-    const x=document.createElement('button');x.type='button';x.textContent='✕';
-    x.setAttribute('aria-label','نحّي '+f.name);
-    x.onclick=()=>{pendingFiles.splice(i,1);renderPending();inp.focus();};
-    chip.appendChild(b);chip.appendChild(x);box.appendChild(chip);});
-}
-on('attach',()=>{const f=$('fileInput');if(f)f.click()});
-{const _fi=$('fileInput');if(_fi)_fi.addEventListener('change',e=>{
-  for(const f of e.target.files){
-    if(pendingFiles.length>=4){toast('📎 4 ملفات في رسالة وحدة يكفي — ابعث هذو أولاً.');break;}
-    if(f.size>20*1024*1024){toast('📎 «'+f.name+'» كبير بزاف هنا (الحد 20 ميغا).');continue;}
-    pendingFiles.push(f);
-  }
-  e.target.value='';renderPending();
-  if(pendingFiles.length)toast('📎 تزاد في المحادثة — الصورة تتحلل في الرسالة برك، والذاكرة ما تحفظ لا صور لا فيديوهات.');
-  inp.focus();
-});}
+/* Every settings click persists, including the theme choice. */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=$('mic');
 if(!SR){

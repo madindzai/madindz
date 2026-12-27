@@ -18,8 +18,8 @@ const MADINDZ_FEATURES={
  'chat.image-card':{state:'beta',label:'تصميم صورة على جهازك — ماشي توليد ذكاء'},
  'studio.clean-photo':{state:'beta',label:'صورة على جهازك — بيتا'},
  'studio.video3':{state:'beta',label:'فيديو حركة متصفح — بيتا، ماشي توليد ذكاء'},
- 'studio.auto-montage':{state:'beta',label:'مونتاج على جهازك بلا صوت — بيتا'},
- 'studio.edit-video':{state:'beta',label:'قص على جهازك بلا صوت أصلي — بيتا'},
+ 'studio.auto-montage':{state:'beta',label:'مونتاج صامت (بدون موسيقى) على جهازك — بيتا'},
+ 'studio.edit-video':{state:'beta',label:'قص صامت (بدون موسيقى) على جهازك — بيتا'},
  'poster.publish':{state:'soon',label:'النشر الخارجي قريباً — المسودة تتحضر داخل MADINDZ وما يتنشر والو برا'},
  'poster.orders':{state:'beta',label:'طلبيات Poster داخل MADINDZ بعد الدخول — بيتا'},
  'poster.schedule':{state:'beta',label:'جدولة مسودة Poster داخل MADINDZ بعد الدخول — بيتا'},
@@ -79,32 +79,29 @@ en:{'صوت جزائري (بيتا)':'Algerian voice (beta)','الصوت الج�
 
 const EXTRA={
 ar:{tones:['رسمي','ودي','تسويقي'],chips:[['🛍️ نبيع سلعة',''],['🎬 نصنع صورة ولا فيديو',''],['✍️ نكتب حاجة',''],['💡 اشرح لي','']],
- places:['القلب · اكتب هنا','صور وفيديو في مكان واحد','نشر وطلبيات بموافقتك'],here:'أنت هنا ↓',opens:'يفتح فوق المحادثة ↑',
  studioH:'🎬 Studio — صور وفيديو',studioLead:'يطلع فوق المحادثة. الخطة من الذكاء، والمعالجة على جهازك بلا رفع، وترجع بلا ما تخسر والو.',posterH:'🛍️ Poster — منشورات وطلبيات',
  posterLead:'تصميم، جدولة، نشر وطلبيات واتساب. حتى حاجة بلا موافقتك الصريحة.',carry:'فكرتك تمر معاك: ',support:'يدعم ويدعموه',
- pass:['💬 المحادثة','🎬 Studio','🛍️ Poster','⚙ الإعدادات'],passSub:['يفهم','يصنع','يحضّر بموافقتك','تنظّم الكل'],
- setLead:'زر واضح وخلاص.',sections:['الواجهة','الصوت','المساعد','الجسر التقني — آخر مرحلة','التمرير والدعم المتبادل','الذاكرة والخصوصية','الحساب والحفظ'],
- rows:[['المظهر',''],['حجم الخط',''],['اللغة',''],['صوت مصطفى',''],['الوضع',''],['النبرة',''],['التحسين التلقائي',''],['الجسر',''],['الفكرة تمر معاك',''],['الذاكرة','نص برك، بموافقتك'],['موافقة قبل الحفظ',''],['صدّر بياناتي',''],['امسح الذاكرة','اضغط مرتين للتأكيد'],['الحساب',''],['كيف يخدم وشروط الاستخدام','']],
+ pass:['المحادثة','Studio','Poster','الإعدادات'],tabs:['الواجهة','الصوت','الذاكرة','الجسر','الحساب'],theme:['داكن','نهاري'],
+ setLead:'زر واضح وخلاص.',sections:['المساعد','التمرير والدعم المتبادل'],
+ rows:[['المظهر',''],['حجم الخط',''],['اللغة',''],['الوضع',''],['النبرة',''],['التحسين التلقائي',''],['الفكرة تمر معاك',''],['صوت مصطفى',''],['الذاكرة','نص برك، بموافقتك'],['موافقة قبل الحفظ',''],['صدّر بياناتي',''],['امسح الذاكرة','اضغط مرتين للتأكيد'],['الجسر',''],['الحساب',''],['كيف يخدم وشروط الاستخدام','']],
  guest:'ضيف',langPanel:'الدارجة / العربية خدامة درك هنا. الفرنسية والإنجليزية خدامين: الواجهة والرد يتبدلوا ويتحفظ اختيارك.',
  newChat:'محادثة جديدة',settingsLabel:'الإعدادات',micLabel:'اكتب بصوتك بالدارجة',attachLabel:'ارفع ملف ولا صورة في المحادثة',sendLabel:'ابعت',stopLabel:'وقّف الرد',
  phTech:'اكتب المشكل ولا المهمة، نشرح خطوة بخطوة…',close:'ارجع للمحادثة',toPoster:'النتيجة جاهزة؟ ابعثها لـ Poster ←',toStudio:'خاصة صورة ولا فيديو؟ رجّعها لـ Studio ←',backChat:'ارجع للمحادثة — كمّل من هنا'},
 fr:{tones:['Formel','Amical','Marketing'],chips:[['🛍️ Vendre',''],['🎬 Image ou vidéo',''],['✍️ Écrire',''],['💡 Explique-moi','']],
- places:['Le cœur · écris ici','Images et vidéo au même endroit','Publication et commandes avec ton accord'],here:'Tu es ici ↓',opens:'S’ouvre au-dessus du chat ↑',
  studioH:'🎬 Studio — images et vidéo',studioLead:'Il glisse au-dessus du chat. Plan par IA, traitement sur ton appareil sans envoi, retour sans perte.',posterH:'🛍️ Poster — publications et commandes',
  posterLead:'Design, planification, publication et commandes WhatsApp. Rien sans ton accord explicite.',carry:'Ton idée te suit :',support:'Ils se soutiennent',
- pass:['💬 Discussion','🎬 Studio','🛍️ Poster','⚙ Réglages'],passSub:['comprend','crée','prépare avec ton accord','organise tout'],
- setLead:'Un bouton clair, c’est tout.',sections:['Interface','Voix','Assistant','Pont technique — dernière étape','Passage et soutien mutuel','Mémoire et confidentialité','Compte et sauvegarde'],
- rows:[['Apparence',''],['Taille du texte',''],['Langue',''],['Voix de Mustapha',''],['Mode',''],['Ton',''],['Amélioration automatique',''],['Pont',''],['Ton idée te suit',''],['Mémoire','Texte seulement, avec ton accord'],['Accord avant sauvegarde',''],['Exporter mes données',''],['Effacer la mémoire','Deux appuis pour confirmer'],['Compte',''],['Fonctionnement et conditions','']],
+ pass:['Discussion','Studio','Poster','Réglages'],tabs:['Interface','Voix','Mémoire','Pont','Compte'],theme:['Sombre','Clair'],
+ setLead:'Un bouton clair, c’est tout.',sections:['Assistant','Passage et soutien mutuel'],
+ rows:[['Apparence',''],['Taille du texte',''],['Langue',''],['Mode',''],['Ton',''],['Amélioration automatique',''],['Ton idée te suit',''],['Voix de Mustapha',''],['Mémoire','Texte seulement, avec ton accord'],['Accord avant sauvegarde',''],['Exporter mes données',''],['Effacer la mémoire','Deux appuis pour confirmer'],['Pont',''],['Compte',''],['Fonctionnement et conditions','']],
  guest:'Invité',langPanel:'Le darija, le français et l’anglais fonctionnent : interface et réponses changent et ton choix est gardé.',
  newChat:'Nouvelle discussion',settingsLabel:'Réglages',micLabel:'Écrire avec ta voix',attachLabel:'Envoyer un fichier ou une image dans le chat',sendLabel:'Envoyer',stopLabel:'Arrêter la réponse',
  phTech:'Décris le problème ou la tâche, j’explique pas à pas…',close:'Fermer — retour au chat',toPoster:'Résultat prêt ? Envoie-le à Poster ←',toStudio:'Besoin d’une image ou vidéo ? Retour à Studio ←',backChat:'Retour au chat — continue ici'},
 en:{tones:['Formal','Friendly','Marketing'],chips:[['🛍️ Sell something',''],['🎬 Image or video',''],['✍️ Write something',''],['💡 Explain to me','']],
- places:['The heart · write here','Images and video in one place','Publishing and orders with your approval'],here:'You are here ↓',opens:'Opens above the chat ↑',
  studioH:'🎬 Studio — images and video',studioLead:'It slides over the chat. AI plan, on-device processing with no upload, return without losing anything.',posterH:'🛍️ Poster — posts and orders',
  posterLead:'Design, scheduling, publishing and WhatsApp orders. Nothing without your explicit approval.',carry:'Your idea travels with you:',support:'They support each other',
- pass:['💬 Chat','🎬 Studio','🛍️ Poster','⚙ Settings'],passSub:['understands','creates','prepares with your approval','organizes everything'],
- setLead:'One clear button. That’s it.',sections:['Interface','Voice','Assistant','Technical bridge — last step','Passing and mutual support','Memory and privacy','Account and saving'],
- rows:[['Appearance',''],['Text size',''],['Language',''],['Mustapha voice',''],['Mode',''],['Tone',''],['Automatic improvement',''],['Bridge',''],['Your idea travels',''],['Memory','Text only, with your approval'],['Approval before saving',''],['Export my data',''],['Delete memory','Press twice to confirm'],['Account',''],['How it works and terms','']],
+ pass:['Chat','Studio','Poster','Settings'],tabs:['Interface','Voice','Memory','Bridge','Account'],theme:['Dark','Light'],
+ setLead:'One clear button. That’s it.',sections:['Assistant','Passing and mutual support'],
+ rows:[['Appearance',''],['Text size',''],['Language',''],['Mode',''],['Tone',''],['Automatic improvement',''],['Your idea travels',''],['Mustapha voice',''],['Memory','Text only, with your approval'],['Approval before saving',''],['Export my data',''],['Delete memory','Press twice to confirm'],['Bridge',''],['Account',''],['How it works and terms','']],
  guest:'Guest',langPanel:'Darija, French and English all work: UI and replies switch and your choice is saved.',
  newChat:'New chat',settingsLabel:'Settings',micLabel:'Write with your voice',attachLabel:'Upload a file or image in the chat',sendLabel:'Send',stopLabel:'Stop the reply',
  phTech:'Describe the problem or task, I explain step by step…',close:'Close — back to chat',toPoster:'Result ready? Send it to Poster ←',toStudio:'Need an image or video? Back to Studio ←',backChat:'Back to chat — continue here'}};
@@ -129,57 +126,51 @@ function applyExtra(){
   qa('[data-settone]').forEach((b,i)=>{if(x.tones[i])b.textContent=x.tones[i]});
   qa('#chips button').forEach((b,i)=>{if(!x.chips[i])return;const bb=b.querySelector('b'),sp=b.querySelector('span');
     if(bb)bb.textContent=x.chips[i][0];if(sp)sp.textContent=x.chips[i][1];});
-  ['placeChat','placeStudio','placePoster'].forEach((id,i)=>{const b=$(id);if(!b)return;
-    const spans=b.querySelectorAll('span');if(spans[0])spans[0].textContent=x.places[i];
-    if(spans[1])spans[1].textContent=i===0?x.here:x.opens;});
   const sh=$('sheetStudio'),sp=$('sheetPlatform'),ss=$('sheetSettings');
   if(sh){const h=sh.querySelector('h3'),l=sh.querySelector('.lead');if(h)h.textContent=x.studioH;if(l)l.textContent=x.studioLead;}
   if(sp){const h=sp.querySelector('h3'),l=sp.querySelector('.lead');if(h)h.textContent=x.posterH;if(l)l.textContent=x.posterLead;}
   qa('.support b').forEach(b=>{if(b.closest('#sheetSettings'))b.textContent='إعداد واحد، الكل يستفاد';else b.textContent=x.support});
-  qa('#sheetStudio .passbar,#sheetPlatform .passbar,#sheetSettings .passbar').forEach(bar=>bar.querySelectorAll('button').forEach((b,i)=>{
-    const tn=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=x.pass[i];const sm=b.querySelector('small');if(sm)sm.textContent=x.passSub[i];}));
+  qa('.passbar [data-pass]').forEach((b,i)=>{const label=b.querySelector('.navLbl');if(label&&x.pass[i])label.textContent=x.pass[i];});
+  qa('[data-settings-target]').forEach((b,i)=>{if(x.tabs[i])b.textContent=x.tabs[i];});
+  qa('[data-theme-choice]').forEach((b,i)=>{if(x.theme[i])b.textContent=x.theme[i];});
   if(ss){const lead=ss.querySelector('.sethead .lead');if(lead)lead.textContent=x.setLead;
-    qa('#sheetSettings .setsec').forEach((el,i)=>{if(x.sections[i])el.textContent=x.sections[i]});
-    qa('#sheetSettings .srow .tx').forEach((tx,i)=>{if(!x.rows[i])return;
+    qa('#sheetSettings .settingsSubTitle').forEach((el,i)=>{if(x.sections[i])el.textContent=x.sections[i]});
+    qa('#sheetSettings .srow .tx').filter(tx=>!tx.closest('#extrasMemorySlot,#extrasAccountSlot')).forEach((tx,i)=>{if(!x.rows[i])return;
       const b=tx.querySelector('b'),sp2=tx.querySelector('span');
       if(b&&b.id!=='wipeTitle')b.textContent=x.rows[i][0];
       if(sp2&&sp2.id!=='wipeDesc')sp2.textContent=x.rows[i][1];});
     const lp=document.querySelector('#panelLang p');if(lp)lp.textContent=x.langPanel;}
-  [['newChat',x.newChat],['openSettings',x.settingsLabel],['mic',x.micLabel],['attach',x.attachLabel],['send',x.sendLabel],['stop',x.stopLabel]]
+  [['newChat',x.newChat],['mic',x.micLabel],['attach',x.attachLabel],['send',x.sendLabel],['stop',x.stopLabel]]
    .forEach(([id,v])=>{const el=$(id);if(el)el.setAttribute('aria-label',v)});
-  qa('#sheetSettings [data-close]').forEach(b=>b.textContent=x.close);
   window.__phTech=x.phTech;return;}
  const x=EXTRA[lang];if(!x)return;
- qa('.tones button,[data-settone],#chips button b,#chips button span,#placeChat span,#placeStudio span,#placePoster span,.support b,#sheetSettings .setsec,#sheetSettings .srow .tx b,#sheetSettings .srow .tx span,[data-close]').forEach(keep);
+ qa('.tones button,[data-settone],#chips button b,#chips button span,.support b,#sheetSettings .settingsSubTitle,#sheetSettings .srow .tx b,#sheetSettings .srow .tx span,[data-settings-target],[data-theme-choice]').forEach(keep);
  ['sheetStudio','sheetPlatform'].forEach(id=>{const sh=$(id);if(sh){keep(sh.querySelector('h3'));keep(sh.querySelector('.lead'))}});
  qa('.passbar button').forEach(keepHtml);
  keep(document.querySelector('#sheetSettings .sethead .lead'));keep(document.querySelector('#panelLang p'));
- ['newChat','openSettings','mic','attach','send','stop'].forEach(id=>keepAttr($(id),'aria-label'));
+ ['newChat','mic','attach','send','stop'].forEach(id=>keepAttr($(id),'aria-label'));
  qa('.tones button').forEach((b,i)=>{if(x.tones[i])b.textContent=x.tones[i]});
  qa('[data-settone]').forEach((b,i)=>{if(x.tones[i])b.textContent=x.tones[i]});
  qa('#chips button').forEach((b,i)=>{if(!x.chips[i])return;const bb=b.querySelector('b'),sp=b.querySelector('span');
    if(bb)bb.textContent=x.chips[i][0];if(sp)sp.textContent=x.chips[i][1];});
- ['placeChat','placeStudio','placePoster'].forEach((id,i)=>{const b=$(id);if(!b)return;
-   const spans=b.querySelectorAll('span');if(spans[0])spans[0].textContent=x.places[i];
-   if(spans[1])spans[1].textContent=i===0?x.here:x.opens;});
  const sh=$('sheetStudio'),sp=$('sheetPlatform'),ss=$('sheetSettings');
  if(sh){sh.querySelector('h3').textContent=x.studioH;sh.querySelector('.lead').textContent=x.studioLead;}
  if(sp){sp.querySelector('h3').textContent=x.posterH;sp.querySelector('.lead').textContent=x.posterLead;}
  qa('.support b').forEach(b=>b.textContent=x.support);
- qa('.passbar').forEach(bar=>bar.querySelectorAll('button').forEach((b,i)=>{
-   const tn=[...b.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=x.pass[i];const sm=b.querySelector('small');if(sm)sm.textContent=x.passSub[i];}));
+ qa('.passbar [data-pass]').forEach((b,i)=>{const label=b.querySelector('.navLbl');if(label&&x.pass[i])label.textContent=x.pass[i];});
+ qa('[data-settings-target]').forEach((b,i)=>{if(x.tabs[i])b.textContent=x.tabs[i];});
+ qa('[data-theme-choice]').forEach((b,i)=>{if(x.theme[i])b.textContent=x.theme[i];});
  if(ss){const lead=ss.querySelector('.sethead .lead');if(lead)lead.textContent=x.setLead;
-   qa('#sheetSettings .setsec').forEach((el,i)=>{if(x.sections[i])el.textContent=x.sections[i]});
-   qa('#sheetSettings .srow .tx').forEach((tx,i)=>{if(!x.rows[i])return;
+   qa('#sheetSettings .settingsSubTitle').forEach((el,i)=>{if(x.sections[i])el.textContent=x.sections[i]});
+   qa('#sheetSettings .srow .tx').filter(tx=>!tx.closest('#extrasMemorySlot,#extrasAccountSlot')).forEach((tx,i)=>{if(!x.rows[i])return;
      const b=tx.querySelector('b'),sp2=tx.querySelector('span');
      if(b&&b.id!=='wipeTitle')b.textContent=x.rows[i][0];
      if(sp2&&sp2.id!=='wipeDesc')sp2.textContent=x.rows[i][1];});
    const lp=document.querySelector('#panelLang p');if(lp)lp.textContent=x.langPanel;}
- $('newChat').setAttribute('aria-label',x.newChat);$('openSettings').setAttribute('aria-label',x.settingsLabel);
+ $('newChat').setAttribute('aria-label',x.newChat);
  $('mic').setAttribute('aria-label',x.micLabel);$('attach').setAttribute('aria-label',x.attachLabel);
  $('send').setAttribute('aria-label',x.sendLabel);$('stop').setAttribute('aria-label',x.stopLabel);
  window.__phTech=x.phTech;
- qa('[data-close]').forEach(b=>b.textContent=x.close);
 }
 
 
@@ -191,8 +182,8 @@ fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 'عادي':'Normal','⚡ وان-كليك حقيقي':'⚡ One-click réel','صورة ولا فكرة: نجهّز كلش، وانت توافق بضغطة.':'Photo ou idée : je prépare tout, tu approuves en un appui.','📸 صورة / فكرة — ابدا':'📸 Photo / idée — commencer','✅ وافق وجدول':'✅ Approuver et planifier','↩️ تراجع':'↩️ Annuler','⚡ مسودة وان-كليك واجدة':'⚡ Brouillon one-click prêt','تقني':'Technique','راك ضيف.':'Tu es invité.','ابحث في محادثاتك':'Cherche dans tes discussions','امسح الذاكرة':'Effacer la mémoire définitivement','اضغط مرتين للتأكيد':'Effacement complet — deux appuis pour confirmer','فكرتك تمر معاك:':'Ton idée te suit :','فكرتك ما تمرش:':'Ton idée ne te suit pas :','التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك':'Passage arrêté dans les réglages — active-le pour que l’idée te suive','اكتب فكرة في المحادثة وتمر معاك هنا':'Écris une idée dans le chat, elle te suit ici','· نبرة رسمي':'· ton formel','· نبرة ودي':'· ton amical','· نبرة تسويقي':'· ton marketing','· وضع عادي':'· mode normal','· وضع تقني':'· mode technique','عين MADINDZ — اضغط باش ترجع للمحادثة':'Œil MADINDZ — retour au chat','عين MADINDZ — اضغط وسلام، نركّز لك على الكتابة':'Œil MADINDZ — focus sur l’écriture','الوضع':'Mode','الأماكن':'Lieux','النبرة':'Ton','فكرتك':'Ton idée','التمرير بين الأماكن':'Passer entre les lieux','اختيار اللغة':'Choix de la langue','النبرة الافتراضية':'Ton par défaut','تبديل المظهر':'Changer l’apparence','خط كبير':'Grand texte','التحسين التلقائي':'Amélioration automatique','الفكرة تمر معاك':'Ton idée te suit','الذاكرة الذكية':'Mémoire intelligente','موافقة قبل الحفظ':'Accord avant sauvegarde','امسح الذاكرة — اضغط مرتين للتأكيد':'Effacer la mémoire — deux appuis pour confirmer','الإعدادات':'Réglages','محادثاتي':'Mes discussions','ثبّت ولا نحّي التثبيت':'Épingler ou désépingler','أرشف ولا رجّع':'Archiver ou restaurer','امسح المحادثة':'Effacer la discussion','اقرأ الردود وحدك':'Lire les réponses automatiquement','اختيار الصوت':'Choix de la voix','ذكرى جديدة':'Nouvelle mémoire','اسم الحساب المحلي':'Nom du compte local','استورد ملف MADINDZ':'Importer un fichier MADINDZ','رمز الربط':'Code de liaison','عدّل الذكرى':'Modifier la mémoire','امسح الذكرى':'Effacer la mémoire','نص الذكرى':'Texte de la mémoire','احفظ':'Sauvegarder','لا':'Non','ما عندكش ذكريات محفوظة درك.':'Aucune mémoire gardée pour l’instant.','من ذاكرتك المحفوظة':'Depuis ta mémoire gardée','الخادم ما جاوبش — هذي نسخة هذا الجهاز برك':'Serveur sans réponse — copie de cet appareil seulement','محادثة':'Discussion','يصنع':'crée','يحضّر بموافقتك':'prépare avec ton accord','📚 محادثاتي':'📚 Mes discussions','🎬 يصنع':'🎬 crée',
 'رجعت للمحادثة كيما خلّيتها.':'Tu retrouves le chat comme tu l’as laissé.','كمّل من هنا':'Continue ici',
 'فيديو من 3 صور':'Vidéo depuis 3 images','احكي قصتك في جملة وخيّر صورك':'Raconte en une phrase et choisis tes images',
-'قص فيديو 9:16':'Couper une vidéo 9:16','بلا صوت أصلي':'Sans le son original',
-'مونتاج من صور':'Montage depuis images','حتى 8 صور، بلا صوت':'Jusqu’à 8 images, sans son',
+'قص فيديو 9:16':'Couper une vidéo 9:16','قص صامت (بدون موسيقى)':'Coupe silencieuse (sans musique)',
+'مونتاج من صور':'Montage depuis images','حتى 8 صور · مونتاج صامت (بدون موسيقى)':'Jusqu’à 8 images · montage silencieux (sans musique)',
 'حاب تخدم وحدك؟ اختياري:':'Travailler seul ? Optionnel :','اختياري':'optionnel','صورة وحدة':'Une seule image','تحسين وخلفية نظيفة بضغطة':'Amélioration et fond propre en un appui','اخترها ↓':'Choisir ↓',
 'صوّر، صمّم، انشر':'Photo, design, publication','صوّر، راجع، وافق':'Photo, révision, accord','وبموافقتك دائماً':'toujours avec ton accord',
 'الطلبيات':'Commandes','توصل لواتساب المحل مباشرة':'Directement sur le WhatsApp de la boutique',
@@ -215,7 +206,7 @@ fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 'ارجع للمحادثة':'Fermer — retour au chat','تمسحت الذاكرة.':'Mémoire effacée.',
 'المحادثة والفكرة راحوا من هنا، والذاكرة ولات موقوفة. المظهر وحجم الخط بقاو كيما خيّرتهم.':'Chat et idée effacés ici, mémoire arrêtée. Apparence et taille de texte conservées.',
 'Studio على جهازك':'Studio sur ton appareil','— بلا رفع، بلا حفظ.':'— sans envoi, sans conservation.',
-'🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة':'🖼️ Une image — fond propre','🎞️ مونتاج من صور (حتى 8، فيديو 9:16)':'🎞️ Montage depuis images (jusqu’à 8, 9:16)','✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — بلا صوت أصلي':'✂️ Couper 9:16 — sans son original',
+'🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة':'🖼️ Une image — fond propre','🎞️ مونتاج من صور (حتى 8، فيديو 9:16)':'🎞️ Montage depuis images (jusqu’à 8, 9:16)','✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — قص صامت (بدون موسيقى)':'✂️ Couper 9:16 — coupe silencieuse (sans musique)',
 'Poster بموافقتك':'Poster avec ton accord','— حتى حاجة ما تتنشر بلا ما توافق.':'— rien sans ton accord.',
 'النص':'Texte','الجدولة':'Planification','واتساب الطلبيات':'WhatsApp des commandes','نوافق على النشر':'J’approuve la publication','انشر بموافقتي':'Publier avec mon accord',
 'محادثاتي':'Mes discussions','محفوظة هنا':'Gardées ici','يفهم':'comprend','تنظّم الكل':'organise tout',
@@ -233,8 +224,8 @@ en:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 'عادي':'Normal','تقني':'Technical','⚡ وان-كليك حقيقي':'⚡ Real one-click','صورة ولا فكرة: نجهّز كلش، وانت توافق بضغطة.':'Photo or idea: I prepare everything, you approve in one tap.','📸 صورة / فكرة — ابدا':'📸 Photo / idea — start','✅ وافق وجدول':'✅ Approve & schedule','↩️ تراجع':'↩️ Undo','⚡ مسودة وان-كليك واجدة':'⚡ One-click draft ready','راك ضيف.':'You are a guest.','ابحث في محادثاتك':'Search your chats','امسح الذاكرة':'Delete memory permanently','اضغط مرتين للتأكيد':'Complete deletion — press twice to confirm','فكرتك تمر معاك:':'Your idea travels with you:','فكرتك ما تمرش:':'Your idea does not travel:','التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك':'Passing is off in settings — turn it on so your idea travels','اكتب فكرة في المحادثة وتمر معاك هنا':'Write an idea in chat and it travels here','· نبرة رسمي':'· formal tone','· نبرة ودي':'· friendly tone','· نبرة تسويقي':'· marketing tone','· وضع عادي':'· normal mode','· وضع تقني':'· technical mode','عين MADINDZ — اضغط باش ترجع للمحادثة':'MADINDZ eye — back to chat','عين MADINDZ — اضغط وسلام، نركّز لك على الكتابة':'MADINDZ eye — focus writing','الوضع':'Mode','الأماكن':'Places','النبرة':'Tone','فكرتك':'Your idea','التمرير بين الأماكن':'Move between places','اختيار اللغة':'Language choice','النبرة الافتراضية':'Default tone','تبديل المظهر':'Switch appearance','خط كبير':'Large text','التحسين التلقائي':'Automatic improvement','الفكرة تمر معاك':'Your idea travels','الذاكرة الذكية':'Smart memory','موافقة قبل الحفظ':'Approval before saving','امسح الذاكرة — اضغط مرتين للتأكيد':'Delete memory permanently — press twice to confirm','الإعدادات':'Settings','محادثاتي':'My chats','ثبّت ولا نحّي التثبيت':'Pin or unpin','أرشف ولا رجّع':'Archive or restore','امسح المحادثة':'Delete chat','اقرأ الردود وحدك':'Read replies automatically','اختيار الصوت':'Voice choice','ذكرى جديدة':'New memory','اسم الحساب المحلي':'Local account name','استورد ملف MADINDZ':'Import MADINDZ file','رمز الربط':'Link code','عدّل الذكرى':'Edit memory','امسح الذكرى':'Delete memory','نص الذكرى':'Memory text','احفظ':'Save','لا':'No','ما عندكش ذكريات محفوظة درك.':'No saved memories yet.','من ذاكرتك المحفوظة':'From your saved memory','الخادم ما جاوبش — هذي نسخة هذا الجهاز برك':'Server did not answer — this device copy only','محادثة':'Chat','يصنع':'creates','يحضّر بموافقتك':'prepares with your approval','📚 محادثاتي':'📚 My chats',
 'رجعت للمحادثة كيما خلّيتها.':'Back to the chat as you left it.','كمّل من هنا':'Continue here',
 'فيديو من 3 صور':'Video from 3 images','احكي قصتك في جملة وخيّر صورك':'Tell it in one line and pick your images',
-'قص فيديو 9:16':'Cut a 9:16 video','بلا صوت أصلي':'No original sound',
-'مونتاج من صور':'Montage from images','حتى 8 صور، بلا صوت':'Up to 8 images, no sound',
+'قص فيديو 9:16':'Cut a 9:16 video','قص صامت (بدون موسيقى)':'Silent cut (no music)',
+'مونتاج من صور':'Montage from images','حتى 8 صور · مونتاج صامت (بدون موسيقى)':'Up to 8 images · silent montage (no music)',
 'حاب تخدم وحدك؟ اختياري:':'Work on your own? Optional:','اختياري':'optional','صورة وحدة':'One image','تحسين وخلفية نظيفة بضغطة':'Enhance and clean background in one tap','اخترها ↓':'Choose ↓',
 'صوّر، صمّم، انشر':'Photo, design, publish','صوّر، راجع، وافق':'Photo, review, approve','وبموافقتك دائماً':'always with your approval',
 'الطلبيات':'Orders','توصل لواتساب المحل مباشرة':'Straight to the shop WhatsApp',
@@ -257,7 +248,7 @@ en:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 'ارجع للمحادثة':'Close — back to chat','تمسحت الذاكرة.':'Memory deleted.',
 'المحادثة والفكرة راحوا من هنا، والذاكرة ولات موقوفة. المظهر وحجم الخط بقاو كيما خيّرتهم.':'Chat and idea deleted here, memory off. Appearance and text size kept.',
 'Studio على جهازك':'Studio on your device','— بلا رفع، بلا حفظ.':'— no upload, no saving.',
-'🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة':'🖼️ One image — clean background','🎞️ مونتاج من صور (حتى 8، فيديو 9:16)':'🎞️ Montage from images (up to 8, 9:16)','✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — بلا صوت أصلي':'✂️ Cut 9:16 — no original sound',
+'🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة':'🖼️ One image — clean background','🎞️ مونتاج من صور (حتى 8، فيديو 9:16)':'🎞️ Montage from images (up to 8, 9:16)','✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — قص صامت (بدون موسيقى)':'✂️ Cut 9:16 — silent cut (no music)',
 'Poster بموافقتك':'Poster with your approval','— حتى حاجة ما تتنشر بلا ما توافق.':'— nothing without your approval.',
 'النص':'Text','الجدولة':'Scheduling','واتساب الطلبيات':'Orders WhatsApp','نوافق على النشر':'I approve publishing','انشر بموافقتي':'Publish with my approval',
 'محادثاتي':'My chats','محفوظة هنا':'Saved here','يفهم':'understands','تنظّم الكل':'organizes everything',
@@ -364,7 +355,6 @@ function applyLang(l){lang=['ar','fr','en'].includes(l)?l:'ar';localStorage.setI
  const t=T[lang];const q=s=>document.querySelector(s);
  if(q('.brand .sub'))q('.brand .sub').textContent=t.sub; if(q('.hero h2'))q('.hero h2').textContent=t.hero;
  if(q('.hero p'))q('.hero p').textContent=t.herop;
- [['placeChat',t.chat],['placeStudio',t.studio],['placePoster',t.poster]].forEach(([id,v])=>{const b=$(id)?.querySelector('b');if(b)b.textContent=v});
  $('inp').placeholder=($('mTech').getAttribute('aria-pressed')==='true'&&EXTRA[lang])?EXTRA[lang].phTech:($('mTech').getAttribute('aria-pressed')==='true'?'اكتب المشكل ولا المهمة، نشرح خطوة بخطوة…':t.ph); if(q('.note'))q('.note').textContent=t.note;
  $('mNormal').textContent=t.normal;$('mTech').textContent=t.tech;
  if(q('.tones .lbl'))q('.tones .lbl').textContent=t.tone;
@@ -684,8 +674,8 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
  d.className='panel toolForm';d.innerHTML='<p><b>Studio على جهازك</b> — بلا رفع ولا حفظ.</p>'+
  '<label data-tool-panel="studio.clean-photo">🖼️ صورة وحدة حتى 10 ميغا — خلفية نظيفة <input type="file" id="studioPhoto" accept="image/jpeg,image/png,image/webp"></label>'+
  '<label data-tool-panel="studio.auto-montage studio.video3">🎞️ مونتاج ولا فيديو من صور (حتى 8، كل وحدة حتى 5 ميغا، فيديو 9:16) <input type="file" id="studioMontage" accept="image/jpeg,image/png,image/webp" multiple></label>'+
- '<label data-tool-panel="studio.edit-video">✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — بلا صوت أصلي <input type="file" id="studioVideo" accept="video/*"></label>'+
- '<p class="studioNote">الفيديو يخرج بلا صوت من جهازك — نصيحة محترفة: زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram وقت النشر، هكذا يركب على الموجة.</p>'+
+ '<label data-tool-panel="studio.edit-video">✂️ قص فيديو 9:16 حتى 30 ميغا و15 ثانية — قص صامت (بدون موسيقى) <input type="file" id="studioVideo" accept="video/*"></label>'+
+ '<p class="studioNote">الفيديو يخرج بقص صامت (بدون موسيقى) من جهازك — نصيحة محترفة: زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram وقت النشر، هكذا يركب على الموجة.</p>'+
  '<div class="seg" role="group" aria-label="مقاس التصميم">'+
  Object.keys(STUDIO_FORMATS).map(k=>'<button type="button" data-studio-format="'+k+'" aria-pressed="'+String(k===studioFormat)+'">'+STUDIO_FORMATS[k].label+'</button>').join('')+'</div>'+
  '<label>بطاقة اقتباس — محتوى تثقيفي ولا خيري <input type="text" id="studioQuote" maxlength="220" placeholder="اكتب جملة وحدة…"></label>'+
@@ -698,7 +688,7 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
   window.__studioAiRealistic=!!opts.aiRealistic;
   $('studioOut').innerHTML='<a download="'+name+'" href="'+url+'">⬇️ نزّل النتيجة</a> <button type="button" id="passPoster">مرّرها لـ Poster ←</button>'+
    aiLabelHtml(!!opts.aiRealistic)+
-   (opts.video?'<p class="studioNote">بلا صوت على الجهاز — زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram عند النشر في Poster.</p>':'');
+   (opts.video?'<p class="studioNote">مونتاج صامت (بدون موسيقى) على الجهاز — زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram عند النشر في Poster.</p>':'');
   $('passPoster').onclick=()=>{window.__studioBlob=blob;window.__studioPreview=url;prefillPosterFields();renderSheetPosters();document.querySelector('[data-pass="sheetPlatform"]')?.click();
    toast('🛍️ النتيجة تمرّت لـ Poster — النشر بموافقتك.');};};
  sheet.querySelectorAll('[data-studio-format]').forEach(b=>b.onclick=()=>{
@@ -865,8 +855,8 @@ window.MADINDZStore=MADINDZStore;
    object only (never improvised fields). Text-only draft persists on device
    + tab sync; media blob/WhatsApp never persist. Approval token stays null
    until the signed-token skill — never faked. */
-const MP_TO={sheetStudio:'studio',placeStudio:'studio',studio:'studio',
- sheetPlatform:'poster',placePoster:'poster',poster:'poster',chat:'chat'};
+const MP_TO={sheetStudio:'studio',studio:'studio',
+ sheetPlatform:'poster',poster:'poster',chat:'chat'};
 function mpId(){try{return 'mp-'+crypto.randomUUID()}catch(e){
  return 'mp-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}}
 function madindzPayload(to,patch={}){
@@ -920,7 +910,7 @@ try{window.__mpBc=new BroadcastChannel('madindz-payload');
 window.addEventListener('storage',e=>{if(e.key!=='madindz-payload-draft')return;
  try{const p=JSON.parse(e.newValue||'null');
   if(madindzPayloadValid(p))MADINDZStore.set({idea:p.idea,payload:p})}catch(err){}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pass="sheetStudio"],[data-pass="sheetPlatform"],#placeStudio,#placePoster');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pass="sheetStudio"],[data-pass="sheetPlatform"]');
  if(b)madindzPayload(b.dataset.pass||b.id)},true);
 let ocDraft=null;
 const ocEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1439,12 +1429,12 @@ const ACTIVITY_STYLE=[
 function stampActivity(){const idea=($('inp')?.value||'')+' '+
   (typeof ocDraft!=='undefined'&&ocDraft?ocDraft.idea||'':'');
  const hit=ACTIVITY_STYLE.find(([re])=>re.test(idea));
- document.querySelectorAll('[data-pass],#placeStudio,#placePoster').forEach(b=>{
+ document.querySelectorAll('[data-pass]').forEach(b=>{
   if(hit){b.style.setProperty('--activity',hit[1]);b.dataset.activity=hit[3];
    b.classList.add('activityPass')}else{b.classList.remove('activityPass');
    delete b.dataset.activity}});}
 document.addEventListener('input',e=>{if(e.target.id==='inp')stampActivity()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-pass],#placeStudio,#placePoster,#chips button'))setTimeout(stampActivity,80)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pass],#chips button'))setTimeout(stampActivity,80)});
 stampActivity();
 
 injectStudio();injectPoster();injectBridge();injectOneClick();injectSheetPosters();injectToolTiles();applyLang(lang);stampFeatures();
@@ -1465,5 +1455,5 @@ function refreshLivePrev(){const idea=($('inp')?.value||'').trim()||(typeof ocDr
  const cap=$('posterCaption')?.value||idea;drawLivePrev($('studioCanvas'),idea,'Studio · MADINDZ');
  drawLivePrev($('posterCanvas'),cap.split('\n')[0],'Poster · بموافقتك');}
 document.addEventListener('input',e=>{if(['inp','posterCaption'].includes(e.target.id))refreshLivePrev()});
-document.addEventListener('click',e=>{if(e.target.closest('#placeStudio,#placePoster,[data-pass]'))setTimeout(refreshLivePrev,60)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pass]'))setTimeout(refreshLivePrev,60)});
 refreshLivePrev();
