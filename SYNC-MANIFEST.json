@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-27",
-  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons",
-  "file_count": 232,
-  "total_bytes": 2958311,
+  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound",
+  "file_count": 233,
+  "total_bytes": 2973656,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -83,6 +83,12 @@
       "size": 1173
     },
     {
+      "path": "GOVERNANCE-SECURITY-CHECKLIST.md",
+      "bytes": 5857,
+      "md5": "5d98a8e7bbc3326d70f65988c63f99f7",
+      "size": 5857
+    },
+    {
       "path": "LICENSE",
       "bytes": 11358,
       "md5": "3b83ef96387f14655fc854ddc3c6bd57",
@@ -138,9 +144,9 @@
     },
     {
       "path": "_worker.js",
-      "bytes": 204776,
-      "md5": "77305f2be61230a02616ebb794973dc0",
-      "size": 204776
+      "bytes": 205736,
+      "md5": "667cf200d6c6779169c4f797230351a0",
+      "size": 205736
     },
     {
       "path": "app.css",
@@ -433,7 +439,7 @@
     {
       "path": "index.html",
       "bytes": 44547,
-      "md5": "2d5366eec9a5e1b6063a0b73d8a77d99",
+      "md5": "3769fef4e5c428480343df56dd0afd4d",
       "size": 44547
     },
     {
@@ -450,9 +456,9 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 15364,
-      "md5": "b8f00b1561398c0f3db7b70a4e5977d9",
-      "size": 15364
+      "bytes": 18909,
+      "md5": "bcccf65354f64e5eea02902ce9f061d9",
+      "size": 18909
     },
     {
       "path": "madindz.css",
@@ -462,9 +468,9 @@
     },
     {
       "path": "madindz.js",
-      "bytes": 55065,
-      "md5": "725587aad7a0842d2b60eacc11fcfe67",
-      "size": 55065
+      "bytes": 55693,
+      "md5": "e9285380e1a8164ea0c612df5db89ce6",
+      "size": 55693
     },
     {
       "path": "manifest.webmanifest",
@@ -588,9 +594,9 @@
     },
     {
       "path": "scripts/smoke_test.mjs",
-      "bytes": 7364,
-      "md5": "84a0a6ea17f3a1d0bdafa21be1f3383e",
-      "size": 7364
+      "bytes": 8898,
+      "md5": "4ee009d13c3274176dad6deb39e03962",
+      "size": 8898
     },
     {
       "path": "sitemap.xml",
@@ -1302,14 +1308,14 @@
     },
     {
       "path": "tests/test_turnstile_silent.js",
-      "bytes": 4642,
-      "md5": "004780e4262fbd9a8cc1eee081d9e1f5",
-      "size": 4642
+      "bytes": 7463,
+      "md5": "1229e1aca9cd0bbad8fc9b1645753e65",
+      "size": 7463
     },
     {
       "path": "tests/test_ui_settings.js",
       "bytes": 25962,
-      "md5": "ae1321afe9a6a4882f759ed9be3a7c4f",
+      "md5": "151460db4e51fc9c58dc8be0ff347e89",
       "size": 25962
     },
     {

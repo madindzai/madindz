@@ -553,24 +553,41 @@ async function verifyTurnstile(request, env, token) {
   // Fail closed: a missing secret used to silently disable bot protection
   // on every AI endpoint. Misconfiguration must not open the quota.
   if (!env.TURNSTILE_SECRET) return false;
-  if (!token || typeof token !== "string" || token.length > 4096) return false;
-  try {
-    const form = new FormData();
-    form.append("secret", env.TURNSTILE_SECRET);
-    form.append("response", token);
-    const ip = request.headers.get("cf-connecting-ip");
-    if (ip) form.append("remoteip", ip);
-    const res = await fetchTimeout(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      { method: "POST", body: form });
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (!data || !data.success) return false;
-    // Token must have been solved on our own hostname, not replayed from
-    // another site that happens to share the widget.
-    const host = String(data.hostname || "");
-    return host === "madindz.eu.org" || host.endsWith(".madindz.eu.org");
-  } catch { return false; }
+  if (!token || typeof token !== "string" || token.length > 2048) return false;
+  // One idempotency key per token: a transient siteverify network/5xx
+  // failure can retry safely and gets the SAME verdict instead of a
+  // timeout-or-duplicate for a token that was already spent.
+  const idempotencyKey = crypto.randomUUID();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const form = new FormData();
+      form.append("secret", env.TURNSTILE_SECRET);
+      form.append("response", token);
+      form.append("idempotency_key", idempotencyKey);
+      const ip = request.headers.get("cf-connecting-ip");
+      if (ip) form.append("remoteip", ip);
+      const res = await fetchTimeout(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        { method: "POST", body: form });
+      if (res.status >= 500 && attempt === 0) continue;
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data || !data.success) return false;
+      // Token must have been solved on our own hostname, not replayed from
+      // another site that happens to share the widget.
+      const host = String(data.hostname || "");
+      if (!(host === "madindz.eu.org" || host.endsWith(".madindz.eu.org")))
+        return false;
+      // Scoped action when the client sends one; legacy clients without
+      // an action still pass hostname + freshness (no weakening).
+      if (data.action && data.action !== "madindz") return false;
+      // Freshness: solved within the 5-minute token life (30s clock skew).
+      const solvedAt = Date.parse(data.challenge_ts || "");
+      const age = Date.now() - solvedAt;
+      return Number.isFinite(solvedAt) && age >= -30000 && age <= 300000;
+    } catch { if (attempt === 1) return false; }
+  }
+  return false;
 }
 
 function validDevice(id) {

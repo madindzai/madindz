@@ -75,3 +75,18 @@
 البحث والرخصة: فحصنا GoogleChrome/web-vitals (Apache-2.0: https://github.com/GoogleChrome/web-vitals/blob/main/LICENSE) وai/size-limit (MIT: https://github.com/ai/size-limit). القرار الذكي: ما زدنا حتى مكتبة ولا نسخنا كود؛ خذينا المبدأ برك — ميزانية أداء تفشل في CI، قياس Brotli، تأجيل غير الأساسي، ورسم خارج الشاشة بأدوات المتصفح الأصلية — باش ما نثقلوش الهاتف ولا ندخلو تبعية جديدة.
 التغيير: `dynamic-voice.js` ولى lazy في idle ولا أول لمس للميك/الكتابة، فالسكربتات الأولى نقصت من 8 إلى 7. رسائل المحادثة خارج الشاشة تستعمل `content-visibility:auto` مع `contain-intrinsic-size:auto 96px`. في الهاتف نحّينا `backdrop-filter` من header/composer/passbar مع خلفية معتمة. Studio ولى `dns-prefetch` بدل `preconnect`، وpreload ولى للسكربتين الأساسيين برك بلا تكرار CSS. ملفات JS/CSS المرقّمة ولات cache يوم + stale-while-revalidate أسبوع. Smoke ولى يقيس Brotli ويشد الميزانية: scripts ≤7، raw ≤420KB، gzip ≤125KB، brotli ≤105KB.
 الدليل المحلي: قبل raw=410839 gzip=120538 brotli=99917 scripts=8؛ بعد raw=405132 gzip=117872 brotli=97699 scripts=7.
+
+## إضافة مراجعة حوكمة وأمان + قائمة Outbox وBridge (PR جاي)
+الملفات الزائدة: `GOVERNANCE-SECURITY-CHECKLIST.md`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: مراجعة نقاط فحص الحوكمة والأمان للنسخة الحية بالدليل (ترويسات، مهارات KV 28 بـ6 human، زائر guest، بوابات CI، أسرار أسماء برك) مع باقي صريح: Poster domain، تفعيل OAuth/الجلسات بيد المالك، إثبات Webhook، وتجربة هاتف. وقائمة تحقق للمرحلة القادمة: Outbox قبل أي نشر خارجي (معاملة + Idempotency + حالات + مرحّل + موافقة) وBridge fail-closed (اقتران، عزل، Origin واحد، صلاحيات، تدقيق، توقيع/تراخيص، اختبارات قبول).
+الدليل المحلي: JavaScript ‏18/18، Python ‏2/2، Smoke ‏27 فحصًا و6 وهمية مرفوضة، مهارات 81 OK، صوت مصطفى OK، حارس إصدار OK.
+
+## إضافة زر عاود المحاولة وTurnstile reset (PR جاي)
+الملفات الزائدة: `madindz.js`, `index.html`, `tests/test_turnstile_silent.js`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: زر «عاود المحاولة» ولى يستدعي `resetTurnstile()` قبل حذف فقاعة الخطأ وإعادة الإرسال: يمسح أي token مسبق التسخين/معلق، يستدعي `turnstile.reset(tsId)` على الودجت الحي، ويخلي `ask()` يولّد Token جديد كامل بدل إعادة استعمال القديم. صامت: ما يبان حتى بانر ولا صندوق إلا إذا التحقق الجديد يحتاج ضغطة فعلًا، والتحقق الخلفي في `_worker.js` ما تبدلش وما تضعفش. تحدثت نسخة `madindz.js` إلى `2026d27j` لمنع الكاش القديم.
+الدليل المحلي: Turnstile silent ‏26 فحصًا منها reset قبل إعادة الإرسال وToken مختلف وبلا عائق ظاهر، وTurnstile loop ‏9 فحوص.
+
+## إضافة Turnstile عصري صامت بأفضل طريقة (PR جاي)
+الملفات الزائدة: `madindz.js`, `_worker.js`, `index.html`, `tests/test_turnstile_silent.js`, `tests/test_ui_settings.js`, `scripts/smoke_test.mjs`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: دائمًا الأفضل وبلا عائق — الودجت `execution:execute` و`appearance:interaction-only` بالعربية وبـaction محدود `madindz`، Token جديد لكل محاولة، والمسخّن يترمى بعد دقيقتين باش يوصل طازج. الإلغاء/Reset يقتل حتى الطلبات اللي مازالت في الطابور (generation تتخزن وقت الدخول للطابور)، وإعادة المحاولة بتراجع متدرج مع jitter. رسالة الفشل الأخيرة قصيرة وهادئة بلا تعليمات تقنية. الخادم أقوى ماشي أضعف: حد Token ‏2048، فحص hostname وaction وحداثة `challenge_ts` داخل 5 دقائق، وإعادة siteverify مرة وحدة عند عطل شبكة/5xx بنفس `idempotency_key` باش ما يوليش Token المستعمل خطأ duplicate. تحدثت نسخة `madindz.js` إلى `2026d27k`.
+الدليل المحلي: Turnstile silent ‏35 فحصًا، Smoke ‏31 فحصًا و7 وهمية مرفوضة.
