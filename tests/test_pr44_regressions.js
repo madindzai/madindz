@@ -161,7 +161,7 @@ class El{
  const session=new Map();
  const sessionStorage={getItem:k=>session.get(k)||null,
   setItem:(k,v)=>session.set(k,String(v)),removeItem:k=>session.delete(k)};
- const navCode=extract(js,'let returnFocus=null,openId=null;',"on('scrim',closeSheets);");
+ const navCode=extract(js,'let returnFocus=null,openId=null,',"on('scrim',()=>closeSheets());");
  const N=new Function('window','document','$','sessionStorage','sheets','carry',
   'markPlace','selectSettingsTab','focusablesIn','chat','syncResumeShortcut',
   'let zTop=9,settingsTabId="settingsInterface";'+navCode+';return{openSheet,closeSheets,get openId(){return openId}};')(
@@ -179,18 +179,25 @@ class El{
  ok(N.openId===null&&!session.has('madindz-open-sheet'),
   'closing Poster clears reload restore');
  N.openSheet('sheetPlatform');N.openSheet('sheetSettings');
- ok(N.openId==='sheetSettings'&&!session.has('madindz-open-sheet'),
-  'opening another sheet clears Poster restore');
+ ok(N.openId==='sheetSettings'&&sheetEls.sheetPlatform.classList.contains('show')&&
+    session.get('madindz-open-sheet')==='sheetSettings>sheetPlatform',
+  'Settings keeps Poster visible underneath and remembers it as return sheet');
+ N.closeSheets();
+ ok(N.openId==='sheetPlatform'&&!sheetEls.sheetSettings.classList.contains('show')&&
+    session.get('madindz-open-sheet')==='sheetPlatform',
+  'closing Settings returns to Poster, not chat');
+ N.closeSheets();
  let restored=null;
- const restoreCode=extract(js,'let restorePoster=',"\n");
- new Function('location','sessionStorage','openSheet','setTimeout',restoreCode)(
-  {hash:''},{getItem:()=>'sheetPlatform'},id=>{restored=id;},f=>f());
+ const restoreCode=extract(js,'function restoreSheets()',"\non('scrim'");
+ new Function('location','readSheetSession','openSheet','setTimeout',restoreCode+';restoreSheets();')(
+  {hash:''},()=>({open:'sheetPlatform',returnTo:null}),
+  (id,opts)=>{restored=id;},f=>f());
  ok(restored==='sheetPlatform','reload restores Poster tab from session');
  ok(integrated.includes("if($('sheetPlatform')?.classList.contains('show')){prefillPosterFields();renderSheetPosters();refreshLivePrev();}"),
   'restored Poster refreshes safe draft context after load');
  ok(integrated.trimEnd().endsWith('})();')&&integrated.indexOf('function drawLivePrev')<integrated.lastIndexOf('})();'),
   'live preview stays inside integrated scope with Poster context');
- ok(html.includes('madindz.js?v=2026d27ac')&&html.includes('integrated.js?v=2026d27ac'),
+ ok(html.includes('madindz.js?v=2026d27ad')&&html.includes('integrated.js?v=2026d27ad'),
   'cache bump for PR44 fixes');
 
  console.log('pr44 regressions OK',n,'checks');
