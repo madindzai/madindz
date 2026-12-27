@@ -8,7 +8,7 @@ ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى')&&idx.inc
 ok(/'poster\.publish':\{state:'soon'/.test(ig),'poster external publish soon');
 for(const k of ['poster.orders','poster.schedule','poster.shop-page'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'beta'").test(ig),k+' beta inside MADINDZ');
-ok(ig.includes("/api/poster/prepare")&&ig.includes('external publish fail-closed'),'poster draft inside, external fail closed');
+ok(ig.includes("/api/poster/prepare")&&ig.includes("requireTruth('poster')"),'poster draft inside, external fail closed');
 for(const f of ['index.html','extras.js','integrated.js'])ok(!read(f).includes('style="'),f+' no style attr');
 ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
 const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
