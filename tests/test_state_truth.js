@@ -59,20 +59,30 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d27r'),'draft bar visible + cache bump');
+    html.includes('madindz.js?v=2026d27s'),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
   'verification banner only after send attempt');
  ok(!js.includes("$('chips').style.display='none';$('moreIdeas').style.display='none';\n  let lastQ"),
   'restored chat keeps first-screen shortcuts');
- ok(js.includes('s.surface||adaptiveDetect')&&js.includes('rec.surface')&&
-    js.includes("querySelector('#msgs .msg')"),
-  'surface restored, draft not mixed with old chat');
+ ok(js.includes('s.surface||adaptiveDetect')&&js.includes('rec.surface'),
+  'surface restored after reload');
  ok(css.includes('scroll-margin-bottom:190px')&&css.includes('.srow .val{max-width:34%'),
   'narrow card and guest account do not clip');
  ok(integrated.includes('التاريخ فات')&&integrated.includes('ocBestTime()'),
   'expired schedule blocked with new date proposed');
- ok(!res.includes('inp.value=safeGet()'),'legacy draft does not mix on reload');
+ ok(res.includes('const saved=safeGet()')&&res.includes("inp.dataset.fromDraft='1'")&&
+    !js.includes('hasOld'),'input draft restored after reload even with old chat');
+ ok(html.includes('id="regForm" hidden novalidate')&&html.includes('id="otpForm" hidden novalidate')&&
+    !html.includes('id="regEmail" type="email" required')&&
+    html.includes('data-href="/api/auth/google/start" aria-disabled="true"')&&
+    auth.includes('reg.hidden=!c.email')&&auth.includes('otpF.hidden=!c.phoneOtp'),
+  'unconnected auth: no active-looking form, honest disabled Gmail');
+ ok(js.includes("chat.scrollTop=0")&&js.includes("$('ctx').classList.add('show')"),
+  'long history starts at hero/shortcuts with continue');
+ ok(res.includes("sessionStorage.getItem('madindz-err-toast')")&&res.includes('if(!interacted)return')&&
+    js.includes('t===lastToast')&&js.includes("st.hidden=true;st.textContent=''"),
+  'error toast once, deduped, settings status does not cover panel');
  console.log('state-truth OK',n,'checks');
 })().catch(e=>{console.error(e);process.exit(1)});
