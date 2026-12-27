@@ -18,6 +18,23 @@ ok(src.includes("if(!tok){if(attempt===0)continue;throw new Error('http 403 turn
    'empty token never sent to server, one fresh retry then honest failure');
 ok(worker.includes('verifyTurnstile(request, env, body.turnstile)'),
    'server verification unchanged');
+ok(src.includes("['عاود المحاولة',true,()=>{resetTurnstile();wait.remove();ask("),
+   'retry button resets Turnstile before resending');
+ok(src.includes('if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}catch(e){}}'),
+   'reset calls turnstile.reset() on the live widget');
+ok(src.includes("action:'madindz'") && src.includes("language:'ar'") &&
+   src.includes("appearance:'interaction-only'") && src.includes("execution:'execute'"),
+   'modern widget: execute-on-send, interaction-only, Arabic, scoped action');
+ok(src.includes('const TS_PREWARM_MAX_AGE=120000'),
+   'prewarmed token discarded after 2 min, always fresh at send');
+ok(src.includes('const gen=tsGen; /* capture at enqueue'),
+   'cancel/reset generation captured at enqueue, queued calls die too');
+ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة هنا'),
+   'final failure copy is short and calm, no technical instructions');
+ok(worker.includes('idempotency_key') && worker.includes('crypto.randomUUID()'),
+   'siteverify retries transient failures idempotently, same verdict');
+ok(worker.includes('token.length > 2048') && worker.includes('challenge_ts'),
+   'server bounds token size and checks solved-at freshness');
 
 /* Fake DOM: status region + box + buttons. */
 function fakeEl() {
@@ -37,10 +54,10 @@ const document = { createElement: () => fakeEl(), head: { appendChild() {} },
                    querySelector: () => null };
 
 /* Fake widget: mode decides what execute() does. */
-let widgetOpts = null, issued = 0, mode = 'ok';
+let widgetOpts = null, issued = 0, resets = 0, mode = 'ok';
 const window = { turnstile: {
   render: (sel, opts) => { widgetOpts = opts; return 'w1'; },
-  reset: () => {},
+  reset: () => { resets++; },
   execute: () => { issued++;
     if (mode === 'ok') setTimeout(() => widgetOpts.callback('tok-' + issued), 1);
     else if (mode === 'interactive')
@@ -96,6 +113,38 @@ eval(src.slice(start, end));
   mode = 'ok';
   const t4 = await turnstileToken();
   ok(Boolean(t4) && statusEl.hidden, 'fresh token after cancel, still silent');
+
+  /* 6) Retry reset: prewarmed token is discarded, widget reset is
+     called, and the resend mints a different token silently. */
+  const prewarmed = await prewarmTurnstile();
+  ok(Boolean(prewarmed), 'prewarm token ready before retry');
+  const issuedBeforeReset = issued, resetsBeforeReset = resets;
+  resetTurnstile();
+  ok(resets === resetsBeforeReset + 1, 'retry reset calls turnstile.reset() once');
+  ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
+     'retry reset shows no obstacle');
+  const t5 = await takeTurnstile();
+  ok(Boolean(t5) && t5 !== prewarmed && t5 !== t4,
+     'resend uses a brand-new token, never the prewarmed one');
+  ok(issued > issuedBeforeReset, 'resend re-executes the widget after reset');
+  ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
+     'new token after retry reset stays silent');
+
+  /* 7) Cancel also kills a call still QUEUED behind the interactive
+     one: it must never mint a token after the cancel. */
+  mode = 'interactive';
+  const p1 = turnstileToken();
+  await new Promise(r => setTimeout(r, 20));
+  const p2 = turnstileToken();
+  const issuedAtQueueCancel = issued;
+  cancelTurnstileWait();
+  ok((await p1) === '' && (await p2) === '',
+     'cancel resolves active and queued calls empty');
+  await new Promise(r => setTimeout(r, 30));
+  ok(issued === issuedAtQueueCancel,
+     'queued call never executes after cancel');
+  ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
+     'queue cancel leaves no obstacle');
 
   console.log('turnstile-silent tests OK:', n);
 })().catch(e => { console.error(e); process.exit(1); });

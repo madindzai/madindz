@@ -81,6 +81,7 @@ let pendingFiles=[];
    direct token call invalidates the prewarm (reset kills the old token),
    and ask() retries ONCE with a fresh token after a 403 turnstile. */
 let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null;
+const TS_PREWARM_MAX_AGE=120000; /* mint close to send: fresher than the 5-min life */
 /* Silent by default (owner, 26 Dec: "ما نزيدش نشوفو"): a normal
    invisible check shows NOTHING — no checking/ok/retry banner, no box.
    The status region appears only when the widget truly needs a tap
@@ -128,8 +129,8 @@ function tsExecuteOnce(silent){
       if(!silent)setTurnstileStatus('');resolve(t||'');}};
     try{tsPending=finish;
       if(tsId===null)tsId=turnstile.render('#turnstileBox',{
-        sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',
-        execution:'execute',appearance:'interaction-only',
+        sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:'ar',
+        action:'madindz',execution:'execute',appearance:'interaction-only',
         retry:'never','refresh-expired':'manual',
         callback:t=>{if(tsPending)tsPending(t)},
         'error-callback':()=>{if(tsPending)tsPending('')},
@@ -146,11 +147,10 @@ function tsExecuteOnce(silent){
       turnstile.execute(tsId);
     }catch(e){finish('');}
   });}
-async function tsRawToken(silent){
-  const gen=tsGen;
+async function tsRawToken(silent,gen){
   for(let attempt=0;attempt<3;attempt++){
     if(gen!==tsGen)return ''; /* cancelled: never resurrect a retry */
-    if(attempt)await new Promise(r=>setTimeout(r,500*attempt));
+    if(attempt)await new Promise(r=>setTimeout(r,250*(2**attempt)+Math.random()*150));
     if(gen!==tsGen)return '';
     if(!await tsLoadScript())continue;
     if(gen!==tsGen)return '';
@@ -159,26 +159,35 @@ async function tsRawToken(silent){
     if(silent)return ''; /* prewarm: one quiet try, send-time retries visibly */
   }
   return '';}
-function tsQueued(silent){const run=tsQueue.then(()=>tsRawToken(silent),()=>tsRawToken(silent));
+function tsQueued(silent){const gen=tsGen; /* capture at enqueue: cancel kills queued calls too */
+  const run=tsQueue.then(()=>tsRawToken(silent,gen),()=>tsRawToken(silent,gen));
   tsQueue=run.then(()=>{},()=>{});return run;}
 /* Speed: prewarm while the user types so sending does not wait for the
-   challenge. Token stays memory-only and age-stamped: discard at 3 min
-   (life is 5) instead of sending a dead token to a 403. */
+   challenge. Token stays memory-only and age-stamped: discard after
+   2 min (life is 5) so the sent token is always fresh, never near-dead. */
 let tsPrewarm=null;
 function prewarmTurnstile(){
-  if(tsPrewarm&&Date.now()-tsPrewarm.at<180000)return tsPrewarm.p;
+  if(tsPrewarm&&Date.now()-tsPrewarm.at<TS_PREWARM_MAX_AGE)return tsPrewarm.p;
   const rec={at:Date.now(),doneAt:0,p:null};
   rec.p=tsQueued(true).then(t=>{rec.doneAt=Date.now();return t;})
     .catch(()=> '');
   tsPrewarm=rec;return rec.p;}
 async function takeTurnstile(){
   const rec=tsPrewarm;tsPrewarm=null;
-  if(!rec||Date.now()-rec.at>180000)return tsQueued();
+  if(!rec||Date.now()-rec.at>TS_PREWARM_MAX_AGE)return tsQueued();
   const t=await rec.p;
-  if(t&&Date.now()-(rec.doneAt||rec.at)<240000)return t;
+  if(t&&Date.now()-(rec.doneAt||rec.at)<TS_PREWARM_MAX_AGE)return t;
   return tsQueued();}
 function turnstileToken(){tsPrewarm=null;return tsQueued();}
 window.turnstileToken=turnstileToken;
+/* Retry button: discard any prewarmed/pending token and reset the
+   widget BEFORE resending, so ask() must mint a brand-new token.
+   Silent: no banner/box unless the new check truly needs a tap;
+   server verification is unchanged. */
+function resetTurnstile(){tsPrewarm=null;tsGen++;clearTimeout(tsTimer);
+  if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');
+  if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}catch(e){}}}
+window.MADINDZResetTurnstile=resetTurnstile;
 window.MADINDZCancelTurnstile=cancelTurnstileWait;
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)
     return navigator.clipboard.writeText(t).then(()=>toast('📋 تنسخ الرد.')).catch(()=>toast('📋 ما قدرناش ننسخو درك.'));
@@ -410,9 +419,9 @@ async function ask(q,opts){
       wait.classList.add('err');
       setMsgText(wait._txt,msg.includes('429')?'بزاف طلبات درك، استنى شوية وعاود.'
         :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالمحادثة الذكية متوقفة درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
-        :msg.includes('403')?'🛡️ التحقق الأمني ما كملش — ماشي مشكل في فكرتك، وهي محفوظة هنا. اضغط «عاود المحاولة»؛ إذا بقى، عطّل مانع الإعلانات ولا بدّل الشبكة.'
+        :msg.includes('403')?'🛡️ ما كملش التحقق. فكرتك محفوظة هنا، عاود المحاولة.'
         :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);
-      setActs(wait,[['عاود المحاولة',true,()=>{wait.remove();ask(q,{addUser:false,files,inputMode})}],
+      setActs(wait,[['عاود المحاولة',true,()=>{resetTurnstile();wait.remove();ask(q,{addUser:false,files,inputMode})}],
         ['مثال محلي',false,()=>{wait.classList.remove('err');
           wait.querySelector('.tag').textContent='MADINDZ · مثال محلي';
           setMsgText(wait._txt,improve(q),true);
