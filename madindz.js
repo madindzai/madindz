@@ -197,11 +197,134 @@ const ICO={
 function botActs(getText,q){const t=(q+' '+getText());
   const acts=[['انسخ',false,()=>copyText(getText()),ICO.copy],
     ['عاود الرد',false,()=>{if(!busy)ask(q,{addUser:false})},ICO.retry]];
-  if(/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر صورة/.test(t))
-    acts.push(['كمّل في Studio',false,()=>openSheet('sheetStudio'),ICO.studio]);
-  if(/نبيع|سلعة|منشور|ننشر|محل|منتج|poster/i.test(t))
-    acts.push(['ابعث لـ Poster',false,()=>openSheet('sheetPlatform'),ICO.poster]);
+  if(adaptiveMode==='merchant'||/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر|نبيع|سلعة|منشور|محل|منتج/i.test(t))
+    acts.push(['جهّز النتيجة',true,()=>window.MADINDZPipeline?.start({idea:q})]);
+  if(adaptiveMode==='developer')
+    acts.push(['Command Center',false,()=>setAdaptive('developer',q)]);
   return acts;}
+
+/* Adaptive morphing: explicit intent in this session reshapes the one
+   conversation. No identity inference, no extra authority: merchant gets
+   one ready-result surface, developer gets a command centre whose bridge
+   stays owner-only/fail-closed, general stays calm conversation. */
+let adaptiveMode='general',adaptiveIdea='',adaptiveLog=[];
+const ADAPTIVE_MERCHANT=/سلعة|للبيع|نبيع|بيع|محل|منتج|طلبيات|طلبية|زبائن|زبون|تجارة|كتالوج|توصيل|واتساب.*طلب|منشور.*بيع/i;
+const ADAPTIVE_DEVELOPER=/كود|برمج|مطوّر|مطور|تقني|جسر|bridge|api|github|worker|أوامر|command|debug|javascript|python|deploy|خطأ في الكود/i;
+const ADAPTIVE_ACTION=/عندي|حاب|نحب|جهّز|جهز|حضّر|حضر|اصنع|دير|اكتب|انشر|نبيع|بيع|منشور|بوستر|طلبيات|صورة/i;
+function adaptiveDetect(text,files){
+  const t=String(text||'');
+  if(ADAPTIVE_DEVELOPER.test(t))return 'developer';
+  if(ADAPTIVE_MERCHANT.test(t))return 'merchant';
+  if((files||[]).some(f=>f.type&&f.type.startsWith('image/'))&&(!t.trim()||/صورة|سلعة|منتج/i.test(t)))return 'merchant';
+  return 'general';}
+function adaptiveIsPipeline(text,files){
+  return adaptiveDetect(text,files)==='merchant'&&
+    (ADAPTIVE_ACTION.test(String(text||''))||(files||[]).some(f=>f.type&&f.type.startsWith('image/')));}
+function adaptiveEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function adaptiveLogAdd(text){
+  adaptiveLog=[String(text),...adaptiveLog].slice(0,6);
+  const log=$('adaptiveLog');if(log)log.innerHTML=adaptiveLog.map(x=>'<li>'+adaptiveEsc(x)+'</li>').join('');}
+let fixedVoiceAudio=null;
+function syncContextControls(){
+  document.querySelectorAll('[data-context-tone]').forEach(b=>
+    b.setAttribute('aria-pressed',String(b.dataset.contextTone===tone)));
+  document.querySelectorAll('[data-context-memory]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(effectiveMemory()));
+    b.textContent=effectiveMemory()?'الذاكرة خدامة':'الذاكرة موقوفة';});
+  const playing=!!(fixedVoiceAudio&&!fixedVoiceAudio.paused);
+  document.querySelectorAll('[data-context-voice]').forEach(b=>{
+    b.setAttribute('aria-pressed',String(playing));
+    b.textContent=playing?'وقّف صوت مصطفى':'صوت مصطفى';});}
+function setContextTone(next){
+  if(!['ودي','تسويقي','رسمي'].includes(next))return;
+  tone=next;window.__tone=next;
+  document.querySelectorAll('.tones button').forEach(x=>
+    x.setAttribute('aria-pressed',String(x.dataset.tone===tone)));
+  if(typeof syncTone==='function')syncTone();
+  syncContextControls();savePrefs();
+  document.dispatchEvent(new CustomEvent('madindz:tone',{detail:{tone}}));}
+function toggleFixedVoice(){
+  if(!fixedVoiceAudio){fixedVoiceAudio=new Audio('voice-madindz.mp3');
+    fixedVoiceAudio.preload='none';
+    fixedVoiceAudio.addEventListener('ended',syncContextControls);
+    fixedVoiceAudio.addEventListener('pause',syncContextControls);
+    fixedVoiceAudio.addEventListener('play',syncContextControls);}
+  if(fixedVoiceAudio.paused)fixedVoiceAudio.play().catch(()=>toast('الصوت ما بداش درك — عاود.'));
+  else fixedVoiceAudio.pause();
+  setTimeout(syncContextControls,0);}
+function toggleContextMemory(){
+  if(memoryConsent()==null){consentAsked=false;consentPrompt();return}
+  if(memoryConsent()!=='yes'){toast('الذاكرة موقوفة باختيارك — بدّلها من الإعدادات إذا حبيت.');return}
+  memoryOn=!memoryOn;$('swMemory').setAttribute('aria-checked',String(memoryOn));
+  savePrefs();syncContextControls();
+  toast(memoryOn?'الذاكرة خدامة: نص برك، وبموافقتك.':'الذاكرة موقوفة — ما يتحفظ والو.');}
+function contextBarHtml(){
+  return '<div class="contextBar" aria-label="تحكم في بلاصتو">'+
+   '<span class="contextGroup" role="group" aria-label="نبرة الرد">'+
+   ['ودي','تسويقي','رسمي'].map(x=>'<button type="button" data-context-tone="'+x+'" aria-pressed="'+String(x===tone)+'">'+x+'</button>').join('')+'</span>'+
+   '<button type="button" data-context-voice aria-pressed="false" title="عينة مصطفى الثابتة، ما تقراش النص">صوت مصطفى</button>'+
+   '<button type="button" data-context-memory aria-pressed="'+String(effectiveMemory())+'">'+(effectiveMemory()?'الذاكرة خدامة':'الذاكرة موقوفة')+'</button></div>';}
+function bindContextControls(root=document){
+  root.querySelectorAll('[data-context-tone]').forEach(b=>{if(!b.dataset.bound){b.dataset.bound='1';b.onclick=()=>setContextTone(b.dataset.contextTone)}});
+  root.querySelectorAll('[data-context-voice]').forEach(b=>{if(!b.dataset.bound){b.dataset.bound='1';b.onclick=toggleFixedVoice}});
+  root.querySelectorAll('[data-context-memory]').forEach(b=>{if(!b.dataset.bound){b.dataset.bound='1';b.onclick=toggleContextMemory}});
+  syncContextControls();}
+function renderContextBar(host){
+  if(!host||host.querySelector('.contextBar'))return;
+  const d=document.createElement('div');d.innerHTML=contextBarHtml();
+  host.appendChild(d.firstElementChild);bindContextControls(host);}
+function renderAdaptiveSurface(){
+  const host=$('adaptiveSurface');if(!host)return;
+  if(adaptiveMode==='general'){host.hidden=true;host.innerHTML='';delete host.dataset.resultReady;return}
+  if(host.dataset.resultReady==='1'&&adaptiveMode==='merchant'){host.hidden=false;return}
+  host.hidden=false;
+  if(adaptiveMode==='merchant'){
+    host.innerHTML='<article class="adaptiveCard merchantCard"><div class="adaptiveTop"><b>تجارة حية</b><button type="button" class="adaptiveReset" data-adaptive-reset>عام</button></div>'+
+     '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||'ارمِ صورة السلعة ولا اكتبها، والنتيجة تتجهز هنا.')+'</p>'+
+     '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-pipeline>جهّز النتيجة</button></div>'+contextBarHtml()+'</article>';
+  }else{
+    const owner=!!($('bridgeCard')&&!$('bridgeCard').hidden);
+    const state=owner?($('bridgeState')?.textContent||'غير مربوط'):'للمالك فقط · غير مربوط';
+    host.innerHTML='<article class="adaptiveCard developerCard"><div class="adaptiveTop"><b>Command Center</b><button type="button" class="adaptiveReset" data-adaptive-reset>عام</button></div>'+
+     '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||'اكتب المهمة التقنية، ونمشيو بخطة آمنة.')+'</p>'+
+     '<div class="commandGrid"><span>الجسر<b>'+adaptiveEsc(state)+'</b></span><span>الصلاحية<b>'+(owner?'مالك':'بلا صلاحية تنفيذ')+'</b></span><span>التنفيذ<b>بموافقة كل فعل</b></span></div>'+
+     '<ol class="adaptiveLog" id="adaptiveLog">'+adaptiveLog.map(x=>'<li>'+adaptiveEsc(x)+'</li>').join('')+'</ol>'+
+     '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-plan>راجع الخطة</button></div>'+contextBarHtml()+'</article>';
+  }
+  bindContextControls(host);
+  host.querySelector('[data-adaptive-reset]').onclick=()=>setAdaptive('general','');
+  const pipe=host.querySelector('[data-adaptive-pipeline]');
+  if(pipe)pipe.onclick=()=>window.MADINDZPipeline?.start({idea:adaptiveIdea||inp.value.trim(),files:pendingFiles});
+  const plan=host.querySelector('[data-adaptive-plan]');
+  if(plan)plan.onclick=()=>{
+    const owner=!!($('bridgeCard')&&!$('bridgeCard').hidden);
+    if(!owner){adaptiveLogAdd('مرفوض: الجسر للمالك فقط، ما تنفذ والو.');return}
+    if($('bridgeText'))$('bridgeText').value=adaptiveIdea||inp.value.trim();
+    openSheet('sheetSettings');selectSettingsTab('settingsBridge');
+    adaptiveLogAdd('الخطة تتراجع في الجسر، والتنفيذ يبقى بموافقة كل فعل.');};}
+function setAdaptive(mode,idea){
+  adaptiveMode=['merchant','developer'].includes(mode)?mode:'general';
+  if(idea!==undefined)adaptiveIdea=String(idea||'').trim();
+  document.body.dataset.adaptive=adaptiveMode;
+  tech=adaptiveMode==='developer';
+  const normal=$('mNormal'),techBtn=$('mTech');
+  if(normal)normal.setAttribute('aria-pressed',String(!tech));
+  if(techBtn)techBtn.setAttribute('aria-pressed',String(tech));
+  const title=$('heroTitle'),sub=$('heroSub'),trust=$('heroTrust');
+  if(title)title.textContent=adaptiveMode==='merchant'?'واش تبيع؟':adaptiveMode==='developer'?'واش نبنيو؟':'واش حاب تدير؟';
+  if(sub)sub.textContent=adaptiveMode==='merchant'?'صورة ولا كلمة، والنتيجة واجدة هنا.':adaptiveMode==='developer'?'خطة آمنة، بلا تنفيذ بلا موافقة.':'اكتب بكلامك، النتيجة هنا.';
+  if(trust)trust.textContent=adaptiveMode==='merchant'?'معالجة على جهازك · النشر بموافقتك':adaptiveMode==='developer'?'الجسر للمالك فقط · كل فعل بموافقة':'النتيجة هنا · النشر بموافقتك';
+  inp.placeholder=adaptiveMode==='merchant'?'اكتب السلعة ولا ارفع صورتها…':adaptiveMode==='developer'?'اكتب المهمة التقنية…':'اكتب طلبك هنا…';
+  if(adaptiveMode!=='merchant'){const host=$('adaptiveSurface');if(host)delete host.dataset.resultReady;}
+  renderAdaptiveSurface();}
+window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,set:setAdaptive,
+ get mode(){return adaptiveMode},get idea(){return adaptiveIdea},log:adaptiveLogAdd,
+ contextBarHtml,bindContextControls,setTone:setContextTone,toggleVoice:toggleFixedVoice,
+ toggleMemory:toggleContextMemory,syncContextControls};
+inp.addEventListener('input',()=>{
+  const text=inp.value.trim();if(!text)return;
+  const mode=adaptiveDetect(text,pendingFiles);
+  if(mode!==adaptiveMode||mode!=='general')setAdaptive(mode,text);});
 function consentPrompt(){
   if(consentAsked||memoryConsent())return;consentAsked=true;
   const d=add('bot consent','',
@@ -316,8 +439,8 @@ async function ask(q,opts){
   if(!q&&!files.length){toast('✍️ اكتب فكرة في سطر واحد ولا ارفع ملف، ومن بعد ابعث.');inp.focus();return}
   if(busy){toast('⏳ استنى حتى يكمل الرد، ولا وقّفو بزر ⏹.');return}
   if(!q)q='شوف هذا المرفق وقلّي واش فيه';
-  lastIdea=q;
-  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';$('resultCards').style.display='none';
+  lastIdea=q;setAdaptive(adaptiveDetect(q,files),q);
+  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
   if(opts.addUser!==false){
     add('me','',q+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));
     conversation.push({role:'user',content:q});persistChat();
@@ -394,7 +517,7 @@ async function ask(q,opts){
     if(!answer.trim()&&(wantImage||wantVideo||wantSite)){answer='هذي النتيجة هنا في الشات:';setMsgText(wait._txt,answer,true);}
     if(!answer.trim())throw new Error('empty');
     conversation.push({role:'assistant',content:answer});persistChat();
-    setActs(wait,botActs(()=>answer,q));
+    setActs(wait,botActs(()=>answer,q));renderContextBar(wait);
     if(wantVideo)renderVideoCard(wait,q);
     if(wantImage)renderStudioCard(wait,q);
     if(wantSite)renderSiteCard(wait,q);
@@ -404,7 +527,7 @@ async function ask(q,opts){
     if(stopped){
       setMsgText(wait._txt,(answer?answer+'\n':'')+'⏹ توقف الرد بطلبك.',true);
       if(answer){conversation.push({role:'assistant',content:answer});persistChat();
-        setActs(wait,botActs(()=>answer,q));}
+        setActs(wait,botActs(()=>answer,q));renderContextBar(wait);}
       else setActs(wait,[['عاود',true,()=>{wait.remove();ask(q,{addUser:false,files,inputMode})}]]);
     }else{
       const msg=String(e&&e.message||e);
@@ -417,7 +540,7 @@ async function ask(q,opts){
         ['مثال محلي',false,()=>{wait.classList.remove('err');
           wait.querySelector('.tag').textContent='MADINDZ · مثال محلي';
           setMsgText(wait._txt,improve(q),true);
-          setActs(wait,botActs(()=>improve(q),q));}]]);
+          setActs(wait,botActs(()=>improve(q),q));renderContextBar(wait);}]]);
     }
   }finally{clearTimeout(timer);cancelTurnstileWait();busy=false;abortCtl=null;
     document.body.classList.remove('speaking');
@@ -434,6 +557,12 @@ function send(q,opts){
   try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
   if(busy){sendQueue.push({q,files,inputMode:opts&&opts.inputMode});
     toast('⏳ رسالتك في قائمة الانتظار ('+sendQueue.length+') — تتبعث وحدها كي يكمل الرد.');return}
+  if(adaptiveIsPipeline(q,files)&&window.MADINDZPipeline){
+    lastIdea=q||'سلعة من صورة';setAdaptive('merchant',lastIdea);
+    $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
+    add('me','',(q||'صورة سلعة')+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));
+    conversation.push({role:'user',content:lastIdea});persistChat();
+    window.MADINDZPipeline.start({idea:lastIdea,files});return}
   ask(q,{files,inputMode:opts&&opts.inputMode});
 }
 window.MADINDZSend=send;
@@ -446,7 +575,7 @@ on('newChat',()=>{
   if(busy&&abortCtl)abortCtl.abort();
   conversation=[];lastIdea='';msgs.innerHTML='';inp.value='';
   pendingFiles=[];renderPending();persistChat();
-  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';$('resultCards').style.display='';
+  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';setAdaptive('general','');
 $('ctx').classList.remove('show');
   carry();syncComposer();toast('✚ محادثة جديدة — القديمة تمسحت من هذا الجهاز.');inp.focus();});
 function restoreChat(){
@@ -456,12 +585,12 @@ function restoreChat(){
     typeof m.content==='string').slice(-60);
   lastIdea=s.lastIdea||'';
   if(!conversation.length)return;
-  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';$('resultCards').style.display='none';
-  let lastQ='';
+  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
+  let lastQ='';setAdaptive(adaptiveDetect(lastIdea),lastIdea);
   conversation.forEach(m=>{
     if(m.role==='user'){lastQ=m.content;add('me','',m.content);}
     else{const text=m.content,q=lastQ;
-      const d=add('bot','MADINDZ',text);setActs(d,botActs(()=>text,q));}});
+      const d=add('bot','MADINDZ',text);setActs(d,botActs(()=>text,q));renderContextBar(d);}});
 }
 function syncComposer(){const sendBtn=$('send');if(!sendBtn)return;
   const has=!!inp.value.trim()||pendingFiles.length>0;
@@ -479,8 +608,7 @@ document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>send(b.datas
 document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tones button').forEach(x=>x.setAttribute('aria-pressed','false'));
   b.setAttribute('aria-pressed','true');tone=b.dataset.tone;});
-function setMode(t){tech=t;$('mNormal').setAttribute('aria-pressed',String(!t));$('mTech').setAttribute('aria-pressed',String(t));
-  inp.placeholder=t?'اكتب المشكل ولا المهمة، نشرح خطوة بخطوة…':'اكتب فكرتك في سطر واحد بالدارجة…'}
+function setMode(t){setAdaptive(t?'developer':'general',lastIdea||inp.value.trim());}
 on('mNormal',()=>setMode(false));on('mTech',()=>setMode(true));
 /* Sheets slide over the chat — the chat never leaves. One fixed bottom
    navigation stays visible and usable above every sheet/drawer. */
@@ -631,7 +759,7 @@ on('setNormal',()=>{setMode(false);syncMode()});
 on('setTech',()=>{setMode(true);syncMode()});
 const _setMode=setMode;setMode=function(t){_setMode(t);syncMode()};
 function syncTone(){document.querySelectorAll('[data-settone]').forEach(b=>
-  b.setAttribute('aria-pressed',String(b.dataset.settone===tone)))}
+  b.setAttribute('aria-pressed',String(b.dataset.settone===tone)));syncContextControls()}
 document.querySelectorAll('[data-settone]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tones button').forEach(x=>
     x.setAttribute('aria-pressed',String(x.dataset.tone===b.dataset.settone)));
@@ -676,7 +804,7 @@ on('wipeBtn',async()=>{
     'madindz-oneclick-draft','madindz-conversations-v1','madindz-active-conv','madindz-draft-v1'])
     localStorage.removeItem(k)}catch(e){}
   $('swMemory').setAttribute('aria-checked','false');
-  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';$('resultCards').style.display='';
+  $('hero').style.display='';$('chips').style.display='';$('moreIdeas').style.display='';setAdaptive('general','');
 $('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
   toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});

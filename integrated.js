@@ -178,7 +178,7 @@ function applyExtra(){
    Poster forms and extras (chats/voice/memories/account). Original Arabic
    text nodes are remembered so switching back to Darija restores them. */
 const REMAIN={
-fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل':'Que publier aujourd’hui ? — post prêt en un tap, sans inscription','الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.':'Connexion par code WhatsApp (bientôt) — aucun code envoyé pour l’instant.','ستوري / ريلز 9:16':'Story / Reels 9:16','بوست مربع 1:1':'Post carré 1:1','بوست 4:5':'Post 4:5','بطاقة اقتباس — محتوى تثقيفي ولا خيري':'Carte citation — contenu éducatif ou caritatif','اصنع بطاقة الاقتباس':'Créer la carte citation','محتوى ذكاء اصطناعي':'Contenu IA','صوت جزائري (بيتا)':'Voix algérienne (bêta)','الصوت الجزائري':'Voix algérienne','صوت MADINDZ الثابت':'Voix MADINDZ fixe','اختيار الصوت الجزائري':'Choix de la voix algérienne','صوت جزائري واجد (بيتا)':'Voix algérienne prête (bêta)','— نضغطها WebP ونرفعها مؤقتاً برك، تتحذف بعد النشر. توافق؟':'— compressée en WebP, envoi temporaire, effacée après publication. D’accord ?','إيه، ارفع مؤقتاً':'Oui, envoyer temporairement','⏳ نضغط ونرفع مؤقتاً…':'⏳ Compression et envoi temporaire…','✅ ترفعت مؤقتاً':'✅ Envoyée temporairement','— تتحذف فوراً بعد النشر.':'— effacée aussitôt après publication.','ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.':'Image impossible à envoyer — réessaie ou joins-la au chat.','⬇️ نزّل النتيجة':'⬇️ Télécharger le résultat','مرّرها لـ Poster ←':'Passer à Poster ←','القص الكامل على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.':'La coupe complète exige MediaRecorder/captureStream — aperçu prêt, export dans Chrome.','✅ تجدولت':'✅ Planifié','✅ تنشرت':'✅ Publié','— الطلبيات:':'— commandes :','واتساب':'WhatsApp','اضغط مرة أخرى للتأكيد':'Appuie encore pour confirmer','التأكيد يتلغى وحدو بعد':'Confirmation annulée dans','ثواني':'secondes','🔗 رمز الربط:':'🔗 Code de liaison :','— يخلص في':'— expire dans','تجربة محلية: الربط بين الأجهزة قريباً.':'Essai local : vraie liaison bientôt.','⏰ خلص الرمز — أنشئ واحد جديد.':'⏰ Code expiré — crée-en un nouveau.','— حساب محلي على هذا الجهاز':'— compte local sur cet appareil','المزامنة بين الأجهزة قريباً؛ اليوم انقل بالتصدير والاستيراد.':'Vraie synchronisation bientôt ; aujourd’hui export/import.','🎬 كمّل في Studio':'🎬 Continuer dans Studio','🛍️ ابعث لـ Poster':'🛍️ Envoyer à Poster','📋 انسخ':'📋 Copier','🔁 عاود الرد':'🔁 Régénérer','🔁 عاود':'🔁 Réessayer','🔁 عاود المحاولة':'🔁 Réessayer','مثال محلي':'Exemple local','إيه، احفظ النص':'Oui, garder le texte','لا، بلا حفظ':'Non, sans sauvegarde','اقرأ الرد بصوت':'Lire la réponse à voix haute','ث':'s',
+fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل':'Que publier aujourd’hui ? — post prêt en un tap, sans inscription','الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.':'Connexion par code WhatsApp (bientôt) — aucun code envoyé pour l’instant.','ستوري / ريلز 9:16':'Story / Reels 9:16','بوست مربع 1:1':'Post carré 1:1','بوست 4:5':'Post 4:5','بطاقة اقتباس — محتوى تثقيفي ولا خيري':'Carte citation — contenu éducatif ou caritatif','اصنع بطاقة الاقتباس':'Créer la carte citation','محتوى ذكاء اصطناعي':'Contenu IA','صوت جزائري (بيتا)':'Voix algérienne (bêta)','الصوت الجزائري':'Voix algérienne','صوت MADINDZ الثابت':'Voix MADINDZ fixe','اختيار الصوت الجزائري':'Choix de la voix algérienne','صوت جزائري واجد (بيتا)':'Voix algérienne prête (bêta)','— نضغطها WebP ونرفعها مؤقتاً برك، تتحذف بعد النشر. توافق؟':'— compressée en WebP, envoi temporaire, effacée après publication. D’accord ?','إيه، ارفع مؤقتاً':'Oui, envoyer temporairement','⏳ نضغط ونرفع مؤقتاً…':'⏳ Compression et envoi temporaire…','✅ ترفعت مؤقتاً':'✅ Envoyée temporairement','— تتحذف فوراً بعد النشر.':'— effacée aussitôt après publication.','ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.':'Image impossible à envoyer — réessaie ou joins-la au chat.','⬇️ نزّل النتيجة':'⬇️ Télécharger le résultat','القص الكامل على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.':'La coupe complète exige MediaRecorder/captureStream — aperçu prêt, export dans Chrome.','✅ تجدولت':'✅ Planifié','✅ تنشرت':'✅ Publié','— الطلبيات:':'— commandes :','واتساب':'WhatsApp','اضغط مرة أخرى للتأكيد':'Appuie encore pour confirmer','التأكيد يتلغى وحدو بعد':'Confirmation annulée dans','ثواني':'secondes','🔗 رمز الربط:':'🔗 Code de liaison :','— يخلص في':'— expire dans','تجربة محلية: الربط بين الأجهزة قريباً.':'Essai local : vraie liaison bientôt.','⏰ خلص الرمز — أنشئ واحد جديد.':'⏰ Code expiré — crée-en un nouveau.','— حساب محلي على هذا الجهاز':'— compte local sur cet appareil','المزامنة بين الأجهزة قريباً؛ اليوم انقل بالتصدير والاستيراد.':'Vraie synchronisation bientôt ; aujourd’hui export/import.','📋 انسخ':'📋 Copier','🔁 عاود الرد':'🔁 Régénérer','🔁 عاود':'🔁 Réessayer','🔁 عاود المحاولة':'🔁 Réessayer','مثال محلي':'Exemple local','إيه، احفظ النص':'Oui, garder le texte','لا، بلا حفظ':'Non, sans sauvegarde','اقرأ الرد بصوت':'Lire la réponse à voix haute','ث':'s',
 'عادي':'Normal','⚡ وان-كليك حقيقي':'⚡ One-click réel','صورة ولا فكرة: نجهّز كلش، وانت توافق بضغطة.':'Photo ou idée : je prépare tout, tu approuves en un appui.','📸 صورة / فكرة — ابدا':'📸 Photo / idée — commencer','✅ وافق وجدول':'✅ Approuver et planifier','↩️ تراجع':'↩️ Annuler','⚡ مسودة وان-كليك واجدة':'⚡ Brouillon one-click prêt','تقني':'Technique','راك ضيف.':'Tu es invité.','ابحث في محادثاتك':'Cherche dans tes discussions','امسح الذاكرة':'Effacer la mémoire définitivement','اضغط مرتين للتأكيد':'Effacement complet — deux appuis pour confirmer','فكرتك تمر معاك:':'Ton idée te suit :','فكرتك ما تمرش:':'Ton idée ne te suit pas :','التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك':'Passage arrêté dans les réglages — active-le pour que l’idée te suive','اكتب فكرة في المحادثة وتمر معاك هنا':'Écris une idée dans le chat, elle te suit ici','· نبرة رسمي':'· ton formel','· نبرة ودي':'· ton amical','· نبرة تسويقي':'· ton marketing','· وضع عادي':'· mode normal','· وضع تقني':'· mode technique','عين MADINDZ — اضغط باش ترجع للمحادثة':'Œil MADINDZ — retour au chat','عين MADINDZ — اضغط وسلام، نركّز لك على الكتابة':'Œil MADINDZ — focus sur l’écriture','الوضع':'Mode','الأماكن':'Lieux','النبرة':'Ton','فكرتك':'Ton idée','التمرير بين الأماكن':'Passer entre les lieux','اختيار اللغة':'Choix de la langue','النبرة الافتراضية':'Ton par défaut','تبديل المظهر':'Changer l’apparence','خط كبير':'Grand texte','التحسين التلقائي':'Amélioration automatique','الفكرة تمر معاك':'Ton idée te suit','الذاكرة الذكية':'Mémoire intelligente','موافقة قبل الحفظ':'Accord avant sauvegarde','امسح الذاكرة — اضغط مرتين للتأكيد':'Effacer la mémoire — deux appuis pour confirmer','الإعدادات':'Réglages','محادثاتي':'Mes discussions','ثبّت ولا نحّي التثبيت':'Épingler ou désépingler','أرشف ولا رجّع':'Archiver ou restaurer','امسح المحادثة':'Effacer la discussion','اقرأ الردود وحدك':'Lire les réponses automatiquement','اختيار الصوت':'Choix de la voix','ذكرى جديدة':'Nouvelle mémoire','اسم الحساب المحلي':'Nom du compte local','استورد ملف MADINDZ':'Importer un fichier MADINDZ','رمز الربط':'Code de liaison','عدّل الذكرى':'Modifier la mémoire','امسح الذكرى':'Effacer la mémoire','نص الذكرى':'Texte de la mémoire','احفظ':'Sauvegarder','لا':'Non','ما عندكش ذكريات محفوظة درك.':'Aucune mémoire gardée pour l’instant.','من ذاكرتك المحفوظة':'Depuis ta mémoire gardée','الخادم ما جاوبش — هذي نسخة هذا الجهاز برك':'Serveur sans réponse — copie de cet appareil seulement','محادثة':'Discussion','يصنع':'crée','يحضّر بموافقتك':'prépare avec ton accord','📚 محادثاتي':'📚 Mes discussions','🎬 يصنع':'🎬 crée',
 'رجعت للمحادثة كيما خلّيتها.':'Tu retrouves le chat comme tu l’as laissé.','كمّل من هنا':'Continue ici',
 'فيديو من 3 صور':'Vidéo depuis 3 images','احكي قصتك في جملة وخيّر صورك':'Raconte en une phrase et choisis tes images',
@@ -220,7 +220,7 @@ fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 'حسابي والنقل بين الأجهزة':'Mon compte et transfert','اسم الحساب المحلي':'Nom du compte local','بلا كلمة سر وبلا إيميل — المزامنة بين الأجهزة قريباً':'Sans mot de passe ni e-mail — vraie synchronisation bientôt','اسمك ولا اسم محلك':'Ton nom ou ta boutique','أنشئ حسابي المحلي':'Créer mon compte local','يبدّل «ضيف» باسمك على هذا الجهاز':'Remplace « Invité » par ton nom sur cet appareil',
 'صدّر كلش للنقل':'Tout exporter pour transférer','محادثات + ذكريات + إعدادات، بلا صور لا فيديوهات':'Discussions + mémoires + réglages, sans images ni vidéos','استورد من جهاز آخر':'Importer depuis un autre appareil','ملف صدّرتو من MADINDZ':'Fichier exporté de MADINDZ',
 'رمز ربط جهاز':'Code de liaison','رمز قصير يخلص في 10 دقائق — تجربة محلية حتى تخدم المزامنة':'Code court valable 10 minutes — essai local jusqu’à la synchronisation','عندي رمز ربط':'J’ai un code de liaison','اكتبو هنا قبل ما يخلص':'Écris-le ici avant expiration','اربط هذا الجهاز':'Lier cet appareil','الرمز الغالط ولا المنتهي يترفض':'Code faux ou expiré refusé','🔊 اسمع':'🔊 Écouter','رسالة':'messages','مؤرشفة':'archivée','💬 المحادثة':'💬 Discussion','⚙ الإعدادات':'⚙ Réglages','كلش خدام بلا حساب. الحساب المحلي يحفظ اسمك هنا برك — المزامنة بين الأجهزة قريباً.':'Tout marche sans compte. Le compte local garde ton nom ici — vraie synchronisation bientôt.','الدخول بـ Gmail':'Entrer avec Gmail','بلا كلمة سر هنا. OAuth ما هوش مربوط درك — الزر يبان ويتفعّل كي يتربط.':'Sans mot de passe ici. OAuth n’est pas encore relié — le bouton s’activera quand il le sera.','الاسم':'Nom','البريد':'E-mail','موافق على حفظ بريدي للحساب برك':'J’accepte de garder mon e-mail pour le compte uniquement','إنشاء حساب بالبريد':'Créer un compte par e-mail','بلا كلمة سر: رابط تأكيد للبريد، والذاكرة نص برك وبموافقتك.':'Sans mot de passe : lien de confirmation par e-mail, mémoire texte uniquement avec ton accord.','المحادثة والميك والرفع والذاكرة مربوطين بالخدمات. Studio على جهازك وPoster بالموافقة والجدولة، وحتى حاجة ما تتنشر بلا موافقتك.':'Chat, micro, envoi et mémoire sont connectés. Studio sur ton appareil, Poster avec ton accord et planification; rien sans ton accord.','🗂️ لوحة أعمالي':'🗂️ Mes travaux','كل واحد يشوف أعمالو برك: مهام، وسائط، ذاكرة، محادثات.':'Chacun ne voit que ses travaux : tâches, médias, mémoire, discussions.','جيب أعمالي':'Charger mes travaux','تتزامن محادثات هذا الجهاز مع حسابك ولا جهازك':'Synchronise les discussions de cet appareil avec ton compte ou appareil','— اخترها':'— choisir','اخترها':'choisir',},
-en:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل':'What to post today? — ready post in one tap, no signup','الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.':'WhatsApp code login (soon) — no code sent yet.','ستوري / ريلز 9:16':'Story / Reels 9:16','بوست مربع 1:1':'Square post 1:1','بوست 4:5':'Post 4:5','بطاقة اقتباس — محتوى تثقيفي ولا خيري':'Quote card — educational or charity content','اصنع بطاقة الاقتباس':'Make the quote card','محتوى ذكاء اصطناعي':'AI content','— نضغطها WebP ونرفعها مؤقتاً برك، تتحذف بعد النشر. توافق؟':'— compressed to WebP, temporary upload, deleted after publishing. OK?','إيه، ارفع مؤقتاً':'Yes, upload temporarily','⏳ نضغط ونرفع مؤقتاً…':'⏳ Compressing and uploading temporarily…','✅ ترفعت مؤقتاً':'✅ Uploaded temporarily','— تتحذف فوراً بعد النشر.':'— deleted instantly after publishing.','ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.':'Could not upload the image — retry or attach it in chat.','⬇️ نزّل النتيجة':'⬇️ Download result','مرّرها لـ Poster ←':'Pass to Poster ←','القص الكامل على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.':'Full on-device cutting needs MediaRecorder/captureStream — preview ready, export works in Chrome.','✅ تجدولت':'✅ Scheduled','✅ تنشرت':'✅ Published','— الطلبيات:':'— orders:','واتساب':'WhatsApp','اضغط مرة أخرى للتأكيد':'Press again to confirm','التأكيد يتلغى وحدو بعد':'Confirmation cancels in','ثواني':'seconds','🔗 رمز الربط:':'🔗 Link code:','— يخلص في':'— expires in','تجربة محلية: الربط بين الأجهزة قريباً.':'Local trial: real device linking soon.','⏰ خلص الرمز — أنشئ واحد جديد.':'⏰ Code expired — create a new one.','— حساب محلي على هذا الجهاز':'— local account on this device','المزامنة بين الأجهزة قريباً؛ اليوم انقل بالتصدير والاستيراد.':'Real sync soon; today use export/import.','🎬 كمّل في Studio':'🎬 Continue in Studio','🛍️ ابعث لـ Poster':'🛍️ Send to Poster','📋 انسخ':'📋 Copy','🔁 عاود الرد':'🔁 Regenerate','🔁 عاود':'🔁 Retry','🔁 عاود المحاولة':'🔁 Try again','مثال محلي':'Local example','إيه، احفظ النص':'Yes, save the text','لا، بلا حفظ':'No, do not save','اقرأ الرد بصوت':'Read reply aloud','ث':'s',
+en:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل':'What to post today? — ready post in one tap, no signup','الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.':'WhatsApp code login (soon) — no code sent yet.','ستوري / ريلز 9:16':'Story / Reels 9:16','بوست مربع 1:1':'Square post 1:1','بوست 4:5':'Post 4:5','بطاقة اقتباس — محتوى تثقيفي ولا خيري':'Quote card — educational or charity content','اصنع بطاقة الاقتباس':'Make the quote card','محتوى ذكاء اصطناعي':'AI content','— نضغطها WebP ونرفعها مؤقتاً برك، تتحذف بعد النشر. توافق؟':'— compressed to WebP, temporary upload, deleted after publishing. OK?','إيه، ارفع مؤقتاً':'Yes, upload temporarily','⏳ نضغط ونرفع مؤقتاً…':'⏳ Compressing and uploading temporarily…','✅ ترفعت مؤقتاً':'✅ Uploaded temporarily','— تتحذف فوراً بعد النشر.':'— deleted instantly after publishing.','ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.':'Could not upload the image — retry or attach it in chat.','⬇️ نزّل النتيجة':'⬇️ Download result','القص الكامل على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.':'Full on-device cutting needs MediaRecorder/captureStream — preview ready, export works in Chrome.','✅ تجدولت':'✅ Scheduled','✅ تنشرت':'✅ Published','— الطلبيات:':'— orders:','واتساب':'WhatsApp','اضغط مرة أخرى للتأكيد':'Press again to confirm','التأكيد يتلغى وحدو بعد':'Confirmation cancels in','ثواني':'seconds','🔗 رمز الربط:':'🔗 Link code:','— يخلص في':'— expires in','تجربة محلية: الربط بين الأجهزة قريباً.':'Local trial: real device linking soon.','⏰ خلص الرمز — أنشئ واحد جديد.':'⏰ Code expired — create a new one.','— حساب محلي على هذا الجهاز':'— local account on this device','المزامنة بين الأجهزة قريباً؛ اليوم انقل بالتصدير والاستيراد.':'Real sync soon; today use export/import.','📋 انسخ':'📋 Copy','🔁 عاود الرد':'🔁 Regenerate','🔁 عاود':'🔁 Retry','🔁 عاود المحاولة':'🔁 Try again','مثال محلي':'Local example','إيه، احفظ النص':'Yes, save the text','لا، بلا حفظ':'No, do not save','اقرأ الرد بصوت':'Read reply aloud','ث':'s',
 'عادي':'Normal','تقني':'Technical','⚡ وان-كليك حقيقي':'⚡ Real one-click','صورة ولا فكرة: نجهّز كلش، وانت توافق بضغطة.':'Photo or idea: I prepare everything, you approve in one tap.','📸 صورة / فكرة — ابدا':'📸 Photo / idea — start','✅ وافق وجدول':'✅ Approve & schedule','↩️ تراجع':'↩️ Undo','⚡ مسودة وان-كليك واجدة':'⚡ One-click draft ready','راك ضيف.':'You are a guest.','ابحث في محادثاتك':'Search your chats','امسح الذاكرة':'Delete memory permanently','اضغط مرتين للتأكيد':'Complete deletion — press twice to confirm','فكرتك تمر معاك:':'Your idea travels with you:','فكرتك ما تمرش:':'Your idea does not travel:','التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك':'Passing is off in settings — turn it on so your idea travels','اكتب فكرة في المحادثة وتمر معاك هنا':'Write an idea in chat and it travels here','· نبرة رسمي':'· formal tone','· نبرة ودي':'· friendly tone','· نبرة تسويقي':'· marketing tone','· وضع عادي':'· normal mode','· وضع تقني':'· technical mode','عين MADINDZ — اضغط باش ترجع للمحادثة':'MADINDZ eye — back to chat','عين MADINDZ — اضغط وسلام، نركّز لك على الكتابة':'MADINDZ eye — focus writing','الوضع':'Mode','الأماكن':'Places','النبرة':'Tone','فكرتك':'Your idea','التمرير بين الأماكن':'Move between places','اختيار اللغة':'Language choice','النبرة الافتراضية':'Default tone','تبديل المظهر':'Switch appearance','خط كبير':'Large text','التحسين التلقائي':'Automatic improvement','الفكرة تمر معاك':'Your idea travels','الذاكرة الذكية':'Smart memory','موافقة قبل الحفظ':'Approval before saving','امسح الذاكرة — اضغط مرتين للتأكيد':'Delete memory permanently — press twice to confirm','الإعدادات':'Settings','محادثاتي':'My chats','ثبّت ولا نحّي التثبيت':'Pin or unpin','أرشف ولا رجّع':'Archive or restore','امسح المحادثة':'Delete chat','اقرأ الردود وحدك':'Read replies automatically','اختيار الصوت':'Voice choice','ذكرى جديدة':'New memory','اسم الحساب المحلي':'Local account name','استورد ملف MADINDZ':'Import MADINDZ file','رمز الربط':'Link code','عدّل الذكرى':'Edit memory','امسح الذكرى':'Delete memory','نص الذكرى':'Memory text','احفظ':'Save','لا':'No','ما عندكش ذكريات محفوظة درك.':'No saved memories yet.','من ذاكرتك المحفوظة':'From your saved memory','الخادم ما جاوبش — هذي نسخة هذا الجهاز برك':'Server did not answer — this device copy only','محادثة':'Chat','يصنع':'creates','يحضّر بموافقتك':'prepares with your approval','📚 محادثاتي':'📚 My chats',
 'رجعت للمحادثة كيما خلّيتها.':'Back to the chat as you left it.','كمّل من هنا':'Continue here',
 'فيديو من 3 صور':'Video from 3 images','احكي قصتك في جملة وخيّر صورك':'Tell it in one line and pick your images',
@@ -686,11 +686,17 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
  const out=(blob,name,opts={})=>{if(studioUrl&&studioUrl!==window.__studioPreview)URL.revokeObjectURL(studioUrl);
   const url=URL.createObjectURL(blob);studioUrl=url;
   window.__studioAiRealistic=!!opts.aiRealistic;
-  $('studioOut').innerHTML='<a download="'+name+'" href="'+url+'">⬇️ نزّل النتيجة</a> <button type="button" id="passPoster">مرّرها لـ Poster ←</button>'+
+  $('studioOut').innerHTML= '<a download="'+name+'" href="'+url+'">نزّل النتيجة</a> <button type="button" id="readyHere">جهّز النتيجة هنا</button>'+
    aiLabelHtml(!!opts.aiRealistic)+
    (opts.video?'<p class="studioNote">مونتاج صامت (بدون موسيقى) على الجهاز — زيد الصوت الرائج (Trending Audio) داخل TikTok ولا Instagram عند النشر في Poster.</p>':'');
-  $('passPoster').onclick=()=>{window.__studioBlob=blob;window.__studioPreview=url;prefillPosterFields();renderSheetPosters();document.querySelector('[data-pass="sheetPlatform"]')?.click();
-   toast('🛍️ النتيجة تمرّت لـ Poster — النشر بموافقتك.');};};
+  $('readyHere').onclick=()=>{
+   const idea=($('inp')?.value||MADINDZStore.state.idea||'منتج جديد').trim()||'منتج جديد';
+   const cap=ocLocalCaption(idea,window.__tone||'ودي');
+   ocDraft={idea,blob,preview:url,hasPhoto:true,generated:false,...cap,when:ocBestTime(),
+    status:'',linkNote:'',jobId:null,adaptive:true,localOnly:true,whatsapp:$('posterWa')?.value||'',tone:window.__tone||'ودي'};
+   window.__studioBlob=blob;window.__studioPreview=url;window.__mediaUrl=null;
+   window.MADINDZAdaptive?.set('merchant',idea);prefillPosterFields();
+   document.querySelector('.passbar [data-pass="chat"]')?.click();ocRender();};};
  sheet.querySelectorAll('[data-studio-format]').forEach(b=>b.onclick=()=>{
   studioFormat=b.dataset.studioFormat;
   sheet.querySelectorAll('[data-studio-format]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
@@ -916,11 +922,12 @@ let ocDraft=null;
 const ocEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function ocBestTime(now=new Date()){const d=new Date(now);d.setHours(19,0,0,0);
  if(now.getTime()>d.getTime()-30*60e3)d.setDate(d.getDate()+1);return d;}
-function ocLocalCaption(idea){const clean=(idea||'منتجنا الجديد').replace(/\s+/g,' ').trim().slice(0,90);
+function ocLocalCaption(idea,toneName){const clean=(idea||'منتجنا الجديد').replace(/\s+/g,' ').trim().slice(0,90);
  const words=clean.split(' ').filter(w=>w.length>2).slice(0,3)
   .map(w=>'#'+w.replace(/[^\p{L}\p{N}_]/gu,'')).filter(w=>w.length>2);
  const tags=[...new Set([...words,'#الجزائر','#محل','#جديد'])].slice(0,6).join(' ');
- return{caption:`${clean} ✨\nواش رايكم؟ الطلبيات في واتساب المحل، والتوصيل حسب الولاية.`,hashtags:tags,source:'local'};}
+ const open={'رسمي':'يسرّنا أن نقدّم لكم','تسويقي':'وصل الجديد','ودي':'أهلاً بيكم'}[toneName||window.__tone||'ودي']||'أهلاً بيكم';
+ return{caption:`${open}: ${clean}.\nالطلبيات في واتساب المحل، والتوصيل حسب الولاية.`,hashtags:tags,source:'local'};}
 async function ocOrchestrate(idea){
  try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
   const r=await fetch('/api/agent/orchestrate',{method:'POST',signal:ctl.signal,
@@ -1046,7 +1053,7 @@ function sheetPosterHtml(){const d=ocDraft;
   '<p>بوستر مولّد على جهازك من فكرتك — تصميم، ماشي صورة منتج حقيقية. النشر بموافقتك برك.</p>';
  if(window.__studioPreview)return '<b>نتيجة Studio واجدة هنا</b><img alt="نتيجة Studio" src="'+window.__studioPreview+'">'+
   aiLabelHtml(!!window.__studioAiRealistic)+'<p>النشر بموافقتك برك.</p>';
- return '<b>البوستر يبان هنا</b><p>اكتب فكرة في المحادثة ولا اضغط وان-كليك — الصورة تتولد وتتمر معاك لـ Studio وPoster.</p>';}
+ return '<b>البوستر يبان هنا</b><p>اكتب فكرة في المحادثة ولا اضغط وان-كليك — النتيجة تتجهز هنا في المحادثة.</p>';}
 function renderSheetPosters(){['studioPosterPreview','posterPosterPreview'].forEach(id=>{
  const el=$(id);if(el)el.innerHTML=sheetPosterHtml();});}
 function injectSheetPosters(){[['sheetStudio','studioPosterPreview','carryStudio'],
@@ -1106,41 +1113,110 @@ async function ensurePosterForIdea(){injectSheetPosters();
   renderSheetPosters();ocRender(false);
  }catch(e){prefillPosterFields();renderSheetPosters()}finally{ocEnsuring=false}}
 window.__madindzSheetOpened=id=>{if(id==='sheetStudio'||id==='sheetPlatform')ensurePosterForIdea();};
-function ocRender(scroll=true){const host=$('ocHost');if(!host||!ocDraft)return;
+function ocSimulationHtml(d){
+ const when=d.when.toLocaleString(lang==='fr'?'fr-DZ':lang==='en'?'en-GB':'ar-DZ',
+  {weekday:'long',hour:'2-digit',minute:'2-digit'});
+ return '<div class="simulationCard" id="ocSimulation" hidden role="group" aria-label="محاكاة قبل الإجراء الخارجي">'+
+  '<b>قبل ما يخرج والو</b><dl>'+
+  '<div><dt>يخرج</dt><dd>الصورة والنص اللي راجعتهم، والوقت المقترح: '+ocEsc(when)+'</dd></div>'+
+  '<div><dt>لوين</dt><dd>Poster بعد تأكيدك؛ واتساب غير إذا ضغطت زر واتساب وحدو</dd></div>'+
+  '<div><dt>وقتاش</dt><dd>الجدولة المقترحة برك، ماشي نشر فوري بلا تأكيد</dd></div>'+
+  '<div><dt>ما يخرجش</dt><dd>الصورة الأصلية، الذاكرة، الأسرار، ولا أي ملف آخر</dd></div></dl>'+
+  '<div class="ocActions"><button type="button" class="ocApprove" id="ocApprove">أكّد الجدولة</button>'+
+  '<button type="button" class="ocUndo" id="ocWhatsApp">افتح واتساب</button>'+
+  '<button type="button" class="ocUndo" id="ocSimCancel">رجوع</button></div></div>';}
+function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface'))||$('ocHost');
+ if(!host||!ocDraft)return;
  const d=ocDraft,when=d.when.toLocaleString(lang==='fr'?'fr-DZ':lang==='en'?'en-GB':'ar-DZ',
   {weekday:'long',hour:'2-digit',minute:'2-digit'});
- host.innerHTML='<div class="ocCard" id="ocCard">'+
-  (d.preview?'<img alt="الصورة المحسّنة" src="'+d.preview+'">':'')+
-  '<b>⚡ مسودة وان-كليك واجدة</b>'+
-  '<textarea id="ocCaption" aria-label="الكابشن والهاشتاغ">'+ocEsc(d.caption+'\n'+d.hashtags)+'</textarea>'+
-  '<div class="ocMeta">🕖 أحسن وقت <b>مقترح وموسوم</b>: '+ocEsc(when)+' — اقتراح، ماشي رقم مؤكد.<br>'+
-  (d.source==='ai'?'الكابشن من الذكاء، راجعو قبل الموافقة.':'📝 كابشن محلي على جهازك (الذكاء ما جاوبش) — راجعو قبل الموافقة.')+
-  (d.hasPhoto?'<br>🖼️ الصورة تحسّنت على جهازك؛ الرفع مؤقت وبموافقتك برك، وتتحذف بعد النشر.':'')+
-  (d.generated?'<br>الصورة بوستر مولّد على جهازك من فكرتك (تصميم Canvas) — ماشي صورة منتج حقيقية وماشي توليد ذكاء. تقدر تنزّلها ولا تمرّرها لـ Poster.':'')+
-  (d.linkNote?'<br>'+ocEsc(d.linkNote):'')+'</div>'+
+ if(d.adaptive){host.hidden=false;host.dataset.resultReady='1';}
+ const localBadge=d.localOnly
+  ?'<span class="localBadge">معالجة محلية على جهازك</span>'
+  :(d.hasPhoto||d.generated?'<span class="localBadge">الصورة على جهازك</span>':'');
+ host.innerHTML='<div class="ocCard adaptiveResult" id="ocCard">'+
+   '<div class="adaptiveTop"><b>النتيجة واجدة</b><span>'+localBadge+' <button type="button" class="adaptiveReset" id="ocGeneral">عام</button></span></div>'+
+  (d.preview?'<img alt="نتيجة السلعة" src="'+d.preview+'">':'')+
+  '<textarea id="ocCaption" aria-label="نص العرض والهاشتاغ">'+ocEsc(d.caption+'\n'+d.hashtags)+'</textarea>'+
+  (window.MADINDZAdaptive?.contextBarHtml()||'')+
+  '<label class="ocWaLabel">واتساب الطلبيات<input id="ocWa" inputmode="tel" autocomplete="tel" dir="ltr" value="'+ocEsc(d.whatsapp||'')+'" placeholder="+213..."></label>'+
+  '<div class="ocMeta">وقت مقترح: '+ocEsc(when)+
+  (d.generated?' · تصميم مولّد على جهازك، ماشي صورة منتج حقيقية.':'')+
+  (d.linkNote?' · '+ocEsc(d.linkNote):'')+'</div>'+
   '<div class="ocStatus" id="ocStatus" role="status">'+ocEsc(d.status||'')+'</div>'+
-  '<div class="ocActions"><button type="button" class="ocApprove" id="ocApprove">✅ وافق وجدول</button>'+
-  '<button type="button" class="ocUndo" id="ocUndo">↩️ تراجع</button></div>'+
-  '<div class="ocActions ocMedia"><a class="ocDl" id="ocDownload" download="madindz-poster.webp" href="'+(d.preview||'#')+'">⬇️ نزّل الصورة</a>'+
-  '<button type="button" class="ocUndo" id="ocVideo">🎬 فيديو 9:16</button>'+
-  '<button type="button" class="ocUndo" id="ocPass">🛍️ مرّرها لـ Poster</button></div>'+
+  '<div class="ocActions"><button type="button" class="ocApprove" id="ocReview">راجع قبل النشر</button>'+
+  '<a class="ocDl" id="ocDownload" download="madindz-poster.webp" href="'+(d.preview||'#')+'">نزّل الصورة</a>'+
+  '<button type="button" class="ocUndo" id="ocCopy">انسخ النص</button>'+
+  '<button type="button" class="ocUndo" id="ocVideo">فيديو 9:16</button>'+
+  '<button type="button" class="ocUndo" id="ocUndo">تراجع</button></div>'+
+  ocSimulationHtml(d)+
   '<div class="ocStatus" id="ocMediaStatus" role="status"></div></div>';
  if(scroll)host.scrollIntoView({behavior:'smooth',block:'center'});
  renderSheetPosters();
+ window.MADINDZAdaptive?.bindContextControls(host);
  $('ocUndo').onclick=ocUndo;
+ $('ocGeneral').onclick=()=>{const idea=ocDraft.idea;if($('inp'))$('inp').value=idea;window.MADINDZSyncComposer?.();window.MADINDZAdaptive?.set('general',idea);$('inp')?.focus();};
+ $('ocCopy').onclick=()=>window.copyText?copyText($('ocCaption').value):navigator.clipboard?.writeText($('ocCaption').value);
+ $('ocReview').onclick=()=>{const sim=$('ocSimulation');sim.hidden=false;
+  sim.scrollIntoView({behavior:'smooth',block:'nearest'});$('ocApprove').focus({preventScroll:true});};
+ $('ocSimCancel').onclick=()=>{$('ocSimulation').hidden=true;$('ocReview').focus({preventScroll:true});};
  $('ocApprove').onclick=ocApprove;
- $('ocPass').onclick=()=>{window.__studioBlob=ocDraft.blob;window.__mediaUrl=null;
-  if($('posterCaption'))$('posterCaption').value=$('ocCaption').value;
-  prefillPosterFields();
-  document.querySelector('[data-pass="sheetPlatform"]')?.click();
-  toast('🛍️ البوستر تمرّر لـ Poster — النشر بموافقتك.');};
+ $('ocWhatsApp').onclick=()=>{
+  const wa=($('ocWa').value||'').replace(/\D/g,'');
+  if(wa.length<9){$('ocStatus').textContent='اكتب رقم واتساب صحيح أولاً — ما خرج والو.';$('ocWa').focus();return}
+  ocDraft.whatsapp=wa;try{localStorage.setItem('madindz-poster-wa',wa)}catch(e){}
+  window.open('https://wa.me/'+wa+'?text='+encodeURIComponent($('ocCaption').value),'_blank','noopener');};
+ $('ocWa').addEventListener('input',e=>{ocDraft.whatsapp=e.target.value.trim();
+  if($('posterWa'))$('posterWa').value=ocDraft.whatsapp;});
+ $('ocCaption').addEventListener('input',e=>{ocDraft.caption=e.target.value;
+  if($('posterCaption'))$('posterCaption').value=e.target.value;});
  $('ocVideo').onclick=async e=>{const b=e.currentTarget,st=$('ocMediaStatus');
-  b.disabled=true;st.textContent='⏳ نصنع فيديو 9:16 على جهازك (حركة متصفح، ماشي ذكاء)…';
+  b.disabled=true;st.textContent='نصنع فيديو 9:16 على جهازك…';
   try{const blob=await ocGenerateVideo(ocDraft);const url=URL.createObjectURL(blob);
-   st.innerHTML='✅ الفيديو واجد: <a download="madindz-video-9x16.webm" href="'+url+'">⬇️ نزّل الفيديو 9:16</a>';
+   st.innerHTML='الفيديو واجد: <a download="madindz-video-9x16.webm" href="'+url+'">نزّل الفيديو 9:16</a>';
    ocDraft.videoBlob=blob;}
   catch(err){st.textContent='الفيديو ما كملش في هذا المتصفح — الصورة باقية وتقدر تنزّلها.';}
   b.disabled=false;};}
+document.addEventListener('madindz:tone',e=>{
+ if(!ocDraft||!$('ocCaption'))return;
+ const cap=ocLocalCaption(ocDraft.idea,e.detail.tone);
+ ocDraft.caption=cap.caption;ocDraft.hashtags=cap.hashtags;ocDraft.tone=e.detail.tone;
+ $('ocCaption').value=cap.caption+'\n'+cap.hashtags;
+ if($('posterCaption'))$('posterCaption').value=$('ocCaption').value;});
+async function adaptivePipeline(input={}){
+ const idea=String(input.idea||$('inp')?.value||'منتج جديد').trim()||'منتج جديد';
+ const files=[...(input.files||[])];
+ const file=input.file||files.find(f=>f.type&&f.type.startsWith('image/'))||null;
+ const host=$('adaptiveSurface')||$('ocHost');
+ window.MADINDZAdaptive?.set('merchant',idea);
+ if(host){host.hidden=false;delete host.dataset.resultReady;
+  host.innerHTML='<article class="adaptiveCard"><div class="adaptiveTop"><b>تجارة حية</b><span class="localBadge">معالجة محلية على جهازك</span></div><p class="adaptiveIdea">نجهّز النتيجة هنا…</p></article>';}
+ try{
+  let blob=null,preview=null,generated=false;
+  if(file){blob=await enhancePhoto(file,idea);preview=URL.createObjectURL(blob);}
+  const cap=ocLocalCaption(idea,window.__tone||'ودي');
+  if(!file){blob=await ocGeneratePoster(idea,cap);preview=URL.createObjectURL(blob);generated=true;}
+  if(ocDraft?.preview&&ocDraft.preview!==preview)URL.revokeObjectURL(ocDraft.preview);
+  let whatsapp='';try{whatsapp=localStorage.getItem('madindz-poster-wa')||''}catch(e){}
+  if(!whatsapp){const m=idea.match(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/);
+   if(m)whatsapp=m[0].replace(/[ .-]/g,'');}
+  ocDraft={idea,blob,preview,hasPhoto:!!file,generated,...cap,when:ocBestTime(),
+   status:'',linkNote:await ocLinkNote(),jobId:null,adaptive:true,localOnly:true,
+   whatsapp,tone:window.__tone||'ودي'};
+  MADINDZStore.set({idea,studio:{action:file?'enhance':'poster',aspect:'4:5',local:true},
+   poster:{caption:cap.caption,hashtags:cap.hashtags,best_time:ocDraft.when.toISOString()}});
+  window.__studioBlob=blob;window.__mediaUrl=null;
+  if($('posterCaption'))$('posterCaption').value=cap.caption+'\n'+cap.hashtags;
+  if($('posterWa')&&whatsapp)$('posterWa').value=whatsapp;
+  prefillPosterFields();
+  localStorage.setItem('madindz-oneclick-draft',JSON.stringify(
+   {caption:cap.caption,hashtags:cap.hashtags,when:ocDraft.when.toISOString(),source:'local'}));
+  ocRender();
+  return ocDraft;
+ }catch(e){
+  if(host)host.innerHTML='<article class="adaptiveCard"><b>ما كملتش النتيجة</b><p class="adaptiveIdea">فكرتك محفوظة هنا، وما خرج والو. عاود بصورة أخرى ولا اكتب السلعة.</p><div class="adaptiveActions"><button type="button" class="adaptivePrimary" id="adaptiveRetry">عاود</button></div></article>';
+  const retry=$('adaptiveRetry');if(retry)retry.onclick=()=>adaptivePipeline({idea,files});
+  return null;}}
+window.MADINDZPipeline={start:adaptivePipeline,get draft(){return ocDraft}};
 async function ocLinkNote(){try{const r=await fetch('/api/health/link');
   if(!r.ok)return'';const d=await r.json();const missing=d.link?.missing||[];
   const notes=[];
@@ -1173,10 +1249,10 @@ async function ocStart(file){const idea=($('inp').value||'').trim();
   ocRender();}
  catch(e){host.innerHTML='<div class="ocCard"><b>ما كملش وان-كليك</b><span class="ocMeta">عاود بصورة أخرى ولا اكتب فكرة في سطر واحد. ما تنشر والو.</span></div>';}}
 async function ocApprove(){if(!ocDraft)return;const btn=$('ocApprove'),st=$('ocStatus');
- btn.disabled=true;st.textContent='⏳ نجدول بموافقتك…';
+ btn.disabled=true;st.textContent='نجهّز الجدولة بعد تأكيدك…';
  const caption=$('ocCaption').value.trim();
  try{let media={};
-  if(ocDraft.blob){st.textContent='⏳ نرفع الصورة مؤقتاً بموافقتك…';
+  if(ocDraft.blob){st.textContent='نرفع الصورة مؤقتاً بعد تأكيدك…';
    try{media=await ocUploadEphemeral(ocDraft.blob);}
    catch(e){st.innerHTML='الرفع ما كملش درك — الصورة بقات على جهازك وما تجدول والو. '+
     '<button type="button" id="ocTextOnly">جدول بلا صورة</button>';
@@ -1215,7 +1291,9 @@ async function ocUndo(){if(ocDraft?.jobId){const st=$('ocStatus');
    st.textContent='ما قدرناش نلغيو من هنا درك — عاود من Poster.';return;}
   catch(e){st.textContent='الإلغاء ما وصلش — عاود.';return;}}
  ocDraft=null;localStorage.removeItem('madindz-oneclick-draft');
- $('ocHost').innerHTML='';renderSheetPosters();toast('↩️ تراجعت — ما تنشر والو.');}
+ if($('ocHost'))$('ocHost').innerHTML='';
+ const adaptive=$('adaptiveSurface');if(adaptive){delete adaptive.dataset.resultReady;adaptive.innerHTML='';adaptive.hidden=true;}
+ window.MADINDZAdaptive?.set('general','');renderSheetPosters();toast('تراجعت — ما تنشر والو.');}
 function injectOneClick(){if(!$('oneClick')||$('ocHost'))return;
  const host=document.createElement('div');host.id='ocHost';
  $('oneClick').after(host);
@@ -1223,7 +1301,7 @@ function injectOneClick(){if(!$('oneClick')||$('ocHost'))return;
   else $('ocFile').click();};
  $('ocFile').addEventListener('change',e=>{const f=e.target.files[0];
   e.target.value='';if(f)ocStart(f);});}
-window.MADINDZOneClick={bestTime:ocBestTime,localCaption:ocLocalCaption,generatePoster:ocGeneratePoster,generateVideo:ocGenerateVideo,
+window.MADINDZOneClick={bestTime:ocBestTime,localCaption:ocLocalCaption,generatePoster:ocGeneratePoster,generateVideo:ocGenerateVideo,pipeline:adaptivePipeline,
  get draft(){return ocDraft}};
 
 /* Toasts: every Darija toast from madindz/extras/integrated translated. */
@@ -1383,7 +1461,7 @@ function injectBridge(){const btn=$('bridgePlanBtn');if(!btn||btn.dataset.wired)
   headers:{'content-type':'application/json','x-device-id':deviceId},
   body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.hint||d.error||('bridge-'+r.status));return d};
- const show=t=>{$('bridgePlan').textContent=t};
+ const show=t=>{$('bridgePlan').textContent=t;window.MADINDZAdaptive?.log(t)};
  fetch('/api/bridge/mode',{headers:{'x-device-id':deviceId}})
   .then(r=>r.json()).then(d=>{if(d.enabled===false){
    $('bridgeState').textContent='موقوف من عندك';
