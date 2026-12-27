@@ -933,13 +933,21 @@ body.light .gmailBtn{box-shadow:0 4px 16px rgba(15,23,42,.08)}
 @media(max-width:420px){.gmailBtn{width:100%;padding-inline:12px}
   .gmailText{flex-wrap:wrap;justify-content:center}}
 
+/* Owner report: the chat composer is a textarea, so the generic input
+   colour never reached it and typed text stayed browser-default black
+   on the dark surface. Keep typed text, caret and placeholder visible
+   in dark mode; light mode keeps its fixed dark text. */
+body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}
+body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68);opacity:1}
+body:not(.light) .composer #inp::selection{background:rgba(124,58,237,.55);color:#FFFFFF}
+
 /* ===== Settings Drawer: voice, memory and bridge organised in one side panel.
-   Colour rule in both modes: blue = primary/navigation, green = approval,
+   Colour rule in both modes: blue = primary/navigation, purple = approval,
    fixed voice, memory and bridge state. Neutrals carry surfaces and text;
    no other accent family is introduced inside the drawer. ===== */
 #sheetSettings{
   --set-blue:#2563EB;--set-blue-soft:rgba(37,99,235,.16);--set-blue-text:#93C5FD;
-  --set-green:#059669;--set-green-soft:rgba(5,150,105,.16);--set-green-text:#6EE7B7;
+  --set-purple:#7C3AED;--set-purple-soft:rgba(124,58,237,.18);--set-purple-text:#C4B5FD;
   --set-bg:#0B1220;--set-card:#111C2E;--set-panel:#0F1B2D;--set-line:#26364D;
   --set-text:#F8FAFC;--set-muted:#A8B8CC;
   inset-block:0;inset-inline-start:0;inset-inline-end:auto;
@@ -956,7 +964,7 @@ html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px
 #sheetSettings .gripwrap{position:fixed;top:50%;inset-inline-end:2px;z-index:8;
   width:24px;min-height:76px;margin:0;background:transparent;transform:translateY(-50%)}
 #sheetSettings .grip{width:5px;height:46px;margin:0;border-radius:99px;
-  background:linear-gradient(180deg,var(--set-blue),var(--set-green))}
+  background:linear-gradient(180deg,var(--set-blue),var(--set-purple))}
 #sheetSettings .passbar{top:12px;margin-bottom:12px;padding:6px;
   background:var(--set-card);border:1px solid var(--set-line);box-shadow:none}
 #sheetSettings .passbar button{color:var(--set-muted);background:transparent;border-color:transparent;box-shadow:none}
@@ -967,7 +975,7 @@ html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px
 #sheetSettings .sethead h3{color:var(--set-text)}
 #sheetSettings .sethead .lead{color:var(--set-muted);opacity:1;margin:2px 0 0}
 #sheetSettings .settingsStatus{top:12px;margin-bottom:12px;padding:11px 13px;
-  border:1px solid var(--set-green);border-radius:14px;background:var(--set-green-soft);
+  border:1px solid var(--set-purple);border-radius:14px;background:var(--set-purple-soft);
   color:var(--set-text);box-shadow:none}
 #sheetSettings .settingsNav{position:sticky;top:92px;z-index:6;display:grid;
   grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:0 0 6px;padding:6px;
@@ -987,10 +995,10 @@ html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px
   background:var(--set-blue-soft);color:var(--set-blue-text)}
 #sheetSettings .settingsVoiceCard .ic,#sheetSettings .settingsMemoryCard .ic,
 #sheetSettings .settingsBridgeCard .ic,#extrasMemorySlot .ic{
-  background:var(--set-green-soft);color:var(--set-green-text)}
+  background:var(--set-purple-soft);color:var(--set-purple-text)}
 #sheetSettings .srow .tx b{color:var(--set-text)}
 #sheetSettings .srow .tx span{color:var(--set-muted);opacity:1}
-#sheetSettings .srow .val{color:var(--set-green-text)}
+#sheetSettings .srow .val{color:var(--set-purple-text)}
 #sheetSettings .srow .chev{color:var(--set-muted);opacity:1}
 #sheetSettings .panel{border-top:1px solid var(--set-line);background:var(--set-panel);color:var(--set-text)}
 #sheetSettings .panel p,#sheetSettings .guideButtons{color:var(--set-muted)}
@@ -998,23 +1006,23 @@ html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px
 #sheetSettings input,#sheetSettings select,#sheetSettings textarea{
   background:var(--set-bg);color:var(--set-text);border:1px solid var(--set-line)}
 #sheetSettings input::placeholder{color:var(--set-muted);opacity:1}
-#sheetSettings audio{width:100%;accent-color:var(--set-green)}
+#sheetSettings audio{width:100%;accent-color:var(--set-purple)}
 #sheetSettings .switch{background:var(--set-panel);border:1px solid var(--set-line)}
 #sheetSettings .switch::after{background:#FFFFFF;border-color:var(--set-line)}
-#sheetSettings .switch[aria-checked=true]{background:var(--set-green);border-color:var(--set-green)}
+#sheetSettings .switch[aria-checked=true]{background:var(--set-purple);border-color:var(--set-purple)}
 #sheetSettings .seg button{background:transparent;color:var(--set-muted);border:1px solid var(--set-line)}
 #sheetSettings .seg button[aria-pressed=true]{background:var(--set-blue);border-color:var(--set-blue);color:#FFFFFF}
 #sheetSettings .primaryBtn{background:var(--set-blue);border:0;color:#FFFFFF;box-shadow:none}
 #sheetSettings .ghost{background:transparent;color:var(--set-text);border:1px solid var(--set-line)}
-#sheetSettings .lockedRule{flex:none;padding:7px 10px;border:1px solid var(--set-green);
-  border-radius:999px;background:var(--set-green-soft);color:var(--set-green-text);font-weight:800}
+#sheetSettings .lockedRule{flex:none;padding:7px 10px;border:1px solid var(--set-purple);
+  border-radius:999px;background:var(--set-purple-soft);color:var(--set-purple-text);font-weight:800}
 #sheetSettings .srow.danger .tx b{color:var(--set-text)}
-#sheetSettings .srow.armed{background:var(--set-green-soft);box-shadow:inset 0 0 0 2px var(--set-green)}
-#sheetSettings .srow.armed .tx b{color:var(--set-green-text)}
+#sheetSettings .srow.armed{background:var(--set-purple-soft);box-shadow:inset 0 0 0 2px var(--set-purple)}
+#sheetSettings .srow.armed .tx b{color:var(--set-purple-text)}
 #sheetSettings .bridgeSteps{display:grid;gap:8px;margin:0;padding:14px;list-style:none}
 #sheetSettings .bridgeSteps li{display:grid;gap:2px;padding:11px 12px;border:1px solid var(--set-line);
   border-radius:14px;background:var(--set-panel);color:var(--set-muted);line-height:1.6}
-#sheetSettings .bridgeSteps b{color:var(--set-green-text)}
+#sheetSettings .bridgeSteps b{color:var(--set-purple-text)}
 #sheetSettings .bridgeDemo{display:grid;gap:10px;padding:0 14px 14px}
 #sheetSettings .bridgeDemo label{display:grid;gap:8px;color:var(--set-muted);line-height:1.6}
 #sheetSettings .bridgeNote{margin:0;color:var(--set-muted);line-height:1.7}
@@ -1023,10 +1031,10 @@ html[dir=ltr] #sheetSettings{transform:translateX(-105%);box-shadow:-24px 0 64px
 #sheetSettings .convOpen{color:var(--set-text)}
 #sheetSettings .convOpen span{color:var(--set-muted);opacity:1}
 #sheetSettings .convRow.active .convOpen{outline:2px solid var(--set-blue)}
-#sheetSettings :focus-visible{outline:3px solid var(--set-green);outline-offset:2px}
+#sheetSettings :focus-visible{outline:3px solid var(--set-purple);outline-offset:2px}
 body.light #sheetSettings{
   --set-blue:#2563EB;--set-blue-soft:rgba(37,99,235,.10);--set-blue-text:#2563EB;
-  --set-green:#059669;--set-green-soft:rgba(5,150,105,.10);--set-green-text:#047857;
+  --set-purple:#7C3AED;--set-purple-soft:rgba(124,58,237,.10);--set-purple-text:#6D28D9;
   --set-bg:#F8FAFC;--set-card:#FFFFFF;--set-panel:#F8FAFC;--set-line:#E2E8F0;
   --set-text:#0F172A;--set-muted:#475569;box-shadow:24px 0 64px rgba(15,23,42,.18)}
 html[dir=ltr] body.light #sheetSettings{box-shadow:-24px 0 64px rgba(15,23,42,.18)}
@@ -1036,6 +1044,30 @@ html[dir=ltr] body.light #sheetSettings{box-shadow:-24px 0 64px rgba(15,23,42,.1
   #sheetSettings .srow{gap:10px;padding:12px}
 }
 @media(prefers-reduced-motion:reduce){#sheetSettings{transition:none}}
+
+/* ===== Five seconds: one clear action, phone first, little writing.
+   Hero says what + where; four quick pills max; tools fold away;
+   composer send is the single primary action in thumb reach. ===== */
+.hero{margin-top:clamp(12px,4vh,36px);margin-bottom:12px;padding:22px 18px;text-align:center}
+.hero h2{font-size:clamp(28px,7vw,40px);line-height:1.3}
+.hero p{margin-top:6px;font-size:16px}
+.hero .heroTrust{margin-top:8px;font-size:13px;opacity:.72}
+#chips{width:min(100%,680px);margin:0 auto 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#chips button{flex-direction:row;align-items:center;justify-content:center;min-height:56px;padding:12px;text-align:center}
+#chips button b{font-size:15px}
+.moreIdeas>summary{min-height:52px;font-weight:800}
+.moreIdeas .resultCards{margin-top:12px}
+.moreIdeas .gmailEntry{margin:12px 0 4px}
+.composer .card{border-radius:22px}
+.composer #send{background:#2563EB;color:#FFFFFF}
+.composer #send:disabled{opacity:.45}
+#sheetSettings .srow{min-height:60px}
+@media(max-width:420px){
+  .hero{padding:18px 14px}
+  #chips{gap:8px}
+  #chips button{min-height:54px;padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce){.hero,#chips button{transition:none}}
 
 /* ===== Light Mode plan: warm neutrals + royal blue + emerald (60-30-10).
    Dark mode is untouched: every rule below is scoped to body.light.

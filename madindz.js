@@ -558,7 +558,9 @@ document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
 function bindSwitch(id,fn){const el=$(id);el.onclick=()=>{const on=el.getAttribute('aria-checked')!=='true';
   el.setAttribute('aria-checked',String(on));fn(on)}}
 bindSwitch('swTheme',on=>{document.body.classList.toggle('light',on);
-  toast(on?'النهاري.':'الداكن.')});
+  /* Theme switch is silent: no toast/status text covering the buttons. */
+  const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';
+  const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}});
 bindSwitch('swFont',on=>{document.body.classList.toggle('large',on);
   toast(on?'🔤 الخط كبر في المحادثة.':'🔤 الخط رجع عادي.')});
 bindSwitch('swImprove',on=>{autoImprove=on;

@@ -28,8 +28,8 @@ ok((html.match(/data-pass="sheetSettings"/g) || []).length >= 3, 'settings in ev
 ok(css.includes('grid-template-columns:repeat(auto-fit,minmax(0,1fr))'), 'passbar columns adapt to count');
 ok(html.includes('Studio <small>صور وفيديو</small>'), 'Studio explained in Darija');
 ok(html.includes('Poster <small>منشور وطلبيات</small>'), 'Poster explained in Darija');
-ok(html.includes('<span>صور وفيديو على جهازك</span>'), 'place Studio explained');
-ok(html.includes('<span>منشورات وطلبيات بموافقتك</span>'), 'place Poster explained');
+ok(html.includes('<b>Studio</b></button>'), 'place Studio clear button only');
+ok(html.includes('<b>Poster</b></button>'), 'place Poster clear button only');
 
 // One-Click reachable again, folded with optional examples/tools.
 ok(!/\.oneClick\{display:none\}/.test(css.slice(css.lastIndexOf('UI/settings audit'))), 'oneClick not hidden by audit CSS');
@@ -38,14 +38,14 @@ ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick a
 
 
 // Simple open chat: one conversation, every field, no category wall first.
-ok(html.includes('سلام! واش حاب تدير؟') && html.includes('في أي مجال') && html.includes('محادثة وحدة'),'hero open to every field');
+ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.') && html.includes('بلا حساب · النشر بموافقتك'),'five-second hero: what, where, trust');
 ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes('<details class="moreIdeas" id="moreIdeas" open'),'examples/tools folded by default');
 ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
-ok(html.includes('placeholder="اكتب طلبك هنا… أي مجال، بكلامك"'),'clear open input');
-ok(html.includes('النتيجة تجيك هنا'),'ready result promised in place');
+ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
+ok(html.includes('النتيجة هنا'),'ready result promised in place');
 ok(css.includes('Simple open chat: one conversation for everyone and every field'),'simple chat CSS contract');
 ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIdeas').style.display=''"),'folded block hides in chat, returns on reset');
-ok(integrated.includes('في أي مجال') && integrated.includes('any field'),'open wording in Darija and English');
+ok(integrated.includes('اكتب بكلامك، النتيجة هنا.') && integrated.includes('Write in your words, result here.'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
 for (const label of ['جديدة', 'الإعدادات', 'ارفع', 'صوت', 'ابعت', 'وقّف'])
@@ -130,12 +130,17 @@ console.log('ui/settings OK', n, 'checks');
   ok(lightCss.includes('body.light .places button b,body.light .places button span'), 'nav title/description separate lines');
   ok(html.includes('<b>المظهر</b></span>') && html.includes('id="swTheme"') && html.includes('aria-label="تبديل المظهر"'), 'one theme switch, no extra copy');
   ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
-  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('كل زر، باختصار') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
+  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
   ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
-  ok(js.includes("toast(on?'النهاري.':'الداكن.')"), 'theme toast is one word');
+  ok(!js.includes('النهاري.') && !js.includes('الداكن.') &&
+     !integrated.includes('النهاري.') && !integrated.includes('الداكن.'),
+     'theme switch shows no light/dark notification text');
+  ok(js.includes("const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';") &&
+     js.includes("const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}"),
+     'theme switch clears toast and settings status so nothing covers buttons');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
-  ok(html.includes('ابدأ: واش ننشر اليوم؟'), 'today link spacing fixed');
-  ok(html.includes('<b>المحادثة</b> <span>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
+  ok(html.includes('>واش ننشر اليوم؟</a>'), 'today link clear button only');
+  ok(html.includes('<b>المحادثة</b></button>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
   ok((html.match(/class="sheet(?: settingsDrawer)?"[^>]*inert aria-hidden="true"/g) || []).length === 3,
     'closed sheets inert+aria-hidden: one visible nav at a time');
   ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
@@ -172,7 +177,7 @@ console.log('ui/settings OK', n, 'checks');
   console.log('ui/settings layout OK', n, 'checks');
 }
 
-// Settings Drawer: side panel, ordered groups, blue/green only in both modes.
+// Settings Drawer: side panel, ordered groups, blue/purple only in both modes.
 {
   const drawerCss = css.slice(css.indexOf('/* ===== Settings Drawer:'), css.indexOf('/* ===== Light Mode plan'));
   ok(html.includes('class="sheet settingsDrawer" id="sheetSettings"'), 'settings is a drawer');
@@ -186,26 +191,30 @@ console.log('ui/settings OK', n, 'checks');
   ok(extras.includes("data-settings-extra=\"memory\"") && extras.includes("data-settings-extra=\"account\"") &&
      extras.includes("memorySlot.appendChild") && extras.includes("accountSlot.appendChild"),
      'extras memories and account distributed into their groups');
-  ok(html.includes('صوت مصطفى الثابت') && html.includes('عينة صوت مصطفى المعتمدة'), 'fixed voice named مصطفى in drawer');
+  ok(html.includes('صوت مصطفى') && html.includes('عينة صوت مصطفى المعتمدة'), 'fixed voice named مصطفى in drawer');
   ok(drawerCss.includes('width:min(440px,100vw)') && drawerCss.includes('height:100dvh') &&
      drawerCss.includes('inset-inline-start:0') && drawerCss.includes('transform:translateX(105%)'),
      'drawer is a full-height side panel');
-  ok(drawerCss.includes('--set-blue:#2563EB') && drawerCss.includes('--set-green:#059669'),
-     'drawer accents are blue and green');
+  ok(drawerCss.includes('--set-blue:#2563EB') && drawerCss.includes('--set-purple:#7C3AED'),
+     'drawer accents are blue and purple');
   ok(drawerCss.includes('body.light #sheetSettings') && drawerCss.includes('--set-bg:#F8FAFC') &&
      drawerCss.includes('--set-card:#FFFFFF') && drawerCss.includes('--set-line:#E2E8F0'),
      'drawer light mode uses the fixed neutral palette');
-  ok(!/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(drawerCss),
-     'drawer CSS introduces no purple or pink accent');
-  ok(drawerCss.includes('.switch[aria-checked=true]{background:var(--set-green)') &&
+  ok(!/#(?:059669|6ee7b7|047857|e2497f|ff7ab0|ff9ec4|9d0f4f|8f0c47)/i.test(drawerCss) &&
+     !drawerCss.includes('rgba(5,150,105') && !drawerCss.includes('--set-green'),
+     'drawer CSS has purple instead of green and no pink accent');
+  ok(drawerCss.includes('.switch[aria-checked=true]{background:var(--set-purple)') &&
      drawerCss.includes('.seg button[aria-pressed=true]{background:var(--set-blue)'),
-     'green approves, blue navigates');
+     'purple approves, blue navigates');
   ok(js.includes("document.querySelectorAll('[data-settings-target]')") && js.includes('target.scrollIntoView'),
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27e'),
+  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27h'),
      'drawer assets cache-busted');
+  ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
+     css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
+     'dark chat typed text and placeholder are visible, not black');
   console.log('ui/settings drawer OK', n, 'checks');
 }
 
@@ -232,7 +241,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(cards.includes('data-pass="sheetStudio"') && cards.includes('data-pass="sheetPlatform"') &&
      cards.includes('حضّر هنا'),
      'both cards can also open inside the conversation');
-  ok(cards.includes('التقني هنا في المحادثة') && cards.includes('بلا موقع مستقل'),
+  ok(cards.includes('التقني هنا:') && cards.includes('نمشيو خطوة بخطوة'),
      'technical help stays inside the conversation');
   ok(!/tech\.madindz|madindz\.eu\.org\.tch|stodio|madindz\.er\.org/i.test(html + js + css),
      'no invented technical or misspelled subdomain');
@@ -252,7 +261,7 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27e'),
+  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27h'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
@@ -265,15 +274,15 @@ console.log('ui/settings OK', n, 'checks');
   const gmailCss = css.slice(css.indexOf('/* ===== Gmail entry:'),
     css.indexOf('/* ===== Settings Drawer:'));
   const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
-  ok(hero.includes('id="gmailBtn"') && hero.includes('الدخول بـ Gmail') &&
-     hero.includes('>koudri</small>'),
-     'Gmail koudri entry visible in the hero');
-  ok(hero.includes('data-feature="auth.google"') &&
-     hero.includes('href="/api/auth/google/start"') &&
-     hero.includes('aria-describedby="gmailState"'),
+  const folded = html.slice(html.indexOf('id="moreIdeas"'), html.indexOf('id="msgs"'));
+  ok(!hero.includes('id="gmailBtn"') && folded.includes('id="gmailBtn"') &&
+     folded.includes('الدخول بـ Gmail') && folded.includes('>koudri</small>'),
+     'Gmail koudri entry folded in optional tools, hero stays one action');
+  ok(folded.includes('data-feature="auth.google"') &&
+     folded.includes('href="/api/auth/google/start"') &&
+     folded.includes('aria-describedby="gmailState"'),
      'Gmail entry uses the official auth start route');
-  ok(hero.includes('بلا كلمة سر هنا') && hero.includes('OAuth ما هوش مربوط درك') &&
-     hero.includes('يتفعّل كي يتربط'),
+  ok(folded.includes('قريبًا — بلا كلمة سر هنا.'),
      'honest OAuth-not-connected state next to the button');
   ok(!/type="password"/i.test(html), 'no password field anywhere on the site');
   ok(integrated.includes("'auth.google':{state:'soon'") &&
@@ -303,9 +312,38 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27d') &&
-     html.includes('integrated.js?v=2026d27e') &&
-     html.includes('auth.js?v=2026d27e'),
+  ok(html.includes('madindz.css?v=2026d27g') &&
+     html.includes('integrated.js?v=2026d27h') &&
+     html.includes('auth.js?v=2026d27g'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
+}
+
+// Five seconds: hero + four pills + folded tools, little writing.
+{
+  const first = html.slice(html.indexOf('id="hero"'), html.indexOf('id="moreIdeas"'));
+  const chips = html.slice(html.indexOf('id="chips"'), html.indexOf('id="moreIdeas"'));
+  ok((chips.match(/<button type="button" data-q=/g) || []).length === 4,
+     'quick pills capped at four');
+  ok(!chips.includes('<span>') && !first.includes('gmailBtn') &&
+     !first.includes('resultCard'),
+     'first screen: hero and pills only, no secondary writing');
+  ok(html.includes('<summary>أدوات اختيارية</summary>') &&
+     html.indexOf('id="chips"') < html.indexOf('id="moreIdeas"') &&
+     html.indexOf('id="resultCards"') > html.indexOf('id="moreIdeas"'),
+     'tools and result cards folded after the pills');
+  ok(!html.includes('composerHint') && !html.includes('يكبّر كلام المحادثة برك') &&
+     !html.includes('الرد دائماً بلغتك ولهجتك') &&
+     !integrated.includes('يكبّر كلام المحادثة برك'),
+     'clear buttons carry no explanatory writing');
+  ok(html.includes('زر واضح وخلاص.') && integrated.includes("setLead:'زر واضح وخلاص.'"),
+     'settings lead is one clear line');
+  ok(css.includes('Five seconds: one clear action, phone first, little writing') &&
+     css.includes('.composer #send{background:#2563EB') &&
+     css.includes('#chips button{min-height:54px'),
+     'single primary send, thumb-size pills on phone');
+  ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF') &&
+     css.includes('--set-purple:#7C3AED') && !css.slice(css.indexOf('#sheetSettings{')).includes('--set-green'),
+     'dark writing visible and settings purple kept');
+  console.log('ui/settings five-seconds OK', n, 'checks');
 }

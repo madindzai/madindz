@@ -54,3 +54,18 @@
 التغيير: Google OAuth رسمي بـ PKCE وبلا كلمة سر هنا، جلسات خادمية KV بكوكي HttpOnly، أدوار owner/manager/staff من قوائم بريد في بيئة الخادم برك، لوحة أعمال محروسة، وPoster داخل MADINDZ (مسودة/جدولة مسودة/طلبيات/صفحة محل بموافقة وidempotency) مع بقاء النشر الخارجي 501 صادقًا حتى ربط Meta الرسمي. جناح `poster/` يفتح Poster داخل MADINDZ. Webhook المهارات HMAC مع تشخيص bool برك بلا كشف سر. صوت مصطفى الثابت يبقى العينة المعتمدة برك.
 التفعيل بعد النشر يحتاج بيد المالك في Cloudflare على الـ Worker اللي يخدم `/api/*`: ربط CACHE ووضع أسماء الأسرار GOOGLE_CLIENT_ID وGOOGLE_CLIENT_SECRET وSESSION_SECRET وGITHUB_WEBHOOK_SECRET وقوائم الأدوار، وربط نطاق poster.madindz.eu.org بمشروع Pages من `poster/`، وRedirect URI في Google: `https://madindz.eu.org/api/auth/google/callback`.
 الدليل المحلي: `tests/test_auth_poster_webhook.js` ‏26 فحصًا.
+
+## إضافة كتابة الداكن ولون الإعدادات البنفسجي (PR جاي)
+الملفات الزائدة: `madindz.css`, `index.html`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: في الدردشة بالوضع الداكن ولات الكتابة داخل `textarea#inp` بيضاء `#FFFFFF` مع مؤشر بنفسجي فاتح وplaceholder واضح، لأن قاعدة `input` العامة ما كانتش توصل للـtextarea وكانت الكتابة تبقى سوداء افتراضية. في الإعدادات تبدل الأخضر كامل بالبنفسجي `#7C3AED` في الداكن والنهاري: الموافقة، الصوت الثابت، الذاكرة، الجسر، المفاتيح، التركيز والقيم؛ بلا `--set-green` ولا قيم خضراء داخل Drawer. تحدثت نسخة CSS إلى `2026d27f` لمنع الكاش القديم.
+الدليل المحلي: UI/settings ‏164 فحصًا منها Drawer ‏138، JavaScript ‏18/18، Python ‏2/2، صوت مصطفى OK، مهارات 81 OK، Smoke OK.
+
+## إضافة قاعدة 5 ثواني (PR جاي)
+الملفات الزائدة: `index.html`, `madindz.css`, `integrated.js`, `auth.js`, `tests/test_ui_settings.js`, `tests/test_adversary_gates.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: أول شاشة ولات «واش حاب تدير؟ / اكتب بكلامك، النتيجة هنا. / بلا حساب · النشر بموافقتك» مع 4 اختصارات سريعة برك بلا شرح، وزر ابعت هو الأساسي الوحيد في متناول الإبهام. الأدوات الاختيارية وبطاقتا Studio/Poster ودخول Gmail مطويين في «أدوات اختيارية». الإعدادات: زر واضح وخلاص، بلا كتابة شرح تحت حجم الخط واللغة وغيرهم، مع بقاء سطر ثقة الذاكرة القصير. كتابة الدردشة في الداكن بيضاء ظاهرة، وأخضر الإعدادات مبدل بالبنفسجي `#7C3AED`. تحدثت نسخ CSS وintegrated وauth إلى `2026d27g`.
+الدليل المحلي: UI/settings ‏171 فحصًا منها five-seconds ‏7، JavaScript ‏18/18، Python ‏2/2، Smoke OK، صوت مصطفى OK، مهارات 81 OK. الباقي: نشر عبر PR وPreview وTests، ومن بعد تجربة بصرية في هاتف المالك قبل الإعلان.
+
+## إضافة إشعار المظهر الصامت (PR جاي)
+الملفات الزائدة: `madindz.js`, `integrated.js`, `index.html`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: تبديل المظهر ولى صامتًا: ما يظهر حتى إشعار نهاري/داكن، ويمسح أي toast وحالة إعدادات ظاهرة باش ما يغطي حتى زر. نحّينا ترجمات الإشعار الميتة من integrated، وتحدثت نسخ madindz وintegrated إلى `2026d27h`.
+الدليل المحلي: UI/settings ‏172 فحصًا.
