@@ -421,7 +421,7 @@
     {
       "path": "hybrid.js",
       "bytes": 2643,
-      "md5": "e0d06325b6b94bf99f9251f9c5c22bdc",
+      "md5": "3929a9140932328530e4468035cf4a01",
       "size": 2643
     },
     {
@@ -439,13 +439,13 @@
     {
       "path": "index.html",
       "bytes": 34776,
-      "md5": "3d376ae592f5de3561d9a28b1fc883c1",
+      "md5": "7846dd476b6b7ebded4fff0d584264a8",
       "size": 34776
     },
     {
       "path": "integrated.js",
       "bytes": 172842,
-      "md5": "43dde8bf5a4012a0ec4b4a99f11ed77b",
+      "md5": "b61093f4e781c9ac5a1bf97e1abf63eb",
       "size": 172842
     },
     {
@@ -541,7 +541,7 @@
     {
       "path": "poster-media.js",
       "bytes": 38629,
-      "md5": "4b7299adb8609f523fdfb635f1fd5a11",
+      "md5": "fc555217188cc65ef7919a7cc6f82003",
       "size": 38629
     },
     {
@@ -1297,7 +1297,7 @@
     {
       "path": "tests/test_poster_worker_share.js",
       "bytes": 22908,
-      "md5": "0b62aec674e0c554bd1998adbe4825cf",
+      "md5": "3080adf85491e78f43f70f2769d7877e",
       "size": 22908
     },
     {
@@ -1327,61 +1327,61 @@
     {
       "path": "tests/test_pr42_regressions.js",
       "bytes": 10252,
-      "md5": "50c3279569fe32dc8e17cf6678a09273",
+      "md5": "f1009d27c93b2fd741aabc9ff80125a0",
       "size": 10252
     },
     {
       "path": "tests/test_pr43_regressions.js",
       "bytes": 9057,
-      "md5": "9d088ce2be5ba245641838ef0cde1477",
+      "md5": "78ec864a4cfec7794aca2a32113ed0f0",
       "size": 9057
     },
     {
       "path": "tests/test_pr44_regressions.js",
       "bytes": 12247,
-      "md5": "f4964dfdc3b43be759bbb1fb97f90789",
+      "md5": "7a6f9f92d77316d8e88bb5a98aa2773d",
       "size": 12247
     },
     {
       "path": "tests/test_pr45_regressions.js",
       "bytes": 10281,
-      "md5": "9c5fef22f3955cd0315f2f1c52d018b5",
+      "md5": "32120f4611e5b2e570a1b84762eeac67",
       "size": 10281
     },
     {
       "path": "tests/test_pr46_regressions.js",
       "bytes": 11624,
-      "md5": "b7fa2258520453cd7e76e1b4ed0da50d",
+      "md5": "728eba80bd2834017a6300d73441904b",
       "size": 11624
     },
     {
       "path": "tests/test_pr48_regressions.js",
       "bytes": 11368,
-      "md5": "41e8b080f0cad9e04fcfca3a5b9ef1f8",
+      "md5": "aaae8f66db7ecaad4c533b3c97b38234",
       "size": 11368
     },
     {
       "path": "tests/test_pr49_regressions.js",
       "bytes": 9622,
-      "md5": "308ba28a9454a9a1f4d4c3f10c027d5e",
+      "md5": "5c40df0fae6d2533a759c42ef86d4c03",
       "size": 9622
     },
     {
       "path": "tests/test_pr50_regressions.js",
       "bytes": 9156,
-      "md5": "4dc504d128e91c880e13d23109967f04",
+      "md5": "d6cdd7316916d8315d57a37575fb4df8",
       "size": 9156
     },
     {
       "path": "tests/test_pr51_regressions.js",
       "bytes": 11842,
-      "md5": "340532ce350a511fbc5070e0d9dd0ca7",
+      "md5": "c4158168df96b4e9591be1d08396da0e",
       "size": 11842
     },
     {
       "path": "tests/test_pr52_regressions.js",
       "bytes": 8689,
-      "md5": "9cb535117de8c0540f4dc3a4250089b6",
+      "md5": "378797218a76384aecf0e38f01059054",
       "size": 8689
     },
     {
@@ -1399,7 +1399,7 @@
     {
       "path": "tests/test_state_truth.js",
       "bytes": 5696,
-      "md5": "f30b86b5280239971789891567cb29dd",
+      "md5": "aa09d678658bc453c7a338ba722824a8",
       "size": 5696
     },
     {
@@ -1435,7 +1435,7 @@
     {
       "path": "tests/test_ui_settings.js",
       "bytes": 37830,
-      "md5": "187e72d2ef6c6d299e32b7a52ec3357a",
+      "md5": "3f84b02cc58c8048afddc15a55e47dd8",
       "size": 37830
     },
     {
@@ -1447,7 +1447,7 @@
     {
       "path": "tests/test_voice_rate.js",
       "bytes": 6763,
-      "md5": "1b9ebcf95f63112bf9a4673a51abfbb0",
+      "md5": "917c6e84c688f22bdde06672314fe194",
       "size": 6763
     },
     {
