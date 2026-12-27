@@ -83,9 +83,9 @@ ok(A.mode==='general'&&els.heroTitle.textContent==='واش حاب تدير؟'&&
  'return general: clean general title and chip');
 ok(host.hidden===true&&host.innerHTML===''&&!host.innerHTML.includes('تجارة')&&
    !host.dataset.resultReady,'return general: adaptive commerce card hidden, not under general');
-ok(inp.value===olive&&A.idea===olive&&A.result?.localText===oliveResult&&
+ok(inp.value===''&&A.idea===''&&A.result?.localText===oliveResult&&
    A.resume?.intent==='merchant'&&A.resume?.result?.localText===oliveResult,
- 'return general: idea and prepared result preserved');
+ 'return general: clean field, idea/result only in resume');
 ok(ctxShown()&&ctxText.textContent.includes('تجارة')&&
    ctxText.textContent.includes('محفوظين وما يبانوش'),
  'resumable commerce context shows explained shortcut');
@@ -145,7 +145,7 @@ ok(integrated.includes("window.MADINDZAdaptive?.mode==='general'")&&
    integrated.includes("madindz:resume-context")&&
    integrated.includes('ocDraft.status=(d.notice'),
  'integrated commerce card cannot render under general and re-renders on resume');
-ok(html.includes('madindz.js?v=2026d27ab')&&html.includes('integrated.js?v=2026d27ab'),
+ok(html.includes('madindz.js?v=2026d27ac')&&html.includes('integrated.js?v=2026d27ac'),
  'cache bump for resume fix');
 
 console.log('pr43 regressions OK',n,'checks');

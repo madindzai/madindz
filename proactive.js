@@ -101,10 +101,9 @@ async function saveServiceMemory(mem){try{localStorage.setItem(SERVICE_KEY,JSON.
  try{const r=await fetch('/api/memory/save',{method:'POST',headers:{'content-type':'application/json'},
    body:JSON.stringify({text:'خدمة: '+mem.idea+(mem.wilaya?' الولاية: '+mem.wilaya:''),kind:'note',consent:true})});
   return r.ok?'server':'local'}catch(e){return'local'}}
-async function forgetServiceMemory(){const m=serviceMemory();
- try{localStorage.removeItem(SERVICE_KEY)}catch(e){}
- if(m)try{await fetch('/api/memory',{method:'DELETE',headers:{'content-type':'application/json'},
-   body:JSON.stringify({text:'خدمة: '+m.idea+(m.wilaya?' الولاية: '+m.wilaya:'')})})}catch(e){}}
+async function forgetServiceMemory(){try{localStorage.removeItem(SERVICE_KEY)}catch(e){}
+ /* Worker deletes by device/workspace only; no delete-by-text contract,
+    so never claim a server deletion this button cannot prove. */}
 function welcome(force){if(welcomed&&!force)return;
  if(!force&&msgs.children.length)return;welcomed=true;$('chips').style.display='none';
  const d=bubble('bot proWelcome','<span class="tag">MADINDZ · فريقك الذكي بالدارجة</span>'+
@@ -113,7 +112,7 @@ function welcome(force){if(welcomed&&!force)return;
   '<div class="proChoices">'+Object.entries(PATHS).map(([k,p])=>
    '<button type="button" data-pro-path="'+k+'"'+(k==='sell'?' class="go"':'')+'>'+esc(p.label)+'</button>').join('')+'</div>');
  const rs=d.querySelector('[data-pro-resume]');if(rs)rs.onclick=()=>{const m=serviceMemory();if(m){userSay('كمّل: '+m.idea);startPlan(m.path||'sell',m.idea)}};
- const fg=d.querySelector('[data-pro-forget]');if(fg)fg.onclick=async()=>{await forgetServiceMemory();const r=d.querySelector('.proResume');if(r)r.remove();if(window.toast)toast('تنسات ذاكرة خدمتك — من هذا الجهاز ومن الخادم.')};
+ const fg=d.querySelector('[data-pro-forget]');if(fg)fg.onclick=async()=>{await forgetServiceMemory();const r=d.querySelector('.proResume');if(r)r.remove();if(window.toast)toast('تنسات ذاكرة خدمتك من هذا الجهاز.')};
  d.querySelectorAll('[data-pro-path]').forEach(b=>b.onclick=()=>{
   const p=PATHS[b.dataset.proPath];userSay(p.label);
   startPlan(b.dataset.proPath,(inp.value||'').trim()||p.idea)});scroll()}

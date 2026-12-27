@@ -36,7 +36,7 @@ const olive='عندي زيت زيتون للبيع في سطيف، قرعة لت
 
  // 2) Persistence: later input save with same fingerprint keeps caption;
  // changed fingerprint clears it. Mirror carries result for reload.
- const core=extract(js,'/* State&Truth','\nlet tech=');
+ const core=extract(js,'const MADINDZState=','\nlet tech=');
  const store={};let engineSaved=null;
  const S=new Function('window','document','inp','$','localStorage','CustomEvent','fetch',
   core+';return window.MADINDZState;')(

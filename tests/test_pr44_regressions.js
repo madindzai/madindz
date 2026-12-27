@@ -190,7 +190,7 @@ class El{
   'restored Poster refreshes safe draft context after load');
  ok(integrated.trimEnd().endsWith('})();')&&integrated.indexOf('function drawLivePrev')<integrated.lastIndexOf('})();'),
   'live preview stays inside integrated scope with Poster context');
- ok(html.includes('madindz.js?v=2026d27ab')&&html.includes('integrated.js?v=2026d27ab'),
+ ok(html.includes('madindz.js?v=2026d27ac')&&html.includes('integrated.js?v=2026d27ac'),
   'cache bump for PR44 fixes');
 
  console.log('pr44 regressions OK',n,'checks');
