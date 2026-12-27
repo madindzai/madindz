@@ -1,16 +1,40 @@
 
 const $=id=>document.getElementById(id),msgs=$('msgs'),inp=$('inp'),chat=$('chat');
-/* Boot guard: one missing element (mixed old HTML + new JS) must never
-   kill every button. on() wires only when the element exists. */
+
 const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+/* State&Truth */
+const MADINDZState=(()=>{const subs=new Set();const state={idea:'',orchestration:null,studio:null,poster:null,job:null,payload:null,
+ui:{surface:'general'},truth:{status:'unknown',checkedAt:0,config:null},
+features:{chat:'unknown',turnstile:'unknown',oauth:'unknown',poster:'unknown',webhook:'unknown',memory:'unknown'},
+draft:{status:'empty',updatedAt:0,expiresAt:0,hasImage:false}};const emit=(name)=>{subs.forEach(f=>{try{f(state,name)}catch(e){}});try{document.dispatchEvent(new CustomEvent('madindz:state',{detail:{name}}))}catch(e){}};
+const set=(patch,name='state')=>{Object.assign(state,patch||{});emit(name);return state};const subscribe=f=>{subs.add(f);return()=>subs.delete(f)};const bool=v=>v===true?'live':'off';let inflight=null;const fetchJson=async url=>{const ctl=('AbortController' in window)?new AbortController():null;
+const t=ctl?setTimeout(()=>ctl.abort(),4000):0;try{const r=await fetch(url,{credentials:'same-origin',cache:'no-store',
+signal:ctl?ctl.signal:undefined});if(!r.ok)throw new Error(url+'-'+r.status);return await r.json()}finally{if(t)clearTimeout(t)}};function applyTruthDom(){try{document.documentElement.dataset.truth=state.truth.status;for(const k of ['chat','oauth','poster'])document.body.dataset['feature'+k[0].toUpperCase()+k.slice(1)]=state.features[k];
+const ts=$('turnstileStatus');if(ts&&state.truth.status==='known'){ts.hidden=!(window.__madindzSendTried&&state.features.chat==='off');if(state.features.chat==='off')ts.textContent='التحقق ما تفعّلش درك. فكرتك محفوظة.'}}catch(e){}}async function refreshTruth(force=false){const age=Date.now()-state.truth.checkedAt;if(!force&&state.truth.status==='known'&&age<30000)return state;
+if(inflight)return inflight;inflight=(async()=>{try{const [h,c]=await Promise.all([fetchJson('/api/health'),fetchJson('/api/auth/config')]);const s=(h&&h.services)||{};state.features={chat:bool(c.chat??s.chat),turnstile:bool(c.turnstile??s.turnstile),
+oauth:bool(c.google),poster:bool(c.poster??s.poster),
+webhook:bool(s.webhook),memory:bool(s.memory)};state.truth={status:'known',checkedAt:Date.now(),config:{google:c.google===true,
+email:c.email===true,phoneOtp:c.phoneOtp===true,role:c.role||'guest'}};}catch(e){state.features={chat:'unknown',turnstile:'unknown',oauth:'unknown',
+poster:'unknown',webhook:'unknown',memory:'unknown'};state.truth={status:'unknown',checkedAt:Date.now(),config:null}}applyTruthDom();emit('truth');return state})();try{return await inflight}finally{inflight=null}}async function requireTruth(kind){
+if(state.truth.status!=='known'||Date.now()-state.truth.checkedAt>5000)
+await refreshTruth(true);return state.features[kind]==='live'}let draftMod=null,pendingDraft=null,saveTimer=0;const draftWaiters=[];function registerDraft(m){draftMod=m;if(pendingDraft){const p=pendingDraft;pendingDraft=null;m.save(p).catch(()=>{})}
+draftWaiters.splice(0).forEach(r=>r(m))}function saveDraft(d){pendingDraft={...(pendingDraft||{}),...(d||{})};clearTimeout(saveTimer);saveTimer=setTimeout(()=>{const p=pendingDraft;if(draftMod){pendingDraft=null;draftMod.save(p).catch(()=>{})}
+else{state.draft={status:'memory',updatedAt:Date.now(),expiresAt:Date.now()+86400000,hasImage:!!p.imageBlob};showDraftBar();emit('draft')}},600)}async function loadDraft(){if(draftMod)return draftMod.load();const m=await Promise.race([new Promise(r=>draftWaiters.push(r)),
+new Promise(r=>setTimeout(()=>r(null),3500))]);return m?m.load():null}async function clearDraft(){clearTimeout(saveTimer);pendingDraft=null;if(draftMod)await draftMod.clear().catch(()=>{});state.draft={status:'empty',updatedAt:0,expiresAt:0,hasImage:false};
+showDraftBar();emit('draft')}function showDraftBar(){const bar=$('draftBar');if(!bar)return;const has=state.draft.status==='saved'||state.draft.status==='memory';bar.hidden=!has;const t=$('draftBarText');if(t&&has)t.textContent=state.draft.status==='saved'
+?'مسودة محفوظة على جهازك برك · تتمسح وحدها بعد 24 ساعة'
+:'المسودة في ذاكرة الصفحة برك درك · ما ترفعتش';}const api={state,set,subscribe,refreshTruth,requireTruth,applyTruthDom,
+saveDraft,loadDraft,clearDraft,showDraftBar,registerDraft,
+get features(){return state.features},get truth(){return state.truth}};window.MADINDZState=api;const boot=()=>{refreshTruth().catch(()=>{});const del=$('draftDelete');if(del)del.onclick=()=>{clearDraft();if(inp&&inp.dataset.fromDraft){inp.value='';
+delete inp.dataset.fromDraft;window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}};loadDraft().then(rec=>{if(!rec)return;
+const hasOld=!!document.querySelector('#msgs .msg');
+const mode=rec.surface||window.MADINDZAdaptive?.detect(rec.text||rec.idea||'');
+if(mode&&mode!=='general')window.MADINDZAdaptive?.set(mode,rec.text||rec.idea||'');
+if(!hasOld&&inp&&!inp.value.trim()&&(rec.text||rec.idea)){inp.value=rec.text||rec.idea;inp.dataset.fromDraft='1';window.MADINDZSyncComposer&&window.MADINDZSyncComposer()}}).catch(()=>{})};if('requestIdleCallback' in window)requestIdleCallback(boot,{timeout:1500});else setTimeout(boot,0);return api})();
 let tech=false,tone='ودي',lastIdea='',autoImprove=true,carryOn=true,memoryOn=false,confirmSave=true,zTop=9;
-/* ===== Real chat: POST /api/chat (existing Worker contract) =====
-   Body: {skill,persona,messages:[{role,content}],memory,memoryConsent,
-   deviceId,workspace,turnstile,image}. Reply: SSE data:{response|choices}
-   or JSON {reply}. Memory rule (owner): text only, consent BEFORE saving,
-   no images/videos saved — so memory:false until explicit approval. */
+
 const CHAT_KEY='madindz-real-chat-v1',CONSENT_KEY='madindz-memory-consent';
-/* No secrets in browser storage: purge any legacy token/key entries. */
+
 try{for(const store of [localStorage,sessionStorage]){
  for(const k of Object.keys(store))
   if(/token|secret|api[-_]?key|password/i.test(k))store.removeItem(k);}}catch(e){}
@@ -23,9 +47,8 @@ if(!/^[a-zA-Z0-9_-]{16,64}$/.test(deviceId)){
 const memoryConsent=()=>{try{return localStorage.getItem(CONSENT_KEY)}catch(e){return null}};
 const effectiveMemory=()=>memoryOn&&memoryConsent()==='yes';
 function persistChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({
-  msgs:conversation.slice(-60),lastIdea,savedAt:Date.now()}))}catch(e){}}
-/* Safe mini-markdown: escape first, then headings/bold/italic/code/lists.
-   Raw ** and ### must never reach the user (screenshot defect). */
+  msgs:conversation.slice(-60),lastIdea,surface:typeof adaptiveMode!=='undefined'?adaptiveMode:'general',savedAt:Date.now()}))}catch(e){}}
+
 function mdHtml(src){
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const inline=s=>esc(s)
@@ -64,28 +87,16 @@ function setActs(d,acts){const old=d.querySelector('.acts');if(old)old.remove();
     if(icon){b.className='iconAct';b.innerHTML=icon;b.setAttribute('aria-label',label);b.title=label;}
     else b.textContent=label;if(go)b.classList.add('go');b.onclick=fn;a.appendChild(b)});
   d.appendChild(a);chat.scrollTop=chat.scrollHeight;}
-function improve(q){ /* honest offline example only, labelled as such */
+function improve(q){
   const clean=q.trim().replace(/\s+/g,' ');
   if(tech)return 'خطوة بخطوة:\n1) فهمت الطلب: «'+clean+'»\n2) نتحقق من السبب قبل أي تغيير.\n3) نطبق الحل الأبسط ونختبر.\n4) إذا ما مشاش، نرجع للوراء بلا ما نكسرو والو.';
   const open={'رسمي':'يسرّنا أن نقدّم لكم','ودي':'أهلاً بيكم!','تسويقي':'🔥 وصل الجديد!'}[tone];
   return open+' '+clean+' — بصياغة واضحة وجاهزة، ونقدر نبدّل النبرة ولا نكمّلها معاك هنا في المحادثة.';
 }
 let pendingFiles=[];
-/* Turnstile: fresh single-use token per call, lazy script (CSP allows it).
-   Rules: acquisition retries 3x (script reload included), interactive
-   check surfaces in a visible, explicitly-sized box with time to tap,
-   and ask() retries ONCE with a fresh token after a 403 turnstile.
-   Owner real-send failure (27 Dec, 3 tries): prewarm EXECUTED the
-   challenge while typing; an interactive prewarm was abandoned in an
-   invisible box, poisoning the widget for the real send. Prewarm now
-   loads the script only — execution happens at send time, once. */
+
 let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null,tsScriptPromise=null;
-/* Silent by default (owner, 26 Dec: "ما نزيدش نشوفو"): a normal
-   invisible check shows NOTHING — no checking/ok/retry banner, no box.
-   The status region appears only when the widget truly needs a tap
-   (interactive) and then carries a clear cancel action; final failure
-   is reported in the reply bubble with its own retry button. Server
-   verification is unchanged: no token, no request. */
+
 function setTurnstileStatus(text,state,actions){const el=$('turnstileStatus');if(!el)return;
   el.hidden=!text;el.dataset.state=state||'';el.textContent='';
   if(!text)return;
@@ -105,7 +116,7 @@ function tsLoadScript(){
   if(tsScriptPromise)return tsScriptPromise;
   tsScriptPromise=new Promise(resolve=>{
     let done=false;const finish=v=>{if(!done){done=true;
-      if(!v)tsScriptPromise=null; /* failed load may retry on next send */
+      if(!v)tsScriptPromise=null;
       resolve(v)}};
     const old=document.querySelector('script[data-ts]');
     if(old){const t0=Date.now();const poll=()=>{
@@ -122,8 +133,7 @@ function tsLoadScript(){
   });
   return tsScriptPromise;}
 function tsExecuteOnce(silent){
-  tsSilent=!!silent; /* widget callbacks are bound once at render:
-     they must read the CURRENT call's silence, not the first call's */
+  tsSilent=!!silent;
   return new Promise(resolve=>{
     let done=false;
     const finish=t=>{if(!done){done=true;clearTimeout(tsTimer);
@@ -138,9 +148,7 @@ function tsExecuteOnce(silent){
         'error-callback':()=>{if(tsPending)tsPending('')},
         'expired-callback':()=>{if(tsPending)tsPending('')},
         'timeout-callback':()=>{if(tsPending)tsPending('')},
-        /* Prewarm (while typing) must never pop a box over the composer:
-           if a tap is needed, abandon silently; the send-time call
-           re-runs visibly with cancel. */
+
         'before-interactive-callback':()=>{if(tsSilent){if(tsPending)tsPending('');}else{tsBox(true);tsArm(90000);}},
         'after-interactive-callback':()=>{if(!tsSilent)tsBox(true);},
         'unsupported-callback':()=>{if(tsPending)tsPending('')}});
@@ -151,32 +159,25 @@ function tsExecuteOnce(silent){
   });}
 async function tsRawToken(silent,gen){
   for(let attempt=0;attempt<3;attempt++){
-    if(gen!==tsGen)return ''; /* cancelled: never resurrect a retry */
+    if(gen!==tsGen)return '';
     if(attempt)await new Promise(r=>setTimeout(r,250*(2**attempt)+Math.random()*150));
     if(gen!==tsGen)return '';
     if(!await tsLoadScript())continue;
     if(gen!==tsGen)return '';
     const t=await tsExecuteOnce(silent);
     if(t)return t;
-    if(silent)return ''; /* prewarm: one quiet try, send-time retries visibly */
+    if(silent)return '';
   }
   return '';}
-function tsQueued(silent){const gen=tsGen; /* capture at enqueue: cancel kills queued calls too */
+function tsQueued(silent){const gen=tsGen;
   const run=tsQueue.then(()=>tsRawToken(silent,gen),()=>tsRawToken(silent,gen));
   tsQueue=run.then(()=>{},()=>{});return run;}
-/* Speed without poisoning: typing/focus preloads the Turnstile
-   SCRIPT only. Executing early minted tokens that could need a tap
-   in an invisible box and left the widget challenged for the real
-   send (owner failure, 27 Dec). The challenge now executes once,
-   at send time, fresh and visible-if-needed. */
+
 function prewarmTurnstile(){return tsLoadScript().then(()=>'');}
 function takeTurnstile(){return tsQueued();}
 function turnstileToken(){return tsQueued();}
 window.turnstileToken=turnstileToken;
-/* Retry button: discard any pending token and reset the
-   widget BEFORE resending, so ask() must mint a brand-new token.
-   Silent: no banner/box unless the new check truly needs a tap;
-   server verification is unchanged. */
+
 function resetTurnstile(){tsGen++;clearTimeout(tsTimer);
   if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');
   if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}catch(e){}}}
@@ -192,8 +193,7 @@ const ICO={
  retry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>',
  studio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
  poster:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h15l-1.5 9h-12z"/><path d="M6 8 5 3H2"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>'};
-/* Phase 1.4 strict: reply is text only. Small icon actions; wings appear
-   only when relevant — chat does the work in background, wings optional. */
+
 function botActs(getText,q){const t=(q+' '+getText());
   const acts=[['انسخ',false,()=>copyText(getText()),ICO.copy],
     ['عاود الرد',false,()=>{if(!busy)ask(q,{addUser:false})},ICO.retry]];
@@ -203,23 +203,29 @@ function botActs(getText,q){const t=(q+' '+getText());
     acts.push(['Command Center',false,()=>setAdaptive('developer',q)]);
   return acts;}
 
-/* Adaptive morphing: explicit intent in this session reshapes the one
-   conversation. No identity inference, no extra authority: merchant gets
-   one ready-result surface, developer gets a command centre whose bridge
-   stays owner-only/fail-closed, general stays calm conversation. */
 let adaptiveMode='general',adaptiveIdea='',adaptiveLog=[];
-const ADAPTIVE_MERCHANT=/سلعة|للبيع|نبيع|بيع|محل|منتج|طلبيات|طلبية|زبائن|زبون|تجارة|كتالوج|توصيل|واتساب.*طلب|منشور.*بيع/i;
-const ADAPTIVE_DEVELOPER=/كود|برمج|مطوّر|مطور|تقني|جسر|bridge|api|github|worker|أوامر|command|debug|javascript|python|deploy|خطأ في الكود/i;
-const ADAPTIVE_ACTION=/عندي|حاب|نحب|جهّز|جهز|حضّر|حضر|اصنع|دير|اكتب|انشر|نبيع|بيع|منشور|بوستر|طلبيات|صورة/i;
+const ADAPTIVE_INTENTS={
+merchant:{title:'تجارة حية',hero:'واش تبيع؟',sub:'صورة ولا كلمة، والنتيجة واجدة هنا.',ph:'اكتب السلعة ولا ارفع صورتها…',truth:'معالجة على جهازك · النشر بموافقتك',re:/سلعة|للبيع|نبيع|محل|منتج|طلبيات|طلبية|زبائن|زبون|تجارة|كتالوج|توصيل/i},
+study:{title:'دراسة',hero:'واش تقرا؟',sub:'اشرح، لخّص، ولا حضّر روحك خطوة بخطوة.',ph:'اكتب الدرس ولا السؤال…',truth:'مساعدة دراسة · راجع مع أستاذك',re:/دراسة|نقرا|درس|امتحان|بكالوريا|تمرين|واجب|مدرسة|جامعة|نحفظ|شرح الدرس/i},
+writing:{title:'كتابة',hero:'واش نكتبو؟',sub:'نص واجد بنبرتك، تراجعو قبل ما يخرج.',ph:'اكتب الفكرة ولا النص…',truth:'نص هنا · ما يتبعث والو بلا موافقتك',re:/اكتبلي|نكتب|نص|رسالة|منشور|مقال|سيرة ذاتية|cv|خطاب|قصة/i},
+media:{title:'صورة وفيديو',hero:'واش نصنعو؟',sub:'تصميم على جهازك، بصدق وبلا ادعاء.',ph:'اوصف الصورة ولا الفيديو…',truth:'Studio على جهازك · ماشي توليد ذكاء',re:/صورة|فيديو|ريلز|مونتاج|تصميم|بوستر|شعار|لوغو/i},
+admin:{title:'إدارة ووثائق',hero:'واش ننظمو؟',sub:'وثيقة، جدول، ولا خطوات واضحة.',ph:'اكتب الوثيقة ولا المهمة…',truth:'تحضير هنا · الإرسال بموافقتك',re:/وثيقة|وثائق|جدول|فاتورة|وظيفة|خدمة|ملف|تنظيم|موعد|حسابات/i},
+developer:{title:'Command Center',hero:'واش نبنيو؟',sub:'خطة آمنة، بلا تنفيذ بلا موافقة.',ph:'اكتب المهمة التقنية…',truth:'الجسر للمالك فقط · كل فعل بموافقة',re:/كود|برمج|مطور|تقني|جسر|bridge|api|github|worker|debug|javascript|python|deploy/i},
+health:{title:'صحة',hero:'واش حاب تفهم؟',sub:'معلومة عامة بحذر، ماشي تشخيص.',ph:'اكتب سؤالك الصحي…',truth:'معلومة عامة · ماشي تشخيص ولا علاج',re:/صحة|طبيب|دواء|ألم|مرض|تحليل|ضغط|سكر|حساسية/i},
+legal:{title:'قانون وإدارة',hero:'واش حاب تفهم؟',sub:'توضيح عام، ماشي استشارة ملزمة.',ph:'اكتب سؤالك…',truth:'توضيح عام · ماشي استشارة ملزمة',re:/قانون|محامي|عقد|محكمة|بلدية|إدارة|رخصة|ضريبة|شكوى/i},
+home:{title:'بيت وعائلة',hero:'واش يحتاج البيت؟',sub:'قائمة، وصفة، ولا تنظيم بسيط.',ph:'اكتب حاجة البيت…',truth:'تحضير محلي · بلا إرسال',re:/بيت|دار|عائلة|وصفة|طبخ|مقادير|تنظيف|أولاد|قائمة قضيان/i},
+travel:{title:'سفر وخرائط',hero:'لوين رايح؟',sub:'طريق وخطة بلا ادعاء حجز.',ph:'اكتب الوجهة…',truth:'خطة هنا · الحجز ما هوش مربوط',re:/سفر|رحلة|خريطة|طريق|فندق|طائرة|نروح|وجهة/i},
+farm:{title:'فلاحة وحرف',hero:'واش تخدم؟',sub:'موسم، أدوات، وخطوات عملية.',ph:'اكتب المحصول ولا الحرفة…',truth:'إرشاد عام · راجع مختص محلي',re:/فلاحة|زراعة|محصول|قمح|زيتون|سقي|حرفة|نجارة|حدادة|بناء/i}};
+const ADAPTIVE_ACTION=/عندي|حاب|نحب|جهّز|جهز|حضّر|حضر|اصنع|دير|اكتب|انشر|نبيع|منشور|بوستر|طلبيات|صورة/i;
 function adaptiveDetect(text,files){
-  const t=String(text||'');
-  if(ADAPTIVE_DEVELOPER.test(t))return 'developer';
-  if(ADAPTIVE_MERCHANT.test(t))return 'merchant';
-  if((files||[]).some(f=>f.type&&f.type.startsWith('image/'))&&(!t.trim()||/صورة|سلعة|منتج/i.test(t)))return 'merchant';
-  return 'general';}
+ const t=String(text||'');
+ for(const k of['developer','merchant','health','legal','study','media','admin','travel','farm','home','writing'])
+  if(ADAPTIVE_INTENTS[k].re.test(t))return k;
+ if((files||[]).some(f=>f.type&&f.type.startsWith('image/'))&&(!t.trim()||/صورة|سلعة|منتج/i.test(t)))return'merchant';
+ return'general';}
 function adaptiveIsPipeline(text,files){
-  return adaptiveDetect(text,files)==='merchant'&&
-    (ADAPTIVE_ACTION.test(String(text||''))||(files||[]).some(f=>f.type&&f.type.startsWith('image/')));}
+ return adaptiveDetect(text,files)==='merchant'&&
+  (ADAPTIVE_ACTION.test(String(text||''))||(files||[]).some(f=>f.type&&f.type.startsWith('image/')));}
 function adaptiveEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function adaptiveLogAdd(text){
   adaptiveLog=[String(text),...adaptiveLog].slice(0,6);
@@ -278,11 +284,12 @@ function renderAdaptiveSurface(){
   if(adaptiveMode==='general'){host.hidden=true;host.innerHTML='';delete host.dataset.resultReady;return}
   if(host.dataset.resultReady==='1'&&adaptiveMode==='merchant'){host.hidden=false;return}
   host.hidden=false;
+  const intent=ADAPTIVE_INTENTS[adaptiveMode];
   if(adaptiveMode==='merchant'){
     host.innerHTML='<article class="adaptiveCard merchantCard"><div class="adaptiveTop"><b>تجارة حية</b><button type="button" class="adaptiveReset" data-adaptive-reset>عام</button></div>'+
      '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||'ارمِ صورة السلعة ولا اكتبها، والنتيجة تتجهز هنا.')+'</p>'+
      '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-pipeline>جهّز النتيجة</button></div>'+contextBarHtml()+'</article>';
-  }else{
+  }else if(adaptiveMode==='developer'){
     const owner=!!($('bridgeCard')&&!$('bridgeCard').hidden);
     const state=owner?($('bridgeState')?.textContent||'غير مربوط'):'للمالك فقط · غير مربوط';
     host.innerHTML='<article class="adaptiveCard developerCard"><div class="adaptiveTop"><b>Command Center</b><button type="button" class="adaptiveReset" data-adaptive-reset>عام</button></div>'+
@@ -290,11 +297,17 @@ function renderAdaptiveSurface(){
      '<div class="commandGrid"><span>الجسر<b>'+adaptiveEsc(state)+'</b></span><span>الصلاحية<b>'+(owner?'مالك':'بلا صلاحية تنفيذ')+'</b></span><span>التنفيذ<b>بموافقة كل فعل</b></span></div>'+
      '<ol class="adaptiveLog" id="adaptiveLog">'+adaptiveLog.map(x=>'<li>'+adaptiveEsc(x)+'</li>').join('')+'</ol>'+
      '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-plan>راجع الخطة</button></div>'+contextBarHtml()+'</article>';
+  }else if(intent){
+    host.innerHTML='<article class="adaptiveCard intentCard" data-intent="'+adaptiveMode+'"><div class="adaptiveTop"><b>'+intent.title+'</b><span class="localBadge">'+intent.truth+'</span><button type="button" class="adaptiveReset" data-adaptive-reset>عام</button></div>'+
+     '<p class="adaptiveIdea">'+adaptiveEsc(adaptiveIdea||intent.sub)+'</p>'+
+     '<div class="adaptiveActions"><button type="button" class="adaptivePrimary" data-adaptive-continue>أكمل هنا</button></div>'+contextBarHtml()+'</article>';
   }
   bindContextControls(host);
   host.querySelector('[data-adaptive-reset]').onclick=()=>setAdaptive('general','');
   const pipe=host.querySelector('[data-adaptive-pipeline]');
   if(pipe)pipe.onclick=()=>window.MADINDZPipeline?.start({idea:adaptiveIdea||inp.value.trim(),files:pendingFiles});
+  const cont=host.querySelector('[data-adaptive-continue]');
+  if(cont)cont.onclick=()=>{if(adaptiveIdea&&!inp.value.trim())inp.value=adaptiveIdea;syncComposer();inp.focus()};
   const plan=host.querySelector('[data-adaptive-plan]');
   if(plan)plan.onclick=()=>{
     const owner=!!($('bridgeCard')&&!$('bridgeCard').hidden);
@@ -303,7 +316,8 @@ function renderAdaptiveSurface(){
     openSheet('sheetSettings');selectSettingsTab('settingsBridge');
     adaptiveLogAdd('الخطة تتراجع في الجسر، والتنفيذ يبقى بموافقة كل فعل.');};}
 function setAdaptive(mode,idea){
-  adaptiveMode=['merchant','developer'].includes(mode)?mode:'general';
+  adaptiveMode=ADAPTIVE_INTENTS[mode]?mode:'general';
+  MADINDZState.set({ui:{surface:adaptiveMode},idea:String(idea||'')},'ui');
   if(idea!==undefined)adaptiveIdea=String(idea||'').trim();
   document.body.dataset.adaptive=adaptiveMode;
   tech=adaptiveMode==='developer';
@@ -311,13 +325,14 @@ function setAdaptive(mode,idea){
   if(normal)normal.setAttribute('aria-pressed',String(!tech));
   if(techBtn)techBtn.setAttribute('aria-pressed',String(tech));
   const title=$('heroTitle'),sub=$('heroSub'),trust=$('heroTrust');
-  if(title)title.textContent=adaptiveMode==='merchant'?'واش تبيع؟':adaptiveMode==='developer'?'واش نبنيو؟':'واش حاب تدير؟';
-  if(sub)sub.textContent=adaptiveMode==='merchant'?'صورة ولا كلمة، والنتيجة واجدة هنا.':adaptiveMode==='developer'?'خطة آمنة، بلا تنفيذ بلا موافقة.':'اكتب بكلامك، النتيجة هنا.';
-  if(trust)trust.textContent=adaptiveMode==='merchant'?'معالجة على جهازك · النشر بموافقتك':adaptiveMode==='developer'?'الجسر للمالك فقط · كل فعل بموافقة':'النتيجة هنا · النشر بموافقتك';
-  inp.placeholder=adaptiveMode==='merchant'?'اكتب السلعة ولا ارفع صورتها…':adaptiveMode==='developer'?'اكتب المهمة التقنية…':'اكتب طلبك هنا…';
+  const intent=ADAPTIVE_INTENTS[adaptiveMode];
+  if(title)title.textContent=intent?intent.hero:'واش حاب تدير؟';
+  if(sub)sub.textContent=intent?intent.sub:'اكتب بكلامك، النتيجة هنا.';
+  if(trust)trust.textContent=intent?intent.truth:'النتيجة هنا · النشر بموافقتك';
+  inp.placeholder=intent?intent.ph:'اكتب طلبك هنا…';
   if(adaptiveMode!=='merchant'){const host=$('adaptiveSurface');if(host)delete host.dataset.resultReady;}
   renderAdaptiveSurface();}
-window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,set:setAdaptive,
+window.MADINDZAdaptive={detect:adaptiveDetect,isPipeline:adaptiveIsPipeline,set:setAdaptive,intents:ADAPTIVE_INTENTS,
  get mode(){return adaptiveMode},get idea(){return adaptiveIdea},log:adaptiveLogAdd,
  contextBarHtml,bindContextControls,setTone:setContextTone,toggleVoice:toggleFixedVoice,
  toggleMemory:toggleContextMemory,syncContextControls};
@@ -352,8 +367,6 @@ async function readAttachments(files){
   return{image,extra};
 }
 
-/* Studio image result inside the chat: server marker -> Canvas poster
-   card here (honest label), subject from this ask or the prior topic. */
 async function renderStudioCard(host,q){
  try{
   const prior=[...conversation].reverse().find(x=>x.role==='user'&&x.content!==q);
@@ -413,9 +426,6 @@ function renderSiteCard(host,q){
  }catch(e){toast('النموذج ما كملش درك، عاود.');}
 }
 
-/* Video result inside the chat: real 9:16 WebM on-device (browser
-   motion over the Studio design), honest label, downloadable. A video
-   ask must never be answered with a still image alone. */
 async function renderVideoCard(host,q){
  try{
   const prior=[...conversation].reverse().find(x=>x.role==='user'&&x.content!==q);
@@ -459,9 +469,7 @@ async function ask(q,opts){
     const last=history[history.length-1];
     last.content=((autoImprove?'[حسّن الفكرة قبل الرد، النبرة: '+tone+']\n':'[النبرة: '+tone+']\n')
       +q+att.extra).slice(0,8000);
-    /* A 403 turnstile means no AI ran (expired/duplicate/transient
-       token): retry ONCE with a fresh token before bothering the
-       visitor. turnstile-not-configured never retries (server state). */
+
     let res=null;
     for(let attempt=0;attempt<2;attempt++){
       const tok=attempt===0?tsToken:await turnstileToken();
@@ -478,7 +486,7 @@ async function ask(q,opts){
       if(!(res.status===403&&code==='turnstile'&&attempt===0))
         throw new Error('http '+res.status+' '+code);
     }
-    /* Provider/model stay internal — never shown to the user. */
+
     if((res.headers.get('content-type')||'').includes('text/event-stream')&&res.body){
       const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
       setMsgText(wait._txt,'',true);
@@ -488,7 +496,7 @@ async function ask(q,opts){
           const piece=j.response||(j.choices&&j.choices[0]&&
             ((j.choices[0].delta||{}).content||(j.choices[0].message||{}).content))||'';
           if(piece){answer+=piece;
-            /* Throttle markdown re-render: every token = heavy on phone. */
+
             if(!wait._renderPending){wait._renderPending=true;
               requestAnimationFrame(()=>{wait._renderPending=false;
                 setMsgText(wait._txt,answer.replace(/\[\[(?:studio-image|studio-video|site-mockup)\]\]/g,'')
@@ -500,8 +508,7 @@ async function ask(q,opts){
       buf+=dec.decode();if(buf.trim())buf.split('\n').forEach(feed);
       setMsgText(wait._txt,answer,true);chat.scrollTop=chat.scrollHeight;
     }else{const j=await res.json();answer=j.reply||'';setMsgText(wait._txt,answer,true);}
-    /* Fake placeholders [صورة …] never stay: they mean the Studio
-       card, same as the server marker. */
+
     const phRe=/\[(?![\[])[^\]\n]*(?:صورة|صور|image|photo|picture|poster)[^\]\n]*\]/gi;
     const phVidRe=/\[(?![\[])[^\]\n]*(?:فيديو|ريلز|video|reels)[^\]\n]*\]/gi;
     const hadVidPlaceholder=phVidRe.test(answer);
@@ -547,14 +554,14 @@ async function ask(q,opts){
     $('send').hidden=false;$('stop').hidden=true;syncComposer();
     const next=sendQueue.shift();if(next)setTimeout(()=>ask(next.q,{files:next.files,inputMode:next.inputMode}),0);}
 }
-/* One pipeline, written or spoken: يكتب ولا يهدر، يفهم ويطبق كيفكيف.
-   Voice only changes how the reply is shaped (short, speakable). */
+
 function send(q,opts){
+  window.__madindzSendTried=true;MADINDZState.applyTruthDom();
   q=(q||inp.value).trim();
   if(!q&&!pendingFiles.length){toast('اكتب حاجة ولا ارفع ملف قبل ما تبعث.');inp.focus();return}
   const files=pendingFiles;pendingFiles=[];renderPending();
   inp.value='';document.body.classList.remove('typing');syncComposer();
-  try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
+  MADINDZState.clearDraft();
   if(busy){sendQueue.push({q,files,inputMode:opts&&opts.inputMode});
     toast('⏳ رسالتك في قائمة الانتظار ('+sendQueue.length+') — تتبعث وحدها كي يكمل الرد.');return}
   if(adaptiveIsPipeline(q,files)&&window.MADINDZPipeline){
@@ -571,7 +578,7 @@ on('newChat',()=>{
   if((conversation.length||inp.value.trim()||pendingFiles.length||sendQueue.length)&&
      !confirm('محادثة جديدة؟ القديمة تتمسح من هذا الجهاز وما ترجعش.'))return;
   sendQueue.length=0;
-  try{localStorage.removeItem('madindz-draft-v1')}catch(e){}
+  MADINDZState.clearDraft();
   if(busy&&abortCtl)abortCtl.abort();
   conversation=[];lastIdea='';msgs.innerHTML='';inp.value='';
   pendingFiles=[];renderPending();persistChat();
@@ -585,8 +592,7 @@ function restoreChat(){
     typeof m.content==='string').slice(-60);
   lastIdea=s.lastIdea||'';
   if(!conversation.length)return;
-  $('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';
-  let lastQ='';setAdaptive(adaptiveDetect(lastIdea),lastIdea);
+  let lastQ='';setAdaptive(s.surface||adaptiveDetect(lastIdea),lastIdea);
   conversation.forEach(m=>{
     if(m.role==='user'){lastQ=m.content;add('me','',m.content);}
     else{const text=m.content,q=lastQ;
@@ -602,7 +608,7 @@ window.MADINDZSyncComposer=syncComposer;
 on('send',()=>send());
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 inp.addEventListener('focus',()=>{document.body.classList.add('typing');prewarmTurnstile();});
-inp.addEventListener('input',()=>{document.body.classList.add('typing');syncComposer();if(inp.value.trim())prewarmTurnstile();});
+inp.addEventListener('input',()=>{document.body.classList.add('typing');syncComposer();if(inp.value.trim())prewarmTurnstile();delete inp.dataset.fromDraft;MADINDZState.saveDraft({text:inp.value,idea:inp.value,surface:adaptiveMode});});
 inp.addEventListener('blur',()=>document.body.classList.remove('typing'));
 document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>send(b.dataset.q));
 document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{
@@ -610,8 +616,7 @@ document.querySelectorAll('.tones button').forEach(b=>b.onclick=()=>{
   b.setAttribute('aria-pressed','true');tone=b.dataset.tone;});
 function setMode(t){setAdaptive(t?'developer':'general',lastIdea||inp.value.trim());}
 on('mNormal',()=>setMode(false));on('mTech',()=>setMode(true));
-/* Sheets slide over the chat — the chat never leaves. One fixed bottom
-   navigation stays visible and usable above every sheet/drawer. */
+
 const sheets=['sheetStudio','sheetPlatform','sheetSettings','sheetChats'];
 function carry(){['carryStudio','carryPlatform'].forEach(id=>{const el=$(id);el.textContent='';
   el.appendChild(document.createTextNode(carryOn?'فكرتك تمر معاك: ':'فكرتك ما تمرش: '));
@@ -661,7 +666,7 @@ function openSheet(id){if(id==='chat'){closeSheets();chat.scrollTo({top:chat.scr
   if(id==='sheetSettings')selectSettingsTab(settingsTabId);
   sheets.forEach(s=>{const el=$(s);if(!el)return;const on=s===id;el.classList.toggle('show',on);
     el.setAttribute('role','dialog');
-    /* Modeless by design: the one bottom navigation remains operable. */
+
     el.setAttribute('aria-modal','false');
     if(on){el.removeAttribute('inert');el.setAttribute('aria-hidden','false');}
     else{el.setAttribute('inert','');el.setAttribute('aria-hidden','true');}});
@@ -686,7 +691,7 @@ function closeSheets(){const was=openId;openId=null;
 on('scrim',closeSheets);
 on('ctxBtn',()=>{$('ctx').classList.remove('show');inp.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
-/* ===== Living eye: follows you, wanders when idle, looks down when you type ===== */
+
 const balls=document.querySelectorAll('.lens .ball');let lastMove=0;
 function look(x,y){balls.forEach(b=>{const r=b.parentElement.getBoundingClientRect(),m=r.width*.14;
   b.style.transform='translate('+(x*m)+'px,'+(y*m)+'px)'})}
@@ -699,16 +704,13 @@ document.addEventListener('pointermove',e=>{lastMove=Date.now();
 setInterval(()=>{if(!document.hidden&&Date.now()-lastMove>2600&&!document.body.classList.contains('typing'))
   look((Math.random()*2-1)*.8,(Math.random()*2-1)*.55)},2800);
 
-/* ===== v6: settings apply everywhere + strong mutual pass ===== */
 let toastT;function toast(t){const el=$('toast');
   const settingsOpen=!!document.querySelector('#sheetSettings.show');
   if(settingsOpen){const st=$('settingsStatus');if(st){st.hidden=false;st.textContent=t;}}
   el.textContent=t;el.classList.add('show');
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
 window.toast=toast;
-/* Pass directly between places — chat stays underneath, idea travels.
-   Bottom-nav taps keep focus on the tapped destination when returning
-   to chat; contextual result/workflow buttons keep their own focus path. */
+
 document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
   const to=b.dataset.pass;
   if(to==='chat'){
@@ -733,7 +735,7 @@ function syncTheme(){
   if(meta)meta.setAttribute('content',light?'#F8FAFC':'#14112a');}
 function setTheme(light){
   document.body.classList.toggle('light',!!light);syncTheme();
-  /* Theme choice is silent: no toast/status text covering the buttons. */
+
   const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';
   const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}}
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{
@@ -751,8 +753,8 @@ bindSwitch('swMemory',on=>{
     toast('الذاكرة تحتاج موافقتك أولاً — جاوب في المحادثة.');return}
   memoryOn=on;
   toast(on?'الذاكرة خدامة: نص برك، وبموافقتك.':'الذاكرة موقوفة — ما يتحفظ والو.')});
-confirmSave=true; /* locked rule, not a switch: approval before saving always */
-/* Mode + tone in settings stay in sync with the chat (one setting, everywhere) */
+confirmSave=true;
+
 function syncMode(){$('setNormal').setAttribute('aria-pressed',String(!tech));
   $('setTech').setAttribute('aria-pressed',String(tech))}
 on('setNormal',()=>{setMode(false);syncMode()});
@@ -766,7 +768,7 @@ document.querySelectorAll('[data-settone]').forEach(b=>b.onclick=()=>{
   tone=b.dataset.settone;syncTone();carry();
   toast('🎙️ النبرة ولات «'+tone+'» — في المحادثة وتمر مع المسودة لـ Poster.')});
 document.querySelectorAll('.tones button').forEach(b=>b.addEventListener('click',syncTone));
-/* Export / wipe: real local actions, honest labels */
+
 on('exportBtn',()=>{
   const data={app:'MADINDZ',exported:new Date().toISOString(),
     settings:{tech,tone,autoImprove,carryOn,memoryOn,confirmSave,
@@ -797,6 +799,7 @@ on('wipeBtn',async()=>{
   try{const r=await fetch('/api/memory',{method:'DELETE'});
     serverOk=r.ok;if(!r.ok)serverMsg='الخادم رد '+r.status;
   }catch(e){serverMsg='ما وصلناش للخادم';}
+  MADINDZState.clearDraft();
   msgs.innerHTML='';lastIdea='';inp.value='';memoryOn=false;confirmSave=true;
   conversation=[];consentAsked=false;
   try{for(const k of [CHAT_KEY,CONSENT_KEY,'madindz-service-memory',
@@ -809,7 +812,6 @@ $('ctx').classList.remove('show');
   $('clearedNote').hidden=false;carry();savePrefs();
   toast(serverOk?'🗑️ تمسحت الذاكرة محليًا وعلى الخادم — والذاكرة ولات موقوفة.':'تمسحت محليًا برك — ذاكرة الخادم ما تأكدش مسحها ('+serverMsg+'). عاود كي يرجع الاتصال.')});
 
-/* ===== v7: eye, tiles, panels, drag, focus trap, persistence ===== */
 function eyeGreet(which){document.querySelectorAll('.lens').forEach(l=>{l.classList.remove('blinknow');void l.offsetWidth;l.classList.add('blinknow')});
   look(0,-.25);setTimeout(()=>look(0,0),700);
   if(which==='header'){closeSheets();chat.scrollTo({top:0,behavior:'smooth'});
@@ -817,8 +819,7 @@ function eyeGreet(which){document.querySelectorAll('.lens').forEach(l=>{l.classL
   else{toast('👁️ سلام! اكتب فكرتك في سطر واحد، وأنا نكمّل معاك.');
     setTimeout(()=>inp.focus(),350);}}
 on('eyeHeader',()=>eyeGreet('header'));
-/* hero eye decorative; header eye is the one button */
-/* Tiles: select + fill idea + carry it (honest example, nothing publishes) */
+
 document.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{
   const sheet=t.closest('.sheet');
   sheet.querySelectorAll('[data-tile]').forEach(x=>x.setAttribute('aria-pressed',String(x===t)));
@@ -827,7 +828,7 @@ document.querySelectorAll('[data-tile]').forEach(t=>t.onclick=()=>{
   else lastIdea=typed;
   carry();syncComposer();
   toast('اخترت «'+t.querySelector('b').textContent+'» — '+(typed&&typed!==t.dataset.idea?'فكرتك المكتوبة بقات كما هي، ما تبدلتش.':'الفكرة تمر معاك.')+' وحتى حاجة ما تتنشر بلا موافقتك.');});
-/* Settings panels: real in-sheet, one at a time */
+
 function bindPanel(btnId,panelId){const btn=$(btnId),panel=$(panelId);
   btn.onclick=()=>{const open=panel.hidden;
     ['panelLang','panelAccount','panelGuide'].forEach(p=>{if(p!==panelId)$(p).hidden=true});
@@ -854,7 +855,7 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   if(b.dataset.lang==='دارجة'){document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     $('langVal').textContent='دارجة';toast('🌍 اللغة: دارجة — خدامة درك.');}
   else toast('🌍 '+b.dataset.lang+' ما تبدلتش في هذي النسخة — نبقاو بالدارجة.');});
-/* Drag handle down to close (pointer events, no text selection) */
+
 document.querySelectorAll('[data-grip]').forEach(g=>{
   const sheet=g.closest('.sheet');let startY=null,startX=null,dy=0;
   const drawer=sheet.id==='sheetSettings';
@@ -869,8 +870,7 @@ document.querySelectorAll('[data-grip]').forEach(g=>{
     sheet.classList.remove('dragging');sheet.style.transform='';
     if(close)closeSheets();};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);});
-/* Focus trap: Tab cycles through the open sheet plus the one bottom
-   navigation, never into the inert background behind them. */
+
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'||!openId)return;const sheet=$(openId);
   const nav=document.querySelector('.passbar');
@@ -879,7 +879,7 @@ document.addEventListener('keydown',e=>{
   if(!f.includes(document.activeElement)){e.preventDefault();(e.shiftKey?last:first).focus();}
   else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
-/* Persistence: light theme + large font (and friends) survive reload */
+
 const PREF_KEY='madindz-v7-prefs';
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({
   light:document.body.classList.contains('light'),large:document.body.classList.contains('large'),
@@ -893,12 +893,12 @@ function restorePrefs(){let p=null;try{p=JSON.parse(localStorage.getItem(PREF_KE
   if(typeof p.autoImprove==='boolean'){autoImprove=p.autoImprove;$('swImprove').setAttribute('aria-checked',String(p.autoImprove));}
   if(typeof p.carryOn==='boolean'){carryOn=p.carryOn;$('swCarry').setAttribute('aria-checked',String(p.carryOn));}
   if(typeof p.memoryOn==='boolean'){memoryOn=p.memoryOn&&memoryConsent()==='yes';$('swMemory').setAttribute('aria-checked',String(memoryOn));}
-  confirmSave=true; /* old saved false can never unlock the rule */
+  confirmSave=true;
   if(p.tone){tone=p.tone;document.querySelectorAll('.tones button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.tone===tone)));syncTone();}
   if(typeof p.tech==='boolean')setMode(p.tech);
   carry();}
 try{restorePrefs()}catch(e){}try{carry()}catch(e){}try{restoreChat()}catch(e){}try{carry()}catch(e){}
-/* Every settings click persists, including the theme choice. */
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=$('mic');
 if(!SR){
@@ -925,9 +925,8 @@ if(!SR){
     try{rec.start()}catch(_){stopMic();toast('🎙️ ما قدرناش نشغّلو الميكروفون، عاود جرّب.');}
   };
 }
-/* Boot guard marker: boot.js watchdog heals the phone if this never runs. */
+
 syncComposer();setInterval(()=>{if(document.activeElement!==inp)syncComposer()},700);
 window.__madindzBooted=true;
 
-/* poster.madindz.eu.org lands here: Poster stays inside MADINDZ. */
 if(location.hash==='#poster')setTimeout(()=>openSheet('sheetPlatform'),0);

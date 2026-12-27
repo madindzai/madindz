@@ -6,10 +6,11 @@
  if(authParam==='google')gmailState('دخلت بـ Gmail.');
  else if(authParam==='denied')gmailState('ما كملش الدخول — كمّل كضيف.');
  if(authParam)history.replaceState(null,'',location.pathname+location.hash);
- fetch('/api/auth/config').then(r=>r.json()).then(c=>{
-  const ts=$('turnstileStatus');
-  if(ts){ts.hidden=c.chat!==false;
-   if(c.chat===false)ts.textContent='التحقق ما تفعّلش درك. فكرتك محفوظة.';}
+ (window.MADINDZState?window.MADINDZState.refreshTruth().then(st=>{
+   if(st.truth.status!=='known')throw new Error('truth-unknown');
+   return{google:st.features.oauth==='live',email:st.truth.config.email,
+    phoneOtp:st.truth.config.phoneOtp,chat:st.features.chat==='live'}})
+  :fetch('/api/auth/config').then(r=>r.json())).then(c=>{
   setF('auth.google',c.google?'live':'soon');
   if(c.google){document.querySelectorAll('.gmailLabel').forEach(el=>{el.textContent='الدخول بـ Gmail'});
    gmailState('كمّل الدخول عند Google.')}

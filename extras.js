@@ -252,5 +252,52 @@ $('linkUse').onclick=()=>{const saved=load('madindz-link-code',null);
 
 /* No service worker (22 Dec owner phone: dead-image trap). boot.js
    unregisters any old SW + clears its caches; nothing re-registers. */
+/* Safe local draft engine (lazy): IndexedDB only, never uploaded.
+   Text/idea/price/caption + thumbnail <=350KB, 24h expiry, sanitized. */
+(()=>{const S=window.MADINDZState;if(!S)return;
+const TTL=24*60*60*1000,MAX=350*1024;let mem=null;
+const clean=(v,max)=>String(v||'').slice(0,max)
+ .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]')
+ .replace(/\b\d{9,}\b/g,'[رقم محذوف]')
+ .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');
+const idb=()=>new Promise((res,rej)=>{if(!('indexedDB' in window))return rej(new Error('no-idb'));
+ const rq=indexedDB.open('madindz-draft-v1',1);
+ rq.onupgradeneeded=()=>rq.result.createObjectStore('draft');
+ rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);
+ rq.onblocked=()=>rej(new Error('idb-blocked'))});
+const op=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{
+ const tx=db.transaction('draft',mode),rq=fn(tx.objectStore('draft'));
+ tx.oncomplete=()=>{db.close();res(rq&&rq.result)};
+ tx.onerror=()=>{db.close();rej(tx.error)};
+ tx.onabort=()=>{db.close();rej(tx.error||new Error('idb-abort'))}})};
+async function thumb(blob){if(!blob||!String(blob.type||'').startsWith('image/'))return null;
+ if(blob.size<=MAX)return blob;
+ try{const bmp=await createImageBitmap(blob);
+  const sc=Math.min(1,720/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');
+  cv.width=Math.max(1,Math.round(bmp.width*sc));cv.height=Math.max(1,Math.round(bmp.height*sc));
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);if(bmp.close)bmp.close();
+  const out=await new Promise(r=>cv.toBlob(r,'image/webp',0.72));
+  return out&&out.size<=MAX?out:null}catch(e){return null}}
+const setState=(status,rec)=>{S.state.draft={status,updatedAt:rec?rec.updatedAt:0,
+ expiresAt:rec?rec.expiresAt:0,hasImage:!!(rec&&rec.image)};S.showDraftBar();S.set({},'draft')};
+async function save(d){const rec={idea:clean(d.idea,500),text:clean(d.text,4000),
+  caption:clean(d.caption,2200),price:clean(d.price,40),tone:clean(d.tone,24),surface:clean(d.surface,24),
+  image:await thumb(d.imageBlob||d.image||null),
+  updatedAt:Date.now(),expiresAt:Date.now()+TTL};
+ if(!rec.idea&&!rec.text&&!rec.caption&&!rec.image)return clear();
+ mem=rec;
+ try{await op('readwrite',s=>s.put(rec,'current'));setState('saved',rec)}
+ catch(e){setState('memory',rec)}
+ return rec}
+async function load(){let rec=mem,fromIdb=false;
+ try{const got=await op('readonly',s=>s.get('current'));if(got){rec=got;fromIdb=true}}catch(e){}
+ if(!rec||!rec.expiresAt||rec.expiresAt<Date.now()){if(rec)await clear();return null}
+ mem=rec;setState(fromIdb?'saved':'memory',rec);return rec}
+async function clear(){mem=null;
+ try{await op('readwrite',s=>s.delete('current'))}catch(e){}
+ try{localStorage.removeItem('madindz-oneclick-draft');
+  localStorage.removeItem('madindz-draft-v1')}catch(e){}
+ setState('empty',null)}
+S.registerDraft({save,load,clear});})();
 window.MADINDZExtras={renderConvs,loadMems,speak,get convs(){return convs}};
 })();
