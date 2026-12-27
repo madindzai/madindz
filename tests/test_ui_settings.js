@@ -136,7 +136,7 @@ ok(js.includes('!f.includes(document.activeElement)'), 'focus trap recovers outs
 ok(integrated.includes("sheet.insertBefore(d,sheet.querySelector('.primary'))"), 'tool form before primary transition');
 ok(css.includes('#sheetStudio .toolForm,#sheetPlatform .toolForm{order:9}'), 'form ordered before primary');
 ok(css.includes('#sheetStudio .primary,#sheetPlatform .primary{order:10'), 'primary after form');
-ok(js.includes('فكرتك المكتوبة بقات كما هي'), 'tile preserves typed idea');
+ok(js.includes('else{lastIdea=typed;setAdaptive(adaptiveDetect(typed),typed);}')&&!js.includes('typed===lastIdea'), 'tile preserves typed idea');
 
 // Poster protection: disabled until caption + valid WhatsApp + future schedule + consent.
 ok(integrated.includes('id="posterPublish" disabled'), 'poster publish starts disabled');
@@ -163,7 +163,7 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d27s') && html.includes('resilience.css?v=2026d27q') &&
+ok(html.includes('resilience.js?v=2026d27t') && html.includes('resilience.css?v=2026d27q') &&
    hybrid.includes('extras.js?v=2026d27r'),
    'verification copy assets cache-busted together');
 
@@ -350,7 +350,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27s') && html.includes('madindz.js?v=2026d27s'),
+  ok(html.includes('madindz.css?v=2026d27t') && html.includes('madindz.js?v=2026d27t'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -385,7 +385,7 @@ console.log('ui/settings OK', n, 'checks');
      'raw merchant input enters the invisible pipeline');
   ok(integrated.includes('enhancePhoto(file,idea)') &&
      integrated.includes('ocGeneratePoster(idea,cap)') &&
-     integrated.includes('ocLocalCaption(idea,window.__tone') &&
+     integrated.includes('ocLocalCaption(idea,toneName') &&
      integrated.includes('localOnly:true') && integrated.includes('adaptive:true'),
      'pipeline processes image or poster and caption locally');
   ok(integrated.includes('النتيجة واجدة') && integrated.includes('معالجة محلية على جهازك') &&
@@ -410,8 +410,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d27s') && html.includes('madindz.js?v=2026d27s') &&
-     html.includes('integrated.js?v=2026d27s') && html.includes('hybrid.js?v=2026d27q'),
+  ok(html.includes('madindz.css?v=2026d27t') && html.includes('madindz.js?v=2026d27t') &&
+     html.includes('integrated.js?v=2026d27t') && html.includes('hybrid.js?v=2026d27q'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -464,10 +464,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27s') &&
-     html.includes('integrated.js?v=2026d27s') &&
+  ok(html.includes('madindz.css?v=2026d27t') &&
+     html.includes('integrated.js?v=2026d27t') &&
      html.includes('hybrid.js?v=2026d27q') &&
-     html.includes('auth.js?v=2026d27s'),
+     html.includes('auth.js?v=2026d27t'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }

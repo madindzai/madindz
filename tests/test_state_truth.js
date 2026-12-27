@@ -59,14 +59,14 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d27s'),'draft bar visible + cache bump');
+    html.includes('madindz.js?v=2026d27t'),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
   'verification banner only after send attempt');
  ok(!js.includes("$('chips').style.display='none';$('moreIdeas').style.display='none';\n  let lastQ"),
   'restored chat keeps first-screen shortcuts');
- ok(js.includes('s.surface||adaptiveDetect')&&js.includes('rec.surface'),
+ ok(js.includes('detected!')&&js.includes('rec.surface')&&js.includes('recText'),
   'surface restored after reload');
  ok(css.includes('scroll-margin-bottom:190px')&&css.includes('.srow .val{max-width:34%'),
   'narrow card and guest account do not clip');
