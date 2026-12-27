@@ -139,3 +139,14 @@ ok(fs.existsSync('poster/index.html')&&read('poster/_worker.js').includes('madin
 ok(w.includes('webhook_ready')&&w.includes('x-hub-signature-256'),'skills webhook hmac + diagnostic');
 ok(idx.includes('voice-madindz.mp3')&&!ig.includes('speechSynthesis'),'fixed Mustafa voice only');
 console.log('adversary gates remaining-plan OK',n,'checks');
+
+// Plan order hardening: Poster lifecycle/Outbox honesty, OAuth denial,
+// role capabilities, webhook replay/governance, fixed voice in live scripts.
+ok(w.includes('blocked_not_connected')&&w.includes('idempotency_conflict')&&w.includes('confirm_required'),'poster outbox/idempotency/delete gates');
+ok(w.includes('auth=denied')&&w.includes('constantTimeEqual')&&w.includes('oauthStateKey'),'oauth denial + hashed state + constant-time compare');
+ok(w.includes('roleCapabilities')&&w.includes('dashboard.manage'),'role capabilities separated');
+ok(w.includes('skills:delivery:')&&w.includes('skills_governance_incomplete')&&w.includes('sha_invalid'),'webhook replay ledger + governance completeness');
+for(const f of ['boot.js','madindz.js','integrated.js','hybrid.js','auth.js','resilience.js','proactive.js','dynamic-voice.js','extras.js'])
+  ok(!/speechSynthesis|SpeechSynthesisUtterance/.test(read(f)),f+' no generic browser voice');
+ok(w.includes('arabic: "fixed-sample-only"'),'health voice honesty fixed sample only');
+console.log('adversary gates plan-hardening OK',n,'checks');
