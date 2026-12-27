@@ -16,9 +16,15 @@
    gmailState('كمّل الدخول عند Google.')}
   else gmailState('قريبًا — بلا كلمة سر هنا.');
   setF('auth.phone-otp',c.phoneOtp?'live':'soon');
+  const reg=$('regForm'),otpF=$('otpForm');
+  if(reg){reg.hidden=!c.email;reg.setAttribute('aria-hidden',String(!c.email));reg.querySelectorAll('input,button').forEach(el=>{el.disabled=!c.email;
+    if(el.required!==undefined)el.required=!!c.email&&(el.id==='regEmail'||el.id==='regConsent')});}
+  if(otpF){otpF.hidden=!c.phoneOtp;otpF.setAttribute('aria-hidden',String(!c.phoneOtp));otpF.querySelectorAll('input,button').forEach(el=>{el.disabled=!c.phoneOtp});}
   if(!c.phoneOtp)$('otpMsg').textContent=window.MADINDZ_FEATURES?.['auth.phone-otp']?.label||'دخول الهاتف قريباً.';
   if(!c.email)$('regNote').textContent='إرسال رابط الدخول ما هوش مهيّأ درك — ما نقولوش تبعث وهو ما تبعثش. كمّل كضيف، كلش خدام.';
  }).catch(()=>{setF('auth.google','soon');setF('auth.phone-otp','soon');
+  ['regForm','otpForm'].forEach(id=>{const f=$(id);if(f){f.hidden=true;f.setAttribute('aria-hidden','true');
+   f.querySelectorAll('input,button').forEach(el=>{el.disabled=true;if(el.required!==undefined)el.required=false})}});
   gmailState('قريبًا — كمّل كضيف.');
   $('otpMsg').textContent='ما قدرناش نتحققو من تهيئة الدخول — الهاتف وGoogle معطّلين درك، كمّل كضيف.';});
  $('regForm').addEventListener('submit',async e=>{e.preventDefault();

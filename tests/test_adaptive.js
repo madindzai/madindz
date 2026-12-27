@@ -20,7 +20,7 @@ function extract(src, start, end) {
 }
 
 const adaptiveCode = extract(js, 'const ADAPTIVE_INTENTS=', 'function adaptiveEsc');
-const adaptive = new Function(adaptiveCode + '; return {adaptiveDetect, adaptiveIsPipeline, ADAPTIVE_INTENTS};')();
+const adaptive = new Function(adaptiveCode + '; return {adaptiveDetect, adaptiveIsPipeline, adaptiveToneFor, ADAPTIVE_INTENTS};')();
 ok(adaptive.adaptiveDetect('عندي سلعة للبيع') === 'merchant', 'merchant intent');
 ok(adaptive.adaptiveDetect('عندي خطأ في الكود وراجع الجسر') === 'developer', 'developer intent');
 ok(adaptive.adaptiveDetect('اشرح لي ببساطة') === 'general', 'general intent');
@@ -34,6 +34,14 @@ ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===11,'eleven light intents, one
 ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
  'health/legal caution, no separate interfaces');
 ok(adaptive.adaptiveDetect('', [{type:'image/jpeg'}]) === 'merchant', 'raw product photo morphs merchant');
+// PR35 retest natural intents
+ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='developer','phone issue is technical not writing');
+ok(adaptive.adaptiveDetect('عاونني في تنظيم النهار')==='home','day planning is general/home not admin');
+ok(adaptive.adaptiveDetect('حاب صورة منتج وفيديو إعلان للسلعة')==='media','product visual is media with commerce context');
+ok(adaptive.adaptiveIsPipeline('حاب صورة منتج وفيديو إعلان للسلعة',[]),'media commerce enters result pipeline');
+ok(adaptive.adaptiveDetect('اكتبلي رسالة رسمية للإدارة')==='writing','formal letter writing');
+ok(adaptive.adaptiveToneFor('اكتبلي رسالة رسمية للإدارة')==='رسمي','formal letter formal tone');
+ok(adaptive.adaptiveToneFor('عندي ألم في راسي','health')==='ودي','health never marketing tone');
 ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant action enters pipeline');
 ok(!adaptive.adaptiveIsPipeline('واش هي التجارة؟', []), 'merchant question does not force pipeline');
 ok(!adaptive.adaptiveIsPipeline('راجع الكود', []), 'developer does not enter commerce pipeline');
@@ -48,6 +56,16 @@ const cap=ocLocalCaption('عندي عسل حر للبيع في سطيف 1500 د�
 ok(cap.price==='1500 دج'&&cap.place==='سطيف'&&cap.caption.includes('السعر: 1500 دج')&&
    !cap.caption.includes('عندي عسل'),'caption extracts product place price');
 ok(cap.hashtags.split(' ').length<=5&&cap.hashtags.includes('#سطيف'),'useful limited hashtags');
+const olive=ocLocalCaption('اكتبلي إعلان عندي زيت زيتون في سطيف قرعة لتر 1200 دج توصيل داخل الولاية','ودي');
+ok(olive.product==='زيت زيتون'&&olive.unit==='قرعة لتر'&&olive.price==='1200 دج'&&olive.place==='سطيف',
+ 'olive product unit price place extracted');
+ok(olive.caption.includes('زيت زيتون')&&olive.caption.includes('السعر: 1200 دج')&&
+   olive.caption.includes('توصيل داخل الولاية')&&!olive.caption.includes('اكتبلي')&&
+   !olive.caption.includes('عندي')&&!olive.caption.includes('واتساب'),
+ 'olive caption ready, no request copy, no WhatsApp claim without number');
+ok(olive.hashtags.includes('#زيت_زيتون'),'compound hashtag');
+ok(integrated.includes('cap?.price')&&integrated.includes('cap?.product')&&
+   !integrated.includes('اطلب في واتساب المحل'),'poster price/product, no WhatsApp CTA claim');
 
 ok((html.match(/id="adaptiveSurface"/g) || []).length === 1, 'exactly one adaptive surface');
 ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one bottom nav');
@@ -72,4 +90,11 @@ ok(integrated.includes('id="ocSimulation" hidden') &&
 ok(css.includes('Adaptive calm luxury') && css.includes('@media(prefers-reduced-motion:reduce)') &&
    css.includes('body.light .adaptiveCard'), 'calm luxury dark light reduced-motion');
 
+ok(js.includes("host.dataset.resultReady==='1'")&&js.includes("scrollIntoView({behavior:'smooth',block:'nearest'})")&&
+   js.includes("$('moreIdeas')?.addEventListener('toggle'"),'general keeps result, adaptive/tools scroll safe');
+ok(css.includes('scroll-margin-bottom:220px')&&css.includes('.passbar .navLbl')&&
+   css.includes('#sheetSettings{padding-bottom:calc(var(--bottom-nav-space)'),
+ 'narrow nav/settings not clipped');
+ok(html.includes('preload="metadata"')&&html.includes('0:18')&&js.includes('صوت مصطفى · 0:18'),
+ 'fixed voice duration visible before play');
 console.log('adaptive OK', n, 'checks');

@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-27; State & Truth Core: one gradual store in madindz.js, live truth gate health+auth-config after first paint with fail-closed unknown, simulation shows real Poster state, safe IndexedDB draft text/price/thumb 350KB 24h expiry explicit delete, cache 2026d27r; one general interface with light intent registry all fields, live UI defect fixes banner/shortcuts/caption/narrow/expired-schedule/reload-surface",
+  "generated": "2026-12-27; PR35 retest fixes: local sale caption/poster price no WhatsApp claim compound hashtags, natural contextual intents/tone, narrow scroll/nav/settings/toast, general keeps result, input draft restore, honest disabled auth forms, clean first screen with long history, fixed voice 0:18, cache 2026d27s",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound; one fixed bottom navigation only (chat/Studio/Poster/settings) above sheets with safe-area and composer reserve, no repeated passbar/places; settings real tabs showing one panel only (interface incl. assistant/carry, voice, memory+extras, owner-only bridge, account+guide+extras); appearance segmented dark/light with silent saved choice; Gmail label exact; Studio silent montage/cut feature wording; cache 2026d27q; adaptive morphing one surface general/merchant/developer, invisible local pipeline to one result card, contextual tone/fixed-voice/memory controls, truthful local badge, simulation before external confirmation, bridge owner-only fail-closed, calm luxury dark/light",
   "file_count": 235,
-  "total_bytes": 3029860,
+  "total_bytes": 3041553,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -168,8 +168,8 @@
     },
     {
       "path": "auth.js",
-      "bytes": 4121,
-      "md5": "85ddc18514218298342239334e07dc80",
+      "bytes": 4812,
+      "md5": "c90d119e85dd31740529981aa59a03f5",
       "size": 4121
     },
     {
@@ -438,14 +438,14 @@
     },
     {
       "path": "index.html",
-      "bytes": 38637,
-      "md5": "fe33ee6344d01f58c572d9ebfbe07aa5",
+      "bytes": 38925,
+      "md5": "e54277854ee8e786212931132c9639ff",
       "size": 38637
     },
     {
       "path": "integrated.js",
-      "bytes": 169051,
-      "md5": "e8651e3783d5f233fc6eb088a2d6ff86",
+      "bytes": 170148,
+      "md5": "a75e7ddb900b6acd1850b44235648903",
       "size": 169051
     },
     {
@@ -456,20 +456,20 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 37131,
-      "md5": "45bcdc3faaca98dee3e81ef417d2a348",
+      "bytes": 39574,
+      "md5": "2fec169feaeba22f2f62468528aba47a",
       "size": 37131
     },
     {
       "path": "madindz.css",
-      "bytes": 83414,
-      "md5": "9344fb540e4344d54822b1f47785fa65",
+      "bytes": 84651,
+      "md5": "24bc760a287103080b7c1fa1de334049",
       "size": 83414
     },
     {
       "path": "madindz.js",
-      "bytes": 68265,
-      "md5": "787a12d918e9418c1929eeb7d9a3835a",
+      "bytes": 70365,
+      "md5": "240178c00ffd20ab5b8734c8c5c0516f",
       "size": 68265
     },
     {
@@ -564,8 +564,8 @@
     },
     {
       "path": "resilience.js",
-      "bytes": 6755,
-      "md5": "773363e0f69f30e4b16d045e227f0840",
+      "bytes": 7210,
+      "md5": "38970f5305284b7c4b094463f8049f2e",
       "size": 6755
     },
     {
@@ -1212,8 +1212,8 @@
     },
     {
       "path": "tests/test_adaptive.js",
-      "bytes": 5272,
-      "md5": "d4f2e00215235776a2d02126a21b569a",
+      "bytes": 7795,
+      "md5": "d680b75ebf96a087aecd2350f7380cbe",
       "size": 5272
     },
     {
@@ -1290,8 +1290,8 @@
     },
     {
       "path": "tests/test_state_truth.js",
-      "bytes": 4755,
-      "md5": "4d721784e50b3109c0559b14a53b3d87",
+      "bytes": 5574,
+      "md5": "e291ff091b3c8b7eef5f1b033a9100c8",
       "size": 4755
     },
     {
@@ -1326,8 +1326,8 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 37539,
-      "md5": "2d005b92468bd2cbc504be7d9decc48e",
+      "bytes": 37579,
+      "md5": "89ac674d7ca25b06c9ec291fea6638a5",
       "size": 37539
     },
     {

@@ -13,6 +13,8 @@ function showBanner(text,action,label){banner.textContent='';const s=document.cr
  banner.hidden=false;}
 const hideBanner=()=>{banner.hidden=true;banner.textContent='';};
 
+if(!inp.value.trim()){const saved=safeGet();if(saved){inp.value=saved;inp.dataset.fromDraft='1';
+ setTimeout(()=>window.MADINDZSyncComposer&&window.MADINDZSyncComposer(),0);}}
 let draftTimer=0;
 const saveDraft=()=>{clearTimeout(draftTimer);draftTimer=setTimeout(()=>safeSet(inp.value.trim()),120);};
 inp.addEventListener('input',saveDraft);
@@ -119,8 +121,12 @@ if(reg)reg.addEventListener('submit',()=>{
  const b=reg.querySelector('button[type=submit]');
  if(b){if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);}},true);
 
-let errShown=0;
-const calm=()=>{const now=Date.now();if(now-errShown<8000)return;errShown=now;
+let errShown=0,interacted=false;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{interacted=true},{once:true,passive:true}));
+const calm=()=>{if(!interacted)return;
+ try{if(sessionStorage.getItem('madindz-err-toast'))return;
+  sessionStorage.setItem('madindz-err-toast','1')}catch(e){}
+ const now=Date.now();if(now-errShown<8000)return;errShown=now;
  say('⚠️ صرا خلل صغير — خدمتك باقية هنا، عاود المحاولة.');};
 window.addEventListener('error',calm);
 window.addEventListener('unhandledrejection',calm);

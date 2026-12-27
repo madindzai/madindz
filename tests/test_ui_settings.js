@@ -163,7 +163,7 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d27q') && html.includes('resilience.css?v=2026d27q') &&
+ok(html.includes('resilience.js?v=2026d27s') && html.includes('resilience.css?v=2026d27q') &&
    hybrid.includes('extras.js?v=2026d27r'),
    'verification copy assets cache-busted together');
 
@@ -350,7 +350,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27r') && html.includes('madindz.js?v=2026d27r'),
+  ok(html.includes('madindz.css?v=2026d27s') && html.includes('madindz.js?v=2026d27s'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -410,8 +410,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d27r') && html.includes('madindz.js?v=2026d27r') &&
-     html.includes('integrated.js?v=2026d27r') && html.includes('hybrid.js?v=2026d27q'),
+  ok(html.includes('madindz.css?v=2026d27s') && html.includes('madindz.js?v=2026d27s') &&
+     html.includes('integrated.js?v=2026d27s') && html.includes('hybrid.js?v=2026d27q'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -447,7 +447,7 @@ console.log('ui/settings OK', n, 'checks');
      auth.includes('gmailState(') && auth.includes('كمّل الدخول عند Google'),
      'auth.js activates Gmail only when server config proves it');
   ok(html.includes('id="googleBtn"') &&
-     html.includes('href="/api/auth/google/start">الدخول بـ Gmail</a>') &&
+     html.includes('data-href="/api/auth/google/start" aria-disabled="true" tabindex="-1">الدخول بـ Gmail</a>') &&
      (html.match(/data-feature="auth\.google"/g) || []).length === 2,
      'settings account keeps the same exact Gmail label, one feature state');
   ok(gmailCss.includes('--gmail-blue:#2563EB') &&
@@ -464,10 +464,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27r') &&
-     html.includes('integrated.js?v=2026d27r') &&
+  ok(html.includes('madindz.css?v=2026d27s') &&
+     html.includes('integrated.js?v=2026d27s') &&
      html.includes('hybrid.js?v=2026d27q') &&
-     html.includes('auth.js?v=2026d27r'),
+     html.includes('auth.js?v=2026d27s'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
