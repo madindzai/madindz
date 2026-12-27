@@ -204,7 +204,55 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27b') && html.includes('madindz.js?v=2026d27b'),
+  ok(html.includes('madindz.css?v=2026d27c') && html.includes('madindz.js?v=2026d27c'),
      'drawer assets cache-busted');
   console.log('ui/settings drawer OK', n, 'checks');
+}
+
+// Result Cards: two small modern cards in the chat, honest Poster state,
+// technical help inside the conversation (no independent tech site).
+{
+  const cards = html.slice(html.indexOf('id="resultCards"'), html.indexOf('id="msgs"'));
+  const cardCss = css.slice(css.indexOf('/* ===== Result Cards:'), css.indexOf('/* ===== Settings Drawer:'));
+  ok(html.indexOf('id="moreIdeas"') < html.indexOf('id="resultCards"') &&
+     html.indexOf('id="resultCards"') < html.indexOf('id="msgs"'),
+     'result cards live inside the conversation, before messages');
+  ok((cards.match(/<article class="resultCard"/g) || []).length === 2,
+     'exactly two result cards');
+  ok(cards.includes('href="https://studio.madindz.eu.org/"') &&
+     cards.includes('target="_blank" rel="noopener"') &&
+     cards.includes('>studio.madindz.eu.org</span>') && cards.includes('مرّر لـ Studio'),
+     'Studio quick-pass to studio.madindz.eu.org');
+  ok(cards.includes('>poster.madindz.eu.org</span>') &&
+     cards.includes('class="resultGo" disabled') && cards.includes('قريبًا') &&
+     cards.includes('ما زال ما تربطش'),
+     'Poster shown honestly as not connected yet');
+  ok(!cards.includes('href="https://poster.madindz.eu.org'),
+     'no live Poster link before it is connected');
+  ok(cards.includes('data-pass="sheetStudio"') && cards.includes('data-pass="sheetPlatform"') &&
+     cards.includes('حضّر هنا'),
+     'both cards can also open inside the conversation');
+  ok(cards.includes('التقني هنا في المحادثة') && cards.includes('بلا موقع مستقل'),
+     'technical help stays inside the conversation');
+  ok(!/tech\.madindz|madindz\.eu\.org\.tch|stodio|madindz\.er\.org/i.test(html + js + css),
+     'no invented technical or misspelled subdomain');
+  ok(cardCss.includes('grid-template-columns:repeat(2,minmax(0,1fr))') &&
+     cardCss.includes('width:min(100%,680px)'),
+     'two equal small cards aligned with the chat column');
+  ok(cardCss.includes('--rc-blue:#2563EB') && cardCss.includes('--rc-green:#059669') &&
+     !/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(cardCss),
+     'result card accents are blue and green only');
+  ok(cardCss.includes('body.light .resultCards') && cardCss.includes('--rc-card:#FFFFFF') &&
+     cardCss.includes('--rc-line:#E2E8F0') && cardCss.includes('--rc-text:#0F172A') &&
+     cardCss.includes('--rc-muted:#475569'),
+     'result cards use the fixed light palette, same geometry');
+  ok(cardCss.includes('min-height:44px') && cardCss.includes('@media(max-width:420px)') &&
+     cardCss.includes('button.resultGo:disabled'),
+     '44px actions, phone stacking, disabled Poster pass styled');
+  ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
+     (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
+     'cards hide while chatting and return on a new chat');
+  ok(html.includes('madindz.css?v=2026d27c') && html.includes('madindz.js?v=2026d27c'),
+     'result card assets cache-busted');
+  console.log('ui/settings result-cards OK', n, 'checks');
 }
