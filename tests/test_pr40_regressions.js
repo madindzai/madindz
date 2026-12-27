@@ -79,7 +79,7 @@ class El{
   posterTools:new El(),posterContextNotice:new El(),posterWhenSuggestion:new El(),
   posterWhenSuggestionText:new El(),posterCanvas:canvas,posterPosterPreview:guide,
   studioCanvas:new El()};
- const posterCode='const syncStudioFields=()=>{};'+
+ const posterCode='const syncStudioFields=()=>{},studioManualText=()=>"";'+
   extract(integrated,'function sheetPosterHtml','function renderSheetPosters')+
   extract(integrated,'function posterLocalWhen','window.MADINDZPrefillPoster')+
   extract(integrated,'function refreshLivePrev','document.addEventListener(\'input\'');

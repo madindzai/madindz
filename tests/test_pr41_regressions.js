@@ -91,7 +91,7 @@ class El{
  const pEls={posterCaption:new El(),posterCanvas:canvas,posterPosterPreview:guide,
   posterPrevCap:caption,studioCanvas:new El()};
  pEls.posterCaption.value='';
- const posterCode='const syncStudioFields=()=>{};'+
+ const posterCode='const syncStudioFields=()=>{},studioManualText=()=>"";'+
   extract(integrated,'function posterContext','function prefillPosterFields')+
   extract(integrated,'function refreshLivePrev',"document.addEventListener('input'");
  const P=new Function('window','$','ocCurrentIdea','ocFingerprint','posterManualCaption',
