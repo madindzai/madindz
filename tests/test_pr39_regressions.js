@@ -52,8 +52,10 @@ class El{
   ok(A.restoreAdaptiveResult({idea,text:idea,intent:mode,tone:toneName,fingerprint,resultText:text}),
    'reload restores result '+mode);
   ok(A.mode===mode&&A.result.fingerprint===fingerprint&&
-   host.innerHTML.includes('data-result-intent="'+mode+'"')&&
-   host.innerHTML.includes('النتيجة واجدة'),'restored card fingerprint '+mode);
+   (mode==='general'
+    ?host.hidden===true&&host.innerHTML===''
+    :host.innerHTML.includes('data-result-intent="'+mode+'"')&&
+     host.innerHTML.includes('النتيجة واجدة')),'restored card fingerprint '+mode);
  }
  const healthIdea=examples.health;
  ok(!A.restoreAdaptiveResult({idea:healthIdea,text:healthIdea,intent:'health',tone:'ودي',

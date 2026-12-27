@@ -1,5 +1,4 @@
 'use strict';
-
 (function(){
 const $=id=>document.getElementById(id),inp=$('inp');if(!inp)return;
 const DRAFT='madindz-draft-v1',safeGet=()=>{try{return localStorage.getItem(DRAFT)||''}catch(e){return ''}},
@@ -13,7 +12,6 @@ function showBanner(text,action,label){banner.textContent='';const s=document.cr
  const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','أغلق التنبيه');close.onclick=hideBanner;banner.appendChild(close);
  banner.hidden=false;}
 const hideBanner=()=>{banner.hidden=true;banner.textContent='';};
-
 if(!inp.value.trim()){const saved=safeGet();if(saved){inp.value=saved;inp.dataset.fromDraft='1';
  setTimeout(()=>window.MADINDZSyncComposer&&window.MADINDZSyncComposer(),0);}}
 let draftTimer=0;
@@ -21,9 +19,7 @@ const saveDraft=()=>{clearTimeout(draftTimer);draftTimer=setTimeout(()=>safeSet(
 inp.addEventListener('input',saveDraft);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)safeSet(inp.value.trim());});
 window.addEventListener('pagehide',()=>safeSet(inp.value.trim()));
-
 const clearDraftSoon=()=>setTimeout(()=>{if(!inp.value.trim())safeSet('');},80);
-
 let lastTap=0,lastTarget=null;
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -43,12 +39,10 @@ document.addEventListener('click',e=>{
      say('📴 راك بلا اتصال — ما ضاع والو.');return;}
    if(isSend)clearDraftSoon();
  }
-
  if(b.matches('.primary,.primaryBtn,[data-primary]')&&!b.disabled){
    b.disabled=true;b.setAttribute('aria-busy','true');
    setTimeout(()=>{b.disabled=false;b.removeAttribute('aria-busy');},1200);}
 },true);
-
 inp.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.shiftKey)return;
  if(e.isComposing||e.keyCode===229){e.stopImmediatePropagation();return;}
@@ -56,12 +50,10 @@ inp.addEventListener('keydown',e=>{
   showBanner('📴 ما كاش اتصال — فكرتك محفوظة هنا، ابعثها كي يرجع النت.');}
  else clearDraftSoon();
 },true);
-
 const offline=()=>showBanner('📴 راك بلا اتصال — تقدر تكتب، والإرسال يستنى رجوع النت.');
 window.addEventListener('offline',offline);
 window.addEventListener('online',()=>{hideBanner();say('✅ رجع الاتصال — تقدر تبعث درك.');});
 if(!navigator.onLine)offline();
-
 let sheetPushed=false,closingFromPop=false;
 const openSheetEl=()=>document.querySelector('.sheet.show');
 new MutationObserver(recs=>{
@@ -69,7 +61,6 @@ new MutationObserver(recs=>{
  const open=!!openSheetEl();
  if(open&&!sheetPushed){sheetPushed=true;try{history.pushState({madindzSheet:1},'')}catch(e){}}
  if(!open&&sheetPushed&&!closingFromPop){sheetPushed=false;
-
   try{history.back();}catch(e){}}
  closingFromPop=false;
 }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -77,7 +68,6 @@ window.addEventListener('popstate',()=>{
  if(openSheetEl()){closingFromPop=true;sheetPushed=false;
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
 });
-
 const vv=window.visualViewport;
 function fitKeyboard(){if(!vv)return;
  const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
@@ -86,7 +76,6 @@ function fitKeyboard(){if(!vv)return;
  document.body.style.height=kb>120?vv.height+'px':'';
  const chat=document.getElementById('chat');if(chat&&kb>120)chat.scrollTop=chat.scrollHeight;}
 if(vv){vv.addEventListener('resize',fitKeyboard);vv.addEventListener('scroll',fitKeyboard);fitKeyboard();}
-
 const LIMITS={image:20,video:20,audio:20,default:20};
 function acceptOk(file,accept){
  if(!accept)return true;
@@ -116,12 +105,10 @@ window.fetch=async(u,o)=>{
   if(url.includes('/api/')&&!navigator.onLine)offline();
   throw err;}
 };
-
 const reg=$('regForm');
 if(reg)reg.addEventListener('submit',()=>{
  const b=reg.querySelector('button[type=submit]');
  if(b){if(b.disabled)return;b.disabled=true;setTimeout(()=>b.disabled=false,4000);}},true);
-
 let errShown=0,interacted=false;
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{interacted=true},{once:true,passive:true}));
 const calm=()=>{if(!interacted)return;
