@@ -357,7 +357,7 @@ async function ask(q,opts){
         body:JSON.stringify({skill:'chat',persona:tech?'tech':'general',messages:history,
           memory:effectiveMemory(),memoryConsent:memoryConsent()==='yes',
           deviceId,workspace:'general',localMemory:[],
-          turnstile:tok,image:att.image,inputMode})});
+          turnstile:tok,hp:($('hp')||{}).value||'',image:att.image,inputMode})});
       if(res.ok)break;
       let code='';try{code=(await res.json()).error||''}catch(e){}
       if(!(res.status===403&&code==='turnstile'&&attempt===0))
@@ -417,7 +417,7 @@ async function ask(q,opts){
     }else{
       const msg=String(e&&e.message||e);
       wait.classList.add('err');
-      setMsgText(wait._txt,msg.includes('429')?'بزاف طلبات درك، استنى شوية وعاود.'
+      setMsgText(wait._txt,msg.includes('429')?'وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.'
         :msg.includes('turnstile-not-configured')?'🛡️ التحقق الأمني مزال ما تفعّلش من جهة الموقع، فالمحادثة الذكية متوقفة درك — ماشي مشكل في جهازك ولا شبكتك، وفكرتك محفوظة هنا. تقدر تكمل بمثال محلي موسوم تحت، وStudio يخدم عادي.'
         :msg.includes('403')?'🛡️ ما كملش التحقق. فكرتك محفوظة هنا، عاود المحاولة.'
         :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);

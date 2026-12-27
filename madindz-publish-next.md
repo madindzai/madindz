@@ -90,3 +90,8 @@
 الملفات الزائدة: `madindz.js`, `_worker.js`, `index.html`, `tests/test_turnstile_silent.js`, `tests/test_ui_settings.js`, `scripts/smoke_test.mjs`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
 التغيير: دائمًا الأفضل وبلا عائق — الودجت `execution:execute` و`appearance:interaction-only` بالعربية وبـaction محدود `madindz`، Token جديد لكل محاولة، والمسخّن يترمى بعد دقيقتين باش يوصل طازج. الإلغاء/Reset يقتل حتى الطلبات اللي مازالت في الطابور (generation تتخزن وقت الدخول للطابور)، وإعادة المحاولة بتراجع متدرج مع jitter. رسالة الفشل الأخيرة قصيرة وهادئة بلا تعليمات تقنية. الخادم أقوى ماشي أضعف: حد Token ‏2048، فحص hostname وaction وحداثة `challenge_ts` داخل 5 دقائق، وإعادة siteverify مرة وحدة عند عطل شبكة/5xx بنفس `idempotency_key` باش ما يوليش Token المستعمل خطأ duplicate. تحدثت نسخة `madindz.js` إلى `2026d27k`.
 الدليل المحلي: Turnstile silent ‏35 فحصًا، Smoke ‏31 فحصًا و7 وهمية مرفوضة.
+
+## إضافة Honeypot قبل Turnstile ورسالة Rate Limiting (PR جاي)
+الملفات الزائدة: `_worker.js`, `index.html`, `madindz.js`, `tests/test_turnstile_silent.js`, `tests/test_ui_settings.js`, `scripts/smoke_test.mjs`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: ترتيب الفحص في مسار الإرسال ولى الأرخص أولًا: Honeypot مخفي (حقل `hp` ما يشوفو حتى زائر، يتبعث فارغ من المحادثة الحقيقية) يترفض محليًا برد عام `turnstile` بلا ما يكشف الفخ، قبل كتابة Rate Limit في KV وقبل أي استدعاء siteverify؛ من بعد Rate Limiting، ومن بعد Turnstile. رسالة تجاوز الحد قصيرة ومطمئنة بنفس الأسلوب في الواجهة والخادم: «وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.» مع `Retry-After: 60`. تحدثت نسخة `madindz.js` إلى `2026d27l`.
+الدليل المحلي: Turnstile silent ‏38 فحصًا منها ترتيب الفحص، Smoke ‏35 فحصًا منها Honeypot بلا siteverify ورسالة Rate Limiting.
