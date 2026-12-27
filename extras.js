@@ -281,7 +281,7 @@ async function thumb(blob){if(!blob||!String(blob.type||'').startsWith('image/')
 const setState=(status,rec)=>{S.state.draft={status,updatedAt:rec?rec.updatedAt:0,
  expiresAt:rec?rec.expiresAt:0,hasImage:!!(rec&&rec.image)};S.showDraftBar();S.set({},'draft')};
 async function save(d){const rec={idea:clean(d.idea,500),text:clean(d.text,4000),
-  caption:clean(d.caption,2200),price:clean(d.price,40),tone:clean(d.tone,24),surface:clean(d.surface,24),intent:clean(d.intent,24),fingerprint:clean(d.fingerprint,80),
+  caption:clean(d.caption||d.resultText,2200),resultText:clean(d.resultText||d.caption,2200),hashtags:clean(d.hashtags,240),price:clean(d.price,40),tone:clean(d.tone,24),surface:clean(d.surface,24),intent:clean(d.intent,24),fingerprint:clean(d.fingerprint,80),
   image:await thumb(d.imageBlob||d.image||null),
   updatedAt:Date.now(),expiresAt:Date.now()+TTL};
  if(!rec.idea&&!rec.text&&!rec.caption&&!rec.image)return clear();

@@ -385,7 +385,7 @@ async function canvasWebp300(c){for(let q=.85;q>=.3;q-=.1){
  throw studioRefuse('النتيجة بقات كبيرة فوق 300KB — جرّب صورة أصغر.')}
 window.MADINDZStudioLimits=STUDIO_LIMITS;
 
-const STUDIO_STOP=new Set(('جهزيدلي جهزلي جهز حضرلي حضر وجدلي وجد اصنع صنع نصنع صمم ديرليا ديرلي دير اعمل نعمل اخدم تخدم ولّد ولد صاوبلي صاوب اكتبلي اكتب واكتب وجهز نخدم عندي إعلان اعلان انشرها وانشرها انشر وانشر فيسبوك انستغرام تيكتوك كل يوم قصير قصيرة صورة صور فيديو ريلز مونتاج موقع صفحة نموذج بوستر تصميم بطاقة توضح توضيحية حاب حابة نحب نريد اريد نحتاج اعطيني عطيني وريني ابعثلي ليا لي في على من فضلك عفاك please image photo poster design make create video reels').split(' '));
+const STUDIO_STOP=new Set(('جهزيدلي جهزلي جهز حضرلي حضر وجدلي وجد اصنع صنع نصنع صمم ديرليا ديرلي دير اعمل نعمل اخدم تخدم ولّد ولد صاوبلي صاوب اكتبلي اكتب واكتب وجهز نخدم عندي إعلان اعلان انشرها وانشرها انشر وانشر فيسبوك انستغرام تيكتوك كل يوم قصير قصيرة صورة وصورة صور فيديو وفيديو ريلز وريلز مونتاج موقع صفحة نموذج بوستر تصميم بطاقة توضح توضيحية حاب حابة نحب نريد اريد نحتاج اعطيني عطيني وريني ابعثلي ليا لي في على من فضلك عفاك please image photo poster design make create video reels').split(' '));
 const STUDIO_GENERIC={'لمنتجي':'منتجنا الجديد','منتجي':'منتجنا الجديد','لمنتج':'منتجنا الجديد','منتج':'منتجنا الجديد','لخدمتي':'خدمتك','خدمتي':'خدمتك','لمحل':'محل','لصيانة':'صيانة','لإعلان':'','للاعلان':''};
 function studioCleanSubject(t){const words=String(t||'')
  .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,' ')
@@ -521,7 +521,7 @@ async function enhancePhoto(file,text=''){checkStudioImage(file,STUDIO_LIMITS.im
  const s=Math.max(1080/bmp.width,1150/bmp.height);x.drawImage(bmp,(1080-bmp.width*s)/2,0,bmp.width*s,bmp.height*s);
  x.filter='none';x.fillStyle='rgba(10,8,30,.72)';x.fillRect(0,1150,1080,200);
  x.fillStyle='#fff';x.textAlign='center';
- const ttl=(text||'MADINDZ').slice(0,60);studioFitFont(x,ttl,940,54);
+ const ttl=(studioCleanSubject(text)||'MADINDZ').slice(0,60);studioFitFont(x,ttl,940,54);
  x.fillText(ttl,540,1265);
  const blob=await canvasWebp300(c);releaseCanvas(c);return blob}finally{bmp.close()}}
 async function montage(files,scenes){files=[...files];
@@ -668,7 +668,7 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
    const commerce=intent==='merchant'||intent==='media';
    const whatsapp=commerce?ocExplicitWhatsApp(idea):'';
    const cap=commerce?ocLocalCaption(idea,toneName,{whatsapp})
-    :{caption:idea,hashtags:'',price:'',whatsapp:''};
+    : {caption:window.MADINDZAdaptive?.localResult?.(idea,intent,toneName)||studioCleanSubject(idea),hashtags:'',price:'',whatsapp:''};
    const fingerprint=ocFingerprint(idea,intent,toneName);
    ocDraft={idea,intent,tone:toneName,fingerprint,blob,preview:url,hasPhoto:true,
     generated:false,...cap,when:ocBestTime(),status:'',linkNote:'',jobId:null,
@@ -690,7 +690,7 @@ function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools')
  $('studioPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   $('studioOut').textContent='⏳ ننظّف الخلفية على جهازك…';
   const plan=await toolPlan('studio.clean-photo',1);
-  try{const r=await studioJob(()=>cleanPhoto(f,plan?.title||$('inp').value));
+  try{const r=await studioJob(()=>cleanPhoto(f,studioCleanSubject(plan?.title||ocCurrentIdea())));
    out(r.blob,'madindz-clean.webp');
    $('studioOut').insertAdjacentHTML('beforeend','<p>'+(r.cleaned
     ?'✅ الخلفية تنظّفت على جهازك (تنظيف بسيط، ماشي إزالة ذكاء).'
@@ -755,7 +755,7 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    else localStorage.removeItem('madindz-poster-wa')}catch(e){}posterReady();});
  const validWa=v=>{const d=String(v||'').replace(/\D/g,'');
    return /^(?:213|00213|0)?[5-7]\d{8}$/.test(d)};
- function posterReady(){const missing=[];
+ function posterReady(){const clear=$('posterWaClear');if(clear){clear.disabled=!wa.value.trim();clear.setAttribute('aria-disabled',String(clear.disabled));}const missing=[];
    if($('posterCaption').value.trim().length<3)missing.push('اكتب نص المنشور');
    if(!validWa(wa.value))missing.push('اكتب رقم واتساب صحيح للطلبيات');
    const when=$('posterWhen').value;
@@ -906,10 +906,20 @@ const ocCurrentIdea=()=>{const typed=($('inp')?.value||'').trim();
  if(ocDraft&&result&&ocDraft.fingerprint===result.fingerprint)return ocDraft.idea;
  return (window.MADINDZAdaptive?.idea||MADINDZStore.state.idea||'').trim();};
 const ocFingerprint=(idea,intent,toneName,files)=>window.MADINDZAdaptive?.fingerprint(idea,intent,toneName||window.__tone||'ودي',files||[]);
-function ocUniqueHashtags(value){const seen=new Set(),out=[];
+function ocUniqueHashtags(value){const norm=v=>String(v||'').toLocaleLowerCase('ar-DZ')
+ .replace(/[\u064b-\u065f\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه')
+ .replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+ const tokens=tag=>norm(tag.replace(/^#+/,'')).split('_').filter(Boolean)
+  .map(w=>w.replace(/^ال(?=.{3,})/,'')).map(w=>/^جزا/.test(w)?'جزائر':w);
+ const seen=new Set(),out=[],sets=[];
  for(const raw of String(Array.isArray(value)?value.join(' '):value||'').split(/\s+/)){
   const tag=raw.trim().replace(/^#+/,'#');if(!/^#[^\s#]+$/.test(tag))continue;
-  const key=tag.toLocaleLowerCase('ar-DZ');if(seen.has(key))continue;seen.add(key);out.push(tag)}
+  const toks=tokens(tag),key=toks.join('_');
+  if(!key||seen.has(key))continue;
+  if(sets.some(set=>toks.every(t=>set.has(t))))continue;
+  for(let i=out.length-1;i>=0;i--)if([...sets[i]].every(t=>toks.includes(t))){
+   seen.delete([...sets[i]].join('_'));out.splice(i,1);sets.splice(i,1);}
+  seen.add(key);out.push(tag);sets.push(new Set(toks));}
  return out.slice(0,8)}
 function ocCaptionParts(caption,hashtags){
  const tags=ocUniqueHashtags([caption,hashtags].map(x=>String(x||'').match(/#[^\s#]+/g)||[]).flat());
@@ -949,9 +959,9 @@ function ocLocalCaption(idea,toneName,opts={}){
   .replace(/\s+/g,' ').trim().slice(0,60)||'منتجنا الجديد';
  const words=product.split(' ').filter(w=>w.length>1);
  const compound=words.length>1?'#'+words.slice(0,2).join('_'):'';
- const tags=[...new Set([compound,...words.slice(0,2).map(w=>'#'+w),
-  ...(place?['#'+place.replace(/\s+/g,'_')]:[]),'#منتجات_جزائرية','#الجزائر'])]
-  .filter(Boolean).slice(0,5);const uniqueTags=ocUniqueHashtags(tags).slice(0,5).join(' ');
+ const tags=[compound||(words[0]?'#'+words[0]:''),
+  ...(place?['#'+place.replace(/\s+/g,'_')]:[]),'#منتجات_جزائرية']
+  .filter(Boolean);const uniqueTags=ocUniqueHashtags(tags).slice(0,5).join(' ');
  const open={'رسمي':'يسرّنا أن نقدّم لكم','تسويقي':'وصل الجديد','ودي':'أهلاً بيكم'}[toneName||window.__tone||'ودي']||'أهلاً بيكم';
  const lines=[open+': '+product+(unit?' — '+unit:'')+(place?' من '+place:'')+'.'];
  if(price)lines.push('السعر: '+price+'.');
@@ -1076,7 +1086,7 @@ async function ocGenerateVideo(draft){if(!window.MediaRecorder)throw new Error('
 function studioCurrentFingerprint(){const idea=ocCurrentIdea();
  const intent=window.MADINDZAdaptive?.detect(idea)||'general';
  return{fingerprint:ocFingerprint(idea,intent,window.__tone||'ودي'),idea,intent}}
-function sheetPosterHtml(){const idea=ocCurrentIdea();const d=ocDraft&&ocDraft.idea===idea?ocDraft:null;
+function sheetPosterHtml(){const idea=ocCurrentIdea();const current0=studioCurrentFingerprint();const d=ocDraft&&ocDraft.fingerprint===current0.fingerprint?ocDraft:null;
  const current=studioCurrentFingerprint();
  if(d&&d.preview)return '<b>البوستر واجد هنا</b><img alt="البوستر المولّد" src="'+d.preview+'">'+
   '<p>'+ocEsc((d.caption||'').split('\n')[0])+'</p>'+
@@ -1086,7 +1096,8 @@ function sheetPosterHtml(){const idea=ocCurrentIdea();const d=ocDraft&&ocDraft.i
   return '<b>نتيجة Studio واجدة هنا</b><img alt="نتيجة Studio" src="'+window.__studioPreview+'">'+
   aiLabelHtml(!!window.__studioAiRealistic)+'<p>النشر بموافقتك برك.</p>';
  if(idea){const brief=window.MADINDZAdaptive?.localResult?.(idea,current.intent,window.__tone||'ودي')||'';
-  return '<b>موجز Studio للفكرة الحالية</b><p>'+ocEsc(brief.split('\n').slice(0,5).join(' '))+'</p>'+
+  const subject=studioCleanSubject(idea)||'فكرة جديدة';
+  return '<b>موجز Studio: '+ocEsc(subject)+'</b><p>'+ocEsc(brief.split('\n').slice(0,5).join(' '))+'</p>'+
   '<p>ما تولد حتى صورة ولا فيديو بعد — اختر ملفك ولا أكمل هنا أولًا.</p>';}
  return '<b>البوستر يبان هنا</b><p>اكتب فكرة في المحادثة — النتيجة تتجهز هنا بلا سياق قديم.</p>';}
 function renderSheetPosters(){['studioPosterPreview','posterPosterPreview'].forEach(id=>{
@@ -1100,6 +1111,7 @@ let ocEnsuring=false;
 function posterLocalWhen(d){const pad=n=>String(n).padStart(2,'0');
  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+
   'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
+const ocLeaveWhenEmpty=idea=>/(?:خليه|خليها|اتركه|اتركها|خلي|اترك)\s+(?:الوقت\s+)?فارغ|بلا\s+وقت|ما\s+تحددش\s+الوقت|دون\s+تحديد\s+الوقت/i.test(String(idea||''));
 function prefillPosterFields(){
  const capEl=$('posterCaption'),whenEl=$('posterWhen'),waEl=$('posterWa');
  if(!capEl&&!whenEl&&!waEl)return;
@@ -1109,15 +1121,17 @@ function prefillPosterFields(){
  const fingerprint=ocFingerprint(idea,intent,toneName);
  const coherent=ocDraft&&ocDraft.fingerprint===fingerprint?ocDraft:null;
  if(capEl){
-  if(!idea||(intent!=='merchant'&&intent!=='media')){
+  const commerceMedia=intent==='media'&&/منتج|سلعة|إعلان|اعلان|للبيع|نبيع|محل/i.test(idea);
+ if(!idea||(intent!=='merchant'&&!commerceMedia)){
    if(capEl.dataset.fingerprint!==fingerprint){capEl.value='';capEl.dataset.fingerprint=fingerprint;}
   }else if(capEl.dataset.fingerprint!==fingerprint){
    const cap=coherent?.caption?coherent:ocLocalCaption(idea,toneName,{whatsapp:coherent?.whatsapp||ocExplicitWhatsApp(idea)});
    capEl.value=ocCaptionParts(cap.caption,cap.hashtags).text;
    capEl.dataset.fingerprint=fingerprint;}}
  if(whenEl){
-  if(!coherent){whenEl.value='';}
-  else if(!whenEl.value||whenEl.dataset.fingerprint!==fingerprint){
+  if(ocLeaveWhenEmpty(idea)){whenEl.value='';whenEl.dataset.fingerprint=fingerprint;whenEl.dataset.leaveEmpty='1';}
+  else if(!coherent){whenEl.value='';delete whenEl.dataset.leaveEmpty;}
+  else if(!whenEl.value||whenEl.dataset.fingerprint!==fingerprint){delete whenEl.dataset.leaveEmpty;
    let when=coherent.when?new Date(coherent.when):ocBestTime();
    if(when<=new Date()){when=ocBestTime();
     const hint=$('posterReadyHint');if(hint)hint.textContent='التاريخ المستعاد فات — اقترحنا تاريخ جديد، راجعو قبل التأكيد.';}
@@ -1138,8 +1152,8 @@ async function ensurePosterForIdea(){injectSheetPosters();
   if(window.__studioPreviewFingerprint!==fp){window.__studioPreview=null;window.__studioBlob=null;
    window.__studioPreviewFingerprint=null;window.__mediaUrl=null;}
   const quote=$('studioQuote');
-  if(quote&&quote.dataset.fingerprint!==fp){quote.value=idea?
-   (window.MADINDZAdaptive?.cleanSubject?.(idea,intent)||''):'';quote.dataset.fingerprint=fp;}
+  if(quote&&quote.dataset.fingerprint!==fp){quote.value=idea?studioCleanSubject(idea):'';
+   quote.dataset.fingerprint=fp;}
   prefillPosterFields();renderSheetPosters();refreshLivePrev();return}
  const fingerprint=ocFingerprint(idea,intent,toneName);
  if(ocDraft&&ocDraft.fingerprint===fingerprint&&ocDraft.preview){
@@ -1186,7 +1200,7 @@ function ocBindSimulation(){const approve=$('ocApprove');if(approve)approve.oncl
   const parts=ocCaptionParts($('ocCaption')?.value||ocDraft.caption,ocDraft.hashtags);
   ocDraft.caption=parts.caption;ocDraft.hashtags=parts.hashtags;
   window.MADINDZState?.saveDraft({idea:ocDraft.idea,text:ocDraft.idea,surface:ocDraft.intent,
-   intent:ocDraft.intent,fingerprint:ocDraft.fingerprint,caption:parts.text,
+   intent:ocDraft.intent,fingerprint:ocDraft.fingerprint,caption:parts.text,resultText:parts.text,hashtags:parts.hashtags,
    price:ocDraft.price||'',tone:ocDraft.tone,imageBlob:ocDraft.blob||null});
   const st=$('ocStatus');if(st)st.textContent='تحفظت مسودة محلية على جهازك — ما خرج والو.';
   save.textContent='تحفظت محليًا';};
@@ -1245,7 +1259,7 @@ function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface
   if($('posterWa')){$('posterWa').value=ocDraft.whatsapp;
    $('posterWa').dataset.fingerprint=ocDraft.fingerprint;}});
  const saveOcDraft=()=>window.MADINDZState?.saveDraft({idea:ocDraft.idea,text:ocDraft.idea,surface:ocDraft.intent,intent:ocDraft.intent,fingerprint:ocDraft.fingerprint,
-  caption:ocCaptionParts($('ocCaption').value,ocDraft.hashtags).text,price:$('ocPrice')?.value||'',tone:ocDraft.tone,
+  caption:ocCaptionParts($('ocCaption').value,ocDraft.hashtags).text,resultText:ocCaptionParts($('ocCaption').value,ocDraft.hashtags).text,hashtags:ocDraft.hashtags,price:$('ocPrice')?.value||'',tone:ocDraft.tone,
   imageBlob:ocDraft.blob||null});
  $('ocCaption').addEventListener('input',e=>{const parts=ocCaptionParts(e.target.value,'');
   ocDraft.caption=parts.caption;ocDraft.hashtags=parts.hashtags;
@@ -1269,7 +1283,8 @@ function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface
     const img=document.querySelector('#ocCard img');if(img)img.src=ocDraft.preview;
     const dl=$('ocDownload');if(dl)dl.href=ocDraft.preview;renderSheetPosters();}catch(err){}},350)});
  $('ocDraftDelete').onclick=async()=>{await window.MADINDZState?.clearDraft();
-  $('ocStatus').textContent='تمسحت المسودة من هذا الجهاز.'};
+  window.MADINDZAdaptive?.invalidateResult('draft-cleared');
+  window.MADINDZAdaptive?.set(window.MADINDZAdaptive.mode,ocDraft?.idea||'');};
  saveOcDraft();
  $('ocVideo').onclick=async e=>{const b=e.currentTarget,st=$('ocMediaStatus');
   b.disabled=true;st.textContent='نصنع فيديو 9:16 على جهازك…';
@@ -1302,8 +1317,9 @@ async function adaptivePipeline(input={}){
  const file=input.file||files.find(f=>f.type&&f.type.startsWith('image/'))||null;
  const intent=window.MADINDZAdaptive?.detect(idea,files)||'general';
  window.MADINDZAdaptive?.set(intent,idea);
- if(!window.MADINDZAdaptive?.isPipeline(idea,files)){
+ if(!input.force&&!window.MADINDZAdaptive?.isPipeline(idea,files)){
   return null;}
+ if(intent!=='merchant'&&intent!=='media')window.MADINDZAdaptive?.set('merchant',idea);
  const host=$('adaptiveSurface')||$('ocHost');
  const toneName=window.__tone||'ودي';
  const fingerprint=ocFingerprint(idea,intent,toneName,files);
@@ -1312,15 +1328,18 @@ async function adaptivePipeline(input={}){
   window.MADINDZAdaptive?.syncContextChip();}
  try{
   let blob=null,preview=null,generated=false;
-  if(file){blob=await enhancePhoto(file,idea);preview=URL.createObjectURL(blob);}
   const whatsapp=ocExplicitWhatsApp(idea);
   const cap=ocLocalCaption(idea,toneName,{whatsapp});
-  if(!file){blob=await ocGeneratePoster(idea,cap);preview=URL.createObjectURL(blob);generated=true;}
+  try{
+   if(file){blob=await enhancePhoto(file,idea);preview=URL.createObjectURL(blob);}
+   else{blob=await ocGeneratePoster(idea,cap);preview=URL.createObjectURL(blob);generated=true;}
+  }catch(mediaErr){blob=null;preview=null;generated=false;
+   cap.linkNote='الصورة ما تولدتش في هذا المتصفح — النص واجد وتقدر تراجعو.';}
   if(ocCurrentIdea()!==idea||window.MADINDZAdaptive.mode!==intent){
    if(preview)URL.revokeObjectURL(preview);return null;}
   if(ocDraft?.preview&&ocDraft.preview!==preview)URL.revokeObjectURL(ocDraft.preview);
   ocDraft={idea,intent,tone:toneName,fingerprint,blob,preview,hasPhoto:!!file,generated,
-   ...cap,when:ocBestTime(),status:'',linkNote:'',jobId:null,adaptive:true,
+   ...cap,when:ocBestTime(),status:'النتيجة واجدة هنا — ما خرج والو.',linkNote:cap.linkNote||'',jobId:null,adaptive:true,
    localOnly:true,whatsapp,price:cap.price||''};
   window.MADINDZAdaptive?.setResult({idea,intent,tone:toneName,fingerprint});
   MADINDZStore.set({idea,studio:{action:file?'enhance':'poster',aspect:'4:5',local:true},
@@ -1332,7 +1351,7 @@ async function adaptivePipeline(input={}){
    $('posterWa').dataset.fingerprint=fingerprint;}
   prefillPosterFields();
   window.MADINDZState?.saveDraft({idea,text:idea,surface:intent,intent,fingerprint,
-   caption:cap.caption,price:cap.price||'',tone:toneName,imageBlob:blob});
+   caption:ocCaptionParts(cap.caption,cap.hashtags).text,resultText:ocCaptionParts(cap.caption,cap.hashtags).text,hashtags:cap.hashtags,price:cap.price||'',tone:toneName,imageBlob:blob});
   ocRender();
   return ocDraft;
  }catch(e){
@@ -1341,6 +1360,10 @@ async function adaptivePipeline(input={}){
   return null;}}
 window.MADINDZPipeline={start:adaptivePipeline,get draft(){return ocDraft}};
 window.MADINDZState?.loadDraft().then(rec=>{
+ if(!rec||(!rec.caption&&!rec.image)){
+  try{const mirror=JSON.parse(localStorage.getItem('madindz-draft-sync-v1')||'null');
+   if(mirror&&mirror.expiresAt>Date.now()&&(mirror.caption||mirror.resultText))
+    rec={...mirror,caption:mirror.caption||mirror.resultText};}catch(e){}}
  if(!rec||ocDraft||(!rec.caption&&!rec.image))return;
  const idea=rec.idea||rec.text||'';
  const typed=($('inp')?.value||'').trim();if(typed&&typed!==idea)return;
@@ -1560,10 +1583,12 @@ async function runToolTile(tile){
    window.MADINDZAdaptive?.detect(toolIdea(tile))||'merchant',window.__tone||'ودي');}
  prefillPosterFields();
  if(tool==='poster.schedule'||tool==='poster.publish'){
+  const leaveEmpty=ocLeaveWhenEmpty(toolIdea(tile));
   const when=plan?.best_time?new Date(plan.best_time):ocBestTime();
   if($('posterWhen')){const pad=n=>String(n).padStart(2,'0');
-   $('posterWhen').value=when.getFullYear()+'-'+pad(when.getMonth()+1)+'-'+
-    pad(when.getDate())+'T'+pad(when.getHours())+':'+pad(when.getMinutes());}
+   $('posterWhen').value=leaveEmpty?'':when.getFullYear()+'-'+pad(when.getMonth()+1)+'-'+
+    pad(when.getDate())+'T'+pad(when.getHours())+':'+pad(when.getMinutes());
+   $('posterWhen').dataset.leaveEmpty=leaveEmpty?'1':'';}
   toolStatus(sheetId,'<p><b>🗓️ المسودة واجدة للموافقة</b></p><p>'+note+
    ' الوقت مقترح وموسوم. راجع النص، وافق، واضغط «انشر بموافقتي».</p>'+
    (plan?.reason?'<p>'+ocEsc(plan.reason)+'</p>':''));
