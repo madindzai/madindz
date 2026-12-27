@@ -73,6 +73,13 @@ function mockKv() {
     let d = await r.json();
     ok(r.status === 200 && d.google === false && d.role === 'guest',
       'config fail-closed guest');
+    ok(d.turnstile === false && d.chat === false && d.poster === false,
+      'config readiness booleans only, chat honest before trying');
+    r = await call(env, '/api/health'); d = await r.json();
+    ok(d.services.chat === false && d.services.turnstile === false &&
+      d.services.oauth === false && d.services.poster === false &&
+      d.services.webhook === false,
+      'health services honest when owner config missing');
     r = await call(env, '/api/auth/google/start');
     ok(r.status === 501 && (await r.json()).error === 'auth_not_connected',
       'google start 501 until configured');
@@ -95,6 +102,8 @@ function mockKv() {
     r = await call(env, '/api/auth/config');
     d = await r.json();
     ok(d.google === true && d.role === 'guest', 'config google ready');
+    ok(d.poster === true && d.chat === false,
+      'poster ready with sessions, chat still needs turnstile secret');
     r = await call(env, '/api/auth/google/start');
     ok(r.status === 302, 'google start redirects');
     const loc = new URL(r.headers.get('location'));
@@ -229,6 +238,8 @@ function mockKv() {
       d.skills.filter(x => x.mode === 'human').length === 6 &&
       d.skills[0].governance.license === 'Apache-2.0',
       'skills KV preserves human mode + governance');
+    ok(d.diagnostics.webhookSecret === true && d.diagnostics.cache === true,
+      'skills diagnostics booleans only');
 
     // Logout revokes the server session.
     r = await post(env, '/api/auth/logout', {}, auth);

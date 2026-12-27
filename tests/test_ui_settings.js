@@ -318,8 +318,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
   ok(html.includes('madindz.css?v=2026d27n') &&
-     html.includes('integrated.js?v=2026d27m') &&
-     html.includes('auth.js?v=2026d27g'),
+     html.includes('integrated.js?v=2026d27o') &&
+     html.includes('auth.js?v=2026d27o'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
@@ -351,4 +351,20 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('--set-purple:#7C3AED') && !css.slice(css.indexOf('#sheetSettings{')).includes('--set-green'),
      'dark writing visible and settings purple kept');
   console.log('ui/settings five-seconds OK', n, 'checks');
+}
+
+// Real-send/Poster/OAuth honesty: readiness shown before trying, schedule
+// uses its own endpoint, logout + denied return handled in UI.
+{
+  const authJs = read('auth.js');
+  const ig2 = read('integrated.js');
+  ok(authJs.includes('turnstileStatus') && authJs.includes('c.chat===false'),
+    'chat not-activated shown before visitor tries');
+  ok(authJs.includes('authParam') && authJs.includes('logoutBtn') &&
+     authJs.includes('/api/auth/logout'),
+    'oauth return + logout handled in UI');
+  ok(ig2.includes("payload.scheduleAt?'/api/poster/schedule':'/api/poster/prepare'") &&
+     ig2.includes('Poster ما تفعّلش درك'),
+    'poster schedule endpoint + honest not-activated message');
+  console.log('ui real-send/poster/oauth honesty OK');
 }

@@ -2920,6 +2920,8 @@ async function handleSkills(request, env, url) {
         sync: env.GITHUB_WEBHOOK_SECRET && env.CACHE
           ? "webhook_ready" : "ready_waiting_webhook_secret",
         updatedAt: stored.updatedAt, repo: stored.repo,
+        diagnostics: { webhookSecret: Boolean(env.GITHUB_WEBHOOK_SECRET),
+          cache: Boolean(env.CACHE) },
         skills: cleanSkills(stored.skills) }, PUBLIC_CACHE.skills);
     return jsonPublic(request, { ok: true, source: "builtin",
       sync: env.GITHUB_WEBHOOK_SECRET ? "webhook_ready"
@@ -3414,7 +3416,12 @@ async function handleAuth(request, env, url) {
     if (request.method !== "GET") return methodNotAllowed("GET");
     const s = await getSession(request, env);
     return json({ ok: true, google: googleConfigured(env), email: false,
-      phoneOtp: false, role: s ? s.role : "guest" });
+      phoneOtp: false, role: s ? s.role : "guest",
+      // Booleans only: the visitor learns chat is not activated BEFORE
+      // trying three times; no secret name/value beyond readiness.
+      turnstile: Boolean(env.TURNSTILE_SECRET),
+      chat: Boolean(env.AI && env.TURNSTILE_SECRET),
+      poster: Boolean(env.CACHE && env.SESSION_SECRET) });
   }
   if (sub === "me") {
     if (request.method !== "GET") return methodNotAllowed("GET");
@@ -3782,7 +3789,13 @@ async function route(request, env, ctx) {
       personas: ["general", "code", "content", "private", "tech"],
       dialects: ["dz", "fusha"],
       services: {
-        chat: Boolean(env.AI),
+        // Chat is only ready when AI *and* Turnstile verification are
+        // configured; ai:true alone hid the live 503 from the owner.
+        chat: Boolean(env.AI && env.TURNSTILE_SECRET),
+        turnstile: Boolean(env.TURNSTILE_SECRET),
+        oauth: googleConfigured(env),
+        poster: Boolean(env.CACHE && env.SESSION_SECRET),
+        webhook: Boolean(env.GITHUB_WEBHOOK_SECRET && env.CACHE),
         memory: Boolean(env.DB),
         remote_bridge: Boolean(env.REMOTE_ROOMS),
       },
