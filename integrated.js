@@ -828,7 +828,7 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
     const media=await ocUploadEphemeral(window.__studioBlob);
     Object.assign(payload,media);}
    payload.approval=true;payload.consent=true;
-   const r=await fetch('/api/poster/prepare',{method:'POST',headers:{'content-type':'application/json','idempotency-key':contract.id},body:JSON.stringify(payload)});
+   const r=await fetch(payload.scheduleAt?'/api/poster/schedule':'/api/poster/prepare',{method:'POST',headers:{'content-type':'application/json','idempotency-key':contract.id},body:JSON.stringify(payload)});
    const data=await r.json().catch(()=>({}));
    if(!r.ok)throw new Error(data.error||r.status);
    if(data.record){$('posterOut').textContent='✅ تحفظت المسودة داخل MADINDZ — ما تنشر والو برا.';toast('✅ المسودة واجدة داخل MADINDZ.');return}
@@ -844,7 +844,9 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    $('posterOut').innerHTML='✅ '+(data.scheduled?'تجدولت':'تنشرت')+(payload.whatsapp?
      ' — الطلبيات: <a target="_blank" rel="noopener" href="https://wa.me/'+payload.whatsapp.replace(/\D/g,'')+'">واتساب</a>':'');
    toast('✅ Poster كمل — والصورة المؤقتة تحذفت فوراً.');}
-  catch(e){toast(/auth_required|401/.test(e.message)?'ادخل بـ Gmail أولاً باش تحفظ المسودة — بلا كلمة سر هنا.':'🛍️ المسودة ما تحفظتش درك — ما تنشر والو، عاود بعد شوية.')}
+  catch(e){toast(/auth_required|401/.test(e.message)?'ادخل بـ Gmail أولاً باش تحفظ المسودة — بلا كلمة سر هنا.'
+   :/feature_not_connected|501/.test(e.message)?'Poster ما تفعّلش درك — المسودة محفوظة هنا، ما تنشر والو.'
+   :'🛍️ المسودة ما تحفظتش درك — ما تنشر والو، عاود بعد شوية.')}
   finally{$('posterApprove').checked=false;posterReady();}}};
 
 /* One-click real: photo/idea -> enhance -> caption+hashtags+labelled best

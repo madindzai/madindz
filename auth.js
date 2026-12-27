@@ -2,7 +2,14 @@
 (function(){const $=id=>document.getElementById(id);if(!$('regForm'))return;
  const setF=(id,st)=>{if(window.MADINDZFeatureSet)window.MADINDZFeatureSet(id,st)};
  const gmailState=t=>{const el=$('gmailState');if(el)el.textContent=t};
+ const authParam=new URLSearchParams(location.search).get('auth');
+ if(authParam==='google')gmailState('دخلت بـ Gmail.');
+ else if(authParam==='denied')gmailState('ما كملش الدخول — كمّل كضيف.');
+ if(authParam)history.replaceState(null,'',location.pathname+location.hash);
  fetch('/api/auth/config').then(r=>r.json()).then(c=>{
+  const ts=$('turnstileStatus');
+  if(ts){ts.hidden=c.chat!==false;
+   if(c.chat===false)ts.textContent='التحقق ما تفعّلش درك. فكرتك محفوظة.';}
   setF('auth.google',c.google?'live':'soon');
   if(c.google){document.querySelectorAll('.gmailLabel').forEach(el=>{el.textContent='الدخول بـ Gmail'});
    gmailState('كمّل الدخول عند Google.')}
@@ -38,6 +45,12 @@ const otp=async(path,body)=>{const r=await fetch(path,{method:'POST',
  fetch('/api/auth/me').then(r=>r.json()).then(d=>{
   const val=$('accountVal');
   if(d.user){if(val)val.textContent=d.user.name||d.user.email||'مسجّل';
+   const panel=$('panelAccount');
+   if(panel&&!$('logoutBtn')){const b=document.createElement('button');
+    b.type='button';b.id='logoutBtn';b.className='ghost';b.textContent='اخرج';
+    b.onclick=async()=>{b.disabled=true;
+     await fetch('/api/auth/logout',{method:'POST'}).catch(()=>{});
+     location.reload();};panel.appendChild(b);}
    if(['owner','manager','staff'].includes(d.user.role))
     document.querySelectorAll('[data-owner-only]').forEach(el=>{el.hidden=false});
   }else if(val)val.textContent='ضيف';
