@@ -59,7 +59,7 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d27z'),'draft bar visible + cache bump');
+    html.includes('madindz.js?v=2026d27aa'),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
@@ -79,8 +79,9 @@ eval(core);
     html.includes('data-href="/api/auth/google/start" aria-disabled="true"')&&
     auth.includes('reg.hidden=!c.email')&&auth.includes('otpF.hidden=!c.phoneOtp'),
   'unconnected auth: no active-looking form, honest disabled Gmail');
- ok(js.includes("chat.scrollTop=0")&&js.includes("$('ctx').classList.add('show')"),
-  'long history starts at hero/shortcuts with continue');
+ ok(js.includes("chat.scrollTop=0")&&js.includes("syncResumeShortcut();chat.scrollTop=0")&&
+    html.includes('id="ctx" hidden')&&html.includes('id="ctxBtn" disabled'),
+  'long history starts at hero/shortcuts; continue only with resumable context');
  ok(res.includes("sessionStorage.getItem('madindz-err-toast')")&&res.includes('if(!interacted)return')&&
     js.includes('t===lastToast')&&js.includes("st.hidden=true;st.textContent=''"),
   'error toast once, deduped, settings status does not cover panel');
