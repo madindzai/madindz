@@ -2945,12 +2945,15 @@ async function handleSkills(request, env, url) {
     ? env.OFFICIAL_SKILLS_PATH : "skills.json";
   if (payload.ref !== "refs/heads/main" || payload.deleted)
     return json({ ok: true, ignored: "not_main_push" });
-  const sha = /^[a-f0-9]{40}$/.test(payload.after || "") ? payload.after : "main";
+  const sha = String(payload.after || "");
+  if (!/^[a-f0-9]{40}$/.test(sha))
+    return json({ error: "sha_invalid" }, 400);
   const delivery = String(request.headers.get("x-github-delivery") || "").slice(0, 64);
-  if (delivery) {
-    try { const prev = await env.CACHE.get(SKILLS_KV_KEY, "json");
-      if (prev && prev.delivery === delivery)
-        return json({ ok: true, duplicate: true }); } catch {}
+  const deliveryKey = delivery
+    ? "skills:delivery:" + await sha256(delivery) : "";
+  if (deliveryKey) {
+    const prev = await env.CACHE.get(deliveryKey, "json").catch(() => null);
+    if (prev) return json({ ok: true, duplicate: true, sha: prev.sha });
   }
   const r = await fetchTimeout("https://raw.githubusercontent.com/" +
     repo + "/" + sha + "/" + path, {}, 8000).catch(() => null);
@@ -2960,9 +2963,13 @@ async function handleSkills(request, env, url) {
   let parsed; try { parsed = JSON.parse(text); } catch {
     return json({ error: "skills_json" }, 422); }
   const skills = cleanSkills(parsed);
-  if (!skills.length) return json({ error: "skills_empty" }, 422);
-  await env.CACHE.put(SKILLS_KV_KEY, JSON.stringify({
-    skills, repo, delivery, sha, updatedAt: new Date().toISOString() }));
+  const human = new Set(skills.filter(sk => sk.mode === "human")
+    .map(sk => sk.id));
+  const requiredHuman = ["findskills", "mesh", "toolconnect", "memory",
+    "poster", "bridge"];
+  if (skills.length < 28 || requiredHuman.some(id => !human.has(id)))
+    return json({ error: "skills_governance_incomplete",
+      stored: 0, count: skills.length }, 422);
   let storedFeatures = 0;
   const feats = Array.isArray(parsed.features) ? parsed.features.slice(0, 20) : [];
   for (const raw of feats) {
@@ -2974,7 +2981,13 @@ async function handleSkills(request, env, url) {
       JSON.stringify({ ...pack, sha256: fp }));
     storedFeatures++;
   }
-  return json({ ok: true, stored: skills.length, storedFeatures, repo });
+  await env.CACHE.put(SKILLS_KV_KEY, JSON.stringify({
+    skills, repo, delivery, sha, updatedAt: new Date().toISOString() }));
+  if (deliveryKey)
+    await env.CACHE.put(deliveryKey, JSON.stringify({ sha,
+      stored: skills.length, at: new Date().toISOString() }),
+      { expirationTtl: 7 * 86400 });
+  return json({ ok: true, stored: skills.length, storedFeatures, repo, sha });
 }
 
 
@@ -3333,6 +3346,25 @@ function roleForEmail(env, email) {
   if (emailList(env.MADINDZ_STAFF_EMAILS).has(e)) return "staff";
   return "user";
 }
+function constantTimeEqual(a, b) {
+  a = String(a || ""); b = String(b || "");
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++)
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+async function oauthStateKey(env, state) {
+  return "auth:oauth:" + await sha256(state + "." + env.SESSION_SECRET);
+}
+function roleCapabilities(role) {
+  if (role === "owner")
+    return ["poster.drafts", "poster.orders", "poster.shop-page",
+      "dashboard.manage"];
+  if (role === "manager")
+    return ["poster.drafts", "poster.orders", "poster.shop-page"];
+  if (role === "staff") return ["poster.drafts", "poster.orders"];
+  return [];
+}
 async function sessionKey(env, sid) {
   return "auth:sess:" + await sha256(sid + "." + env.SESSION_SECRET);
 }
@@ -3345,6 +3377,7 @@ async function getSession(request, env) {
     if (!raw || !raw.sub || !raw.email || raw.exp <= Date.now()) return null;
     return { sid, sub: String(raw.sub), email: String(raw.email),
       name: String(raw.name || ""), picture: String(raw.picture || ""),
+      provider: String(raw.provider || "google"),
       role: roleForEmail(env, raw.email), exp: raw.exp };
   } catch { return null; }
 }
@@ -3390,8 +3423,9 @@ async function handleAuth(request, env, url) {
     const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     const challenge = b64url(await crypto.subtle.digest("SHA-256",
       new TextEncoder().encode(verifier)));
-    await env.CACHE.put("auth:oauth:" + state,
-      JSON.stringify({ nonce, verifier }), { expirationTtl: 600 });
+    await env.CACHE.put(await oauthStateKey(env, state),
+      JSON.stringify({ nonce, verifier, exp: Date.now() + 600000 }),
+      { expirationTtl: 600 });
     const u = "https://accounts.google.com/o/oauth2/v2/auth?" +
       new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID,
         redirect_uri: redirectUri, response_type: "code",
@@ -3404,13 +3438,23 @@ async function handleAuth(request, env, url) {
   }
   const code = url.searchParams.get("code") || "";
   const state = url.searchParams.get("state") || "";
+  const clearState = "mdz_oauth_state=; HttpOnly; Secure; SameSite=Lax; " +
+    "Path=/api/auth; Max-Age=0";
+  if (url.searchParams.get("error")) {
+    if (state) await env.CACHE.delete(await oauthStateKey(env, state))
+      .catch(() => {});
+    return new Response(null, { status: 302, headers: {
+      location: "https://madindz.eu.org/?auth=denied",
+      "set-cookie": clearState } });
+  }
   if (!code || code.length > 2048 || !state ||
-      ghCookie(request, "mdz_oauth_state") !== state)
+      !constantTimeEqual(ghCookie(request, "mdz_oauth_state"), state))
     return json({ error: "oauth_state" }, 400);
-  const saved = await env.CACHE.get("auth:oauth:" + state, "json")
+  const saved = await env.CACHE.get(await oauthStateKey(env, state), "json")
     .catch(() => null);
-  await env.CACHE.delete("auth:oauth:" + state);
-  if (!saved || !saved.nonce || !saved.verifier)
+  await env.CACHE.delete(await oauthStateKey(env, state));
+  if (!saved || !saved.nonce || !saved.verifier ||
+      Number(saved.exp) <= Date.now())
     return json({ error: "oauth_state" }, 400);
   const tokRes = await fetchTimeout("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -3440,7 +3484,8 @@ async function handleAuth(request, env, url) {
   const exp = Date.now() + 30 * 86400000;
   await env.CACHE.put(await sessionKey(env, sid), JSON.stringify({
     sub: String(info.sub), email, name: String(info.name || "").slice(0, 120),
-    picture: String(info.picture || "").slice(0, 500), exp }),
+    picture: String(info.picture || "").slice(0, 500), exp,
+    provider: "google", version: 1, createdAt: Date.now() }),
     { expirationTtl: 30 * 86400 });
   const headers = new Headers({
     location: "https://madindz.eu.org/?auth=google" });
@@ -3459,8 +3504,7 @@ async function handleDashboard(request, env) {
     return json({ error: "forbidden",
       hint: "لوحة الأعمال للمدير والموظفين برك." }, 403);
   return json({ ok: true, role: s.role, user: publicUser(s),
-    capabilities: ["poster.drafts", "poster.orders", "poster.shop-page"],
-    externalPublishing: false });
+    capabilities: roleCapabilities(s.role), externalPublishing: false });
 }
 
 /* ===== Poster inside MADINDZ =====
@@ -3487,24 +3531,48 @@ async function handlePoster(request, env, url) {
   if (!s) return json({ error: "auth_required", published: false,
     hint: "ادخل بـ Gmail أولاً باش تحفظ مسودة Poster — بلا كلمة سر هنا." }, 401);
   const owner = await posterOwnerKey(env, s);
-  if (sub === "drafts") {
+  if (sub === "drafts" || sub === "status") {
     if (request.method !== "GET") return methodNotAllowed("GET");
     const listed = await env.CACHE.list({
-      prefix: "poster:draft:" + owner + ":", limit: 20 }).catch(() => null);
+      prefix: "poster:draft:" + owner + ":", limit: 50 }).catch(() => null);
     const drafts = [];
     for (const k of (listed && listed.keys) || []) {
       const v = await env.CACHE.get(k.name, "json").catch(() => null);
       if (v) drafts.push(v);
     }
-    return json({ ok: true, drafts, published: false });
+    drafts.sort((a, b) => String(b.createdAt || "")
+      .localeCompare(String(a.createdAt || "")));
+    if (sub === "drafts")
+      return json({ ok: true, drafts, published: false });
+    const orderList = await env.CACHE.list({
+      prefix: "poster:order:" + owner + ":", limit: 50 }).catch(() => null);
+    const shop = await env.CACHE.get("poster:shop:" + owner, "json")
+      .catch(() => null);
+    return json({ ok: true, role: s.role,
+      capabilities: roleCapabilities(s.role), published: false,
+      externalConnected: false, drafts: drafts.length,
+      orders: ((orderList && orderList.keys) || []).length,
+      shopPage: Boolean(shop),
+      outbox: { state: "blocked_not_connected", attempts: 0 } });
   }
-  if (!["prepare", "schedule", "orders", "shop-page"].includes(sub))
+  if (!["prepare", "schedule", "orders", "shop-page", "delete"]
+      .includes(sub))
     return json({ error: "not_found" }, 404);
   if (request.method !== "POST") return methodNotAllowed("POST");
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
   if (!(await rateLimit(request, env, "poster", 30))) return rateLimited();
   const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
   if (error) return json({ error }, status);
+  if (sub === "delete") {
+    const id = String(body.id || "");
+    if (body.confirm !== true || !/^[A-Za-z0-9_-]{8,64}$/.test(id))
+      return json({ error: "confirm_required", published: false }, 400);
+    const key = "poster:draft:" + owner + ":" + id;
+    const existing = await env.CACHE.get(key, "json").catch(() => null);
+    if (!existing) return json({ error: "not_found", published: false }, 404);
+    await env.CACHE.delete(key);
+    return json({ ok: true, deleted: id, published: false });
+  }
   if (body.approval !== true && body.consent !== true &&
       body.approvalState !== "approved")
     return json({ error: "approval_required", published: false,
@@ -3537,7 +3605,10 @@ async function handlePoster(request, env, url) {
     record = { id, kind: "poster_draft",
       status: scheduleAt ? "scheduled_draft" : "draft", caption, whatsapp,
       scheduleAt, language: ["ar", "fr", "en"].includes(body.language)
-        ? body.language : "ar", published: false, createdAt: now };
+        ? body.language : "ar", published: false, createdAt: now,
+      createdByRole: s.role,
+      outbox: { state: "blocked_not_connected", attempts: 0,
+        approval: "recorded" } };
   } else if (sub === "orders") {
     const phone = cleanPhone(body.phone || body.whatsapp);
     const product = String(body.product || body.caption || "")
@@ -3549,7 +3620,9 @@ async function handlePoster(request, env, url) {
     record = { id, kind: "poster_order", status: "received",
       name: String(body.name || "").trim().slice(0, 120), phone, product,
       qty, note: String(body.note || "").trim().slice(0, 500),
-      published: false, createdAt: now };
+      published: false, createdAt: now, createdByRole: s.role,
+      outbox: { state: "not_required", attempts: 0,
+        approval: "recorded" } };
   } else {
     const name = String(body.name || "").trim().slice(0, 120);
     const whatsapp = cleanPhone(body.whatsapp || body.phone);
@@ -3559,11 +3632,30 @@ async function handlePoster(request, env, url) {
     record = { id: "shop", kind: "poster_shop_page", status: "draft",
       name, whatsapp,
       description: String(body.description || "").trim().slice(0, 1000),
-      published: false, updatedAt: now };
+      published: false, updatedAt: now, createdByRole: s.role,
+      outbox: { state: "blocked_not_connected", attempts: 0,
+        approval: "recorded" } };
   }
-  const existing = idem
-    ? await env.CACHE.get(key, "json").catch(() => null) : null;
-  if (existing)
+  const payloadHash = await sha256(canonicalJson({
+    sub, caption: record.caption || "", whatsapp: record.whatsapp || "",
+    scheduleAt: record.scheduleAt || null, language: record.language || "",
+    name: record.name || "", phone: record.phone || "",
+    product: record.product || "", qty: record.qty || 0,
+    note: record.note || "", description: record.description || "" }));
+  record.payloadHash = payloadHash;
+  record.idempotencyHash = idem
+    ? (await sha256(owner + ":" + sub + ":" + idem)).slice(0, 24) : "";
+  const existing = await env.CACHE.get(key, "json").catch(() => null);
+  if (existing && idem &&
+      existing.idempotencyHash === record.idempotencyHash) {
+    if (existing.payloadHash && existing.payloadHash !== payloadHash)
+      return json({ error: "idempotency_conflict", published: false,
+        hint: "نفس مفتاح عدم التكرار وصل بمحتوى مختلف — راجع وعاود بمفتاح جديد." },
+        409);
+    return json({ ok: true, duplicate: true, record: existing,
+      published: false });
+  }
+  if (existing && sub !== "shop-page" && idem)
     return json({ ok: true, duplicate: true, record: existing,
       published: false });
   await env.CACHE.put(key, JSON.stringify(record),
