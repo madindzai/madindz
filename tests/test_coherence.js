@@ -54,9 +54,9 @@ ok(!adaptive.adaptiveResultMatches(result,phone,'support','ودي'),
 ok(adaptive.adaptiveIntentLabel('support')==='دعم تقني'&&adaptive.adaptiveIntentLabel('developer')==='Command Center','support and owner labels separate');
 
 const day='عاونني في تنظيم النهار';
-ok(adaptive.adaptiveDetect(day)==='home','sequence day home/general');
+ok(adaptive.adaptiveDetect(day)==='organize','sequence day organize/general');
 ok(!adaptive.adaptiveIsPipeline(day,[]),'day no commerce pipeline');
-ok(!adaptive.adaptiveResultMatches(result,day,'home','ودي'),'day invalidates olive');
+ok(!adaptive.adaptiveResultMatches(result,day,'organize','ودي'),'day invalidates olive');
 
 const media='حاب صورة منتج وفيديو إعلان للسلعة';
 ok(adaptive.adaptiveDetect(media)==='media','sequence product visual media');

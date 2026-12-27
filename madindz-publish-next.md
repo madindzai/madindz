@@ -168,7 +168,13 @@
 الباقي الحقيقي: نشر عبر PR وPreview وTests، إعادة نفس التسلسل حيًا وهاتف المالك، وتفعيل Cloudflare/OAuth/Poster/Turnstile يبقى بيد المالك كما هو موثق فوق.
 
 ## إضافة إصلاح عيوب إعادة تجربة PR #40 محليًا (PR جاي)
-الملفات المعدلة: `index.html`, `madindz.css`, `madindz.js`, `integrated.js`, `hybrid.js`, `tests/test_pr40_regressions.js`, `tests/test_pr39_regressions.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+الملفات المعدلة: `index.html`, `madindz.css`, `madindz.js`, `integrated.js`, `hybrid.js`, `tests/test_pr40_regressions.js`, `tests/test_pr39_regressions.js`, `tests/test_state_truth.js`, `tests/test_ui_settings.js`, `hybrid.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
 التغيير: Poster من صحة/غير تجاري ما يعرضش canvas أسود ولا معاينة فارغة ولا سياق صحة منقول في carry ولا البطاقة؛ figure المعاينة تتخفى وتتنقى، وبطاقة توجيه نظيفة تاخذ بلاصتها، وحقول النص/واتساب/الوقت فارغة حتى يكتب المستخدم محتوى تجاري/منشور بنفسه في Poster، وساعتها المحتوى اليدوي يتحفظ ويبان في المعاينة بلا سياق المحادثة، ويتمسح مع فكرة غير تجارية جديدة. تغيير فئة مع إلغاء تأكيد استبدال المثال يبقي كل شيء على النية السابقة: الفكرة، العنوان، chip، البطاقة، النتيجة، وaria-pressed؛ ما كانش chip/عنوان جديد مع جسم قديم ولا نتيجة فارغة. تحدثت نسخ cache إلى `2026d27x`.
 الدليل المحلي: `tests/test_pr40_regressions.js` runtime صحة→Poster ومحتوى يدوي، ودراسة→Command Center وCommand Center→دراسة مع إلغاء الاستبدال، مع بقية الحزمة في التقرير.
+الباقي الحقيقي: نشر عبر PR وPreview وTests، إعادة نفس التسلسل حيًا وهاتف المالك، وتفعيل Cloudflare/OAuth/Poster/Turnstile يبقى بيد المالك كما هو موثق فوق.
+
+## إضافة إصلاح عيوب إعادة تجربة PR #41 محليًا (PR جاي)
+الملفات المعدلة: `index.html`, `madindz.css`, `madindz.js`, `integrated.js`, `tests/test_pr41_regressions.js`, `tests/test_pr40_regressions.js`, `tests/test_adaptive.js`, `tests/test_coherence.js`, `tests/test_pr39_regressions.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: Poster صحة/غير تجاري يخفي فعليًا عنصر canvas نفسه وحاويته وfigcaption (`hidden` + `display:none` + `aria-hidden`) من HTML الأول وفي runtime، مع تنقية الرسم وبطاقة توجيه نظيفة؛ المعاينة ترجع غير للتجارة/المحتوى اليدوي. «نظّم لي نهاري» ولى نية تنظيم/عام بـchip وعنوان «تنظيم / نظّم نهارك» وجسم خطة نهار، وبيت وعائلة تبقى غير كي يذكر البيت/العائلة صراحة. «امسح المسودة» من البطاقة ولا الشريط يطلب تأكيدًا، والإلغاء يخلي كلش، والتأكيد يمسح البطاقة والنتيجة وحقل الإدخال والمسودة المحفوظة معًا ويرجع عام بلا نص سلعة. تحدثت نسخ cache إلى `2026d27y` (بما فيها extras عبر hybrid).
+الدليل المحلي: `tests/test_pr41_regressions.js` runtime ‏9 فحوص، مع بقية الحزمة في التقرير.
 الباقي الحقيقي: نشر عبر PR وPreview وTests، إعادة نفس التسلسل حيًا وهاتف المالك، وتفعيل Cloudflare/OAuth/Poster/Turnstile يبقى بيد المالك كما هو موثق فوق.
