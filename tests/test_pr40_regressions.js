@@ -109,7 +109,7 @@ class El{
   sheetHtml.includes('posterPreviewGuide')&&!sheetHtml.includes('يوجع'),
   'health Poster: no black/empty canvas, clean guide, no health text');
  ok(css.includes('.livePrev[hidden],.livePrev canvas[hidden],.livePrev figcaption[hidden]{display:none!important}')&&
-  css.includes('.posterPreviewGuide{'),'guide replaces preview in layout');
+  css.includes('.posterPreviewGuide,.studioPreviewGuide{'),'guide replaces preview in layout');
 
  // User writes own content in Poster: preserved and preview returns, still no health.
  pEls.posterCaption.value='منشور تعريفي بخدمة جديدة';

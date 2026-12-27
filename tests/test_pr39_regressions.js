@@ -117,18 +117,18 @@ class El{
   'toast/banner docked above card, never over tone/voice controls');
 
  // 4) Category shortcuts: switch title/card/chip; preserve idea unless confirmed.
- const catCode=extract(js,'const CATEGORY_EXAMPLES=','document.querySelectorAll(\'#chips button\')');
+ const catCode=extract(js,'const ADAPTIVE_EXAMPLES=','const ADAPTIVE_ACTION=')+extract(js,'const CATEGORY_EXAMPLES=','document.querySelectorAll(\'#chips button\')');
  let confirmAnswer=false,lastSet=null;
  const catInp={value:'',dataset:{},focus(){}};
  const catButtons=Object.keys(examples).map(m=>{const b=new El();b.dataset.category=m;return b;});
  const activate=new Function('window','document','$','inp','ADAPTIVE_INTENTS',
-  'adaptiveIntentLabel','setAdaptive','syncComposer','adaptiveMode','syncContextChip',
+  'adaptiveIntentLabel','setAdaptive','syncComposer','adaptiveMode','syncContextChip','returnGeneral',
   catCode+';return activateCategory;')(
   {confirm:()=>confirmAnswer},
   {querySelectorAll:s=>s==='[data-category]'?catButtons:[]},
   id=>id==='adaptiveSurface'?host:null,catInp,
   Object.fromEntries(Object.keys(examples).filter(m=>m!=='general').map(m=>[m,{}])),
-  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{},'health',()=>{});
+  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{},'health',()=>{},()=>{});
  ok(activate('health')&&catInp.value==='راسي يوجع وعندي حمى'&&lastSet[0]==='health',
   'category shortcut prepares example and switches context');
  catInp.value='فكرتي الخاصة';confirmAnswer=false;
