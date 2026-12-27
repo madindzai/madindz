@@ -40,12 +40,17 @@ function mockKv() {
     if (u === 'https://oauth2.googleapis.com/token')
       return Response.json({ id_token: 'test-id-token' });
     if (u.startsWith('https://raw.githubusercontent.com/madindzai/madindz/')) {
-      return Response.json({ skills: [{ id: 'poster', title: 'Poster',
-        persona: 'general', kind: 'site', mode: 'human', version: 1,
-        prompt: 'حضّر بموافقة.',
-        governance: { license: 'Apache-2.0', origin: 'madindz',
-          dependencies: 'none', permissions: 'prompt-only-no-code',
-          cost: 'zero-dollar-policy', status: 'active' } }] });
+      const human = ['findskills','mesh','toolconnect','memory','poster','bridge'];
+      const skills = Array.from({ length: 28 }, (_, i) => {
+        const id = human[i] || ('skill-' + i);
+        return { id, title: id, persona: 'general', kind: 'site',
+          mode: human.includes(id) ? 'human' : 'auto', version: 1,
+          prompt: 'حضّر بموافقة.',
+          governance: { license: 'Apache-2.0', origin: 'madindz',
+            dependencies: 'none', permissions: 'prompt-only-no-code',
+            cost: 'zero-dollar-policy', status: 'active' } };
+      });
+      return Response.json({ skills });
     }
     throw new Error('unexpected network ' + u);
   };
@@ -123,6 +128,10 @@ function mockKv() {
       'dashboard owner, no external publishing claim');
     r = await call(env, '/api/dashboard');
     ok(r.status === 401, 'dashboard guest rejected');
+    r = await call(env, '/api/auth/google/callback?error=access_denied&state=x');
+    ok(r.status === 302 &&
+      r.headers.get('location').includes('auth=denied'),
+      'oauth denial returns without session');
 
     // Poster inside MADINDZ: draft + idempotency + drafts list.
     r = await post(env, '/api/poster/prepare',
@@ -138,6 +147,15 @@ function mockKv() {
     d = await r.json();
     ok(d.duplicate === true && d.record.id === draftId,
       'poster idempotency prevents duplicates');
+    r = await post(env, '/api/poster/prepare',
+      { caption: 'محتوى مختلف', approval: true },
+      { ...auth, 'idempotency-key': 'draft-1' });
+    ok(r.status === 409, 'poster idempotency conflict is explicit');
+    r = await call(env, '/api/poster/status', { headers: auth });
+    d = await r.json();
+    ok(r.status === 200 && d.externalConnected === false &&
+      d.outbox.state === 'blocked_not_connected',
+      'poster status honest outbox state');
     r = await post(env, '/api/poster/schedule',
       { caption: 'غدوة', approval: true,
         scheduleAt: new Date(Date.now() + 86400000).toISOString() },
@@ -161,6 +179,13 @@ function mockKv() {
     r = await post(env, '/api/poster/prepare',
       { caption: 'بلا موافقة' }, auth);
     ok(r.status === 400, 'poster approval required');
+    r = await post(env, '/api/poster/delete',
+      { id: draftId, confirm: false }, auth);
+    ok(r.status === 400, 'poster delete needs explicit confirm');
+    r = await post(env, '/api/poster/delete',
+      { id: draftId, confirm: true }, auth);
+    ok(r.status === 200 && (await r.json()).deleted === draftId,
+      'poster draft delete after confirm');
     r = await post(env, '/api/poster/publish',
       { caption: 'x', approval: true }, auth);
     d = await r.json();
@@ -189,11 +214,19 @@ function mockKv() {
         'x-github-event': 'push', 'x-github-delivery': 'push-1' },
       body: payload });
     d = await r.json();
-    ok(r.status === 200 && d.stored === 1, 'webhook push stores skills');
+    ok(r.status === 200 && d.stored === 28, 'webhook push stores skills');
+    r = await call(env, '/api/skills/sync', { method: 'POST',
+      headers: { 'x-hub-signature-256': sig,
+        'x-github-event': 'push', 'x-github-delivery': 'push-1' },
+      body: payload });
+    d = await r.json();
+    ok(r.status === 200 && d.duplicate === true,
+      'webhook delivery ledger prevents replay');
     r = await call(env, '/api/skills');
     d = await r.json();
     ok(d.source === 'kv' && d.sync === 'webhook_ready' &&
-      d.skills[0].mode === 'human' &&
+      d.skills.length === 28 &&
+      d.skills.filter(x => x.mode === 'human').length === 6 &&
       d.skills[0].governance.license === 'Apache-2.0',
       'skills KV preserves human mode + governance');
 

@@ -95,3 +95,9 @@
 الملفات الزائدة: `_worker.js`, `index.html`, `madindz.js`, `tests/test_turnstile_silent.js`, `tests/test_ui_settings.js`, `scripts/smoke_test.mjs`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
 التغيير: ترتيب الفحص في مسار الإرسال ولى الأرخص أولًا: Honeypot مخفي (حقل `hp` ما يشوفو حتى زائر، يتبعث فارغ من المحادثة الحقيقية) يترفض محليًا برد عام `turnstile` بلا ما يكشف الفخ، قبل كتابة Rate Limit في KV وقبل أي استدعاء siteverify؛ من بعد Rate Limiting، ومن بعد Turnstile. رسالة تجاوز الحد قصيرة ومطمئنة بنفس الأسلوب في الواجهة والخادم: «وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.» مع `Retry-After: 60`. تحدثت نسخة `madindz.js` إلى `2026d27l`.
 الدليل المحلي: Turnstile silent ‏38 فحصًا منها ترتيب الفحص، Smoke ‏35 فحصًا منها Honeypot بلا siteverify ورسالة Rate Limiting.
+
+## إضافة إكمال الخطة محليًا بلا قفز (PR جاي)
+الملفات الزائدة: `_worker.js`, `tests/test_auth_poster_webhook.js`, `tests/test_adversary_gates.js`, `CONTRACTS.md`, `GOVERNANCE-SECURITY-CHECKLIST.md`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير بالترتيب: Poster ولى عندو حالة `status` صادقة، Outbox `blocked_not_connected` قبل Meta، تعارض Idempotency يرجع 409 بدل صمت، حذف مسودة بتأكيد صريح، وتحديث صفحة المحل ما يتحبسش بمفتاح قديم. OAuth: رفض Google يرجع بلا جلسة، state محفوظة بهاش وانتهاء، مقارنة ثابتة الوقت، وجلسة موثقة النسخة/المزود. الأدوار عندها قدرات مفصولة owner/manager/staff. الصوت: السكربتات الحية محروسة من `speechSynthesis` وتبقى عينة مصطفى الثابتة برك حتى إثبات الاستنساخ. Webhook: سجل delivery لمنع الإعادة، SHA صارم، ورفض أي مزامنة ناقصة عن 28 مهارة أو 6 human. تجربة الهاتف بقات في الأخير كقائمة قبول مالك، بلا ادعاء تنفيذها.
+الدليل المحلي: auth/poster/webhook ‏32 فحصًا، adversary gates ‏100 فحص.
+الباقي بيد المالك/النشر: ربط Poster domain، أسرار OAuth/الجلسات/Webhook على Worker `/api/*`، Meta الرسمي للنشر الخارجي، إثبات صوت مستنسخ بالاستماع، ومن بعد تجربة هاتف حقيقية.
