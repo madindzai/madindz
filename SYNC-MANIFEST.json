@@ -2,7 +2,7 @@
   "generated": "2026-12-27",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound",
   "file_count": 233,
-  "total_bytes": 2989116,
+  "total_bytes": 2992722,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -74,7 +74,7 @@
       "path": "CONTRACTS.md",
       "bytes": 4267,
       "md5": "b1c3ad59486ffc1ae74bd34db4529040",
-      "size": 3934
+      "size": 4267
     },
     {
       "path": "CONTRIBUTING.md",
@@ -86,7 +86,7 @@
       "path": "GOVERNANCE-SECURITY-CHECKLIST.md",
       "bytes": 6609,
       "md5": "c8e89c90df15b6423448ccac1e693880",
-      "size": 5857
+      "size": 6609
     },
     {
       "path": "LICENSE",
@@ -144,9 +144,9 @@
     },
     {
       "path": "_worker.js",
-      "bytes": 210992,
-      "md5": "b3b9e6bc89af10ce6754cb7789cc5ece",
-      "size": 206558
+      "bytes": 212309,
+      "md5": "47f1b2501d0093a55bf6bb8e5c029293",
+      "size": 212309
     },
     {
       "path": "app.css",
@@ -438,9 +438,9 @@
     },
     {
       "path": "index.html",
-      "bytes": 44648,
-      "md5": "67b66f8b444694218c4e3d160920b151",
-      "size": 44648
+      "bytes": 44734,
+      "md5": "c6c5197e3d7468fa615943e34f9a9cd3",
+      "size": 44734
     },
     {
       "path": "integrated.js",
@@ -456,21 +456,21 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 22752,
-      "md5": "388d032b4fbd5244765bb141bd787ef9",
-      "size": 22752
+      "bytes": 24588,
+      "md5": "2261bc75a93d28d036bfabc0df9e2caa",
+      "size": 24588
     },
     {
       "path": "madindz.css",
-      "bytes": 87855,
-      "md5": "5a95792b4997fca3328ff446b0427de7",
-      "size": 87855
+      "bytes": 87993,
+      "md5": "7bdfc230b0f5ef4fb9731821586ee2a9",
+      "size": 87993
     },
     {
       "path": "madindz.js",
-      "bytes": 55480,
-      "md5": "0bada28db2e88562a64a084c916a6d3f",
-      "size": 55480
+      "bytes": 55105,
+      "md5": "647ea84cbb82ce5f28607b8a6240303c",
+      "size": 55105
     },
     {
       "path": "manifest.webmanifest",
@@ -594,9 +594,9 @@
     },
     {
       "path": "scripts/smoke_test.mjs",
-      "bytes": 9991,
-      "md5": "f8a11415dfc2b05d7c6b4e85ec0e6d1f",
-      "size": 9991
+      "bytes": 10079,
+      "md5": "7ddd45170dd9c446f45002627e2c9f58",
+      "size": 10079
     },
     {
       "path": "sitemap.xml",
@@ -1214,7 +1214,7 @@
       "path": "tests/test_adversary_gates.js",
       "bytes": 10541,
       "md5": "7c9ec6684bd64668c15f4608ecc7de9a",
-      "size": 9453
+      "size": 10541
     },
     {
       "path": "tests/test_agent_safety.py",
@@ -1226,7 +1226,7 @@
       "path": "tests/test_auth_poster_webhook.js",
       "bytes": 11299,
       "md5": "3a47859b63ac1f794c23744524433d22",
-      "size": 9641
+      "size": 11299
     },
     {
       "path": "tests/test_delete_ux.js",
@@ -1308,14 +1308,14 @@
     },
     {
       "path": "tests/test_turnstile_silent.js",
-      "bytes": 8958,
-      "md5": "9a28ff7b03dde8d9b7e30ac46b8f5f3b",
-      "size": 8958
+      "bytes": 9474,
+      "md5": "3e7618f48eb67f8549714cb51251df4f",
+      "size": 9474
     },
     {
       "path": "tests/test_ui_settings.js",
       "bytes": 26362,
-      "md5": "045f72ef5cb25448969d9894fc72b273",
+      "md5": "a9b7bd2116f954ef6f793d46a6c89fb4",
       "size": 26362
     },
     {

@@ -630,7 +630,9 @@ button[disabled]{opacity:.55}
    the widget itself demands a tap (.ts-show); then it sits centred
    above the composer, fully in-viewport and tappable — never covering
    the send/stop row. Never display:none: interactive must be tappable. */
-.turnstileBox{position:fixed;inset-inline:12px;margin-inline:auto;width:fit-content;max-width:min(340px,calc(100vw - 24px));bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+/* Explicit width/min-height: size:'flexible' in a fit-content (0px)
+   box can fail to render/execute at all — a real-send failure cause. */
+.turnstileBox{position:fixed;inset-inline:12px;margin-inline:auto;width:min(340px,calc(100vw - 24px));min-height:65px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .turnstileBox.ts-show{opacity:1;pointer-events:auto;background:rgba(20,17,42,.96);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 body.light .turnstileBox.ts-show{background:rgba(255,255,255,.97)}
 .turnstileStatus[hidden]{display:none}
