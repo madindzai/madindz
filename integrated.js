@@ -1098,8 +1098,10 @@ function sheetPosterHtml(forPoster=false){const idea=ocCurrentIdea();const curre
  if(window.__studioPreview&&window.__studioPreviewFingerprint===current.fingerprint)
   return '<b>نتيجة Studio واجدة هنا</b><img alt="نتيجة Studio" src="'+window.__studioPreview+'">'+
   aiLabelHtml(!!window.__studioAiRealistic)+'<p>النشر بموافقتك برك.</p>';
- if(forPoster&&idea&&!posterContext(idea).commerce)
-  return '<b>Poster للتجارة والمحتوى</b><p>سياقك الحالي يبقى في المحادثة وما يتحولش لبطاقة مشاركة. اكتب فكرة منشور جديدة، ولا حضّر نص محتوى عام بنفسك في Poster.</p>';
+ if(forPoster&&posterManualCaption())
+  return '<b>محتواك في Poster</b><p>'+ocEsc(posterManualCaption().split('\n')[0])+'</p><p>هذا النص كتبتو بنفسك هنا؛ سياق المحادثة ما دخلش فيه.</p>';
+ if(forPoster&&!posterContext(idea).commerce)
+  return '<div class="posterPreviewGuide"><b>Poster للتجارة والمحتوى</b><p>سياقك الحالي يبقى في المحادثة وما يتحولش لبطاقة مشاركة. اكتب فكرة منشور جديدة، ولا حضّر نص محتوى عام بنفسك في Poster.</p></div>';
  if(idea){const brief=window.MADINDZAdaptive?.localResult?.(idea,current.intent,window.__tone||'ودي')||'';
   const subject=studioCleanSubject(idea)||'فكرة جديدة';
   return '<b>موجز Studio: '+ocEsc(subject)+'</b><p>'+ocEsc(brief.split('\n').slice(0,5).join(' '))+'</p>'+
@@ -1117,6 +1119,8 @@ function posterLocalWhen(d){const pad=n=>String(n).padStart(2,'0');
  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+
   'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
 const ocLeaveWhenEmpty=idea=>/(?:خليه|خليها|اتركه|اتركها|خلي|اترك)\s+(?:الوقت\s+)?فارغ|بلا\s+وقت|ما\s+تحددش\s+الوقت|دون\s+تحديد\s+الوقت/i.test(String(idea||''));
+function posterManualCaption(){const capEl=$('posterCaption');
+ return capEl?.dataset.manual==='1'?(capEl.value||'').trim():'';}
 function posterContext(idea){
  const mode=window.MADINDZAdaptive?.mode;
  const intent=idea&&idea===window.MADINDZAdaptive?.idea?mode:(window.MADINDZAdaptive?.detect(idea)||'general');
@@ -1134,8 +1138,9 @@ function prefillPosterFields(){
   notice.textContent=ctx.commerce?'':'Poster للتجارة والمحتوى برك — سياقك الحالي ما يتحولش لمنشور ولا نص مشاركة. اكتب فكرة منشور جديدة في المحادثة، ولا اكتب نص محتوى هنا بنفسك.';}
  if(capEl){
   if(!idea||!ctx.commerce){
-   if(capEl.dataset.fingerprint!==fingerprint){capEl.value='';capEl.dataset.fingerprint=fingerprint;}
-  }else if(capEl.dataset.fingerprint!==fingerprint){
+   if(!(capEl.dataset.manual==='1'&&capEl.dataset.fingerprint===fingerprint)){
+    capEl.value='';delete capEl.dataset.manual;capEl.dataset.fingerprint=fingerprint;}
+  }else if(capEl.dataset.fingerprint!==fingerprint){delete capEl.dataset.manual;
    const cap=coherent?.caption?coherent:ocLocalCaption(idea,toneName,{whatsapp:coherent?.whatsapp||ocExplicitWhatsApp(idea)});
    capEl.value=ocCaptionParts(cap.caption,cap.hashtags).text;
    capEl.dataset.fingerprint=fingerprint;}}
@@ -1152,7 +1157,9 @@ function prefillPosterFields(){
   if(txt)txt.textContent='وقت مقترح: '+suggested.toLocaleString('ar-DZ',{weekday:'long',hour:'2-digit',minute:'2-digit'})+' — ما تعبّاش في الحقل حتى تختارو.';}
  if(waEl){
   const wa=ctx.commerce?(coherent?.whatsapp||ocExplicitWhatsApp(idea)):'';
-  if(waEl.dataset.fingerprint!==fingerprint){waEl.value=wa||'';waEl.dataset.fingerprint=fingerprint;}}
+  if(!ctx.commerce)waEl.value='';
+  else if(waEl.dataset.fingerprint!==fingerprint)waEl.value=wa||'';
+  waEl.dataset.fingerprint=fingerprint;}
  window.MADINDZPosterReady?.();
 }
 window.MADINDZPrefillPoster=prefillPosterFields;
@@ -1700,10 +1707,18 @@ function refreshLivePrev(){const idea=ocCurrentIdea();
  if(window.__studioPreview&&window.__studioPreviewFingerprint!==fp){
   window.__studioPreview=null;window.__studioBlob=null;window.__studioPreviewFingerprint=null;renderSheetPosters();}
  drawLivePrev($('studioCanvas'),window.MADINDZAdaptive?.cleanSubject?.(idea,intent)||'فكرتك تبان هنا','Studio · MADINDZ');
- const posterCtx=posterContext(idea);
- drawLivePrev($('posterCanvas'),posterCtx.commerce?(cap.split('\n')[0]||'منشور جديد'):'Poster للتجارة والمحتوى',
-  posterCtx.commerce?'Poster · بموافقتك':'اكتب فكرة منشور جديدة');}
-document.addEventListener('input',e=>{if(['inp','posterCaption'].includes(e.target.id))refreshLivePrev()});
+ const posterCtx=posterContext(idea),manual=posterManualCaption();
+ const posterFig=$('posterCanvas')?.closest('.livePrev');
+ const showPoster=posterCtx.commerce||!!manual;
+ if(posterFig)posterFig.hidden=!showPoster;
+ if(showPoster)drawLivePrev($('posterCanvas'),(manual||cap).split('\n')[0]||'منشور جديد','Poster · بموافقتك');
+ else{const cv=$('posterCanvas');cv?.getContext?.('2d')?.clearRect(0,0,cv.width,cv.height);}
+ const guide=$('posterPosterPreview');
+ if(guide&&!showPoster)guide.innerHTML='<div class="posterPreviewGuide"><b>Poster للتجارة والمحتوى</b><p>سياقك الحالي يبقى في المحادثة وما يتحولش لبطاقة مشاركة. اكتب محتوى تجاري ولا منشور بنفسك في Poster.</p></div>';}
+document.addEventListener('input',e=>{if(e.target.id==='posterCaption'){
+  if(e.target.value.trim())e.target.dataset.manual='1';else delete e.target.dataset.manual;
+  renderSheetPosters();}
+ if(['inp','posterCaption'].includes(e.target.id))refreshLivePrev()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-pass]'))setTimeout(refreshLivePrev,60)});
 refreshLivePrev();
 document.addEventListener('madindz:return-sync',()=>{prefillPosterFields();renderSheetPosters();refreshLivePrev();});
