@@ -80,11 +80,11 @@ class El{
  const real=A.adaptiveLocalResult(inp.value,'writing','رسمي');
  A.setAdaptiveResult({idea:inp.value,intent:'writing',tone:'رسمي',
   fingerprint:'writing:test',localText:real});
- // fingerprint in this harness is synthetic; returnGeneral must still keep text.
- ok(A.returnGeneral()===false&&inp.value.includes('شهادة إقامة')&&A.mode==='general'&&
-    catBtns.find(b=>b.dataset.category==='general').attrs['aria-pressed']==='true'&&
+ // Real idea kept only in resume; general field clean, no active category.
+ ok(A.returnGeneral()===false&&inp.value===''&&A.mode==='general'&&
+    catBtns.find(b=>b.dataset.category==='general').attrs['aria-pressed']==='false'&&
     catBtns.find(b=>b.dataset.category==='writing').attrs['aria-pressed']==='false',
-  'return general preserves real user idea only');
+  'return general clean field, real idea in resume only');
  inp.value='';delete inp.dataset.exampleMode;delete inp.dataset.exampleText;
  ok(A.activateCategory('general')===true&&inp.value===''&&A.mode==='general'&&
     catBtns.every(b=>b.attrs['aria-pressed']==='false'),
@@ -140,7 +140,7 @@ class El{
  const win={__tone:'ودي',__studioPreview:null,__studioPreviewFingerprint:null,
   MADINDZAdaptive:{get mode(){return currentMode},get idea(){return currentIdea},
    detect:()=>currentMode,cleanSubject:()=>currentIdea||'نتيجة Studio'}};
- const studioCode=
+ const studioCode='const syncStudioFields=()=>{};'+
   extract(integrated,'function posterContext','function prefillPosterFields')+
   extract(integrated,'function refreshLivePrev',"document.addEventListener('input'");
  const P=new Function('window','$','ocCurrentIdea','ocFingerprint','posterManualCaption',
@@ -162,7 +162,7 @@ class El{
  ok(html.includes('id="studioPreviewGuide"')&&
     html.includes('id="studioPreviewFigure" hidden')&&
     html.includes('id="studioCanvas" width="540" height="675" aria-label="معاينة حية" aria-hidden="true" hidden')&&
-    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ab'),
+    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ac'),
   'initial Studio DOM guide-first, no black flash, cache bump');
 
  console.log('pr42 regressions OK',n,'checks');

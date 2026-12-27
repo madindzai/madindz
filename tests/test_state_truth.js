@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const js=read('madindz.js'),integrated=read('integrated.js'),html=read('index.html'),auth=read('auth.js'),extras=read('extras.js'),css=read('madindz.css'),res=read('resilience.js');
 let n=0;const ok=(c,m)=>{assert(c,m);n++};
-const a=js.indexOf('/* State&Truth'),b=js.indexOf('\nlet tech=',a);
+const a=js.indexOf('const MADINDZState='),b=js.indexOf('\nlet tech=',a);
 assert(a>=0&&b>a,'core extract');
 const core=js.slice(a,b);
 const inp={value:'',dataset:{}};
@@ -59,7 +59,7 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d27ab'),'draft bar visible + cache bump');
+    html.includes('madindz.js?v=2026d27ac'),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
