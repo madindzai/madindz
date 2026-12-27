@@ -80,8 +80,8 @@ const olive='عندي زيت زيتون للبيع في سطيف، قرعة لت
 
  // 4) Settings close + copy toast position.
  ok(html.includes('id="settingsClose"')&&html.includes('أغلق ×')&&
-  js.includes("on('settingsClose',closeSheets)")&&
-  js.includes("if(to==='chat')")&&js.includes('closeSheets();chat.scrollTo'),
+  js.includes("on('settingsClose',()=>closeSheets())")&&
+  js.includes("if(to==='chat')")&&js.includes('closeSheets(true);chat.scrollTo'),
   'chat nav and visible button close Settings');
  ok(css.includes('.toast{top:calc(8px')&&css.includes('bottom:auto!important}'),
   'copy toast at top, never covers draft note');

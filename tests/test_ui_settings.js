@@ -68,13 +68,13 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
      js.includes("b.classList.toggle('here',on)"),
      'bottom nav active state and aria-pressed stay synchronised');
   ok(js.includes("querySelectorAll('header,main,.composer')") &&
-     js.includes('Background is inert, but .passbar deliberately is not'),
+     js.includes("openId?el.setAttribute('inert',''):el.removeAttribute('inert')"),
      'sheet background is inert while bottom nav remains clickable');
   ok(js.includes("el.setAttribute('aria-modal','false')") &&
      js.includes('const f=[...focusablesIn(sheet),...(nav?focusablesIn(nav):[])]'),
      'modeless sheets keep focus trap across sheet plus bottom nav');
   ok(js.includes("if(b.closest('.passbar'))returnFocus=b") &&
-     js.includes("const fallback=document.querySelector('.passbar [data-pass=\"chat\"]')"),
+     js.includes("document.querySelector('.passbar [data-pass=\"chat\"]')"),
      'closing restores focus to nav instead of losing it');
   ok(resilience.includes("document.querySelector('.passbar [data-pass=\"sheetSettings\"]')"),
      'session banner opens settings through the one bottom nav');
@@ -102,7 +102,7 @@ ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes
 ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
 ok(html.includes('النتيجة هنا'),'ready result promised in place');
-ok(css.includes('Simple open chat: one conversation for everyone and every field'),'simple chat CSS contract');
+ok(css.includes('.hero{margin-top:clamp(12px,4vh,36px)'),'simple chat CSS contract');
 ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIdeas').style.display=''"),'folded block hides in chat, returns on reset');
 ok(integrated.includes('اكتب بكلامك، النتيجة هنا.') && integrated.includes('Write in your words, result here.'),'short hero wording in Darija and English');
 
@@ -163,8 +163,8 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d27ac') && html.includes('resilience.css?v=2026d27ac') &&
-   hybrid.includes('extras.js?v=2026d27ac'),
+ok(html.includes('resilience.js?v=2026d27ad') && html.includes('resilience.css?v=2026d27ad') &&
+   hybrid.includes('extras.js?v=2026d27ad'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -184,10 +184,10 @@ console.log('ui/settings OK', n, 'checks');
 
 // Light Mode palette + spacing + single visible navigation (dark untouched).
 {
-  const lightCss = css.slice(css.lastIndexOf('/* ===== Light Mode plan'));
+  const lightCss = css.slice(css.lastIndexOf('body.light{--light-bg:'));
   for (const hex of ['#F8FAFC','#FFFFFF','#E2E8F0','#0F172A','#475569','#2563EB','#059669'])
     ok(lightCss.includes(hex), 'light palette has ' + hex);
-  ok(lightCss.includes('60-30-10'), 'light 60-30-10 rule documented');
+  ok(lightCss.includes('--light-bg:#F8FAFC')&&lightCss.includes('--light-primary:#2563EB'), 'light palette variables');
   const badLines = lightCss.replace(/\/\*[\s\S]*?\*\//g,'').split('\n').filter(l => /^[.#a-zA-Z]/.test(l) && !l.startsWith('body.light'));
   ok(badLines.length === 0, 'light rules scoped to body.light only');
   ok(lightCss.includes('box-shadow:0 -8px 24px rgba(15,23,42,.07)'), 'soft upward shadow on fixed bottom nav');
@@ -243,7 +243,7 @@ console.log('ui/settings OK', n, 'checks');
   const todayCss = read('today.css');
   const pagesCss = read('pages.css');
   const notFoundCss = read('404.css');
-  const layoutCss = css.slice(css.indexOf(':root{--space-1'), css.indexOf('/* ===== Light Mode plan'));
+  const layoutCss = css.slice(css.indexOf(':root{--space-1'), css.indexOf('body.light{--light-bg:'));
   ok(layoutCss.includes('--space-3:12px') && layoutCss.includes('--layout-max:860px') && layoutCss.includes('--content-max:680px'), 'layout spacing scale and aligned columns');
   ok(layoutCss.includes('padding-inline:max(var(--space-4),calc((100vw - var(--layout-max))/2 + var(--space-4)))'), 'header aligns with chat column on desktop');
   ok(layoutCss.includes('.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)'), 'example cards equal two-column grid');
@@ -267,7 +267,7 @@ console.log('ui/settings OK', n, 'checks');
 
 // Settings Drawer: side panel, ordered groups, blue/purple only in both modes.
 {
-  const drawerCss = css.slice(css.indexOf('/* ===== Settings Drawer:'), css.indexOf('/* ===== Light Mode plan'));
+  const drawerCss = css.slice(css.indexOf('#sheetSettings{--set-blue:'), css.indexOf('body.light{--light-bg:'));
   ok(html.includes('class="sheet settingsDrawer" id="sheetSettings"'), 'settings is a drawer');
   const tabs = [...html.matchAll(/role="tab" id="([^"]+)" data-settings-target="([^"]+)" aria-controls="([^"]+)" aria-selected="([^"]+)" aria-current="([^"]+)"/g)];
   const panels = [...html.matchAll(/<section class="settingsPanel" id="([^"]+)" role="tabpanel" aria-labelledby="([^"]+)" data-settings-panel([^>]*)>/g)];
@@ -350,7 +350,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27ac') && html.includes('madindz.js?v=2026d27ac'),
+  ok(html.includes('madindz.css?v=2026d27ad') && html.includes('madindz.js?v=2026d27ad'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -406,12 +406,12 @@ console.log('ui/settings OK', n, 'checks');
   ok(integrated.includes("window.open('https://wa.me/'") &&
      integrated.indexOf('id="ocWhatsApp"') > integrated.indexOf('id="ocSimulation"'),
      'WhatsApp opens only from inside the simulation confirmation');
-  ok(css.includes('Adaptive calm luxury') && css.includes('.adaptiveSurface') &&
+  ok(css.includes('.adaptiveCard') && css.includes('.adaptiveSurface') &&
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d27ac') && html.includes('madindz.js?v=2026d27ac') &&
-     html.includes('integrated.js?v=2026d27ac') && html.includes('hybrid.js?v=2026d27ac'),
+  ok(html.includes('madindz.css?v=2026d27ad') && html.includes('madindz.js?v=2026d27ad') &&
+     html.includes('integrated.js?v=2026d27ad') && html.includes('hybrid.js?v=2026d27ad'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -422,7 +422,7 @@ console.log('ui/settings OK', n, 'checks');
   const auth = read('auth.js');
   const worker = read('_worker.js');
   const gmailCss = css.slice(css.indexOf('.gmailEntry{'),
-    css.indexOf('/* ===== Settings Drawer:'));
+    css.indexOf('#sheetSettings{--set-blue:'));
   const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
   const folded = html.slice(html.indexOf('id="moreIdeas"'), html.indexOf('id="msgs"'));
   ok(!hero.includes('id="gmailBtn"') && folded.includes('id="gmailBtn"') &&
@@ -464,10 +464,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d27ac') &&
-     html.includes('integrated.js?v=2026d27ac') &&
-     html.includes('hybrid.js?v=2026d27ac') &&
-     html.includes('auth.js?v=2026d27ac'),
+  ok(html.includes('madindz.css?v=2026d27ad') &&
+     html.includes('integrated.js?v=2026d27ad') &&
+     html.includes('hybrid.js?v=2026d27ad') &&
+     html.includes('auth.js?v=2026d27ad'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }

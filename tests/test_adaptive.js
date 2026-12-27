@@ -88,7 +88,7 @@ ok(integrated.includes('id="ocSimulation" hidden') &&
    integrated.includes('id="ocReview">راجع قبل النشر') &&
    integrated.includes('id="ocApprove"') && integrated.includes('أكّد الجدولة') && integrated.includes('posterLive'),
    'simulation before external confirmation');
-ok(css.includes('Adaptive calm luxury') && css.includes('@media(prefers-reduced-motion:reduce)') &&
+ok(css.includes('.adaptiveSurface') && css.includes('@media(prefers-reduced-motion:reduce)') &&
    css.includes('body.light .adaptiveCard'), 'calm luxury dark light reduced-motion');
 
 ok(js.includes("host.dataset.resultReady==='1'")&&js.includes("scrollIntoView({behavior:'smooth',block:'nearest'})")&&
