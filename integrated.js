@@ -1,8 +1,6 @@
-
 (()=>{const $=id=>document.getElementById(id);
 const deviceId=(()=>{try{let d=localStorage.getItem('madindz-device');if(!d){d=(crypto.randomUUID?crypto.randomUUID():'dev-'+Date.now()+'-'+Math.random().toString(16).slice(2));try{localStorage.setItem('madindz-device',d)}catch(e){}}return d}catch(e){return 'dev-'+Date.now()}})();
 let lang='ar';try{lang=localStorage.getItem('madindz-lang')||'ar'}catch(e){}
-
 const MADINDZ_FEATURES={
  'chat':{state:'soon',label:'المحادثة تتأكد من الخادم درك — ما نقولوش تخدم حتى يثبت'},
  'voice.mic':{state:'beta',label:'الميك بيتا — حسب المتصفح'},
@@ -64,7 +62,6 @@ function applyTruthFeatures(){
  setFeatureState('poster.shop-page',p);setFeatureState('poster.publish','soon');}
 window.MADINDZState?.subscribe((st,name)=>{if(name==='truth')applyTruthFeatures()});
 applyTruthFeatures();
-
 let stampQueued=false;
 new MutationObserver(recs=>{
  const hit=recs.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&
@@ -77,7 +74,6 @@ const T={
 ar:{sub:'قلب واحد ❤️ يفهم كل واحد',hero:'واش حاب تدير؟',herop:'اكتب بكلامك، النتيجة هنا.',chat:'💬 المحادثة',studio:'🎬 Studio',poster:'🛍️ Poster',ph:'اكتب طلبك هنا… أي مجال، بكلامك',note:'الميك والرفع هنا في المحادثة. الذاكرة نص برك وبموافقتك قبل الحفظ — لا صور لا فيديوهات. النشر دائماً بموافقتك.',normal:'عادي',tech:'تقني',tone:'النبرة:',settings:'⚙ الإعدادات'},
 fr:{sub:'Un seul cœur ❤️ qui comprend chacun',hero:'Que veux-tu faire ?',herop:'Écris avec tes mots, le résultat ici.',chat:'💬 Discussion',studio:'🎬 Studio',poster:'🛍️ Poster',ph:'Écris ta demande ici… n’importe quel domaine, avec tes mots',note:'Micro et envoi ici dans le chat. Mémoire texte uniquement, avec votre accord — aucune image ni vidéo conservée. Publication toujours avec votre accord.',normal:'Normal',tech:'Technique',tone:'Ton :',settings:'⚙ Réglages'},
 en:{'صوت جزائري (بيتا)':'Algerian voice (beta)','الصوت الجزائري':'Algerian voice','صوت MADINDZ الثابت':'Fixed MADINDZ voice','اختيار الصوت الجزائري':'Algerian voice choice','صوت جزائري واجد (بيتا)':'Algerian voice ready (beta)',sub:'One heart ❤️ that understands everyone',hero:'What do you want to do?',herop:'Write in your words, result here.',chat:'💬 Chat',studio:'🎬 Studio',poster:'🛍️ Poster',ph:'Write your request here… any field, in your own words',note:'Mic and upload live in the chat. Memory is text only, with your approval — no images or videos saved. Publishing always needs your approval.',normal:'Normal',tech:'Technical',tone:'Tone:',settings:'⚙ Settings'}};
-
 const EXTRA={
 ar:{tones:['رسمي','ودي','تسويقي'],chips:[['🛍️ نبيع سلعة',''],['🎬 نصنع صورة ولا فيديو',''],['✍️ نكتب حاجة',''],['💡 اشرح لي','']],
  studioH:'🎬 Studio — صور وفيديو',studioLead:'يطلع فوق المحادثة. الخطة من الذكاء، والمعالجة على جهازك بلا رفع، وترجع بلا ما تخسر والو.',posterH:'🛍️ Poster — منشورات وطلبيات',
@@ -120,7 +116,6 @@ function applyExtra(){
   snapText.forEach((v,el)=>{if(el.isConnected)el.textContent=typeof revString==='function'?revString(v):v});
   snapHtml.forEach((v,el)=>{if(el.isConnected)el.innerHTML=v});
   snapAttr.forEach(([el,a,v])=>{if(el.isConnected&&v!=null)el.setAttribute(a,typeof revString==='function'?revString(v):v)});
-
   qa('.tones button').forEach((b,i)=>{if(x.tones[i])b.textContent=x.tones[i]});
   qa('[data-settone]').forEach((b,i)=>{if(x.tones[i])b.textContent=x.tones[i]});
   qa('#chips button').forEach((b,i)=>{if(!x.chips[i])return;const bb=b.querySelector('b'),sp=b.querySelector('span');
@@ -171,7 +166,6 @@ function applyExtra(){
  $('send').setAttribute('aria-label',x.sendLabel);$('stop').setAttribute('aria-label',x.stopLabel);
  window.__phTech=x.phTech;
 }
-
 const REMAIN={
 fr:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا تسجيل':'Que publier aujourd’hui ? — post prêt en un tap, sans inscription','الدخول برمز واتساب (قريباً) — ما يتبعث حتى رمز درك.':'Connexion par code WhatsApp (bientôt) — aucun code envoyé pour l’instant.','ستوري / ريلز 9:16':'Story / Reels 9:16','بوست مربع 1:1':'Post carré 1:1','بوست 4:5':'Post 4:5','بطاقة اقتباس — محتوى تثقيفي ولا خيري':'Carte citation — contenu éducatif ou caritatif','اصنع بطاقة الاقتباس':'Créer la carte citation','محتوى ذكاء اصطناعي':'Contenu IA','صوت جزائري (بيتا)':'Voix algérienne (bêta)','الصوت الجزائري':'Voix algérienne','صوت MADINDZ الثابت':'Voix MADINDZ fixe','اختيار الصوت الجزائري':'Choix de la voix algérienne','صوت جزائري واجد (بيتا)':'Voix algérienne prête (bêta)','— نضغطها WebP ونرفعها مؤقتاً برك، تتحذف بعد النشر. توافق؟':'— compressée en WebP, envoi temporaire, effacée après publication. D’accord ?','إيه، ارفع مؤقتاً':'Oui, envoyer temporairement','⏳ نضغط ونرفع مؤقتاً…':'⏳ Compression et envoi temporaire…','✅ ترفعت مؤقتاً':'✅ Envoyée temporairement','— تتحذف فوراً بعد النشر.':'— effacée aussitôt après publication.','ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.':'Image impossible à envoyer — réessaie ou joins-la au chat.','⬇️ نزّل النتيجة':'⬇️ Télécharger le résultat','القص الكامل على الجهاز يحتاج MediaRecorder/captureStream — المعاينة واجدة، والتصدير يخدم في Chrome.':'La coupe complète exige MediaRecorder/captureStream — aperçu prêt, export dans Chrome.','✅ تجدولت':'✅ Planifié','✅ تنشرت':'✅ Publié','— الطلبيات:':'— commandes :','واتساب':'WhatsApp','اضغط مرة أخرى للتأكيد':'Appuie encore pour confirmer','التأكيد يتلغى وحدو بعد':'Confirmation annulée dans','ثواني':'secondes','🔗 رمز الربط:':'🔗 Code de liaison :','— يخلص في':'— expire dans','تجربة محلية: الربط بين الأجهزة قريباً.':'Essai local : vraie liaison bientôt.','⏰ خلص الرمز — أنشئ واحد جديد.':'⏰ Code expiré — crée-en un nouveau.','— حساب محلي على هذا الجهاز':'— compte local sur cet appareil','المزامنة بين الأجهزة قريباً؛ اليوم انقل بالتصدير والاستيراد.':'Vraie synchronisation bientôt ; aujourd’hui export/import.','📋 انسخ':'📋 Copier','🔁 عاود الرد':'🔁 Régénérer','🔁 عاود':'🔁 Réessayer','🔁 عاود المحاولة':'🔁 Réessayer','مثال محلي':'Exemple local','إيه، احفظ النص':'Oui, garder le texte','لا، بلا حفظ':'Non, sans sauvegarde','اقرأ الرد بصوت':'Lire la réponse à voix haute','ث':'s',
 'عادي':'Normal','⚡ وان-كليك حقيقي':'⚡ One-click réel','صورة ولا فكرة: نجهّز كلش، وانت توافق بضغطة.':'Photo ou idée : je prépare tout, tu approuves en un appui.','📸 صورة / فكرة — ابدا':'📸 Photo / idée — commencer','✅ وافق وجدول':'✅ Approuver et planifier','↩️ تراجع':'↩️ Annuler','⚡ مسودة وان-كليك واجدة':'⚡ Brouillon one-click prêt','تقني':'Technique','راك ضيف.':'Tu es invité.','ابحث في محادثاتك':'Cherche dans tes discussions','امسح الذاكرة':'Effacer la mémoire définitivement','اضغط مرتين للتأكيد':'Effacement complet — deux appuis pour confirmer','فكرتك تمر معاك:':'Ton idée te suit :','فكرتك ما تمرش:':'Ton idée ne te suit pas :','التمرير موقوف من الإعدادات — فعّلو باش الفكرة تمشي معاك':'Passage arrêté dans les réglages — active-le pour que l’idée te suive','اكتب فكرة في المحادثة وتمر معاك هنا':'Écris une idée dans le chat, elle te suit ici','· نبرة رسمي':'· ton formel','· نبرة ودي':'· ton amical','· نبرة تسويقي':'· ton marketing','· وضع عادي':'· mode normal','· وضع تقني':'· mode technique','عين MADINDZ — اضغط باش ترجع للمحادثة':'Œil MADINDZ — retour au chat','عين MADINDZ — اضغط وسلام، نركّز لك على الكتابة':'Œil MADINDZ — focus sur l’écriture','الوضع':'Mode','الأماكن':'Lieux','النبرة':'Ton','فكرتك':'Ton idée','التمرير بين الأماكن':'Passer entre les lieux','اختيار اللغة':'Choix de la langue','النبرة الافتراضية':'Ton par défaut','تبديل المظهر':'Changer l’apparence','خط كبير':'Grand texte','التحسين التلقائي':'Amélioration automatique','الفكرة تمر معاك':'Ton idée te suit','الذاكرة الذكية':'Mémoire intelligente','موافقة قبل الحفظ':'Accord avant sauvegarde','امسح الذاكرة — اضغط مرتين للتأكيد':'Effacer la mémoire — deux appuis pour confirmer','الإعدادات':'Réglages','محادثاتي':'Mes discussions','ثبّت ولا نحّي التثبيت':'Épingler ou désépingler','أرشف ولا رجّع':'Archiver ou restaurer','امسح المحادثة':'Effacer la discussion','اقرأ الردود وحدك':'Lire les réponses automatiquement','اختيار الصوت':'Choix de la voix','ذكرى جديدة':'Nouvelle mémoire','اسم الحساب المحلي':'Nom du compte local','استورد ملف MADINDZ':'Importer un fichier MADINDZ','رمز الربط':'Code de liaison','عدّل الذكرى':'Modifier la mémoire','امسح الذكرى':'Effacer la mémoire','نص الذكرى':'Texte de la mémoire','احفظ':'Sauvegarder','لا':'Non','ما عندكش ذكريات محفوظة درك.':'Aucune mémoire gardée pour l’instant.','من ذاكرتك المحفوظة':'Depuis ta mémoire gardée','الخادم ما جاوبش — هذي نسخة هذا الجهاز برك':'Serveur sans réponse — copie de cet appareil seulement','محادثة':'Discussion','يصنع':'crée','يحضّر بموافقتك':'prépare avec ton accord','📚 محادثاتي':'📚 Mes discussions','🎬 يصنع':'🎬 crée',
@@ -260,9 +254,7 @@ en:{'واش ننشر اليوم؟ — منشور جاهز بضغطة، بلا ت
 const origText=new WeakMap(),origAttr=new WeakMap(),lastText=new WeakMap(),lastAttr=new WeakMap();
 Object.assign(REMAIN.fr,{'اكتب طلبك ولا ارفع ملف، راجع النتيجة، وكمّل في نفس المحادثة.':'Écris ta demande ou envoie un fichier, relis le résultat et continue dans la même discussion.','يبعث طلبك':'envoie ta demande','يوقف الرد':'arrête la réponse','يزيد ملف ولا صورة':'ajoute un fichier ou une image','يحوّل كلامك لنص تراجعو قبل الإرسال':'transforme ta voix en texte à relire avant envoi','تبدأ محادثة جديدة':'commence une nouvelle discussion','تبدّل المظهر واللغة والذاكرة':'change l’apparence, la langue et la mémoire','صور وفيديو على جهازك':'images et vidéo sur ton appareil','يحضّر منشور وطلبيات، والنشر بموافقتك':'prépare publications et commandes, publication avec ton accord','شروط الاستخدام:':'Conditions :','راجع النتيجة قبل استعمالها ولا نشرها. الذاكرة نص وبموافقتك، وتقدر تصدّر بياناتك ولا تمسحها من الإعدادات.':'Relis le résultat avant de l’utiliser ou de le publier. La mémoire est en texte et avec ton accord ; tu peux exporter ou effacer tes données dans les réglages.','حذف البيانات':'Suppression des données'});
 Object.assign(REMAIN.en,{'اكتب طلبك ولا ارفع ملف، راجع النتيجة، وكمّل في نفس المحادثة.':'Write your request or upload a file, review the result, and continue in the same conversation.','يبعث طلبك':'sends your request','يوقف الرد':'stops the reply','يزيد ملف ولا صورة':'adds a file or image','يحوّل كلامك لنص تراجعو قبل الإرسال':'turns your voice into text you review before sending','تبدأ محادثة جديدة':'starts a new conversation','تبدّل المظهر واللغة والذاكرة':'changes appearance, language and memory','صور وفيديو على جهازك':'images and video on your device','يحضّر منشور وطلبيات، والنشر بموافقتك':'prepares posts and orders, publishing with your approval','شروط الاستخدام:':'Terms:','راجع النتيجة قبل استعمالها ولا نشرها. الذاكرة نص وبموافقتك، وتقدر تصدّر بياناتك ولا تمسحها من الإعدادات.':'Review the result before using or publishing it. Memory is text with your approval, and you can export or delete your data in Settings.','حذف البيانات':'Data deletion'});
-
 const REV={};for(const d of [REMAIN.fr,REMAIN.en])for(const [k,v] of Object.entries(d))if(!(v in REV))REV[v]=k;
-
 for(const l of ['fr','en'])for(const [k,v] of Object.entries(T[l]))if(T.ar[k]&&!(v in REV))REV[v]=T.ar[k];
 function revWalk(a,b){if(typeof a==='string'&&typeof b==='string'){if(a&&!(a in REV))REV[a]=b;return}
  if(Array.isArray(a)&&Array.isArray(b))a.forEach((v,i)=>revWalk(v,b[i]));}
@@ -271,7 +263,6 @@ Object.assign(REV,{'New chat':'محادثة جديدة','Settings':'الإعدا
  'Send':'ابعت','Upload a file or image in the chat':'ارفع ملف ولا صورة في المحادثة','Write with your voice':'اكتب بصوتك بالدارجة',
  'Stop the reply':'وقّف الرد','Nouvelle discussion':'محادثة جديدة','Réglages':'الإعدادات','Formel':'رسمي','Amical':'ودي',
  'Envoyer':'ابعت','Envoyer un fichier ou une image dans le chat':'ارفع ملف ولا صورة في المحادثة'});
-
 const REV_KEYS=Object.keys(REV).sort((a,b)=>b.length-a.length);
 const DICT_KEYS=new Map();
 function dictKeys(dict){let k=DICT_KEYS.get(dict);
@@ -326,7 +317,6 @@ function translateRemaining(roots){
    ar:['عندي سلعة للبيع، عاونّي نبيعها','حاب نصنع صورة ولا فيديو','عاونّي نكتب حاجة','اشرح لي ببساطة']};
   if(qs[lang]?.[i])b.dataset.q=qs[lang][i];});
 }
-
 let remainQueued=false;const remainRoots=new Set();
 new MutationObserver(recs=>{
  for(const r of recs)for(const n of r.addedNodes)
@@ -335,7 +325,6 @@ new MutationObserver(recs=>{
  setTimeout(()=>{remainQueued=false;const roots=[...remainRoots];
   remainRoots.clear();translateRemaining(roots)},120);
 }).observe(document.body,{childList:true,subtree:true});
-
 function applyLang(l){lang=['ar','fr','en'].includes(l)?l:'ar';localStorage.setItem('madindz-lang',lang);
  document.documentElement.lang=lang==='ar'?'ar':lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  const t=T[lang];const q=s=>document.querySelector(s);
@@ -354,7 +343,6 @@ function applyLang(l){lang=['ar','fr','en'].includes(l)?l:'ar';localStorage.setI
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.stopImmediatePropagation();
  applyLang(b.dataset.lang==='دارجة'?'ar':b.dataset.lang==='Français'?'fr':'en');
  toast(lang==='fr'?'🌍 Langue : français — interface et réponses.':lang==='en'?'🌍 Language: English — UI and replies.':'🌍 اللغة: دارجة — الواجهة والرد.');},true));
-
 const rawFetch=window.fetch.bind(window);
 window.fetch=async(u,o={})=>{const url=String(u);const headers=new Headers(o.headers||{});
  headers.set('x-device-id',deviceId);headers.set('x-madindz-lang',lang);
@@ -362,7 +350,6 @@ window.fetch=async(u,o={})=>{const url=String(u);const headers=new Headers(o.hea
  if(url.includes('/api/chat')&&typeof body==='string'){try{const b=JSON.parse(body);b.language=lang;b.locale=lang==='ar'?'ar-DZ':lang==='fr'?'fr-DZ':'en';
   b.replyLanguage=lang;body=JSON.stringify(b)}catch(e){}}
  return (window.__fetchImpl||rawFetch)(u,{...o,headers,body});};
-
 const STUDIO_LIMITS={imageBytes:10*1024*1024,montageCount:8,montageBytes:5*1024*1024,
  videoBytes:30*1024*1024,outBytes:300*1024,montageSeconds:24,videoSeconds:15,
  imageTypes:['image/jpeg','image/png','image/webp']};
@@ -384,7 +371,6 @@ async function canvasWebp300(c){for(let q=.85;q>=.3;q-=.1){
   if(blob&&blob.size<=STUDIO_LIMITS.outBytes)return blob}
  throw studioRefuse('النتيجة بقات كبيرة فوق 300KB — جرّب صورة أصغر.')}
 window.MADINDZStudioLimits=STUDIO_LIMITS;
-
 const STUDIO_STOP=new Set(('جهزيدلي جهزلي جهز حضرلي حضر وجدلي وجد اصنع صنع نصنع صمم ديرليا ديرلي دير اعمل نعمل اخدم تخدم ولّد ولد صاوبلي صاوب اكتبلي اكتب واكتب وجهز نخدم عندي إعلان اعلان انشرها وانشرها انشر وانشر فيسبوك انستغرام تيكتوك كل يوم قصير قصيرة صورة وصورة صور فيديو وفيديو ريلز وريلز مونتاج موقع صفحة نموذج بوستر تصميم بطاقة توضح توضيحية حاب حابة نحب نريد اريد نحتاج اعطيني عطيني وريني ابعثلي ليا لي في على من فضلك عفاك please image photo poster design make create video reels').split(' '));
 const STUDIO_GENERIC={'لمنتجي':'منتجنا الجديد','منتجي':'منتجنا الجديد','لمنتج':'منتجنا الجديد','منتج':'منتجنا الجديد','لخدمتي':'خدمتك','خدمتي':'خدمتك','لمحل':'محل','لصيانة':'صيانة','لإعلان':'','للاعلان':''};
 function studioCleanSubject(t){const words=String(t||'')
@@ -417,7 +403,6 @@ function studioCategory(text){const t=String(text||'');
  return{icon:'✨',cta:'MADINDZ Studio — تصميم على جهازك'}}
 window.MADINDZStudioSubject=studioSubject;
 window.MADINDZStudioCategory=studioCategory;
-
 function studioHeadline(subject){const s=studioCleanSubject(subject)||'خدمتك';
  if(/مكيف|تبريد/.test(s))return 'مكيفك يرجع يبرّد… صيانة وتبريد بلا تعقيد';
  if(/صيانة|تصليح|سباكة|كهرباء|ميكانيك/.test(s))return s+'… تتصلّح وترجع تخدم';
@@ -429,13 +414,11 @@ function studioHeadline(subject){const s=studioCleanSubject(subject)||'خدمت�
  if(s==='خدمتك')return 'خدمتك… واضحة من أول نظرة';
  return s+'… شوف التفاصيل';}
 window.MADINDZStudioHeadline=studioHeadline;
-
 function studioFitFont(x,text,maxW,base,weight){let size=base;
  x.font=(weight||'bold')+' '+size+'px sans-serif';
  while(size>26&&x.measureText(String(text||'')).width>maxW){
   size-=4;x.font=(weight||'bold')+' '+size+'px sans-serif'}
  return size}
-
 async function compress(file){const bmp=await createImageBitmap(file);
  try{let w=Math.min(1600,bmp.width),h=Math.round(bmp.height*w/bmp.width);
  for(let q=.85;q>=.3;q-=.1){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
@@ -443,7 +426,6 @@ async function compress(file){const bmp=await createImageBitmap(file);
   if(blob&&blob.size<=STUDIO_LIMITS.outBytes)return blob;
   if(q<=.45){w=Math.round(w*.8);h=Math.round(h*.8)}}throw new Error('too-large')}
  finally{bmp.close()}}
-
 let mediaKey=null;
 $('fileInput').addEventListener('change',e=>{const f=[...e.target.files].find(x=>x.type.startsWith('image/'));if(!f)return;
  e.stopImmediatePropagation();const p=$('pending');p.hidden=false;
@@ -476,7 +458,6 @@ $('fileInput').addEventListener('change',e=>{const f=[...e.target.files].find(x=
    toast('✅ الصورة واجدة مؤقتاً، بلا حفظ في الذاكرة.');}
   catch(err){st.textContent='ما قدرناش نرفعو الصورة درك — عاود، ولا ابعثها في المحادثة.';$('consentUpload').disabled=false;toast('📎 الرفع ما كملش.')}};
  e.target.value='';},true);
-
 let recorder=null,chunks=[];
 function setMic(on,label){const m=$('mic');m.classList.toggle('live',!!on);
  m.setAttribute('aria-pressed',String(!!on));
@@ -504,7 +485,6 @@ $('mic').onclick=async()=>{if(recorder&&recorder.state==='recording'){recorder.s
     if(!r.ok)throw new Error(r.status);const d=await r.json();if(d.text)applyTranscript(d.text);}catch(e){setMic(false);if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))toast('🎙️ الميكروفون يحتاج إذن: اسمح بيه من قفل العنوان في المتصفح وعاود.');else speechFallback()}};
   recorder.start();setMic(true);toast('🎙️ راني نسمعك… اضغط مرة أخرى باش توقف.');}
  catch(e){setMic(false);if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))toast('🎙️ الميكروفون يحتاج إذن: اسمح بيه من قفل العنوان في المتصفح وعاود.');else speechFallback()}};
-
 $('exportBtn').addEventListener('click',async e=>{e.stopImmediatePropagation();
  let server=null;try{const r=await fetch('/api/memory/export');if(r.ok)server=await r.json()}catch(_){}
  let conv=[];try{conv=JSON.parse(localStorage.getItem('madindz-real-chat-v1')||'[]')}catch(_){}
@@ -513,7 +493,6 @@ $('exportBtn').addEventListener('click',async e=>{e.stopImmediatePropagation();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  a.download='madindz-data.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
  toast(server?'⬇️ تصدّرت بياناتك (محلي + ذاكرة الخادم).':'⬇️ تصدّرت بياناتك المحلية — الخادم ما جاوبش.');},true);
-
 async function enhancePhoto(file,text=''){checkStudioImage(file,STUDIO_LIMITS.imageBytes,'الصورة');const bmp=await createImageBitmap(file);try{
  const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#0b5ed7');g.addColorStop(.55,'#7b4ddb');g.addColorStop(1,'#e2497f');
@@ -543,7 +522,6 @@ async function montage(files,scenes){files=[...files];
    Math.max(0,STUDIO_LIMITS.montageSeconds*1000-elapsed));elapsed+=wait;
   await new Promise(r=>setTimeout(r,wait));}finally{bmp.close()}}
  rec.stop();const blob=await done;releaseCanvas(c);return blob;}
-
 async function cleanPhoto(file,text=''){checkStudioImage(file,STUDIO_LIMITS.imageBytes,'الصورة');const bmp=await createImageBitmap(file);try{
  const sc=Math.min(720/bmp.width,1080/bmp.height,1);
  const W=Math.max(1,Math.round(bmp.width*sc)),H=Math.max(1,Math.round(bmp.height*sc));
@@ -580,7 +558,6 @@ async function cleanPhoto(file,text=''){checkStudioImage(file,STUDIO_LIMITS.imag
  x.fillText(ttl,540,1265);
  const blob=await canvasWebp300(c);releaseCanvas(c);releaseCanvas(src);
  return{blob,cleaned:ratio>0.02&&ratio<0.92,ratio};}finally{bmp.close()}}
-
 async function editVideo(file,plan){if(!window.MediaRecorder)throw new Error('video-unsupported');
  if(!file)throw studioRefuse('اختر فيديو أولاً.');
  if(file.type&&!file.type.startsWith('video/'))
@@ -611,7 +588,6 @@ async function editVideo(file,plan){if(!window.MediaRecorder)throw new Error('vi
  v.pause();rec.stop();
  try{const blob=await done;if(!blob.size)throw new Error('video-empty');return blob}
  finally{URL.revokeObjectURL(url);v.removeAttribute('src');v.load();releaseCanvas(c)}}
-
 const STUDIO_FORMATS={'9:16':{w:1080,h:1920,label:'ستوري / ريلز 9:16'},
  '1:1':{w:1080,h:1080,label:'بوست مربع 1:1'},
  '4:5':{w:1080,h:1350,label:'بوست 4:5'}};
@@ -728,7 +704,6 @@ function watchJob(id,outEl){let done=false;const out=outEl||$('posterOut');
   try{const r=await fetch('/api/jobs/'+encodeURIComponent(id)+'/status');
    const d=await r.json().catch(()=>({}));
    if(['done','published','scheduled','dead','failed','cancelled'].includes(d.status)){clearInterval(t);finish(d.status)}}catch{}},5000)}}
-
 async function madindzApprovalToken(draft){
  const r=await fetch('/api/approval/token',{method:'POST',
   headers:{'content-type':'application/json'},body:JSON.stringify(draft)});
@@ -736,7 +711,6 @@ async function madindzApprovalToken(draft){
  if(!r.ok||!d.approvalToken)throw new Error(d.error||('approval-'+r.status));
  return d.approvalToken}
 window.madindzApprovalToken=madindzApprovalToken;
-
 function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools'))return;
  const d=document.createElement('div');d.id='posterTools';d.className='panel';
  d.className='panel toolForm posterForm';d.innerHTML='<p><b>Poster داخل MADINDZ</b> — المسودة والجدولة والطلبيات وصفحة المحل يتحفظو هنا بعد الدخول. <b>Poster بموافقتك</b> — النشر الخارجي ما هوش مربوط درك، وحتى حاجة ما تتنشر برا بلا موافقتك.</p>'+
@@ -833,10 +807,8 @@ function injectPoster(){const sheet=$('sheetPlatform');if(!sheet||$('posterTools
    :/feature_not_connected|501/.test(e.message)?'Poster ما تفعّلش درك — المسودة محفوظة هنا، ما تنشر والو.'
    :'🛍️ المسودة ما تحفظتش درك — ما تنشر والو، عاود بعد شوية.')}
   finally{$('posterApprove').checked=false;posterReady();}}};
-
 const MADINDZStore=window.MADINDZState;
 window.MADINDZStore=MADINDZStore;
-
 const MP_TO={sheetStudio:'studio',studio:'studio',
  sheetPlatform:'poster',poster:'poster',chat:'chat'};
 function mpId(){try{return 'mp-'+crypto.randomUUID()}catch(e){
@@ -1035,7 +1007,6 @@ async function ocUploadEphemeral(blob){
  if(!r.ok){const e=await r.json().catch(()=>({}));
   throw new Error(e.error||'media-provider-unavailable');}
  const up=await r.json();return{mediaKey:up.key};}
-
 function ocWrap(x,text,maxW){const words=String(text||'').replace(/\s+/g,' ').trim().split(' ');const lines=[];let cur='';
  for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
  if(cur)lines.push(cur);return lines.slice(0,4);}
@@ -1062,7 +1033,6 @@ function ocPosterCanvas(idea,cap){const c=document.createElement('canvas');c.wid
  return c;}
 async function ocGeneratePoster(idea,cap){const c=ocPosterCanvas(idea,cap);
  try{return await canvasWebp300(c)}finally{releaseCanvas(c)}}
-
 async function ocGenerateVideo(draft){if(!window.MediaRecorder)throw new Error('video-unsupported');
  const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d');
  const poster=ocPosterCanvas(draft.idea,{caption:draft.caption});
@@ -1116,7 +1086,6 @@ function injectSheetPosters(){[['sheetStudio','studioPosterPreview','carryStudio
   if($(id))return;const d=document.createElement('div');d.id=id;d.className='sheetPoster';
   const a=$(after);if(a)a.after(d);else $(sheet)?.prepend(d);});renderSheetPosters();}
 let ocEnsuring=false;
-
 function posterLocalWhen(d){const pad=n=>String(n).padStart(2,'0');
  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+
   'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
@@ -1235,7 +1204,8 @@ function ocWhatsAppOpen(){
   ocDraft.whatsapp=wa;try{localStorage.setItem('madindz-poster-wa',wa)}catch(e){}
   window.open('https://wa.me/'+wa+'?text='+encodeURIComponent($('ocCaption').value),'_blank','noopener');}
 function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface'))||$('ocHost');
- if(!host||!ocDraft)return;
+ if(!host||!ocDraft)return false;
+ if(ocDraft.adaptive&&window.MADINDZAdaptive?.mode==='general'){host.hidden=true;host.innerHTML='';delete host.dataset.resultReady;delete host.dataset.fingerprint;return false}
  if(!window.MADINDZAdaptive?.resultMatches(ocDraft,ocCurrentIdea(),window.MADINDZAdaptive.mode,ocDraft.tone)){
   window.MADINDZAdaptive?.invalidateResult('render-mismatch');return}
  const d=ocDraft,when=d.when.toLocaleString(lang==='fr'?'fr-DZ':lang==='en'?'en-GB':'ar-DZ',
@@ -1314,6 +1284,7 @@ function ocRender(scroll=true){const host=(ocDraft?.adaptive&&$('adaptiveSurface
    ocDraft.videoBlob=blob;}
   catch(err){st.textContent='الفيديو ما كملش في هذا المتصفح — الصورة باقية وتقدر تنزّلها.';}
   b.disabled=false;};}
+document.addEventListener('madindz:resume-context',e=>{const d=e.detail||{};if(ocDraft&&ocDraft.idea===d.idea&&ocDraft.intent===d.intent&&(!d.result?.fingerprint||ocDraft.fingerprint===d.result.fingerprint)){ocDraft.status=(d.notice||'رجعت لسياقك.')+' ما خرج والو.';ocRender(false)}});
 document.addEventListener('madindz:tone',async e=>{
  if(!ocDraft||!$('ocCaption'))return;
  if(ocDraft.idea!==ocCurrentIdea())return;
@@ -1423,7 +1394,6 @@ async function ocStart(file){const idea=($('inp').value||'').trim();
    status:'',linkNote:'',jobId:null,adaptive:true,localOnly:true,
    whatsapp:ocExplicitWhatsApp(idea),price:cap.price||''};
   window.MADINDZAdaptive?.setResult({idea,intent,tone:toneName,fingerprint});
-
   const orch=cap.orchestration;
   if(orch){const so=$('studioOut');
    if(so)so.innerHTML='<p>🎬 Studio واجد: '+ocEsc(orch.studio?.action||'enhance')+
@@ -1495,7 +1465,6 @@ function injectOneClick(){if(!$('oneClick')||$('ocHost'))return;
   e.target.value='';if(f)ocStart(f);});}
 window.MADINDZOneClick={bestTime:ocBestTime,localCaption:ocLocalCaption,generatePoster:ocGeneratePoster,generateVideo:ocGenerateVideo,pipeline:adaptivePipeline,
  get draft(){return ocDraft}};
-
 const TOOL_ROUTES={'studio.video3':'/api/studio/video-from-images',
  'studio.edit-video':'/api/studio/edit-video',
  'studio.auto-montage':'/api/studio/auto-montage',
@@ -1580,7 +1549,6 @@ async function runToolTile(tile){
   if(input){input.scrollIntoView({behavior:'smooth',block:'center'});
    input.focus({preventScroll:true});}
   return;}
-
  const parts=ocCaptionParts(plan?.caption||'',plan?.hashtags||[]);
  const caption=parts.caption;
  const hashtags=parts.hashtags;
@@ -1625,11 +1593,9 @@ async function runToolTile(tile){
   return;}}
 function injectToolTiles(){
  document.querySelectorAll('[data-tool]').forEach(tile=>{
-
   tile.addEventListener('click',()=>{toolState.typedIdea=($('inp').value||'').trim();},true);
   tile.addEventListener('click',()=>{runToolTile(tile);});});
  window.MADINDZTools={routes:TOOL_ROUTES,state:toolState,run:runToolTile,plan:toolPlan};}
-
 function injectBridge(){const btn=$('bridgePlanBtn');if(!btn||btn.dataset.wired)return;
  btn.dataset.wired='1';let current=null;
  const post=async(path,body)=>{const r=await fetch(path,{method:'POST',
@@ -1669,7 +1635,6 @@ function injectBridge(){const btn=$('bridgePlanBtn');if(!btn||btn.dataset.wired)
    show(d.enabled?'الجسر تفعّل — يبقى غير مربوط بجهاز، وكل فعل بموافقتك.'
     :'الجسر توقّف فوراً — حتى فعل ما يمر.');}
   catch(err){show('ما تبدلش وضع الجسر درك — عاود بعد شوية.')}kill.disabled=false};}
-
 const ACTIVITY_STYLE=[
  [/عسل|سلعة|بيع|محل|هاتف|ملابس|اطلب/i,'#e2497f','🛍️','تجارة'],
  [/فيديو|ريلز|محتوى|نصائح|تقنية/i,'#7b4ddb','🎬','محتوى'],
@@ -1684,14 +1649,12 @@ function stampActivity(){const idea=ocCurrentIdea();
 document.addEventListener('input',e=>{if(e.target.id==='inp')stampActivity()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-pass],#chips button'))setTimeout(stampActivity,80)});
 stampActivity();
-
 injectStudio();injectPoster();injectBridge();injectOneClick();injectSheetPosters();injectToolTiles();applyLang(lang);stampFeatures();
 ['mTech','mNormal','setTech','setNormal'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',()=>{
  const tech=$('mTech').getAttribute('aria-pressed')==='true';
  $('inp').placeholder=tech?(EXTRA[lang]?.phTech||'اكتب المشكل ولا المهمة، نشرح خطوة بخطوة…'):T[lang].ph;});});
 window.MADINDZIntegrated={applyLang,deviceId,get lang(){return lang}};
 })();
-
 function drawLivePrev(cv,text,sub){if(!cv)return;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,540,675);
  g.addColorStop(0,'#0b5ed7');g.addColorStop(.55,'#7b4ddb');g.addColorStop(1,'#e2497f');x.fillStyle=g;x.fillRect(0,0,540,675);
  x.fillStyle='rgba(20,17,42,.55)';x.fillRect(24,430,492,220);x.fillStyle='#fff';x.textAlign='center';
