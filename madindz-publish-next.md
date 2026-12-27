@@ -64,3 +64,8 @@
 الملفات الزائدة: `index.html`, `madindz.css`, `integrated.js`, `auth.js`, `tests/test_ui_settings.js`, `tests/test_adversary_gates.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
 التغيير: أول شاشة ولات «واش حاب تدير؟ / اكتب بكلامك، النتيجة هنا. / بلا حساب · النشر بموافقتك» مع 4 اختصارات سريعة برك بلا شرح، وزر ابعت هو الأساسي الوحيد في متناول الإبهام. الأدوات الاختيارية وبطاقتا Studio/Poster ودخول Gmail مطويين في «أدوات اختيارية». الإعدادات: زر واضح وخلاص، بلا كتابة شرح تحت حجم الخط واللغة وغيرهم، مع بقاء سطر ثقة الذاكرة القصير. كتابة الدردشة في الداكن بيضاء ظاهرة، وأخضر الإعدادات مبدل بالبنفسجي `#7C3AED`. تحدثت نسخ CSS وintegrated وauth إلى `2026d27g`.
 الدليل المحلي: UI/settings ‏171 فحصًا منها five-seconds ‏7، JavaScript ‏18/18، Python ‏2/2، Smoke OK، صوت مصطفى OK، مهارات 81 OK. الباقي: نشر عبر PR وPreview وTests، ومن بعد تجربة بصرية في هاتف المالك قبل الإعلان.
+
+## إضافة إشعار المظهر الصامت (PR جاي)
+الملفات الزائدة: `madindz.js`, `integrated.js`, `index.html`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+التغيير: تبديل المظهر ولى صامتًا: ما يظهر حتى إشعار نهاري/داكن، ويمسح أي toast وحالة إعدادات ظاهرة باش ما يغطي حتى زر. نحّينا ترجمات الإشعار الميتة من integrated، وتحدثت نسخ madindz وintegrated إلى `2026d27h`.
+الدليل المحلي: UI/settings ‏172 فحصًا.

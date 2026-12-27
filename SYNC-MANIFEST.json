@@ -1,8 +1,8 @@
 {
   "generated": "2026-12-27",
-  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green",
+  "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons",
   "file_count": 232,
-  "total_bytes": 2953856,
+  "total_bytes": 2954971,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -433,14 +433,14 @@
     {
       "path": "index.html",
       "bytes": 44561,
-      "md5": "6fc3811f639e1ac76557f5c746c75a1a",
+      "md5": "5a3f207e2e878f7a3f516738bb115cd0",
       "size": 44561
     },
     {
       "path": "integrated.js",
-      "bytes": 167765,
-      "md5": "bab51088d55a8779e15752cfeafe4324",
-      "size": 167765
+      "bytes": 167661,
+      "md5": "975113c76ec919b49cfd2e628e99ff57",
+      "size": 167661
     },
     {
       "path": "madindz-bridge.zip",
@@ -450,9 +450,9 @@
     },
     {
       "path": "madindz-publish-next.md",
-      "bytes": 13032,
-      "md5": "ee1d1132fa24068651434feccd472de1",
-      "size": 13032
+      "bytes": 13648,
+      "md5": "feef7d655c43de32b8be21477187510e",
+      "size": 13648
     },
     {
       "path": "madindz.css",
@@ -462,9 +462,9 @@
     },
     {
       "path": "madindz.js",
-      "bytes": 54873,
-      "md5": "4afd448afa1666478e88a469d3e68404",
-      "size": 54873
+      "bytes": 55065,
+      "md5": "725587aad7a0842d2b60eacc11fcfe67",
+      "size": 55065
     },
     {
       "path": "manifest.webmanifest",
@@ -1308,9 +1308,9 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 25551,
-      "md5": "b57dccfe1872941e118b1eaf9d69b7de",
-      "size": 25551
+      "bytes": 25962,
+      "md5": "52c63a660f792a75327b5cae2a8aaf0c",
+      "size": 25962
     },
     {
       "path": "tests/test_voice_guard.js",
