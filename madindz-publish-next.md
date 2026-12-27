@@ -69,3 +69,9 @@
 الملفات الزائدة: `madindz.js`, `integrated.js`, `index.html`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
 التغيير: تبديل المظهر ولى صامتًا: ما يظهر حتى إشعار نهاري/داكن، ويمسح أي toast وحالة إعدادات ظاهرة باش ما يغطي حتى زر. نحّينا ترجمات الإشعار الميتة من integrated، وتحدثت نسخ madindz وintegrated إلى `2026d27h`.
 الدليل المحلي: UI/settings ‏172 فحصًا.
+
+## إضافة أداء open source برخصة مفحوصة (PR جاي)
+الملفات الزائدة: `index.html`, `hybrid.js`, `madindz.css`, `_headers`, `scripts/smoke_test.mjs`, `tests/test_ui_settings.js`, `madindz-publish-next.md`, `SYNC-MANIFEST.json`.
+البحث والرخصة: فحصنا GoogleChrome/web-vitals (Apache-2.0: https://github.com/GoogleChrome/web-vitals/blob/main/LICENSE) وai/size-limit (MIT: https://github.com/ai/size-limit). القرار الذكي: ما زدنا حتى مكتبة ولا نسخنا كود؛ خذينا المبدأ برك — ميزانية أداء تفشل في CI، قياس Brotli، تأجيل غير الأساسي، ورسم خارج الشاشة بأدوات المتصفح الأصلية — باش ما نثقلوش الهاتف ولا ندخلو تبعية جديدة.
+التغيير: `dynamic-voice.js` ولى lazy في idle ولا أول لمس للميك/الكتابة، فالسكربتات الأولى نقصت من 8 إلى 7. رسائل المحادثة خارج الشاشة تستعمل `content-visibility:auto` مع `contain-intrinsic-size:auto 96px`. في الهاتف نحّينا `backdrop-filter` من header/composer/passbar مع خلفية معتمة. Studio ولى `dns-prefetch` بدل `preconnect`، وpreload ولى للسكربتين الأساسيين برك بلا تكرار CSS. ملفات JS/CSS المرقّمة ولات cache يوم + stale-while-revalidate أسبوع. Smoke ولى يقيس Brotli ويشد الميزانية: scripts ≤7، raw ≤420KB، gzip ≤125KB، brotli ≤105KB.
+الدليل المحلي: قبل raw=410839 gzip=120538 brotli=99917 scripts=8؛ بعد raw=405132 gzip=117872 brotli=97699 scripts=7.

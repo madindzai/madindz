@@ -106,8 +106,8 @@ ok(res.status === 405, "GET chat -> 405");
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)];
 const initialJs = scriptTags.map((m) => m[1].split("?")[0]);
-ok(initialJs.length > 0 && initialJs.length <= 10,
-   `initial scripts ${initialJs.length} <= 10`);
+ok(initialJs.length > 0 && initialJs.length <= 7,
+   `initial scripts ${initialJs.length} <= 7`);
 ok(scriptTags.every((m) => /\bdefer\b/.test(m[0])), "every initial script defer");
 ok(!html.includes("turnstile/v0/api.js"), "Turnstile script not in first load");
 ok(html.includes('rel="preconnect" href="https://challenges.cloudflare.com"'),
@@ -118,19 +118,33 @@ ok(madindzJs.includes("turnstile/v0/api.js?render=explicit"),
 const hybridJs = fs.readFileSync(path.join(ROOT, "hybrid.js"), "utf8");
 ok(hybridJs.includes("extras.js") && !initialJs.includes("extras.js"),
    "extras lazy, not initial");
+ok(hybridJs.includes("dynamic-voice.js") && !initialJs.includes("dynamic-voice.js"),
+   "dynamic voice lazy, not initial");
+const cssText = fs.readFileSync(path.join(ROOT, "madindz.css"), "utf8");
+ok(cssText.includes("content-visibility:auto") &&
+   cssText.includes("contain-intrinsic-size:auto 96px"),
+   "off-screen messages skip rendering");
+const headers = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
+ok(headers.includes("/*.js") && headers.includes("/*.css") &&
+   headers.includes("max-age=86400, stale-while-revalidate=604800"),
+   "versioned JS/CSS long cache with SWR");
 
 const css = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
   .map((m) => m[1].split("?")[0]);
 const assets = ["index.html", ...css, ...initialJs];
-let rawBytes = 0, gzipBytes = 0;
+let rawBytes = 0, gzipBytes = 0, brotliBytes = 0;
 for (const rel of assets) {
   const data = fs.readFileSync(path.join(ROOT, rel));
   rawBytes += data.length;
   gzipBytes += zlib.gzipSync(data).length;
+  brotliBytes += zlib.brotliCompressSync(data, {
+    params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
+  }).length;
 }
 ok(Buffer.byteLength(html) <= 60_000, `html ${Buffer.byteLength(html)} <= 60000`);
-ok(rawBytes <= 500_000, `first-load raw ${rawBytes} <= 500000`);
-ok(gzipBytes <= 160_000, `first-load gzip ${gzipBytes} <= 160000`);
+ok(rawBytes <= 420_000, `first-load raw ${rawBytes} <= 420000`);
+ok(gzipBytes <= 125_000, `first-load gzip ${gzipBytes} <= 125000`);
+ok(brotliBytes <= 105_000, `first-load brotli ${brotliBytes} <= 105000`);
 
 globalThis.fetch = realFetch;
 if (failures.length) {
@@ -140,4 +154,4 @@ if (failures.length) {
 console.log(
   `SMOKE_OK checks=${checks} health_median_ms=${median(healthTimes).toFixed(1)} ` +
   `fake_rejected=6 ai_calls=0 scripts=${initialJs.length} ` +
-  `raw=${rawBytes} gzip=${gzipBytes}`);
+  `raw=${rawBytes} gzip=${gzipBytes} brotli=${brotliBytes}`);
