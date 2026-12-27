@@ -42,7 +42,7 @@ const code="let adaptiveMode='general',adaptiveIdea='',adaptiveLog=[];"+
  extract(js,'let adaptiveResult=null;','function adaptiveCleanSubject')+
  extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface')+
  extract(js,'function renderAdaptiveSurface','window.MADINDZAdaptive=')+
- extract(js,"inp.addEventListener('input',()=>{\n  const text","function consentPrompt")+
+ extract(js,"inp.addEventListener('input',()=>{\nconst text","function consentPrompt")+
  extract(js,'const CATEGORY_EXAMPLES=','document.querySelectorAll(\'#chips button\')');
 const A=new Function('window','document','$','inp','tone','pendingFiles','toast',
  'copyText','effectiveMemory','MADINDZState','CustomEvent','requestAnimationFrame','syncComposer','savePrefs','syncTone',
@@ -145,7 +145,7 @@ ok(integrated.includes("window.MADINDZAdaptive?.mode==='general'")&&
    integrated.includes("madindz:resume-context")&&
    integrated.includes('ocDraft.status=(d.notice'),
  'integrated commerce card cannot render under general and re-renders on resume');
-ok(html.includes('madindz.js?v=2026d27ad')&&html.includes('integrated.js?v=2026d27ad'),
+ok(html.includes('madindz.js?v=2026d27ae')&&html.includes('integrated.js?v=2026d27ae'),
  'cache bump for resume fix');
 
 console.log('pr43 regressions OK',n,'checks');

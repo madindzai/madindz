@@ -38,7 +38,7 @@ class El{
   extract(js,'let adaptiveResult=null;','function adaptiveCleanSubject')+
   extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface')+
   extract(js,'function renderAdaptiveSurface','window.MADINDZAdaptive=')+
-  extract(js,"inp.addEventListener('input',()=>{\n  const text","function consentPrompt")+
+  extract(js,"inp.addEventListener('input',()=>{\nconst text","function consentPrompt")+
   extract(js,'const CATEGORY_EXAMPLES=','document.querySelectorAll(\'#chips button\')');
  const A=new Function('window','document','$','inp','tone','pendingFiles','toast',
   'copyText','effectiveMemory','MADINDZState','CustomEvent','requestAnimationFrame','syncComposer','savePrefs','syncTone',
@@ -162,7 +162,7 @@ class El{
  ok(html.includes('id="studioPreviewGuide"')&&
     html.includes('id="studioPreviewFigure" hidden')&&
     html.includes('id="studioCanvas" width="540" height="675" aria-label="معاينة حية" aria-hidden="true" hidden')&&
-    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ad'),
+    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ae'),
   'initial Studio DOM guide-first, no black flash, cache bump');
 
  console.log('pr42 regressions OK',n,'checks');

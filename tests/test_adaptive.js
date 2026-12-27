@@ -96,7 +96,7 @@ ok(js.includes("host.dataset.resultReady==='1'")&&js.includes("scrollIntoView({b
 ok(css.includes('scroll-margin-bottom:220px')&&css.includes('.passbar .navLbl')&&
    css.includes('#sheetSettings{padding-bottom:calc(var(--bottom-nav-space)'),
  'narrow nav/settings not clipped');
-ok(html.includes('preload="metadata"')&&html.includes('0:18')&&js.includes('صوت مصطفى · 0:18'),
+ok(html.includes('preload="metadata"')&&html.includes('0:15')&&js.includes('voiceDurationLabel()'),
  'fixed voice duration visible before play');
 
 // PR37 sequence: support/health/local results, no echo, tone reset rules.
