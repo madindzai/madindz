@@ -110,6 +110,31 @@ res = await chat({ messages: msg, turnstile: "good" });
 ok(res.status === 403, "missing secret fails closed -> 403");
 env.TURNSTILE_SECRET = savedSecret;
 
+/* Honeypot first: filled trap -> generic 403, siteverify never called,
+   even with a token that would verify. Empty hp is the real visitor. */
+verifyMode = "accept";
+before = verifyCalls;
+res = await chat({ messages: msg, turnstile: "good", hp: "https://spam.example" });
+ok(res.status === 403 && (await res.json()).error === "turnstile",
+   "filled honeypot -> generic 403");
+ok(verifyCalls === before, "honeypot rejected before siteverify");
+
+/* Rate limit: calm Darija message + Retry-After, idea kept, no blame. */
+verifyMode = "reject";
+let limited = null;
+for (let i = 0; i < 40 && !limited; i++) {
+  res = await chat({ messages: msg, turnstile: "fake-token", hp: "" });
+  if (res.status === 429) limited = res; else await res.text();
+}
+ok(Boolean(limited), "burst eventually rate-limited 429");
+if (limited) {
+  const limitedBody = await limited.json();
+  ok(limitedBody.error === "rate_limited" &&
+     limitedBody.message.includes("فكرتك محفوظة هنا") &&
+     limited.headers.get("retry-after") === "60",
+     "rate-limit message calm, idea kept, retry-after set");
+}
+
 ok(aiCalls === 0, "AI never ran for any fake request");
 
 /* Transient siteverify 503: one idempotent retry, same key, then the

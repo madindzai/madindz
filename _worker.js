@@ -399,8 +399,11 @@ function json(obj, status = 200, extraHeaders = {}) {
 function methodNotAllowed(allow) {
   return json({ error: "method" }, 405, { allow });
 }
+const RATE_LIMIT_MESSAGE =
+  "وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.";
 function rateLimited() {
-  return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
+  return json({ error: "rate_limited", message: RATE_LIMIT_MESSAGE },
+    429, { "retry-after": "60" });
 }
 /* Public cache only: health/skills/feature contain no user, chat, memory,
    secret, or authorization data. Private and POST APIs stay no-store. */
@@ -588,6 +591,28 @@ async function verifyTurnstile(request, env, token) {
     } catch { if (attempt === 1) return false; }
   }
   return false;
+}
+
+/* Cheapest first: a filled honeypot is rejected locally, before the KV
+   rate-limit write and before any Turnstile siteverify call. The reply
+   stays generic ("turnstile") so bots learn nothing about the trap. */
+function honeypotTripped(body) {
+  return Boolean(body && typeof body.hp === "string" && body.hp.trim());
+}
+async function guardSend(request, env, ctx, body, bucket, limit) {
+  if (honeypotTripped(body)) {
+    audit(env, ctx, "honeypot", bucket);
+    return json({ error: "turnstile" }, 403);
+  }
+  if (!(await rateLimit(request, env, bucket, limit))) {
+    audit(env, ctx, "rate_limited", bucket);
+    return rateLimited();
+  }
+  if (!(await verifyTurnstile(request, env, body && body.turnstile))) {
+    audit(env, ctx, "turnstile_failed", bucket);
+    return json({ error: "turnstile" }, 403);
+  }
+  return null;
 }
 
 function validDevice(id) {
@@ -1982,16 +2007,10 @@ async function handleChat(request, env, ctx) {
   // to any configured provider only ever starts from madindz.eu.org.
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
   if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
-  if (!(await rateLimit(request, env, "chat", 30))) {
-    audit(env, ctx, "rate_limited", "chat");
-    return rateLimited();
-  }
   const { body, error, status } = await readBody(request);
   if (error) return json({ error }, status);
-  if (!(await verifyTurnstile(request, env, body.turnstile))) {
-    audit(env, ctx, "turnstile_failed", "chat");
-    return json({ error: "turnstile" }, 403);
-  }
+  const guard = await guardSend(request, env, ctx, body, "chat", 30);
+  if (guard) return guard;
 
   // Object.hasOwn: SKILLS["__proto__"]/"constructor" are truthy inherited
   // values and used to become the skill (and pollute the system prompt).
