@@ -204,7 +204,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27c') && html.includes('madindz.js?v=2026d27c'),
+  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27c'),
      'drawer assets cache-busted');
   console.log('ui/settings drawer OK', n, 'checks');
 }
@@ -252,7 +252,59 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27c') && html.includes('madindz.js?v=2026d27c'),
+  ok(html.includes('madindz.css?v=2026d27d') && html.includes('madindz.js?v=2026d27c'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
+}
+
+// Gmail entry: visible in the hero for koudri, no password here, and
+// honest while OAuth is not connected (server config says google:false).
+{
+  const auth = read('auth.js');
+  const worker = read('_worker.js');
+  const gmailCss = css.slice(css.indexOf('/* ===== Gmail entry:'),
+    css.indexOf('/* ===== Settings Drawer:'));
+  const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
+  ok(hero.includes('id="gmailBtn"') && hero.includes('الدخول بـ Gmail') &&
+     hero.includes('>koudri</small>'),
+     'Gmail koudri entry visible in the hero');
+  ok(hero.includes('data-feature="auth.google"') &&
+     hero.includes('href="/api/auth/google/start"') &&
+     hero.includes('aria-describedby="gmailState"'),
+     'Gmail entry uses the official auth start route');
+  ok(hero.includes('بلا كلمة سر هنا') && hero.includes('OAuth ما هوش مربوط درك') &&
+     hero.includes('يتفعّل كي يتربط'),
+     'honest OAuth-not-connected state next to the button');
+  ok(!/type="password"/i.test(html), 'no password field anywhere on the site');
+  ok(integrated.includes("'auth.google':{state:'soon'") &&
+     integrated.includes('دخول Gmail قريباً — OAuth ما هوش مربوط درك'),
+     'feature registry starts fail-closed for Gmail');
+  ok(worker.includes('google: false') &&
+     worker.includes('auth_not_connected'),
+     'server still honestly reports Google OAuth not connected');
+  ok(auth.includes("setF('auth.google',c.google?'live':'soon')") &&
+     auth.includes('gmailState(') && auth.includes('كمّل الدخول عند Google'),
+     'auth.js activates Gmail only when server config proves it');
+  ok(html.includes('id="googleBtn"') && html.includes('الدخول بـ Gmail —') &&
+     (html.match(/data-feature="auth\.google"/g) || []).length === 2,
+     'settings account keeps the same Gmail entry, one feature state');
+  ok(gmailCss.includes('--gmail-blue:#2563EB') &&
+     gmailCss.includes('--gmail-green:#059669') &&
+     !/#(?:7b4ddb|e2497f|ff7ab0|ff9ec4|b18cff|9d0f4f|8f0c47)/i.test(gmailCss),
+     'Gmail entry accents are blue and green only');
+  ok(gmailCss.includes('body.light .gmailEntry') &&
+     gmailCss.includes('--gmail-card:#FFFFFF') &&
+     gmailCss.includes('--gmail-line:#E2E8F0') &&
+     gmailCss.includes('--gmail-text:#0F172A') &&
+     gmailCss.includes('--gmail-muted:#475569'),
+     'Gmail entry uses the fixed light palette, same geometry');
+  ok(gmailCss.includes('min-height:52px') &&
+     gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
+     gmailCss.includes('@media(max-width:420px)'),
+     'large touch target, disabled honest state, phone full width');
+  ok(html.includes('madindz.css?v=2026d27d') &&
+     html.includes('integrated.js?v=2026d27d') &&
+     html.includes('auth.js?v=2026d27d'),
+     'Gmail assets cache-busted');
+  console.log('ui/settings gmail OK', n, 'checks');
 }
