@@ -19,12 +19,13 @@ const adaptive=new Function('tone','document','MADINDZState','CustomEvent',
 const helperCode=extract(integrated,'const ocValidWhatsApp=','function ocClearResultState');
 const captionCode=extract(integrated,'function ocLocalCaption','async function ocOrchestrate');
 const categoryCode=extract(integrated,'const STUDIO_CATS=','window.MADINDZStudioSubject');
-const simCode=extract(integrated,'function ocSimulationHtml','function ocWhatsAppOpen');
+const simCode=extract(integrated,'function ocSimulationHtml','async function ocWhatsAppOpen');
 const ocEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tools=new Function('window','$','MADINDZStore','ocDraft','lang','ocEsc',
+const posterFileName=b=>'madindz-poster.'+(b?.type==='image/jpeg'?'jpg':b?.type==='image/png'?'png':'webp');
+const tools=new Function('window','$','MADINDZStore','ocDraft','lang','ocEsc','posterFileName',
  helperCode+captionCode+categoryCode+simCode+
  ';return{ocValidWhatsApp,ocNormalizeWhatsApp,ocExplicitWhatsApp,ocLocalCaption,ocCaptionParts,ocUniqueHashtags,studioCategory,ocSimulationHtml};')(
- {__tone:'ودي'},()=>null,{state:{idea:''}},null,'ar',ocEsc);
+ {__tone:'ودي'},()=>null,{state:{idea:''}},null,'ar',ocEsc,posterFileName);
 
 const olive='عندي زيت زيتون للبيع في سطيف، قرعة لتر بـ 1200 دج، التوصيل داخل الولاية، اكتب لي إعلان بيع محلي واجد للنشر';
 ok(adaptive.adaptiveDetect(olive)==='merchant','sequence olive merchant');
@@ -82,8 +83,9 @@ ok(tools.ocExplicitWhatsApp(olive)===''&&
  tools.ocExplicitWhatsApp(olive+' 0550 12 34 56')==='213550123456',
  'WhatsApp only explicit in current draft');
 const simNo=tools.ocSimulationHtml({when:new Date(Date.now()+86400000),whatsapp:''});
-ok(!simNo.includes('id="ocWhatsApp"')&&simNo.includes('id="ocSaveLocal"')&&
- !simNo.includes('id="ocApprove" disabled'),'simulation local path, no dead buttons');
+ok(simNo.includes('id="ocWhatsApp" disabled')&&simNo.includes('id="ocShare"')&&
+ simNo.includes('id="ocSharePanel" hidden')&&simNo.includes('id="ocSaveLocal"')&&
+ !simNo.includes('id="ocApprove" disabled'),'simulation local/share path, WhatsApp disabled without number');
 const simYes=tools.ocSimulationHtml({when:new Date(Date.now()+86400000),whatsapp:'0550123456'});
 ok(!simYes.includes('id="ocWhatsApp" disabled'),'simulation WhatsApp enabled with valid number');
 
