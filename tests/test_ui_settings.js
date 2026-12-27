@@ -132,7 +132,12 @@ console.log('ui/settings OK', n, 'checks');
   ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
   ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
   ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
-  ok(js.includes("toast(on?'النهاري.':'الداكن.')"), 'theme toast is one word');
+  ok(!js.includes('النهاري.') && !js.includes('الداكن.') &&
+     !integrated.includes('النهاري.') && !integrated.includes('الداكن.'),
+     'theme switch shows no light/dark notification text');
+  ok(js.includes("const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';") &&
+     js.includes("const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}"),
+     'theme switch clears toast and settings status so nothing covers buttons');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
   ok(html.includes('>واش ننشر اليوم؟</a>'), 'today link clear button only');
   ok(html.includes('<b>المحادثة</b></button>') && html.includes('المحادثة <small>'), 'nav text not concatenated');
@@ -205,7 +210,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer nav scrolls to its section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27e'),
+  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27h'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -256,7 +261,7 @@ console.log('ui/settings OK', n, 'checks');
   ok((js.match(/resultCards'\)\.style\.display='none'/g) || []).length === 2 &&
      (js.match(/resultCards'\)\.style\.display=''/g) || []).length === 2,
      'cards hide while chatting and return on a new chat');
-  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27e'),
+  ok(html.includes('madindz.css?v=2026d27g') && html.includes('madindz.js?v=2026d27h'),
      'result card assets cache-busted');
   console.log('ui/settings result-cards OK', n, 'checks');
 }
@@ -308,7 +313,7 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
   ok(html.includes('madindz.css?v=2026d27g') &&
-     html.includes('integrated.js?v=2026d27g') &&
+     html.includes('integrated.js?v=2026d27h') &&
      html.includes('auth.js?v=2026d27g'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');

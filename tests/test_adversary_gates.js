@@ -4,7 +4,7 @@ ok(read('.gitignore').includes('.deploy_key'),'deploy key ignored');
 const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
 ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
 ok(!/speechSynthesis|voicePitch|voicePick|قراءة عامة بالمتصفح|browserSpeak/.test(ex),'generic browser reading removed');
-ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى الثابت'),'fixed voice sample only');
+ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى')&&idx.includes('>ثابت<'),'fixed voice sample only');
 ok(/'poster\.publish':\{state:'soon'/.test(ig),'poster external publish soon');
 for(const k of ['poster.orders','poster.schedule','poster.shop-page'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'beta'").test(ig),k+' beta inside MADINDZ');
