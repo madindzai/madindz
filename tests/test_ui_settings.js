@@ -37,7 +37,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
   ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform','sheetSettings']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','الإعدادات']),
+  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','تقني','الإعدادات']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('<nav class="passbar"') < html.indexOf('id="turnstileBox"'),
