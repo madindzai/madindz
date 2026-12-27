@@ -253,3 +253,5 @@ input[type=text],textarea,select{min-height:52px}
   .resultActions{gap:var(--space-2)}
   .resultActions .downloadBtn,.resultActions button{padding-inline:6px}
 }
+
+:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f)}button{background:var(--grad);color:#fff}
