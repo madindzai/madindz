@@ -122,18 +122,18 @@ class El{
  const catInp={value:'',dataset:{},focus(){}};
  const catButtons=Object.keys(examples).map(m=>{const b=new El();b.dataset.category=m;return b;});
  const activate=new Function('window','document','$','inp','ADAPTIVE_INTENTS',
-  'adaptiveIntentLabel','setAdaptive','syncComposer',
+  'adaptiveIntentLabel','setAdaptive','syncComposer','adaptiveMode','syncContextChip',
   catCode+';return activateCategory;')(
   {confirm:()=>confirmAnswer},
   {querySelectorAll:s=>s==='[data-category]'?catButtons:[]},
   id=>id==='adaptiveSurface'?host:null,catInp,
   Object.fromEntries(Object.keys(examples).filter(m=>m!=='general').map(m=>[m,{}])),
-  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{});
+  m=>m,(m,idea)=>{lastSet=[m,idea]},()=>{},'health',()=>{});
  ok(activate('health')&&catInp.value==='راسي يوجع وعندي حمى'&&lastSet[0]==='health',
   'category shortcut prepares example and switches context');
  catInp.value='فكرتي الخاصة';confirmAnswer=false;
- ok(!activate('merchant')&&catInp.value==='فكرتي الخاصة'&&lastSet[0]==='merchant',
-  'category switch preserves user idea when replacement declined');
+ ok(!activate('merchant')&&catInp.value==='فكرتي الخاصة'&&lastSet[0]==='health',
+  'category switch stays on previous intent when replacement declined');
  confirmAnswer=true;
  ok(activate('merchant')&&catInp.value==='عندي سلعة للبيع، عاونّي نبيعها',
   'category example replaces only after confirmation');
@@ -149,9 +149,9 @@ class El{
   integrated.includes("/توصيل/.test(String(idea||''))&&cap?.delivery")&&
   !integrated.includes("cap?.place?'التوصيل داخل '"),
   'Studio canvas uses current idea only for delivery context');
- ok(integrated.includes("posterCtx.commerce?(cap.split")&&
-  integrated.includes("'Poster للتجارة والمحتوى'")&&
-  integrated.includes('forPoster&&idea&&!posterContext(idea).commerce'),
+ ok(integrated.includes("const showPoster=posterCtx.commerce||!!manual")&&
+  integrated.includes('Poster للتجارة والمحتوى')&&
+  integrated.includes('forPoster&&!posterContext(idea).commerce'),
   'non-commerce Poster canvas/card honest, no health share card');
 
  // 6) Sequence: health restore -> Poster gate -> merchant shortcut -> empty time.
