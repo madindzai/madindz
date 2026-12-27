@@ -774,3 +774,6 @@ if(!SR){
 /* Boot guard marker: boot.js watchdog heals the phone if this never runs. */
 syncComposer();setInterval(()=>{if(document.activeElement!==inp)syncComposer()},700);
 window.__madindzBooted=true;
+
+/* poster.madindz.eu.org lands here: Poster stays inside MADINDZ. */
+if(location.hash==='#poster')setTimeout(()=>openSheet('sheetPlatform'),0);

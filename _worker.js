@@ -2858,6 +2858,8 @@ async function handleSkills(request, env, url) {
     }
     if (stored && Array.isArray(stored.skills))
       return jsonPublic(request, { ok: true, source: "kv",
+        sync: env.GITHUB_WEBHOOK_SECRET && env.CACHE
+          ? "webhook_ready" : "ready_waiting_webhook_secret",
         updatedAt: stored.updatedAt, repo: stored.repo,
         skills: cleanSkills(stored.skills) }, PUBLIC_CACHE.skills);
     return jsonPublic(request, { ok: true, source: "builtin",
@@ -2871,8 +2873,11 @@ async function handleSkills(request, env, url) {
   if (request.method !== "POST") return methodNotAllowed("POST");
   if (!env.GITHUB_WEBHOOK_SECRET || !env.CACHE)
     return json({ error: "setup_required",
-      hint: "Owner: set GITHUB_WEBHOOK_SECRET Worker secret and add a " +
-        "push webhook to https://madindz.eu.org/api/skills/sync" }, 501);
+      webhookSecret: Boolean(env.GITHUB_WEBHOOK_SECRET),
+      cache: Boolean(env.CACHE),
+      hint: "Owner: set GITHUB_WEBHOOK_SECRET on the Worker serving " +
+        "/api/*, bind CACHE there, and add a push webhook to " +
+        "https://madindz.eu.org/api/skills/sync" }, 501);
   if (!(await rateLimit(request, env, "skills-sync", 30)))
     return rateLimited();
   const raw = await readLimitedText(request, 262_144);
@@ -3271,6 +3276,266 @@ export default {
   },
 };
 
+
+/* ===== Google OAuth (no password here) + server sessions/roles =====
+   Fail closed until the owner sets GOOGLE_CLIENT_ID,
+   GOOGLE_CLIENT_SECRET and SESSION_SECRET in Worker Secrets and binds
+   CACHE. Roles come only from server env allowlists, never the client:
+   MADINDZ_OWNER_EMAILS / MADINDZ_MANAGER_EMAILS / MADINDZ_STAFF_EMAILS. */
+function googleConfigured(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET &&
+    env.SESSION_SECRET && env.CACHE);
+}
+function emailList(v) {
+  return new Set(String(v || "").split(/[,\s]+/)
+    .map(x => x.trim().toLowerCase()).filter(Boolean));
+}
+function roleForEmail(env, email) {
+  const e = String(email || "").toLowerCase();
+  if (emailList(env.MADINDZ_OWNER_EMAILS).has(e)) return "owner";
+  if (emailList(env.MADINDZ_MANAGER_EMAILS).has(e)) return "manager";
+  if (emailList(env.MADINDZ_STAFF_EMAILS).has(e)) return "staff";
+  return "user";
+}
+async function sessionKey(env, sid) {
+  return "auth:sess:" + await sha256(sid + "." + env.SESSION_SECRET);
+}
+async function getSession(request, env) {
+  if (!env.CACHE || !env.SESSION_SECRET) return null;
+  const sid = ghCookie(request, "mdz_session");
+  if (!/^[A-Za-z0-9_-]{32,96}$/.test(sid)) return null;
+  try {
+    const raw = await env.CACHE.get(await sessionKey(env, sid), "json");
+    if (!raw || !raw.sub || !raw.email || raw.exp <= Date.now()) return null;
+    return { sid, sub: String(raw.sub), email: String(raw.email),
+      name: String(raw.name || ""), picture: String(raw.picture || ""),
+      role: roleForEmail(env, raw.email), exp: raw.exp };
+  } catch { return null; }
+}
+function publicUser(s) {
+  return s ? { name: s.name, email: s.email, picture: s.picture,
+    role: s.role } : null;
+}
+async function handleAuth(request, env, url) {
+  const sub = url.pathname.replace("/api/auth/", "");
+  if (sub === "config") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const s = await getSession(request, env);
+    return json({ ok: true, google: googleConfigured(env), email: false,
+      phoneOtp: false, role: s ? s.role : "guest" });
+  }
+  if (sub === "me") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const s = await getSession(request, env);
+    return json({ ok: true, user: publicUser(s),
+      role: s ? s.role : "guest" });
+  }
+  if (sub === "logout") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+    const s = await getSession(request, env);
+    if (s && env.CACHE) await env.CACHE.delete(await sessionKey(env, s.sid));
+    return json({ ok: true }, 200, { "set-cookie":
+      "mdz_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" });
+  }
+  if (sub !== "google/start" && sub !== "google/callback")
+    return json({ error: "auth_not_connected",
+      hint: "هذي طريقة الدخول ما هيش مربوطة درك — كمّل كضيف ولا بـ Gmail كي يتربط." }, 501);
+  if (!googleConfigured(env))
+    return json({ error: "auth_not_connected",
+      hint: "الدخول بـ Gmail ما هوش مربوط درك — كمّل كضيف، كلش خدام." }, 501);
+  if (request.method !== "GET") return methodNotAllowed("GET");
+  const redirectUri = "https://madindz.eu.org/api/auth/google/callback";
+  if (sub === "google/start") {
+    if (!(await rateLimit(request, env, "auth-google", 20)))
+      return rateLimited();
+    const state = b64url(crypto.getRandomValues(new Uint8Array(24)));
+    const nonce = b64url(crypto.getRandomValues(new Uint8Array(24)));
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(verifier)));
+    await env.CACHE.put("auth:oauth:" + state,
+      JSON.stringify({ nonce, verifier }), { expirationTtl: 600 });
+    const u = "https://accounts.google.com/o/oauth2/v2/auth?" +
+      new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID,
+        redirect_uri: redirectUri, response_type: "code",
+        scope: "openid email profile", state, nonce,
+        code_challenge: challenge, code_challenge_method: "S256",
+        prompt: "select_account" }).toString();
+    return new Response(null, { status: 302, headers: { location: u,
+      "set-cookie": "mdz_oauth_state=" + state +
+        "; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=600" } });
+  }
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  if (!code || code.length > 2048 || !state ||
+      ghCookie(request, "mdz_oauth_state") !== state)
+    return json({ error: "oauth_state" }, 400);
+  const saved = await env.CACHE.get("auth:oauth:" + state, "json")
+    .catch(() => null);
+  await env.CACHE.delete("auth:oauth:" + state);
+  if (!saved || !saved.nonce || !saved.verifier)
+    return json({ error: "oauth_state" }, 400);
+  const tokRes = await fetchTimeout("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+      code_verifier: saved.verifier }).toString(),
+  }, 10000).catch(() => null);
+  const tok = tokRes && tokRes.ok
+    ? await tokRes.json().catch(() => ({})) : {};
+  if (!tok.id_token) return json({ error: "oauth" }, 502);
+  const infoRes = await fetchTimeout(
+    "https://oauth2.googleapis.com/tokeninfo?id_token=" +
+    encodeURIComponent(tok.id_token), {}, 10000).catch(() => null);
+  const info = infoRes && infoRes.ok
+    ? await infoRes.json().catch(() => ({})) : {};
+  const email = String(info.email || "").toLowerCase();
+  if (info.aud !== env.GOOGLE_CLIENT_ID ||
+      !["accounts.google.com", "https://accounts.google.com"]
+        .includes(info.iss) || info.nonce !== saved.nonce ||
+      String(info.email_verified) !== "true" || !info.sub ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+      Number(info.exp) * 1000 <= Date.now())
+    return json({ error: "oauth_identity" }, 502);
+  const sid = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const exp = Date.now() + 30 * 86400000;
+  await env.CACHE.put(await sessionKey(env, sid), JSON.stringify({
+    sub: String(info.sub), email, name: String(info.name || "").slice(0, 120),
+    picture: String(info.picture || "").slice(0, 500), exp }),
+    { expirationTtl: 30 * 86400 });
+  const headers = new Headers({
+    location: "https://madindz.eu.org/?auth=google" });
+  headers.append("set-cookie", "mdz_session=" + sid +
+    "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + 30 * 86400);
+  headers.append("set-cookie",
+    "mdz_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=0");
+  return new Response(null, { status: 302, headers });
+}
+async function handleDashboard(request, env) {
+  if (request.method !== "GET") return methodNotAllowed("GET");
+  const s = await getSession(request, env);
+  if (!s) return json({ error: "auth_required",
+    hint: "ادخل بـ Gmail أولاً — بلا كلمة سر هنا." }, 401);
+  if (!["owner", "manager", "staff"].includes(s.role))
+    return json({ error: "forbidden",
+      hint: "لوحة الأعمال للمدير والموظفين برك." }, 403);
+  return json({ ok: true, role: s.role, user: publicUser(s),
+    capabilities: ["poster.drafts", "poster.orders", "poster.shop-page"],
+    externalPublishing: false });
+}
+
+/* ===== Poster inside MADINDZ =====
+   Drafts, scheduled drafts, orders and shop page live inside MADINDZ
+   (KV, per signed-in account, approval + idempotency). External
+   publishing stays fail-closed until the official Meta app/permissions
+   are connected: nothing is ever claimed published here. */
+async function posterOwnerKey(env, s) {
+  return (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 32);
+}
+function cleanPhone(v) {
+  const d = String(v || "").replace(/\D/g, "");
+  return /^(?:213|00213|0)?[5-7]\d{8}$/.test(d) ? d : "";
+}
+async function handlePoster(request, env, url) {
+  const sub = url.pathname.replace("/api/poster/", "");
+  if (["publish", "dispatch", "mode"].includes(sub))
+    return json({ error: "feature_not_connected", published: false,
+      hint: "النشر الخارجي ما هوش مربوط درك — المسودة تبقى داخل MADINDZ وما يتنشر والو." }, 501);
+  if (!env.CACHE || !env.SESSION_SECRET)
+    return json({ error: "feature_not_connected", published: false,
+      hint: "Poster داخل MADINDZ يحتاج تهيئة الجلسات في الخادم درك." }, 501);
+  const s = await getSession(request, env);
+  if (!s) return json({ error: "auth_required", published: false,
+    hint: "ادخل بـ Gmail أولاً باش تحفظ مسودة Poster — بلا كلمة سر هنا." }, 401);
+  const owner = await posterOwnerKey(env, s);
+  if (sub === "drafts") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const listed = await env.CACHE.list({
+      prefix: "poster:draft:" + owner + ":", limit: 20 }).catch(() => null);
+    const drafts = [];
+    for (const k of (listed && listed.keys) || []) {
+      const v = await env.CACHE.get(k.name, "json").catch(() => null);
+      if (v) drafts.push(v);
+    }
+    return json({ ok: true, drafts, published: false });
+  }
+  if (!["prepare", "schedule", "orders", "shop-page"].includes(sub))
+    return json({ error: "not_found" }, 404);
+  if (request.method !== "POST") return methodNotAllowed("POST");
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!(await rateLimit(request, env, "poster", 30))) return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (body.approval !== true && body.consent !== true &&
+      body.approvalState !== "approved")
+    return json({ error: "approval_required", published: false,
+      hint: "وافق أولاً — بلا موافقة ما يتحفظ والو." }, 400);
+  const idem = String(request.headers.get("idempotency-key") ||
+    body.idempotencyKey || body.payloadId || "").slice(0, 120);
+  const id = idem
+    ? (await sha256(owner + ":" + sub + ":" + idem)).slice(0, 24)
+    : b64url(crypto.getRandomValues(new Uint8Array(12)));
+  const now = new Date().toISOString();
+  let key, record;
+  if (sub === "prepare" || sub === "schedule") {
+    const caption = String(body.caption || "").trim().slice(0, 2000);
+    if (caption.length < 3)
+      return json({ error: "caption_required", published: false }, 400);
+    const whatsapp = body.whatsapp ? cleanPhone(body.whatsapp) : "";
+    if (body.whatsapp && !whatsapp)
+      return json({ error: "whatsapp_invalid", published: false }, 400);
+    let scheduleAt = null;
+    if (body.scheduleAt) {
+      const t = Date.parse(body.scheduleAt);
+      if (!Number.isFinite(t) || t <= Date.now() ||
+          t > Date.now() + 366 * 86400000)
+        return json({ error: "schedule_invalid", published: false }, 400);
+      scheduleAt = new Date(t).toISOString();
+    }
+    if (sub === "schedule" && !scheduleAt)
+      return json({ error: "schedule_required", published: false }, 400);
+    key = "poster:draft:" + owner + ":" + id;
+    record = { id, kind: "poster_draft",
+      status: scheduleAt ? "scheduled_draft" : "draft", caption, whatsapp,
+      scheduleAt, language: ["ar", "fr", "en"].includes(body.language)
+        ? body.language : "ar", published: false, createdAt: now };
+  } else if (sub === "orders") {
+    const phone = cleanPhone(body.phone || body.whatsapp);
+    const product = String(body.product || body.caption || "")
+      .trim().slice(0, 300);
+    const qty = Math.max(1, Math.min(999, Number(body.qty) || 1));
+    if (!phone || product.length < 2)
+      return json({ error: "order_invalid", published: false }, 400);
+    key = "poster:order:" + owner + ":" + id;
+    record = { id, kind: "poster_order", status: "received",
+      name: String(body.name || "").trim().slice(0, 120), phone, product,
+      qty, note: String(body.note || "").trim().slice(0, 500),
+      published: false, createdAt: now };
+  } else {
+    const name = String(body.name || "").trim().slice(0, 120);
+    const whatsapp = cleanPhone(body.whatsapp || body.phone);
+    if (name.length < 2 || !whatsapp)
+      return json({ error: "shop_invalid", published: false }, 400);
+    key = "poster:shop:" + owner;
+    record = { id: "shop", kind: "poster_shop_page", status: "draft",
+      name, whatsapp,
+      description: String(body.description || "").trim().slice(0, 1000),
+      published: false, updatedAt: now };
+  }
+  const existing = idem
+    ? await env.CACHE.get(key, "json").catch(() => null) : null;
+  if (existing)
+    return json({ ok: true, duplicate: true, record: existing,
+      published: false });
+  await env.CACHE.put(key, JSON.stringify(record),
+    { expirationTtl: 180 * 86400 });
+  return json({ ok: true, record, published: false,
+    hint: "تحفظت داخل MADINDZ — ما تنشر والو برا." }, 201);
+}
+
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   const postOnly = {
@@ -3314,26 +3579,19 @@ async function route(request, env, ctx) {
   /* Manager / staff / guard contract: no proven session = guest.
      Owner-only UI stays hidden, dashboard and bridge fail closed.
      Never infer owner from a device id or a client-supplied role. */
-  if (url.pathname === "/api/auth/config") {
-    if (request.method !== "GET") return methodNotAllowed("GET");
-    return json({ ok: true, google: false, email: false, phoneOtp: false,
-      role: "guest" });
-  }
-  if (url.pathname === "/api/auth/me") {
-    if (request.method !== "GET") return methodNotAllowed("GET");
-    return json({ ok: true, user: null, role: "guest" });
-  }
   if (url.pathname.startsWith("/api/auth/"))
-    return json({ error: "auth_not_connected",
-      hint: "الدخول ما هوش مربوط درك — كمّل كضيف، كلش خدام." }, 501);
-  if (url.pathname === "/api/dashboard" || url.pathname === "/api/chats/sync")
+    return handleAuth(request, env, url);
+  if (url.pathname === "/api/dashboard")
+    return handleDashboard(request, env);
+  if (url.pathname === "/api/chats/sync")
     return json({ error: "auth_required",
-      hint: "لوحة الأعمال تحتاج حسابًا مربوطًا — ما هيش مفعلة درك." }, 501);
+      hint: "مزامنة المحادثات ما هيش مفعلة درك." }, 501);
+  if (url.pathname.startsWith("/api/poster/"))
+    return handlePoster(request, env, url);
   if (url.pathname.startsWith("/api/bridge/"))
     return json({ error: "bridge_not_connected",
       hint: "الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو." }, 501);
-  if (url.pathname.startsWith("/api/poster/") ||
-      url.pathname.startsWith("/api/studio/") ||
+  if (url.pathname.startsWith("/api/studio/") ||
       url.pathname.startsWith("/api/media/") ||
       url.pathname.startsWith("/api/agent/") ||
       url.pathname.startsWith("/api/jobs/") ||

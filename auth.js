@@ -38,7 +38,7 @@ const otp=async(path,body)=>{const r=await fetch(path,{method:'POST',
  fetch('/api/auth/me').then(r=>r.json()).then(d=>{
   const val=$('accountVal');
   if(d.user){if(val)val.textContent=d.user.name||d.user.email||'مسجّل';
-   if(d.user.role==='owner')
+   if(['owner','manager','staff'].includes(d.user.role))
     document.querySelectorAll('[data-owner-only]').forEach(el=>{el.hidden=false});
   }else if(val)val.textContent='ضيف';
  }).catch(()=>{const val=$('accountVal');if(val)val.textContent='ضيف — ما تأكدش';});
