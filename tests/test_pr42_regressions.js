@@ -140,7 +140,7 @@ class El{
  const win={__tone:'ودي',__studioPreview:null,__studioPreviewFingerprint:null,
   MADINDZAdaptive:{get mode(){return currentMode},get idea(){return currentIdea},
    detect:()=>currentMode,cleanSubject:()=>currentIdea||'نتيجة Studio'}};
- const studioCode='const syncStudioFields=()=>{};'+
+ const studioCode='const syncStudioFields=()=>{},studioManualText=()=>"";'+
   extract(integrated,'function posterContext','function prefillPosterFields')+
   extract(integrated,'function refreshLivePrev',"document.addEventListener('input'");
  const P=new Function('window','$','ocCurrentIdea','ocFingerprint','posterManualCaption',
@@ -162,7 +162,7 @@ class El{
  ok(html.includes('id="studioPreviewGuide"')&&
     html.includes('id="studioPreviewFigure" hidden')&&
     html.includes('id="studioCanvas" width="540" height="675" aria-label="معاينة حية" aria-hidden="true" hidden')&&
-    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ah'),
+    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d27ai'),
   'initial Studio DOM guide-first, no black flash, cache bump');
 
  console.log('pr42 regressions OK',n,'checks');
