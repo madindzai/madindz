@@ -321,5 +321,5 @@ const rawToast=window.toast;
 if(typeof rawToast==='function'){window.toast=t=>rawToast(trToast(t));}
 
 
-window.MADINDZExtras={renderConvs,loadMems,speak,get convs(){return convs}};
+window.MADINDZExtras={renderConvs,loadMems,stopSpeak,get convs(){return convs}};
 })();

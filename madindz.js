@@ -43,7 +43,20 @@ function setActs(d,acts){const old=d.querySelector('.acts');if(old)old.remove();
 else b.textContent=label;if(go)b.classList.add('go');b.onclick=fn;a.appendChild(b)});d.appendChild(a);chat.scrollTop=chat.scrollHeight;}
 function improve(q){
 const clean=q.trim().replace(/\s+/g,' ');if(tech)return 'خطوة بخطوة:\n1) فهمت الطلب: «'+clean+'»\n2) نتحقق من السبب قبل أي تغيير.\n3) نطبق الحل الأبسط ونختبر.\n4) إذا ما مشاش، نرجع للوراء بلا ما نكسرو والو.';const open={'رسمي':'يسرّنا أن نقدّم لكم','ودي':'أهلاً بيكم!','تسويقي':'🔥 وصل الجديد!'}[tone];return open+' '+clean+' — بصياغة واضحة وجاهزة، ونقدر نبدّل النبرة ولا نكمّلها معاك هنا في المحادثة.';}
-let pendingFiles=[];let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null,tsScriptPromise=null;function setTurnstileStatus(text,state,actions){const el=$('turnstileStatus');if(!el)return;el.hidden=!text;el.dataset.state=state||'';el.textContent='';if(!text)return;const span=document.createElement('span');span.textContent=text;el.appendChild(span);(actions||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='tsAct';b.textContent=label;b.onclick=fn;el.appendChild(b)});}
+let pendingFiles=[];
+/* Attachment chips above the composer. Defined here because send() and
+   new-chat call it; it used to live only in app.js, which index.html
+   never loads, so every send threw ReferenceError before clearing the
+   input (owner phone 28 Dec: «مبلكي ارسال»). Only touches #pending
+   when it owns the content, so the Poster consent chip survives. */
+function renderPending(){const p=$('pending');if(!p)return;
+if(!pendingFiles.length){if(p.dataset.pendingFiles){p.innerHTML='';p.hidden=true;delete p.dataset.pendingFiles;}return;}
+p.dataset.pendingFiles='1';p.innerHTML='';p.hidden=false;
+pendingFiles.forEach((f,i)=>{const chip=document.createElement('span');chip.className='pendingChip';
+const name=document.createElement('span');name.textContent='📎 '+f.name;chip.appendChild(name);
+const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','نحّي '+f.name);
+x.onclick=()=>{pendingFiles.splice(i,1);renderPending();syncComposer();};chip.appendChild(x);p.appendChild(chip);});}
+let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null,tsScriptPromise=null;function setTurnstileStatus(text,state,actions){const el=$('turnstileStatus');if(!el)return;el.hidden=!text;el.dataset.state=state||'';el.textContent='';if(!text)return;const span=document.createElement('span');span.textContent=text;el.appendChild(span);(actions||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='tsAct';b.textContent=label;b.onclick=fn;el.appendChild(b)});}
 window.MADINDZTurnstileStatus=setTurnstileStatus;function tsArm(ms){clearTimeout(tsTimer);tsTimer=setTimeout(()=>{if(tsPending)tsPending('')},ms);}
 function cancelTurnstileWait(){tsGen++;if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');}
 function tsBox(show){const b=$('turnstileBox');if(b)b.classList.toggle('ts-show',!!show);if(show)setTurnstileStatus('🛡️ ضغطة وحدة في صندوق التحقق اللي بان، وطلبك يتبعث وحدو — فكرتك محفوظة.','interactive',[['إلغاء',()=>{cancelTurnstileWait();if(abortCtl)abortCtl.abort();}]]);}
