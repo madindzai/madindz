@@ -2207,6 +2207,114 @@ function semCacheKey(text) {
   const toks = [...new Set(s.replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(x => x.length > 1))].sort();
   return toks.length >= 3 ? toks.join(" ") : null;
 }
+
+// Autopilot (owner 28 Dec): dynamic DB switch + FIXED guardrails.
+// The switch can only turn preparation on/off; it can never widen
+// powers. Internal drafts/plans only — every external action
+// (publish/send/pay/delete/device) stops for human approval.
+const AUTOPILOT_GUARDRAILS = Object.freeze({
+  allowed: Object.freeze(["draft_poster","draft_studio","plan_tech",
+    "write_text","summarize","translate","explain","answer"]),
+  approvalRequired: Object.freeze(["publish","send","pay","delete",
+    "device","schedule"]),
+  forbidden: Object.freeze(["secrets","money_move","mass_delete",
+    "install","spam","scrape","fake_engagement"]),
+  maxSteps: 5,
+});
+const AUTOPILOT_EXTERNAL =
+  /انشر|نشر|ابعث|أرسل|ادفع|خلّص|امسح|احذف|ثبّت|جدول|publier|envoyer|payer|supprimer|publish|send|pay|delete/i;
+function autopilotPlan(text) {
+  const t = normalizeText(String(text || "").slice(0, 1000));
+  let action = "answer";
+  if (/بوستر|منشور|اعلان|poster|post/.test(t)) action = "draft_poster";
+  else if (/فيديو|صورة|ستوديو|studio|video|image/.test(t)) action = "draft_studio";
+  else if (/تقني|حاسوب|ويندوز|windows|bug|بلونطا/.test(t)) action = "plan_tech";
+  else if (/لخّص|لخص|summar/.test(t)) action = "summarize";
+  else if (/ترجم|tradui|translat/.test(t)) action = "translate";
+  else if (/اشرح|expliqu|explain/.test(t)) action = "explain";
+  else if (/اكتب|نص|écri|write/.test(t)) action = "write_text";
+  const external = AUTOPILOT_EXTERNAL.test(t);
+  return validateAutopilotPlan({ action,
+    steps: ["افهم الطلب", "جهّز النتيجة داخل MADINDZ",
+      external ? "وقف واطلب موافقة الإنسان قبل أي فعل خارجي"
+               : "اعرض النتيجة للمراجعة"],
+    needsApproval: external, risk: external ? "external" : "internal" });
+}
+// Structured-output gate: unknown/forbidden actions and malformed
+// plans are rejected, never executed; steps capped and trimmed.
+function validateAutopilotPlan(p) {
+  if (!p || typeof p !== "object" ||
+      !AUTOPILOT_GUARDRAILS.allowed.includes(p.action) ||
+      !Array.isArray(p.steps) || !p.steps.length)
+    return { action: "answer", steps: ["جاوب داخل المحادثة برك"],
+      needsApproval: true, risk: "internal", rejected: true };
+  return { action: p.action,
+    steps: p.steps.slice(0, AUTOPILOT_GUARDRAILS.maxSteps)
+      .map(x => String(x).slice(0, 120)),
+    needsApproval: p.needsApproval === true,
+    risk: p.risk === "external" ? "external" : "internal" };
+}
+async function autopilotEnabled(env, deviceId) {
+  if (!validDevice(deviceId)) return false;
+  try {
+    if (env.CACHE) {
+      const hit = await env.CACHE.get("autopilot:" + deviceId);
+      if (hit !== null && hit !== undefined) return hit === "1";
+    }
+    if (!env.DB) return false;
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS autopilot_control" +
+      "(device_id TEXT PRIMARY KEY,enabled INTEGER,updated_at INTEGER)").run();
+    const row = await env.DB.prepare(
+      "SELECT enabled FROM autopilot_control WHERE device_id=?")
+      .bind(deviceId).first();
+    const on = Boolean(row && row.enabled);
+    if (env.CACHE) await env.CACHE.put("autopilot:" + deviceId,
+      on ? "1" : "0", { expirationTtl: 60 }).catch(() => {});
+    return on;
+  } catch { return false; } // fallback: off, normal chat continues
+}
+async function handleAutopilot(request, env) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!(await rateLimit(request, env, "autopilot", 30)))
+    return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (!validDevice(body.deviceId)) return json({ error: "device" }, 400);
+  if (typeof body.enabled !== "boolean")
+    return json({ enabled: await autopilotEnabled(env, body.deviceId),
+      guardrails: AUTOPILOT_GUARDRAILS });
+  if (!env.DB) return json({ error: "autopilot_unavailable" }, 503);
+  try {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS autopilot_control" +
+      "(device_id TEXT PRIMARY KEY,enabled INTEGER,updated_at INTEGER)").run();
+    await env.DB.prepare("INSERT INTO autopilot_control VALUES(?,?,?)" +
+      " ON CONFLICT(device_id) DO UPDATE SET enabled=excluded.enabled," +
+      "updated_at=excluded.updated_at")
+      .bind(body.deviceId, body.enabled ? 1 : 0, Date.now()).run();
+    if (env.CACHE) await env.CACHE.put("autopilot:" + body.deviceId,
+      body.enabled ? "1" : "0", { expirationTtl: 60 }).catch(() => {});
+    return json({ ok: true, enabled: body.enabled,
+      guardrails: AUTOPILOT_GUARDRAILS });
+  } catch { return json({ error: "autopilot_unavailable" }, 503); }
+}
+async function autopilotWorkflow(env, ctx, text) {
+  // Cached structured plan (hash key, no raw text stored); any cache
+  // failure falls back to computing the deterministic plan directly.
+  try {
+    if (env.CACHE) {
+      const key = "applan:" + (await sha256(
+        normalizeText(text).slice(0, 500))).slice(0, 32);
+      const hit = await env.CACHE.get(key, "json").catch(() => null);
+      if (hit) return validateAutopilotPlan(hit);
+      const plan = autopilotPlan(text);
+      ctx.waitUntil(env.CACHE.put(key, JSON.stringify(plan),
+        { expirationTtl: 3600 }).catch(() => {}));
+      return plan;
+    }
+  } catch {}
+  return autopilotPlan(text);
+}
+
 async function handleChat(request, env, ctx) {
   const started = Date.now();
   // Origin pinned to our own site (no CORS * proxy): chat/vision egress
@@ -2331,6 +2439,17 @@ function workflowGate(skill, persona, text) {
   const capQ=/امكانيات|إمكانيات|قدراتك|واش تقدر تدير|وش تقدر تدير|انت واش تدير|أنت واش تدير|واش تدير هنا|شنو تقدر|ماذا تستطيع|que peux-tu|what can you do/i.test(lastUser.content)&&!body.image;
   if(capQ)return json({reply:"أنا MADINDZ، مساعد بالدارجة الجزائرية. نقدر:\n• نجاوب ونشرح ونكتب بالدارجة ولا الفرنسية ولا الإنجليزية\n• نقرا صورة ترفعها ونشرح واش فيها ولا نستخرج النص منها\n• نعاونك في Poster: منشور ووصف وهاشتاغ لخدمتك (النشر المباشر في فيسبوك/إنستغرام قريباً)\n• Studio: صورة وفيديو قصير من كلامك\n• تقني: نشرح ونجهز خطة إصلاح، والتنفيذ غير بموافقتك\nقولّي واش حاب تدير درك، ونبداو.",model:"local-capabilities",provider:"local",skill:"chat"});
   system+="\nجاوب على السؤال الحالي فقط؛ ما تعاودش جواب سابق ولا قائمة ما طلبها المستخدم.";
+  let autopilot = false;
+  if (body.autopilot === true && !body.image) {
+    autopilot = await autopilotEnabled(env, body.deviceId);
+    if (autopilot) {
+      const plan = await autopilotWorkflow(env, ctx, lastUser.content);
+      system += "\nطيار آلي (حواجز ثابتة، لخدمة المنصة برك): نفّذ الخطة" +
+        " المنظمة هذي داخل MADINDZ برك: " + JSON.stringify(plan) +
+        ". ممنوع النشر/الإرسال/الدفع/المسح/الجهاز/الأسرار؛ أي فعل" +
+        " خارجي وقّف واطلب موافقة الإنسان صراحة. جهّز واعرض للمراجعة.";
+    }
+  }
   const model = deep ? TEXT_MODEL : pickModel(skill, lastUser.content);
   const plan = modelPlan(skill, lastUser.content,
     ["dz","franco","tn","ma","eg"].includes(userLang) ? (userLang === "franco" ? "dz" : userLang) : null, grounded);
@@ -2493,6 +2612,7 @@ function workflowGate(skill, persona, text) {
         "x-madindz-model": providerModel,
         "x-madindz-provider": provider,
         "x-madindz-skill": skill, "x-madindz-task": plan.task,
+        "x-madindz-autopilot": autopilot ? "on" : "off",
       },
     });
   } catch (e) {
@@ -4093,6 +4213,10 @@ async function route(request, env, ctx) {
     if (request.method !== "POST") return methodNotAllowed("POST");
     return withBackpressure(url.pathname,
       () => postOnly[url.pathname](request, env, ctx));
+  }
+  if (url.pathname === "/api/autopilot") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    return handleAutopilot(request, env);
   }
   if (url.pathname === "/api/route") {
     if (request.method !== "POST") return methodNotAllowed("POST");
