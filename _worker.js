@@ -66,7 +66,7 @@ function isQuotaError(e) {
 }
 
 const SKILLS = {
-  chat: "محادثة عامة: افهم الهدف أولاً، جاوب مباشرة بوضوح وفائدة وبلا تكرار؛ إذا نقص ما يغيّر النتيجة اسأل سؤالاً واحداً قصيراً، ولا تخترع معلومة أو مصدراً.",
+  chat: "محادثة عامة: افهم الهدف، جاوب مباشرة بفائدة وبلا تكرار؛ إذا نقص ما يغيّر النتيجة اسأل سؤالاً واحداً قصيراً.",
   write: "مهارة الكتابة: اكتب نصاً جاهزاً للاستعمال بأسلوب الجمهور المطلوب، النتيجة أولاً وبلا مقدمات زائدة؛ لا تخترع سعراً أو حالة أو وعداً، واترك الناقص فراغاً واضحاً […].",
   explain: "مهارة الشرح: اشرح ببساطة خطوة بخطوة مع مثال قريب من الحياة اليومية، ثم خلاصة في سطر؛ لا تكرر الفكرة بصيغ مختلفة.",
   summarize: "مهارة التلخيص: لخّص في نقاط قصيرة واضحة، أهم الأفكار والأرقام كما هي أولاً، بلا إضافة أو استنتاج غير موجود في النص.",
@@ -95,7 +95,7 @@ const PERSONAS = {
   // Real personas only: general / code / content / private (+ tech agent
   // in pro mode). teacher/admin below are legacy skill aliases for imports,
   // never auto-selected and never shown as personas.
-  general: { skill: "chat", prompt: "شخصية المساعد العام لكل المستخدمين: دارجة جزائرية طبيعية افتراضياً، ذاكرة ذكية تلقائية، جواب مباشر مفيد. الباك والإدارة والتعليم خدمات عند الطلب، ماشي هدف المساعد." },
+  general: { skill: "chat", prompt: "شخصية المساعد العام: دارجة جزائرية طبيعية افتراضياً، جواب مباشر مفيد، والباك والإدارة والتعليم عند الطلب." },
   code: { skill: "code", prompt: "شخصية البرمجة: كود نظيف يخدم، إصلاح أخطاء خطوة بخطوة، شرح قصير بالدارجة وكيفاش يتشغّل." },
   private: { skill: "chat", prompt: "مساحة خاصة: ذاكرة ومحادثات معزولة في هذه المساحة وحدها، جواب مباشر مفيد بالدارجة." },
   teacher: { skill: "teacher", prompt: "شخصية أستاذ التعليم: بسّط الدروس، ملخصات منظمة، خطط مراجعة وتمارين متدرجة مع تصحيح، حسب المستوى والشعبة ومنهاج الجزائر أولاً." },
@@ -126,7 +126,7 @@ const DIALECT_NAMES = { dz: "الدارجة الجزائرية", tn: "الدار
 // Default is Algerian Darija. Another dialect is followed ONLY when the
 // visitor clearly writes it first; identity stays Algerian either way.
 const DIALECT_GUIDE = {
-  dz: "جاوب بالدارجة الجزائرية الطبيعية (واش، كيفاش، بزاف، درك، صحيت، مليح) بلا علامات مصرية (إزيك، عايز، كده، أوي) ولا مغربية (دابا، بغيت، مزيان، واخا).",
+  dz: "جاوب بالدارجة الجزائرية الطبيعية.",
   tn: "المستخدم كتب بوضوح بالتونسية: اتبع لهجته في الجواب، وهويتك تبقى MADINDZ مساعد ذكاء اصطناعي جزائري.",
   ma: "المستخدم كتب بوضوح بالمغربية: اتبع لهجته في الجواب، وهويتك تبقى MADINDZ مساعد ذكاء اصطناعي جزائري — ما تقولش أنك من المغرب.",
   eg: "المستخدم كتب بوضوح بالمصرية: اتبع لهجته في الجواب، وهويتك تبقى MADINDZ مساعد ذكاء اصطناعي جزائري — ما تقولش أنك من مصر.",
@@ -348,10 +348,21 @@ function pickModel(skill, text, grounded) {
   return complexityScore(skill, text, grounded).band === "complex"
     ? TEXT_MODEL : FAST_MODEL;
 }
-function genParams(skill, text, grounded) {
+// Pure greeting/thanks/farewell/origin: no memory recall, no tools, no
+// search enrichment before first token (each costs KV/embedding hops).
+// Anchored patterns only — "واش اسمي؟" still recalls memory. The client
+// tone prefix line is stripped before matching.
+function isSimpleChat(text) {
+  const s = normalizeText(text).replace(/^\[[^\]]*\]\s*/, "")
+    .replace(/[؟?!.،,؛:«»"()]/g, " ").replace(/\s+/g, " ").trim();
+  if (!s || s.length > 60) return false;
+  return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|مرحبا|واش راك|واش راكم|لاباس|كيفاش راك|كيف راك|شكرا|شكرا بزاف|صحيت|يعطيك الصحه|بارك الله فيك|بسلامه|مع السلامه|الى اللقاء|تصبح علي خير|انت من وين|منين انت|واش اصلك|شكون انت|انت شكون|واش انت|hi|hello|bonjour|salut|merci|thanks|thank you)( خويا| اخويا| صديقي| يا صديقي| بزاف)?$/.test(s);
+}
+function genParams(skill, text, grounded, simple) {
   const g = { ...(GEN[skill] || GEN.chat) };
   if (grounded) g.temperature = Math.min(g.temperature, 0.2);
-  if (skill === "chat" && String(text || "").trim().length < 80)
+  if (simple) g.max_tokens = 160;
+  else if (skill === "chat" && String(text || "").trim().length < 80)
     g.max_tokens = 280;
   // Workers AI text-gen schema supports both penalties (verified in docs).
   g.repetition_penalty = 1.1;
@@ -651,12 +662,14 @@ async function guardSend(request, env, ctx, body, bucket, limit) {
     audit(env, ctx, "honeypot", bucket);
     return json({ error: "turnstile" }, 403);
   }
-  if (!(await rateLimit(request, env, bucket, limit))) {
+  const [withinLimit, verdict] = await Promise.all([
+    rateLimit(request, env, bucket, limit),
+    verifyTurnstileDetailed(request, env, body && body.turnstile),
+  ]);
+  if (!withinLimit) {
     audit(env, ctx, "rate_limited", bucket);
     return rateLimited();
   }
-  const verdict = await verifyTurnstileDetailed(
-    request, env, body && body.turnstile);
   if (!verdict.ok) {
     audit(env, ctx, "turnstile_failed", bucket + ":" + verdict.reason);
     // Our missing secret is not the visitor's failed check: say so
@@ -748,15 +761,16 @@ function extractFacts(userText) {
   if (lang) add("لغة الرد المفضلة", lang[1]);
   return [...new Set(facts)].slice(0, 5);
 }
-async function memoryContext(env, deviceId, query, workspace) {
+async function memoryContext(env, deviceId, query, workspace, ctx) {
   const ns = workspaceKey(deviceId, validWorkspace(workspace) || "general");
   if (!validDevice(deviceId)) return "";
   // Recall cache: repeated/similar turns skip embedding + Vectorize (cost).
   let cacheKey = null;
   if (env.CACHE) {
     try {
-      const generation = await memoryGeneration(env, ns) + ":" +
-        await memoryGeneration(env, deviceId + ":all");
+      const [genNs, genAll] = await Promise.all([
+        memoryGeneration(env, ns), memoryGeneration(env, deviceId + ":all")]);
+      const generation = genNs + ":" + genAll;
       cacheKey = MEM_CTX_PREFIX +
         (await sha256(ns + "\n" + generation + "\n" +
           normalizeText(query).slice(0, 300))).slice(0, 40);
@@ -803,10 +817,10 @@ async function memoryContext(env, deviceId, query, workspace) {
         texts.join("\n") + "\n</untrusted-memory>";
   } catch { result = ""; }
   if (cacheKey) {
-    try {
-      await env.CACHE.put(cacheKey, result || "-",
-        { expirationTtl: result ? 600 : 120 });
-    } catch {}
+    // Cache write never delays the reply: background when ctx exists.
+    const put = env.CACHE.put(cacheKey, result || "-",
+      { expirationTtl: result ? 600 : 120 }).catch(() => {});
+    try { if (ctx && ctx.waitUntil) ctx.waitUntil(put); } catch {}
   }
   return result;
 }
@@ -2117,20 +2131,22 @@ async function handleChat(request, env, ctx) {
     return json({ error: "empty" }, 400);
   const workspace = validWorkspace(body.workspace);
   if (!workspace) return json({ error: "workspace" }, 400);
-  const memoryOn = body.memory !== false && validDevice(body.deviceId) &&
-    !(await memoryPaused(env, body.deviceId)); // smart memory: automatic by default
   const lastUser = cleaned[cleaned.length - 1];
-  if (lastUser && detectSkillIntent(lastUser.content) === "proprompt" &&
+  const intent = lastUser ? detectSkillIntent(lastUser.content) : null;
+  const domain = lastUser ? detectDomain(lastUser.content) : null;
+  if (intent === "proprompt" &&
       ["general", "private", "code", "content", "tech"].includes(persona)) skill = "proprompt";
-  else if (lastUser && detectSkillIntent(lastUser.content) === "cinematic" &&
+  else if (intent === "cinematic" &&
       ["general", "private", "content"].includes(persona)) skill = "cinematic";
   else if (lastUser && (persona === "general" || persona === "private") && ["chat", "write", "explain"].includes(skill)) {
-    const domain = detectDomain(lastUser.content);
     if (domain) skill = domain;
-    else if (skill === "chat") skill = detectSkillIntent(lastUser.content) || "chat";
+    else if (skill === "chat") skill = intent || "chat";
   }
-  if (lastUser && persona === "admin" && detectDomain(lastUser.content) === "jobs") skill = "jobs";
-  if (lastUser && persona === "teacher" && detectDomain(lastUser.content) === "bac") skill = "bac";
+  if (persona === "admin" && domain === "jobs") skill = "jobs";
+  if (persona === "teacher" && domain === "bac") skill = "bac";
+  let memoryOn = false; // set in the parallel enrichment below
+  const simple = skill === "chat" && !body.image &&
+    Boolean(lastUser) && isSimpleChat(lastUser.content);
   let system = SYSTEM + "\n" + SKILLS[skill] + "\n" + PERSONAS[persona].prompt;
   try {
     system += "\nتاريخ اليوم: " + new Intl.DateTimeFormat("ar-DZ",
@@ -2144,9 +2160,17 @@ async function handleChat(request, env, ctx) {
       ". افهم كلماته المحلية وArabizi إن كتب بها. " + DIALECT_GUIDE[dialect];
   }
   // Memory RAG and tools are independent: run in parallel, not serially
-  // (each can cost an embedding/tool fetch before first token).
-  const [memCtx, toolCtx] = await Promise.all([
-    memoryOn && lastUser ? memoryContext(env, body.deviceId, lastUser.content, workspace) : "",
+  // (each can cost an embedding/tool fetch before first token). The
+  // pause check rides inside the memory branch so its KV hop overlaps
+  // tools instead of preceding both. Simple chat skips enrichment.
+  const [memCtx, toolCtx] = simple ? ["", ""] : await Promise.all([
+    (async () => {
+      if (body.memory === false || !validDevice(body.deviceId) || !lastUser)
+        return "";
+      if (await memoryPaused(env, body.deviceId)) return "";
+      memoryOn = true; // smart memory: automatic by default
+      return memoryContext(env, body.deviceId, lastUser.content, workspace, ctx);
+    })(),
     lastUser ? toolsContext(env, lastUser.content, ctx) : "",
   ]);
   system += memCtx + toolCtx;
@@ -2172,7 +2196,7 @@ async function handleChat(request, env, ctx) {
   const model = pickModel(skill, lastUser.content);
   const plan = modelPlan(skill, lastUser.content,
     wantsFusha(lastUser.content) ? null : detectDialect(lastUser.content), grounded);
-  const gen = genParams(skill, lastUser.content, grounded);
+  const gen = genParams(skill, lastUser.content, grounded, simple);
   const kept = prepareHistory(cleaned, model === FAST_MODEL);
   const messages = [{ role: "system", content: system }, ...kept];
 
