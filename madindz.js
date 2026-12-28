@@ -364,7 +364,7 @@ el.textContent='';const span=document.createElement('span');span.textContent=t;c
 window.toast=toast;document.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{
 const to=b.dataset.pass;if(to==='chat'){
 if(b.closest('.passbar'))returnFocus=b;closeSheets(true);chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});return}
-if(openId===to){openSheet(to);return}
+if(openId===to){closeSheets();return}
 const el=$('toast');clearTimeout(toastT);el.classList.remove('show');el.textContent='';openSheet(to);});function bindSwitch(id,fn){const el=$(id);el.onclick=()=>{const on=el.getAttribute('aria-checked')!=='true';el.setAttribute('aria-checked',String(on));fn(on)}}
 const THEME_ICONS={
 light:'<svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.5 1.5M18 18l1.5 1.5M19.5 4.5L18 6M6 18l-1.5 1.5"/></svg>',dark:'<svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg>'};function syncTheme(){

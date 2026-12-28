@@ -204,9 +204,9 @@ $('dashLoad').onclick=loadDashboard;
 /* account / sync honest mock + export/import + link code expiry */
 const ACC_KEY='madindz-account-v1';
 let account=load(ACC_KEY,{mode:'guest',name:''});delete account.linked;
-function renderAccount(){$('accountState').innerHTML=account.mode==='local'
+function renderAccount(){if(window.__madindzSignedIn){['accountState','accountCreate'].forEach(id=>{const el=$(id);if(el)el.hidden=true});const nm=$('accountName');if(nm&&nm.closest('label'))nm.closest('label').hidden=true;return;}$('accountState').innerHTML=account.mode==='local'
   ?`<b>${esc(account.name)}</b> — حساب محلي على هذا الجهاز. المزامنة الحقيقية بين الأجهزة قريباً؛ اليوم انقل بالتصدير/الاستيراد.`
-  :`<b>راك ضيف.</b> كلش خدام بلا حساب. الحساب المحلي يحفظ اسمك هنا برك — المزامنة بين الأجهزة قريباً.`;
+  :`الحساب المحلي يحفظ اسمك هنا برك — المزامنة بين الأجهزة قريباً.`;
   const v=document.querySelector('#accountBtn .val');if(v)v.textContent=account.mode==='local'?account.name:'ضيف';}
 renderAccount();
 $('accountCreate').onclick=()=>{const name=$('accountName').value.trim();
