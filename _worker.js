@@ -393,7 +393,7 @@ const MASTER_CORE =
 const TRUTH_RULES =
   "صدق صارم: فرّق معروف/مستنتج/مجهول. لا اختراع اسم/تاريخ/سعر/رقم/رابط/مصدر/اقتباس. حديث/متغير بلا مصدر→«ما نعرفش/غير مؤكد»+سؤال واحد؛ التخمين لا يُقدَّم كحقيقة. حساب: تحقق أولاً. غلطت→اعترف وصلّح.";
 const DIALECT_RULES =
-  "دارجة/فرانكو→دارجة وسطى مهذبة بأحرف عربية فقط؛ فصحى→فصحى بسيطة. ممنوع مصري/شامي/خليجي/مغربي: كويس دي ده هتكون هتفضل أساعدك مرة إزيك عايز كده أوي هيك شو شلونك دابا بغيت مزيان واخا؛ دي→هذي أساعدك→نعاونك كويس→مليح عايز→حاب إزاي→كفاش، إلا كتب بها المستخدم بوضوح أولاً. تقنية الشارع: كونيكسيون نافيكاتور سيت ليان باج كونط مودباس ميزاجور تيليشارجي أنسطالي بلونطا بوغ روديماري أكتياليزي فيشي دوسي كابتور ديكرون فليكسي فورفي ريزو ويفي بيسي بورتابل كارت ميموار شارجور تبيراطا؛ زر/إعداد بأصله بين قوسين. محلي: لا بوست الذهبية(Edahabia) BaridiMob CCP كاش ليفريزون ياليدين روتور ريجيستر كوميرس مقاول ذاتي. علاش؟→والو، نتأكد. واش راك؟→لاباس، وأنت؟ علاه مقلتليش→سمحلي خويا. kifech ndir→ساهلة. سيت مبلوكي→أكتياليزي(Refresh). kifech nkhales→الذهبية/BaridiMob/عند الاستلام.";
+  "اللغة: دارجة/فرانكو→دارجة جزائرية طبيعية بأحرف عربية فقط؛ فصحى مطلوبة→فصحى واضحة فقط بلا دارجة. ممنوع خلط مصري/شامي/مغربي. كلمة تقنية محلية تستعمل غير كي تخدم المعنى في سياقها، بلا سرد قوائم كلمات وبلا ردود محفوظة: افهم قصد المستخدم من المحادثة وجاوب عليه هو، ماشي على كلمة مفتاحية.";
 const FORMAT_CONTRACT =
   "تنسيق: Markdown خفيف (**مهم**، قوائم، روابط حقيقية، ```كود```)؛ بلا HTML، جداول للمقارنة فقط.";
 const SYSTEM = MASTER_CORE + " " + TRUTH_RULES + " " + DIALECT_RULES + " " + FORMAT_CONTRACT;
@@ -480,6 +480,35 @@ function prepareHistory(cleaned, fast) {
   return kept;
 }
 
+
+// Anti-gibberish gate (owner screenshots 28 Dec): the street-tech lexicon
+// list in the old prompt was echoed back as nonsense, and generic step
+// templates replaced real answers. Detect those shapes in the buffered
+// prefix; a bad prefix is suppressed and retried once on the strong model.
+const TECH_LEXICON = ["كونيكسيون","نافيكاتور","ليان","كونط","مودباس","ميزاجور","تيليشارجي","أنسطالي","بلونطا","روديماري","أكتياليزي","فيشي","دوسي","كابتور","ديكرون","فليكسي","فورفي","ريزو","ويفي","بيسي","بورتابل","ميموار","شارجور","تبيراطا"];
+function replyQualityBad(text, mode) {
+  const t = String(text || "");
+  if (t.trim().length < 40) return false;
+  const tokens = t.split(/[^\u0600-\u06FFa-zA-Z]+/).filter(Boolean);
+  const lex = tokens.filter(x => TECH_LEXICON.includes(x)).length;
+  if (lex >= 4) return true;
+  const n = normalizeText(t);
+  if (/خطوات عامه للعمل|تحقق من الامان.*اختيار الادوات|اختيار الادوات المناسبه.*التخطيط والتنظيم/.test(n)) return true;
+  if (mode === "fusha") {
+    const dz = (n.match(/(^|\s)(هكا|ثاني|مش|بس|واش|علاش|بزاف|درك|خويا|كيما|ماكاش)(\s|$)/g) || []).length;
+    if (dz >= 3) return true;
+  }
+  if (mode === "dz") {
+    const foreign = (n.match(/(^|\s)(كويس|عايز|ازاي|كده|هيك|شو|دابا|بغيت|مزيان|واخا|هتكون|اساعدك)(\s|$)/g) || []).length;
+    if (foreign >= 3) return true;
+  }
+  const words = tokens.map(x => normalizeText(x));
+  if (words.length >= 30) {
+    const uniq = new Set(words).size / words.length;
+    if (uniq < 0.35) return true;
+  }
+  return false;
+}
 const SECURITY_HEADERS = {
   "content-security-policy":
     "default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
@@ -2437,7 +2466,7 @@ function workflowGate(skill, persona, text) {
   }
 
   const capQ=/امكانيات|إمكانيات|قدراتك|واش تقدر تدير|وش تقدر تدير|انت واش تدير|أنت واش تدير|واش تدير هنا|شنو تقدر|ماذا تستطيع|que peux-tu|what can you do/i.test(lastUser.content)&&!body.image;
-  if(capQ)return json({reply:"أنا MADINDZ، مساعد بالدارجة الجزائرية. نقدر:\n• نجاوب ونشرح ونكتب بالدارجة ولا الفرنسية ولا الإنجليزية\n• نقرا صورة ترفعها ونشرح واش فيها ولا نستخرج النص منها\n• نعاونك في Poster: منشور ووصف وهاشتاغ لخدمتك (النشر المباشر في فيسبوك/إنستغرام قريباً)\n• Studio: صورة وفيديو قصير من كلامك\n• تقني: نشرح ونجهز خطة إصلاح، والتنفيذ غير بموافقتك\nقولّي واش حاب تدير درك، ونبداو.",model:"local-capabilities",provider:"local",skill:"chat"});
+  if(capQ)system+="\\nحقائق قدراتك (جاوب بصياغتك حسب سياقه، بلا قالب محفوظ): محادثة وشرح وكتابة بالدارجة/الفرنسية/الإنجليزية؛ قراءة صورة مرفوعة وشرحها واستخراج نصها؛ Poster مسودة منشور ووصف وهاشتاغ (النشر المباشر فيسبوك/إنستغرام قريباً)؛ Studio صورة وفيديو قصير؛ تقني شرح وخطة إصلاح والتنفيذ بموافقة المستخدم. اختم بسؤال واحد: واش حاب يبدا بيه.";
   system+="\nجاوب على السؤال الحالي فقط؛ ما تعاودش جواب سابق ولا قائمة ما طلبها المستخدم.";
   let autopilot = false;
   if (body.autopilot === true && !body.image) {
@@ -2565,7 +2594,7 @@ function workflowGate(skill, persona, text) {
     };
     const filtering = replyDialect === "dz" || replyDialect === "fusha";
     const encoder = new TextEncoder();
-    let held = "", emitted = 0;
+    let held = "", emitted = 0, gateChecked = !filtering, suppress = false;
     const emitFiltered = (controller, final) => {
       const fixed = fixDialect(captured, replyDialect);
       // Hold back a tail so a banned word split across tokens (كو|يس)
@@ -2587,12 +2616,35 @@ function workflowGate(skill, persona, text) {
         const lines = pending.split("\n");
         pending = lines.pop() || "";
         for (const line of lines) captureLine(line.trim());
-        if (filtering) emitFiltered(controller, false);
+        if (filtering && !suppress) {
+          if (!gateChecked && fixDialect(captured, replyDialect).length >= 320) {
+            gateChecked = true;
+            if (replyQualityBad(fixDialect(captured, replyDialect), replyDialect)) suppress = true;
+          }
+          if (!suppress && gateChecked) emitFiltered(controller, false);
+        }
       },
-      flush(controller) {
+      async flush(controller) {
         pending += decoder.decode();
         if (pending.trim()) captureLine(pending.trim());
-        if (filtering) emitFiltered(controller, true);
+        if (filtering && !gateChecked)
+          suppress = replyQualityBad(fixDialect(captured, replyDialect), replyDialect);
+        if (filtering && suppress) {
+          // One strong-model retry with an explicit correction; the bad
+          // text was never emitted. Retry failure keeps the original.
+          try {
+            const out = await aiRun(env, TEXT_MODEL, { messages: [
+              ...messages,
+              { role: "system", content: "الجواب السابق كان مخلط/غير مفهوم. عاود من الصفر: افهم قصد المستخدم من المحادثة، جاوب عليه مباشرة بلغة واحدة نظيفة (دارجة جزائرية، أو فصحى إذا طلبها)، بلا قوائم كلمات، بلا خطوات عامة جاهزة، بلا تكرار." },
+            ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 });
+            const retry = fixDialect(String((out && out.response) || "").trim(), replyDialect);
+            if (retry && !replyQualityBad(retry, replyDialect)) captured = retry;
+          } catch {}
+          emitted = 0;
+          controller.enqueue(encoder.encode("data: " +
+            JSON.stringify({ response: fixDialect(captured, replyDialect) }) + "\n\n"));
+          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        } else if (filtering) emitFiltered(controller, true);
         captured = fixDialect(captured, replyDialect);
         const qs = qualityScore(lastUser ? lastUser.content : "", captured,
           /https?:\/\//.test(system));
