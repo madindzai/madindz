@@ -55,8 +55,8 @@ for (const t of ['واش اسمي؟', 'واش هي عاصمة الجزائر؟',
 
 // Generation caps: simple 160, short chat 280, normal chat 450.
 ok(genParams('chat', 'سلام', false, true).max_tokens === 160, 'simple cap 160');
-ok(genParams('chat', 'واش هي عاصمة الجزائر؟', false, false).max_tokens === 220, 'short chat cap 220');
-ok(genParams('chat', 'x'.repeat(120), false, false).max_tokens === 380, 'chat cap 380');
+ok(genParams('chat', 'واش هي عاصمة الجزائر؟', false, false).max_tokens === 280, 'short chat cap 280');
+ok(genParams('chat', 'x'.repeat(120), false, false).max_tokens === 450, 'chat cap 450');
 ok(genParams('code', 'سلام', false, false).max_tokens === 800, 'code cap 800');
 
 // Wiring: simple skips memory+tools, pause check overlaps tools,

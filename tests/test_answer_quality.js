@@ -1,0 +1,10 @@
+const fs=require('fs');const w=fs.readFileSync(__dirname+'/../_worker.js','utf8');
+let n=0;const ok=(c,m)=>{n++;if(!c){console.error('FAIL',m);process.exitCode=1}};
+ok(w.includes('فن الرد: خلاصة أولاً'),'reply art essence first');
+ok(w.includes('مثال، خطوة وحدة'),'example one step');
+ok(w.includes('Quality escalation'),'escalation');
+ok(w.includes('chat:      { max_tokens: 450'),'chat budget 450');
+const cases=JSON.parse(fs.readFileSync(__dirname+'/../eval/cases.json','utf8'));
+ok(cases.complexity.length>=28,'golden set size');
+ok(fs.readFileSync(__dirname+'/../.agents/skills/madindz-chat-quality/SKILL.md','utf8').includes('مجموعة ذهبية'),'skill gate');
+console.log('answer_quality',n,'checks');

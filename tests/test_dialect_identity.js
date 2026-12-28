@@ -65,7 +65,7 @@ for (const word of ['كونيكسيون','بيسي','بورتابل','مودبا
   'ميزاجور','فليكسي','فورفي','تبيراطا'])
   ok(sys.includes(word), 'tech lexicon ' + word);
 ok(sys.includes('بين قوسين'), 'buttons/settings English in parentheses');
-ok(w.includes('chat:      { max_tokens: 380, temperature: 0.4 }'),
+ok(w.includes('chat:      { max_tokens: 450, temperature: 0.4 }'),
    'chat temperature in 0.3-0.5 band');
 ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
 
