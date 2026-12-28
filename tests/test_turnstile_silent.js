@@ -16,7 +16,7 @@ const ok = (c, name) => { assert(c, name); n++; };
 ok(!src.includes('التحقق الأمني يخدم'), 'no checking banner');
 ok(!src.includes('كمل التحقق الأمني'), 'no success banner');
 ok(!src.includes('نعاودو التحقق الأمني'), 'no retry banner');
-ok(src.includes("add('bot','MADINDZ','راني نفكر…')"), 'wait bubble is plain thinking');
+ok(src.includes("add('bot','MADINDZ','وصل طلبك…')"), 'wait bubble instant ack');
 ok(src.includes("if(!tok){if(attempt===0)continue;throw new Error('http 403 turnstile');}"),
    'empty token never sent to server, one fresh retry then honest failure');
 ok(worker.includes('verifyTurnstile(request, env, body.turnstile)') &&

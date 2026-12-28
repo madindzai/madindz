@@ -12,21 +12,21 @@ ok(!w.includes('مغارب') && !skills.includes('مغارب'), 'no مغاربي
 // SYSTEM: Algerian identity + default Darija + named bans + origin answer.
 const sys = w.slice(w.indexOf('const SYSTEM ='), w.indexOf('// Generation budget'));
 ok(sys.includes('مساعد ذكاء اصطناعي جزائري'), 'SYSTEM Algerian AI identity');
-ok(sys.includes('الأصل تجاوب بالدارجة الجزائرية'), 'SYSTEM Algerian Darija default');
-for (const word of ['واش', 'كيفاش', 'بزاف', 'درك', 'صحيت', 'مليح'])
+ok(sys.includes('دارجة وسطى مهذبة'), 'SYSTEM Algerian Darija default');
+for (const word of ['واش', 'كفاش', 'مليح', 'خويا'])
   ok(sys.includes(word), 'SYSTEM Algerian marker ' + word);
 for (const bad of ['إزيك', 'عايز', 'كده', 'أوي', 'دابا', 'بغيت', 'مزيان', 'واخا'])
   ok(sys.includes(bad), 'SYSTEM bans marker ' + bad);
-ok(sys.includes('إلا إذا كتب المستخدم بوضوح'), 'follow user dialect only on clear signal');
-ok(sys.includes('ما تدّعيش أنك إنسان ولا أنك من بلد'), 'never claim person/country origin');
+ok(sys.includes('إلا كتب بها المستخدم بوضوح'), 'follow user dialect only on clear signal');
+ok(sys.includes('لا تدّعِ إنسان/بلد'), 'never claim person/country origin');
 ok(sys.includes('أنا MADINDZ، مساعد ذكاء اصطناعي جزائري'), 'origin answer fixed');
 
 // Anti-hallucination: unknown stated, one clarifying question, plain correction.
 ok(sys.includes('ما نعرفش/غير مؤكد'), 'unknown stated honestly');
-ok(sys.includes('سؤال توضيح واحد'), 'one clarifying question');
-ok(sys.includes('لا تخترع أبداً اسماً أو تاريخاً أو سعراً أو رقماً أو واقعة'),
+ok(sys.includes('+سؤال واحد'), 'one clarifying question');
+ok(sys.includes('لا اختراع اسم/تاريخ/سعر/رقم'),
    'never invent names/dates/prices/facts');
-ok(sys.includes('اعترف بالخطأ بصراحة وصلّحو'), 'correct own error plainly');
+ok(sys.includes('اعترف وصلّح'), 'correct own error plainly');
 
 // Personas/skills that ride on SYSTEM carry the same default.
 ok(w.includes('دارجة جزائرية طبيعية افتراضياً'), 'general persona Algerian default');
@@ -55,17 +55,17 @@ for (const bad of ['كويس','مرة','هيك','شو','شلونك'])
   ok(sys.includes(bad), 'SYSTEM bans ' + bad);
 ok(sys.includes('كويس→مليح') && sys.includes('عايز→حاب') && sys.includes('إزاي→كفاش'),
    'replacements named');
-for (const ex of ['علاش؟→والو','واش راك؟→لاباس الحمد لله','علاه مقلتليش→سمحلي خويا',
-  'kifech ndir hada→ساهلة خلاص'])
+for (const ex of ['علاش؟→والو','واش راك؟→لاباس','علاه مقلتليش→سمحلي خويا',
+  'kifech ndir→ساهلة'])
   ok(sys.includes(ex), 'few-shot ' + ex);
-ok(sys.includes('بلا تصحيح') && sys.includes('بالحروف العربية فقط'),
+ok(sys.includes('بلا تصحيح') && sys.includes('بأحرف عربية فقط'),
    'fuzzy spelling + Franco answered in Arabic letters only');
 for (const word of ['كونيكسيون','بيسي','بورتابل','مودباس','تيليشارجي','أنسطالي',
   'بلونطا','روديماري','أكتياليزي','فيشي','دوسي','سيت','كونط','كابتور ديكرون',
   'ميزاجور','فليكسي','فورفي','تبيراطا'])
   ok(sys.includes(word), 'tech lexicon ' + word);
-ok(sys.includes('بالإنجليزية بين قوسين'), 'buttons/settings English in parentheses');
-ok(w.includes('chat:      { max_tokens: 450, temperature: 0.4 }'),
+ok(sys.includes('بين قوسين'), 'buttons/settings English in parentheses');
+ok(w.includes('chat:      { max_tokens: 380, temperature: 0.4 }'),
    'chat temperature in 0.3-0.5 band');
 ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
 

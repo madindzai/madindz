@@ -157,7 +157,7 @@ class El{
  ok(js.includes("intentSource:cleanMirror(d.intentSource,24)")&&
     extras.includes('intentSource:clean(d.intentSource,24)'),
   'mirror and IndexedDB both persist intent source');
- ok(html.includes('madindz.js?v=2026d28l')&&
+ ok(html.includes('madindz.js?v=2026d28n')&&
     html.includes('integrated.js?v=2026d28m'),
   'cache bumped for manual-category fix');
 
