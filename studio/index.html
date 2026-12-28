@@ -41,7 +41,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=7aefcc4888f9" integrity="sha384-LKQpWb4lumNz1SMfOqESvammpt1xPwHrG1q/lJ9WurCSoSY3onEX3wJSseZBVvw6" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=0a36e62da96a" integrity="sha384-L88LJZ8FiaZ08LISPuCTAm7Ru6Q8Ot10suoe+FTWzK/sbEhRCA93Ea2lX+MRJaF5" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -112,14 +112,14 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
           <button type="button" data-selfie-share="Instagram">Instagram</button>
           <button type="button" data-selfie-share="Facebook">Facebook</button>
         </div>
-        <p class="hint">أزرار المنصات تفتح قائمة مشاركة جهازك بالصورة الجاهزة، وانت تختار التطبيق.</p>
+        <p class="hint">المشاركة تفتح قائمة جهازك، وانت تختار التطبيق.</p>
       </div>
     </div>
   </section>
 
   <section class="card" id="reframeCard">
     <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
-    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه بـMediaPipe على جهازك برك، الفيديو ما يترفعش؛ محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا ما وصلش ولا ما لقاش وجه واضح، يتبع الحركة ولا يقصّ من الوسط ويقولها بصراحة. المدة حتى 60 ثانية برك؛ الحجم وحدو ما يرفضش الفيديو. اسم حسابك المحفوظ يتحط وحدو صغير أسفل الفيديو المقصوص، وبلا اسم يبقى اللوجو الصغير برك في الأعلى.</p>
+    <p class="hint">فيديو أفقي حتى 60 ثانية يولي عمودي 9:16 بلا رفع، الحجم وحدو ما يرفضش.</p>
     <div class="reframeRow">
       <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
       <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
@@ -130,7 +130,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card textCard" id="textCard">
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
-    <p class="hint">جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة على جهازك ترافق كل مشهد. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.</p>
+    <p class="hint">جملتك تولي فيديو 9:16، موسيقى مولّدة على جهازك ترافق كل مشهد.</p>
     <div class="hookCard" id="hookCard" hidden><small>العنوان الجذاب</small><strong id="hookText"></strong></div>
     <div class="sceneFields" id="sceneFields" hidden>
       <label>مشهد 1 <input type="text" id="scene1" maxlength="120"></label>
@@ -143,7 +143,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" data-hook="biz" aria-pressed="false">💼 نصيحة للمشاريع</button>
       <button type="button" data-hook="riddle" aria-pressed="false">🧩 لغز سريع</button>
     </div>
-    <p class="hint">ما عرفتش واش تكتب؟ اضغط خطاف جاهز، النص يتملى والمعاينة تبدا وحدها، وبدّل فيه كيما تحب.</p>
+    <p class="hint">ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه كيما تحب.</p>
     <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: اشرح كيفاش تخدم الطاقة الشمسية / حكمة عن الصبر / إعلان تخفيضات 50%"></textarea>
     <div class="textStyles" role="group" aria-label="أسلوب الفيديو">
       <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
@@ -155,11 +155,10 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
     <div class="splitRow">
       <button type="button" id="splitBtn" aria-pressed="false">🪟 شاشة منقسمة</button>
-      <p class="hint">البصريات الفوق، النص والترجمة التحت. بلا تفعيل يبقى الفيديو كيما كان.</p>
+      <p class="hint">البصريات الفوق والنص التحت، اختيارية.</p>
     </div>
     <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
-    <p class="hint">المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.</p>
-    <p class="hint">نفس الحركة والترجمة كلمة بكلمة في محرك Pro وFFmpeg، الضغط برك يتبدل.</p>
+    <p class="hint">المعاينة تتبدل وانت تكتب، بنفس الحركة والترجمة كلمة بكلمة في كل محرك.</p>
     <div class="brandRow">
       <label>اسم حسابك (اختياري) <input type="text" id="brandName" maxlength="24" autocomplete="off" placeholder="@حسابك"></label>
       <label class="brandShow"><input type="checkbox" id="brandShow" checked> يظهر في الفيديو</label>
@@ -181,7 +180,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card" id="step3">
     <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
-    <p class="hint">محرك رسم موحد على جهازك: Pro يضغط بسرعة، وFFmpeg بديل بنفس الإطارات إذا احتاج.</p>
+    <p class="hint">اضغط «اصنع الفيديو» والنتيجة تجهز على جهازك.</p>
     <button type="button" class="primary runBig" id="runCmd">اصنع الفيديو</button>
     <button type="button" class="cancelBtn" id="cancelBtn" hidden>وقّف</button>
     <div class="prog" role="progressbar" aria-label="تقدم المعالجة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="bar"></i></div>
@@ -196,7 +195,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
           <button type="button" data-share-platform="Reels">Reels</button>
           <button type="button" class="waShare" data-share-platform="WhatsApp">WhatsApp</button>
         </div>
-        <p class="hint shareHint">أزرار المنصات تفتح قائمة مشاركة جهازك بالفيديو الجاهز، وانت تختار التطبيق.</p>
+        <p class="hint shareHint">المشاركة تفتح قائمة جهازك، وانت تختار التطبيق.</p>
       </div>
       <p class="resultName" id="resultName" dir="ltr"></p>
       <video id="outVideo" controls hidden></video>
@@ -209,6 +208,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=c9e3f9c6b93c" integrity="sha384-/0b5M5TccXZgnKIYRdDSTxofXQnEA9sxkbjaV5/NoAsbhI3C+JeOVo3jDv5KmZ2t" crossorigin="anonymous"></script>
+<script src="studio.js?v=7edbbe378cd2" integrity="sha384-0nuZWmTvdWoMtDniRkJjUnhvL0XVNOw+46/dyevilgsvxHB+PdkCOw0l9KbBwBdD" crossorigin="anonymous"></script>
 </body>
 </html>

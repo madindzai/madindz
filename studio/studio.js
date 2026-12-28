@@ -14,13 +14,13 @@ const MDZ_UI_TEXT = {
   "رجوع للمساعد":["Retour à l’assistant","Back to assistant"],
   "افتح في Chrome":["Ouvrir dans Chrome","Open in Chrome"],
   "اكتب جملة برك":["Écris une phrase","Write one sentence"],
-  "جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة على جهازك ترافق كل مشهد. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.":["Ta phrase devient une vidéo verticale 9:16, scènes dessinées et musique générée sur ton appareil pour chaque scène. Pour expliquer, écris « explique… » et le chemin te mène au but.","Your sentence becomes a vertical 9:16 video with drawn scenes and music generated on your device for every scene. To explain, write “explain…” and the road leads you to the goal."],
+  "جملتك تولي فيديو 9:16، موسيقى مولّدة على جهازك ترافق كل مشهد.":["Ta phrase devient une vidéo verticale 9:16 sur ton appareil ; pour expliquer, écris « explique… ».","Your sentence becomes a vertical 9:16 video on your device; to explain, write “explain…”."],
   "✨ آلي":["✨ Auto","✨ Auto"],
   "📜 مخطوطة عتيقة":["📜 Manuscrit ancien","📜 Old manuscript"],
   "💎 بطاقات عصرية":["💎 Cartes modernes","💎 Modern cards"],
   "🎙️ موجات وبودكاست":["🎙️ Ondes et podcast","🎙️ Waves and podcast"],
   "🔢 إنفوجرافيك":["🔢 Infographie","🔢 Infographic"],
-  "المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.":["L’aperçu change pendant que tu écris. Touche « Créer la vidéo » ci-dessous.","The preview updates as you type. Tap “Create video” below."],
+  "المعاينة تتبدل وانت تكتب، بنفس الحركة والترجمة كلمة بكلمة في كل محرك.":["L’aperçu change pendant que tu écris, même mouvement et sous-titres mot à mot dans chaque moteur.","The preview updates as you type, same motion and word-by-word captions in every engine."],
   "⬇ نزّل الفيديو":["⬇ Télécharger la vidéo","⬇ Download video"],
   "⬇ نزّل النتيجة":["⬇ Télécharger le résultat","⬇ Download result"],
   "شارك النتيجة":["Partager le résultat","Share result"],
@@ -35,7 +35,7 @@ const MDZ_UI_TEXT = {
   "يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.":["Enregistré sur ton appareil seulement, affiché en petit en bas de la vidéo.","Saved on your device only, shown small at the bottom of the video."],
   "الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.":["Le mot actif se colore et grandit légèrement avec le temps de la scène, moteur Pro.","The active word colours and grows slightly with scene time, Pro engine."],
   "🪟 شاشة منقسمة":["🪟 Écran partagé","🪟 Split screen"],
-  "البصريات الفوق، النص والترجمة التحت. بلا تفعيل يبقى الفيديو كيما كان.":["Visuels en haut, texte et sous-titres en bas. Sans l’activer, la vidéo reste comme avant.","Visuals on top, text and captions below. Off keeps the video exactly as before."],
+  "البصريات الفوق والنص التحت، اختيارية.":["Visuels en haut, texte en bas, optionnel.","Visuals on top, text below, optional."],
   "حوّل فيديو أفقي لعمودي":["Convertir une vidéo horizontale en verticale","Turn a horizontal video vertical"],
   "📱 اختر فيديو أفقي":["📱 Choisir une vidéo horizontale","📱 Pick a horizontal video"],
   "وقّف التحويل":["Arrêter la conversion","Stop conversion"],
@@ -57,7 +57,7 @@ const MDZ_UI_TEXT = {
   "📸 بوستر سالفي":["📸 Poster selfie","📸 Selfie poster"],
   "⬇ نزّل الصورة":["⬇ Télécharger l’image","⬇ Download image"],
   "شارك الصورة":["Partager l’image","Share image"],
-  "ما عرفتش واش تكتب؟ اضغط خطاف جاهز، النص يتملى والمعاينة تبدا وحدها، وبدّل فيه كيما تحب.":["Tu ne sais pas quoi écrire ? Touche un accroche prête, le texte se remplit et l’aperçu démarre, modifie-le comme tu veux.","Not sure what to write? Tap a ready hook, the text fills in and the preview starts, edit it as you like."],
+  "ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه كيما تحب.":["Tu ne sais pas quoi écrire ? Touche un accroche prête et modifie-le comme tu veux.","Not sure what to write? Tap a ready hook and edit it as you like."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -2917,7 +2917,8 @@ async function runReframe(file){
       : mode === "motion" ? "القصّ تبع الحركة (محرك الوجه ما وصلش ولا ما لقاش وجه واضح)"
       : "ما بانش موضوع واضح، فقصّينا من الوسط";
     reframeStatus("جاهز ✓ " + how + (withAudio
-      ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك."));
+      ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك.") +
+      " اسم حسابك المحفوظ يتحط وحدو صغير لتحت، وبلا اسم اللوجو الصغير برك الفوق.");
     const oc = $("outCard");
     if (oc) oc.scrollIntoView({ block: "center", behavior: "smooth" });
     log("reframe " + vw + "x" + vh + " -> " + outW + "x" + outH +

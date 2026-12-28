@@ -266,3 +266,15 @@ summary{display:flex;align-items:center;min-height:48px}
 .selfieShareRow button{min-height:48px;font-size:15px}
 .selfieShareRow .waShare{background:#25d366;border-color:#25d366;color:#062b16}
 .selfieActions .hint{grid-column:1/-1;text-align:center}
+
+/* Owner screenshot fix (28 Dec 2026): sticky topbar overlapped MDZ/title
+   and section hints were walls of text. Brand owns its row on phones,
+   title shrinks and wraps beside the mark, actions stay one row below. */
+@media(max-width:560px){
+ .topbar{flex-direction:column;align-items:stretch;gap:8px}
+ .brand{width:100%;min-width:0}
+ .brand>span{flex:1 1 auto;min-width:0}
+ .brand h1{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+ .mark{flex:none}
+ .actions{width:100%}
+}
