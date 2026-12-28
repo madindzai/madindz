@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
+  "generated": "2026-12-28; Brand icon fix: blue #2f5cb8 MDZ favicon/apple/studio-og replaced with gradient cloud/lens regenerated from icon-512, favicon.svg redrawn gradient cloud/lens, icon/og refs bumped ?v=2026v everywhere, studio SW cache bumped, guard tests/test_brand_icons.js; 2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound; one fixed bottom navigation only (chat/Studio/Poster/settings) above sheets with safe-area and composer reserve, no repeated passbar/places; settings real tabs showing one panel only (interface incl. assistant/carry, voice, memory+extras, owner-only bridge, account+guide+extras); appearance segmented dark/light with silent saved choice; Gmail label exact; Studio silent montage/cut feature wording; cache 2026d27q; adaptive morphing one surface general/merchant/developer, invisible local pipeline to one result card, contextual tone/fixed-voice/memory controls, truthful local badge, simulation before external confirmation, bridge owner-only fail-closed, calm luxury dark/light; PR36 coherence: one state source, result fingerprint invalidation, contextual chip, honest WhatsApp simulation, drawer bounds; PR37: support/health/local-result/Studio-sync/boot-coherence fixes; PR38: olive click/persistence/Studio/settings/poster/letter regressions; PR39: restore all categories/health, Poster suggestion-only time/context gate, toast header dock, category rail, no invented Studio delivery; PR40: Poster non-commerce preview guide/manual content, cancelled category switch coherence; PR41: hidden Poster preview, organize intent, delete everywhere; PR42: Studio guide-first preview, explicit-purpose letter subject, draft-delete sync, example provenance clean general; PR44: scoped resume notice, single draft copy, explain study result, Poster title unit/place wrap, session Poster restore; PR45: memory-delete contract + Studio field fingerprint + clean general field; PR46: Settings overlay return stack for Poster/Studio/Chats/chat + reload/session restore; PR48: stable explain shortcut through hydration, explicit formal-letter subject/goal, original-vs-speed voice duration, wipe busy/cooldown no late cancel, settings tab session restore PR50: manual Studio quote context sync + full Poster title without ellipsis + fixed تنظيم label; cache 2026d27ah. PR51: raw manual Studio text preserved in field/context/summary/preview + merchant unit/price classification; cache 2026d27ai.; Poster Worker + Web Share: local image processing in a same-origin Web Worker when supported with main-thread fallback, 1080px width cap, WebP preferred, memory release, no upload; hybrid Web Share without waiting for Meta, capability detection, fresh simulation and explicit confirm, copy/download/WhatsApp fallbacks, WhatsApp only for an explicit valid number after its own simulation, measured local timing with no fixed-time promise",
-  "file_count": 262,
-  "total_bytes": 3613814,
+  "file_count": 263,
+  "total_bytes": 3678011,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -54,9 +54,9 @@
     },
     {
       "path": "404.html",
-      "bytes": 831,
-      "md5": "a6e7f29e168e47f34534cd762f63a597",
-      "size": 831
+      "bytes": 847,
+      "md5": "f5aa9167dd0d4be3955b056dc4fd1557",
+      "size": 847
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -162,9 +162,9 @@
     },
     {
       "path": "apple-touch-icon.png",
-      "bytes": 3366,
-      "md5": "5e27e341e53bee9c6a6306573ad6374f",
-      "size": 3366
+      "bytes": 17786,
+      "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8",
+      "size": 17786
     },
     {
       "path": "auth.js",
@@ -355,7 +355,7 @@
     {
       "path": "data-deletion.html",
       "bytes": 3381,
-      "md5": "b98dea66dd9fd6ddece4b738d2da0443",
+      "md5": "38a8f061c904d985aa15011ae59ae43d",
       "size": 3381
     },
     {
@@ -396,27 +396,27 @@
     },
     {
       "path": "favicon-16.png",
-      "bytes": 630,
-      "md5": "998e7762db7b25537977d47f6d0bdbe1",
-      "size": 630
+      "bytes": 781,
+      "md5": "5788f5294048734b68c04f3dc282e4cb",
+      "size": 781
     },
     {
       "path": "favicon-32.png",
-      "bytes": 1252,
-      "md5": "d9d322ad6bb7ad9e009c2e1411083d6b",
-      "size": 1252
+      "bytes": 1848,
+      "md5": "f8005630e8a0516eca11c92a30d83325",
+      "size": 1848
     },
     {
       "path": "favicon.ico",
-      "bytes": 4725,
-      "md5": "a6f454a149d30c15fc1582f99f3bbce5",
-      "size": 4725
+      "bytes": 5814,
+      "md5": "75c8ad0e3863ba545f0545bf98fa9721",
+      "size": 5814
     },
     {
       "path": "favicon.svg",
-      "bytes": 254,
-      "md5": "7967b9784a3ae68f0bfd55be005994a6",
-      "size": 254
+      "bytes": 581,
+      "md5": "9d7c3614a5dfd8d20ccd11baf689109c",
+      "size": 581
     },
     {
       "path": "hybrid.js",
@@ -438,9 +438,9 @@
     },
     {
       "path": "index.html",
-      "bytes": 34385,
-      "md5": "373392418eeffa134376e6637ac68936",
-      "size": 34385
+      "bytes": 34393,
+      "md5": "1721f27b6a8dcb9ceeced1fe2e0e83f3",
+      "size": 34393
     },
     {
       "path": "integrated.js",
@@ -475,7 +475,7 @@
     {
       "path": "manifest.webmanifest",
       "bytes": 780,
-      "md5": "e2e03001037c0fb6773a3bbec1209cce",
+      "md5": "a52f38ed8a4ab6dcb469ef692fd7e9ca",
       "size": 780
     },
     {
@@ -565,7 +565,7 @@
     {
       "path": "privacy.html",
       "bytes": 4481,
-      "md5": "e9ddaa6f80191c72db1e54e41287739a",
+      "md5": "d5a71a767e7d97b63ea80341f908041d",
       "size": 4481
     },
     {
@@ -1164,9 +1164,9 @@
     },
     {
       "path": "studio/404.html",
-      "bytes": 825,
-      "md5": "6bfd1fcb2829e40873ba2d436f91ea8b",
-      "size": 825
+      "bytes": 841,
+      "md5": "8f2ffb782c2c217c54c5bc3e12e1ac0d",
+      "size": 841
     },
     {
       "path": "studio/_headers",
@@ -1182,21 +1182,21 @@
     },
     {
       "path": "studio/apple-touch-icon.png",
-      "bytes": 3366,
-      "md5": "5e27e341e53bee9c6a6306573ad6374f",
-      "size": 3366
+      "bytes": 17786,
+      "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8",
+      "size": 17786
     },
     {
       "path": "studio/favicon.ico",
-      "bytes": 4725,
-      "md5": "a6f454a149d30c15fc1582f99f3bbce5",
-      "size": 4725
+      "bytes": 5814,
+      "md5": "75c8ad0e3863ba545f0545bf98fa9721",
+      "size": 5814
     },
     {
       "path": "studio/favicon.svg",
-      "bytes": 254,
-      "md5": "7967b9784a3ae68f0bfd55be005994a6",
-      "size": 254
+      "bytes": 581,
+      "md5": "9d7c3614a5dfd8d20ccd11baf689109c",
+      "size": 581
     },
     {
       "path": "studio/icon-192.png",
@@ -1212,15 +1212,15 @@
     },
     {
       "path": "studio/index.html",
-      "bytes": 17750,
-      "md5": "6fc48eb1b725a302e29c1fb41985be91",
-      "size": 17750
+      "bytes": 17782,
+      "md5": "e579404de5d28f3dda41c10f74c924e3",
+      "size": 17782
     },
     {
       "path": "studio/manifest.webmanifest",
-      "bytes": 758,
-      "md5": "fe300972736d84c2a73067a0b168325a",
-      "size": 758
+      "bytes": 798,
+      "md5": "334bf01a10d19d9da929a11fbe60df42",
+      "size": 798
     },
     {
       "path": "studio/maskable-512.png",
@@ -1230,9 +1230,9 @@
     },
     {
       "path": "studio/og.png",
-      "bytes": 13144,
-      "md5": "4d31d14961200891b8cf1ef7192fea22",
-      "size": 13144
+      "bytes": 41614,
+      "md5": "af79b1dbbe975fc17c28361e4e991288",
+      "size": 41614
     },
     {
       "path": "studio/robots.txt",
@@ -1254,14 +1254,14 @@
     },
     {
       "path": "studio/sw.js",
-      "bytes": 2354,
-      "md5": "5f68894146d334ac383f57a9b19f9453",
-      "size": 2354
+      "bytes": 2360,
+      "md5": "13369aa856373e23c69d374de09eed44",
+      "size": 2360
     },
     {
       "path": "terms.html",
       "bytes": 5386,
-      "md5": "0184ab0e0c38a16d6a2ab2f82b8648e5",
+      "md5": "f72c3944be6222a08016cb1a3adcf7bf",
       "size": 5386
     },
     {
@@ -1287,6 +1287,12 @@
       "bytes": 11969,
       "md5": "c3e54103d249d80778b97d677b369a87",
       "size": 11969
+    },
+    {
+      "path": "tests/test_brand_icons.js",
+      "bytes": 3168,
+      "md5": "5504e4a6ce45678d55fe3d5ce2c9fe4e",
+      "size": 3168
     },
     {
       "path": "tests/test_coherence.js",
@@ -1458,9 +1464,9 @@
     },
     {
       "path": "tests/test_studio_unified.js",
-      "bytes": 65268,
-      "md5": "d2c1067ab28d31e74c6153e7691d4173",
-      "size": 65268
+      "bytes": 65282,
+      "md5": "2a44a13047d3c3ef0e5c462d315badd0",
+      "size": 65282
     },
     {
       "path": "tests/test_tech_vm_plan.js",
@@ -1512,9 +1518,9 @@
     },
     {
       "path": "today.html",
-      "bytes": 5213,
-      "md5": "9f4ac3af3530eb9850b44801fdd34ea3",
-      "size": 5213
+      "bytes": 5221,
+      "md5": "bbf6a136728beb345622bd78e9430d0c",
+      "size": 5221
     },
     {
       "path": "today.js",
