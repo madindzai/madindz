@@ -122,6 +122,26 @@
    "skill": "jobs",
    "text": "اكتب سطرين على روحي في سيرة ذاتية: تقني صيانة هواتف بخبرة خمس سنوات",
    "band": "simple"
+  },
+  {
+   "band": "complex",
+   "skill": "chat",
+   "text": "واش ندير باش نبيع أكثر في محلي؟"
+  },
+  {
+   "band": "complex",
+   "skill": "chat",
+   "text": "علاش الزبائن ما يرجعوش عندي؟"
+  },
+  {
+   "band": "complex",
+   "skill": "chat",
+   "text": "رايك في مشروع قهوة صغير في الحي؟"
+  },
+  {
+   "band": "simple",
+   "skill": "chat",
+   "text": "سلام خويا"
   }
  ],
  "dialect": [
