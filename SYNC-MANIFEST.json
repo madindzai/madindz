@@ -2,7 +2,7 @@
   "generated": "2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
   "source": "local MADINDZ organized snapshot; simple open chat for everyone and every field, examples/tools folded; Light Mode palette 60-30-10 scoped to body.light, dark unchanged; manifest excludes itself and untracked local secret material; voice file automated check (speaker مصطفى) in GitHub Actions; skill-link .md import preserves mode=human and governance fail-closed; Turnstile silent by default, interactive-only surface with cancel, server verification unchanged; future updates hardened: branch protection required Tests, skills governance + release guard (manifest/secrets/human-mode) in CI, CODEOWNERS, documented rollback; automated smoke test in CI: backend health, strict fake-request rejection before AI, first-load performance budget with lazy Turnstile; leftover hero badge removed, one theme switch with no extra copy, guide limited to how it works + terms per button, calm button wording across corners; layout & spacing system: one geometry in dark/light, aligned columns/cards/buttons/composer/sheets, phone breakpoints, Studio/Today/pages/404 aligned, malformed light CSS removed; settings drawer: full-height side panel, ordered interface/voice/memory/bridge/assistant/carry/account groups, extras distributed into memory/account, internal section nav and sideways grip, blue #2563EB primary/navigation and green #059669 approval/voice/memory/bridge only with neutral surfaces in dark and light; result cards: two small modern cards inside the chat, Studio quick-pass to studio.madindz.eu.org, Poster poster.madindz.eu.org honestly not connected yet (disabled pass, no live link, prepare inside), technical help inside the conversation with no independent site; dark chat textarea text white with visible placeholder; settings approval/voice/memory/bridge accent purple #7C3AED instead of green; theme switch silent: no light/dark toast or settings status covering buttons; modern silent Turnstile: execute-on-send interaction-only Arabic scoped action, fresh token per attempt, 2-minute prewarm discard, queue-generation cancel, jittered retry, calm failure copy, server idempotent siteverify retry with hostname/action/challenge_ts freshness and 2048 token bound; one fixed bottom navigation only (chat/Studio/Poster/settings) above sheets with safe-area and composer reserve, no repeated passbar/places; settings real tabs showing one panel only (interface incl. assistant/carry, voice, memory+extras, owner-only bridge, account+guide+extras); appearance segmented dark/light with silent saved choice; Gmail label exact; Studio silent montage/cut feature wording; cache 2026d27q; adaptive morphing one surface general/merchant/developer, invisible local pipeline to one result card, contextual tone/fixed-voice/memory controls, truthful local badge, simulation before external confirmation, bridge owner-only fail-closed, calm luxury dark/light; PR36 coherence: one state source, result fingerprint invalidation, contextual chip, honest WhatsApp simulation, drawer bounds; PR37: support/health/local-result/Studio-sync/boot-coherence fixes; PR38: olive click/persistence/Studio/settings/poster/letter regressions; PR39: restore all categories/health, Poster suggestion-only time/context gate, toast header dock, category rail, no invented Studio delivery; PR40: Poster non-commerce preview guide/manual content, cancelled category switch coherence; PR41: hidden Poster preview, organize intent, delete everywhere; PR42: Studio guide-first preview, explicit-purpose letter subject, draft-delete sync, example provenance clean general; PR44: scoped resume notice, single draft copy, explain study result, Poster title unit/place wrap, session Poster restore; PR45: memory-delete contract + Studio field fingerprint + clean general field; PR46: Settings overlay return stack for Poster/Studio/Chats/chat + reload/session restore; PR48: stable explain shortcut through hydration, explicit formal-letter subject/goal, original-vs-speed voice duration, wipe busy/cooldown no late cancel, settings tab session restore PR50: manual Studio quote context sync + full Poster title without ellipsis + fixed تنظيم label; cache 2026d27ah. PR51: raw manual Studio text preserved in field/context/summary/preview + merchant unit/price classification; cache 2026d27ai.; Poster Worker + Web Share: local image processing in a same-origin Web Worker when supported with main-thread fallback, 1080px width cap, WebP preferred, memory release, no upload; hybrid Web Share without waiting for Meta, capability detection, fresh simulation and explicit confirm, copy/download/WhatsApp fallbacks, WhatsApp only for an explicit valid number after its own simulation, measured local timing with no fixed-time promise",
   "file_count": 259,
-  "total_bytes": 3547079,
+  "total_bytes": 3535629,
   "files": [
     {
       "path": ".github/CODEOWNERS",
@@ -421,7 +421,7 @@
     {
       "path": "hybrid.js",
       "bytes": 2641,
-      "md5": "ef487e95796ff6d7a8825e8b385e1c6d",
+      "md5": "6f18562f4ba113ff0e1a346bf1a84fe3",
       "size": 2641
     },
     {
@@ -439,14 +439,14 @@
     {
       "path": "index.html",
       "bytes": 33085,
-      "md5": "481aeab588ac7500de3e29a83eebfbd4",
+      "md5": "eaf60be9973dec0e1cbadaa2650c7c93",
       "size": 33085
     },
     {
       "path": "integrated.js",
-      "bytes": 168157,
-      "md5": "1a37dc4dba9c25c19422138a13d6e80f",
-      "size": 168157
+      "bytes": 163357,
+      "md5": "11e7fb40ca2f081336cd72a70034fc40",
+      "size": 163357
     },
     {
       "path": "madindz-bridge.zip",
@@ -534,15 +534,15 @@
     },
     {
       "path": "poster-image-worker.js",
-      "bytes": 15046,
-      "md5": "c4737934b206f41ceaf5d58b40cacdf9",
-      "size": 15046
+      "bytes": 10379,
+      "md5": "fc0f9f3e14682204814f560dc2e9c3a3",
+      "size": 10379
     },
     {
       "path": "poster-media.js",
-      "bytes": 38628,
-      "md5": "8a90a10d1de6fa64587177b4dba2936f",
-      "size": 38628
+      "bytes": 33606,
+      "md5": "d6c74a5fd2adc8dcab31082a5df30927",
+      "size": 33606
     },
     {
       "path": "poster/_headers",
@@ -1206,9 +1206,9 @@
     },
     {
       "path": "studio/index.html",
-      "bytes": 17343,
-      "md5": "47418e9d9a957cb7c740289208c4fb93",
-      "size": 17343
+      "bytes": 17437,
+      "md5": "886920e00dd91e6b887d90f544a11d16",
+      "size": 17437
     },
     {
       "path": "studio/manifest.webmanifest",
@@ -1242,14 +1242,14 @@
     },
     {
       "path": "studio/studio.js",
-      "bytes": 158729,
-      "md5": "1e54b57108aa1ba04680bf4f5f025a3a",
-      "size": 158729
+      "bytes": 161918,
+      "md5": "81d53b78beb60e9c777c1b0ce07ed888",
+      "size": 161918
     },
     {
       "path": "studio/sw.js",
       "bytes": 2354,
-      "md5": "f1896ddb1db149d8b4a293e4c78f90e7",
+      "md5": "59fbadfda517891c97df7e40a3e751b0",
       "size": 2354
     },
     {
@@ -1326,9 +1326,9 @@
     },
     {
       "path": "tests/test_poster_worker_share.js",
-      "bytes": 22904,
-      "md5": "268d3c11d3467d626f8b9f0f1c4f99a7",
-      "size": 22904
+      "bytes": 21920,
+      "md5": "c33940f7bf6020e2e518d69aebe02ee9",
+      "size": 21920
     },
     {
       "path": "tests/test_pr38_regressions.js",
@@ -1357,61 +1357,61 @@
     {
       "path": "tests/test_pr42_regressions.js",
       "bytes": 10251,
-      "md5": "65d4d9959a5998a0d5b2fe19f01fa587",
+      "md5": "5d3c591f5fbb6a482afd1ad37a07a3a5",
       "size": 10251
     },
     {
       "path": "tests/test_pr43_regressions.js",
       "bytes": 9055,
-      "md5": "5742e34ca8d90e2fa02adaf152753166",
+      "md5": "c4e4d035c58c4d44c90abab01476c6c7",
       "size": 9055
     },
     {
       "path": "tests/test_pr44_regressions.js",
       "bytes": 12245,
-      "md5": "f76ad7d3bd5b5d13631777cf10eebd46",
+      "md5": "17b328619024ed0ff914a7c1f10220fa",
       "size": 12245
     },
     {
       "path": "tests/test_pr45_regressions.js",
       "bytes": 10034,
-      "md5": "7fcc1c39b582d87fbaa294762b70c378",
+      "md5": "5ac36b0ccb28baad9d868d59b91fd0b7",
       "size": 10034
     },
     {
       "path": "tests/test_pr46_regressions.js",
       "bytes": 11621,
-      "md5": "2efbb323d78981c4c5960e6f0d445b84",
+      "md5": "b102e7d5897ae6a9f34031c09558c5a5",
       "size": 11621
     },
     {
       "path": "tests/test_pr48_regressions.js",
       "bytes": 11365,
-      "md5": "0de8528b7d1929659ba9418bd00c3d9a",
+      "md5": "44147db13d22afa1ef8a4070d468fce1",
       "size": 11365
     },
     {
       "path": "tests/test_pr49_regressions.js",
       "bytes": 9619,
-      "md5": "73e4af58395f7d8e4e77d7a8343032bc",
+      "md5": "b19639c671fe6c68a44bbb5826164240",
       "size": 9619
     },
     {
       "path": "tests/test_pr50_regressions.js",
       "bytes": 8993,
-      "md5": "6151e6060bccabe15bd89bb81387a05c",
+      "md5": "433165a7213bb8342984a60ea1c961ff",
       "size": 8993
     },
     {
       "path": "tests/test_pr51_regressions.js",
       "bytes": 11792,
-      "md5": "46a00e504c568b47c176586973dc9ceb",
+      "md5": "6d5d8afcc9770e2cd444a2a65d8bfb32",
       "size": 11792
     },
     {
       "path": "tests/test_pr52_regressions.js",
       "bytes": 8687,
-      "md5": "93ceffe8be1982946f3d2777ef76bff7",
+      "md5": "de570745fbcec9c4a8b4f83ca4751a1a",
       "size": 8687
     },
     {
@@ -1429,7 +1429,7 @@
     {
       "path": "tests/test_state_truth.js",
       "bytes": 5695,
-      "md5": "a23d69103627e5479bf95fd6f17786ed",
+      "md5": "da9c05b975829860c1d246d38f3fe332",
       "size": 5695
     },
     {
@@ -1440,9 +1440,9 @@
     },
     {
       "path": "tests/test_studio_unified.js",
-      "bytes": 50006,
-      "md5": "9615fe84df618a9995e701513dd3ba21",
-      "size": 50006
+      "bytes": 50571,
+      "md5": "fb2029159d12ed30539fbadd851da5ea",
+      "size": 50571
     },
     {
       "path": "tests/test_tech_vm_plan.js",
@@ -1464,9 +1464,9 @@
     },
     {
       "path": "tests/test_ui_settings.js",
-      "bytes": 39669,
-      "md5": "5f8030d265abc6a57357747384958d7a",
-      "size": 39669
+      "bytes": 39844,
+      "md5": "8a351a7dc5fda3140c5052e68066f480",
+      "size": 39844
     },
     {
       "path": "tests/test_voice_guard.js",
@@ -1477,7 +1477,7 @@
     {
       "path": "tests/test_voice_rate.js",
       "bytes": 6761,
-      "md5": "c18fbed1a25ff9ed0ea7117d31949d5f",
+      "md5": "462bb0eba914a29a0afcca43151d74e8",
       "size": 6761
     },
     {
