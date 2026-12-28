@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const w=fs.readFileSync('_worker.js','utf8'),m=fs.readFileSync('madindz.js','utf8'),c=fs.readFileSync('madindz.css','utf8'),h=fs.readFileSync('index.html','utf8');
+assert(w.includes('local-capabilities')&&w.includes('نقرا صورة ترفعها'));
+assert(w.includes('ما تعاودش جواب سابق'));
+assert(m.includes('shrinkImage')&&m.includes('createImageBitmap')&&m.includes("toDataURL('image/jpeg'"));
+assert(!m.includes('f.size<=2.2*1024*1024){\nimage=await'));
+assert(m.includes("im.className='msgImg'")&&c.includes('.msgImg'));
+assert(m.includes('اقراها واشرح واش فيها'));
+assert(h.includes('2026d29i'));
+console.log('image_capabilities 7/7');
