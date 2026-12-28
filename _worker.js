@@ -23,6 +23,24 @@ const MAX_BODY_SMALL = 65_536;          // route / feedback / memory / tts
 const MAX_BODY_AUDIO = 11_500_000;      // ~8MB audio as base64 + JSON frame
 const FETCH_TIMEOUT_MS = 8000;
 
+/* Platform policy in code (owner 28 Dec 2026: clarify our policy so we are
+   not banned from Facebook or others). Binding rules, enforced below:
+   official platform APIs/permissions only, never scraping, spam, fake
+   engagement, automation impersonation or ban-evasion accounts; nothing
+   published/replied/sent without the account owner's explicit approval;
+   external publishing fail-closed (501) until the official app review
+   passes; realistic AI media labelled; rate limits + Turnstile protect
+   accounts; privacy/terms/data-deletion pages are the public contract. */
+const PLATFORM_POLICY = Object.freeze({
+  externalPublish: "official_api_only_fail_closed",
+  approvalBeforePublishReplySend: true,
+  scraping: false, spam: false, fakeEngagement: false,
+  automationImpersonation: false, banEvasionAccounts: false,
+  aiMediaLabel: "محتوى ذكاء اصطناعي",
+  privacyUrl: "/privacy.html", termsUrl: "/terms.html",
+  dataDeletionUrl: "/data-deletion.html",
+});
+
 // Normalize for matching only (never for display): strip harakat/tatweel,
 // unify alef/ya/ta-marbuta variants, convert Arabic-Indic digits.
 function normalizeText(text) {
@@ -3613,8 +3631,11 @@ function cleanPhone(v) {
 }
 async function handlePoster(request, env, url) {
   const sub = url.pathname.replace("/api/poster/", "");
-  if (["publish", "dispatch", "mode"].includes(sub))
+  if (["publish", "dispatch", "mode"].includes(sub) &&
+      PLATFORM_POLICY.externalPublish ===
+        "official_api_only_fail_closed")
     return json({ error: "feature_not_connected", published: false,
+      policy: PLATFORM_POLICY.externalPublish,
       hint: "النشر الخارجي ما هوش مربوط درك — المسودة تبقى داخل MADINDZ وما يتنشر والو." }, 501);
   if (!env.CACHE || !env.SESSION_SECRET)
     return json({ error: "feature_not_connected", published: false,
@@ -3698,6 +3719,8 @@ async function handlePoster(request, env, url) {
       status: scheduleAt ? "scheduled_draft" : "draft", caption, whatsapp,
       scheduleAt, language: ["ar", "fr", "en"].includes(body.language)
         ? body.language : "ar", published: false, createdAt: now,
+      aiLabel: body.aiGenerated === true
+        ? PLATFORM_POLICY.aiMediaLabel : null,
       createdByRole: s.role,
       outbox: { state: "blocked_not_connected", attempts: 0,
         approval: "recorded" } };

@@ -13,3 +13,6 @@ li{margin-bottom:var(--space-3)}
 nav{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin-top:var(--space-6);padding-top:var(--space-4)}
 nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 14px}
 @media(max-width:560px){body{padding:24px var(--space-4) 40px}nav a{flex:1 1 140px;justify-content:center}}
+
+/* Policy stage: padding inside width, no phone edge clipping. */
+*,*::before,*::after{box-sizing:border-box}
