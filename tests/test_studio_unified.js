@@ -14,7 +14,7 @@ ok(html.includes('id="shareBtn"')&&html.includes('شارك النتيجة'),'uni
 ok(js.includes('function publishResult(blob, name, mime, url)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
 for(const dead of ['id="storyCard"','id="step1"','id="step2"','data-tool=','data-smart=','id="captionText"','id="file"','turnstile'])
   ok(!html.includes(dead),'old UI deleted: '+dead);
-for(const dead of ['function runStory','function buildCommand','analyzeVideoSmart','pickFiles','getUserMedia','storyAutoText'])
+for(const dead of ['function runStory','function buildCommand','analyzeVideoSmart','pickFiles','storyAutoText'])
   ok(!js.includes(dead),'old JS deleted: '+dead);
 const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 ok(new Set(ids).size===ids.length,'unique ids '+ids.length);
@@ -36,7 +36,7 @@ const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileFramesPlan','async function runTextVideo')
   +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY};')();
+const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC};')();
 assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -322,6 +322,50 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const h2=fs.readFileSync(path.join(fdir,'f0020.jpg'));
   ok(!h1.equals(h2),'frames actually move (differ)');
   fs.rmSync(fdir,{recursive:true,force:true});
+}
+
+// optional voice layer: on-device record, trim, enhance, ducking, unified PCM
+{
+  ok(html.includes('id="voiceBtn"')&&html.includes('سجّل صوتك بالدارجة'),
+    'optional voice record button');
+  ok(html.includes('id="voiceStop"')&&html.includes('id="voicePlay"')&&
+     html.includes('id="voiceClear"'),'voice stop/play/clear');
+  ok(js.includes('getUserMedia')&&js.includes('MediaRecorder')&&
+     js.includes('echoCancellation: true'),'mic only on tap with cleanup constraints');
+  ok(js.includes('ما عطيتش إذن الميكروفون')&&
+     js.includes('الفيديو يكمل بالموسيقى المولّدة'),
+    'permission failure honest, music continues');
+  ok(js.includes('textAudioPCM')&&js.includes('mixVoiceMusicPCM(music.ch, voice'),
+    'one unified PCM feeds both engines');
+  ok((js.match(/textAudioPCM\(style/g)||[]).length>=2,
+    'pro and ffmpeg wav share unified PCM');
+  const sr=44100;
+  const raw=new Float32Array(sr*4);
+  for(let i=sr;i<sr*2;i++)raw[i]=.5*Math.sin(i/20);
+  for(let i=sr*3;i<sr*3.5;i++)raw[i]=.5*Math.sin(i/20);
+  const trimmed=api.trimSilencePCM(raw,sr);
+  ok(trimmed.length<sr*2.2&&trimmed.length>sr*1.2,
+    'silence trimmed ends+long pause '+trimmed.length);
+  ok(api.trimSilencePCM(new Float32Array(sr),sr).length===0,'pure silence empty');
+  const quiet=new Float32Array(sr); for(let i=0;i<sr;i++)quiet[i]=.02*Math.sin(i/15);
+  const enh=api.enhanceVoicePCM(quiet,sr);
+  const peak=Math.max(...[...enh].map(Math.abs));
+  ok(peak>.25&&peak<=.95,'voice enhanced normalized peak '+peak.toFixed(2));
+  ok(api.capVoicePCM(new Float32Array(sr*60),sr).length===sr*api.VOICE_MAX_SEC,
+    'voice duration capped '+api.VOICE_MAX_SEC+'s');
+  const music=new Float32Array(sr*2).fill(.4);
+  const voice=new Float32Array(sr*2); for(let i=sr/2;i<sr*1.5;i++)voice[i]=.3;
+  const mixed=api.mixVoiceMusicPCM(music,voice,sr,2);
+  ok(Math.abs(mixed[sr]-.3-.4*.22)<.06,'ducking music dips under voice '+mixed[sr].toFixed(3));
+  ok(Math.abs(mixed[100]-.4)<.01,'no voice moment music full');
+  const musicOnly=api.mixVoiceMusicPCM(music,null,sr,2);
+  ok(Math.abs(musicOnly[sr]-.4)<1e-6,'no voice = music only unchanged');
+  const headers=fs.readFileSync(path.join(root,'_headers'),'utf8');
+  const worker=fs.readFileSync(path.join(root,'_worker.js'),'utf8');
+  ok(headers.includes('microphone=(self)')&&worker.includes('microphone=(self)'),
+    'microphone self only both header paths');
+  ok(!headers.includes('microphone=*')&&!worker.includes('microphone=*'),
+    'microphone never wildcard');
 }
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');

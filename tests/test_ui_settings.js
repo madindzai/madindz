@@ -264,7 +264,7 @@ console.log('ui/settings OK', n, 'checks');
   const jsSri = 'sha384-' + require('crypto').createHash('sha384').update(read('studio/studio.js')).digest('base64');
   ok(studioHtml.includes('integrity="' + jsSri + '"'), 'Studio JS SRI matches file');
   ok(studioHtml.includes('href="studio.css?v=') && studioHtml.includes('src="studio.js?v=') && !studioHtml.includes('href="/studio.css') && !studioHtml.includes('src="/studio.js'), 'Studio assets relative: work at /studio/ and studio subdomain');
-  ok(read('studio/_headers').includes('microphone=()') && read('studio/_worker.js').includes('microphone=()'), 'Studio text-only: microphone closed, no recording service');
+  ok(read('studio/_headers').includes('microphone=(self)') && read('studio/_worker.js').includes('microphone=(self)'), 'Studio optional voice: microphone self only, on-device');
   ok(todayCss.includes('Layout & spacing system') && todayCss.includes('.tool-actions button,.tool-actions a{flex:1 1 140px'), 'Today actions equal and spaced');
   ok(pagesCss.includes('Layout & spacing system') && pagesCss.includes('nav a{display:inline-flex;align-items:center;min-height:48px'), 'legal page aligned touch actions');
   ok(notFoundCss.includes('Layout & spacing system') && notFoundCss.includes('main{width:min(100%,640px)'), '404 centred aligned card');
