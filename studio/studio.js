@@ -1662,3 +1662,10 @@ textPreviewDraw();
 if (!handoffState.scenes) status(mdzPick("اكتب جملة واضغط اصنع من تحت.",
   "Écris une phrase, puis crée ci-dessous.",
   "Write a sentence, then create below."));
+
+/* Keyboard lift: sentence/scene fields scroll clear of the phone
+   keyboard and the sticky topbar when focused (owner defect 28 Dec). */
+{const kbFields=["textPrompt","scene1","scene2","scene3"];
+ const liftField=el=>{setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}},280)};
+ document.addEventListener("focusin",e=>{if(kbFields.includes(e.target.id))liftField(e.target)});
+ if(window.visualViewport){let kbT;visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&kbFields.includes(a.id)){clearTimeout(kbT);kbT=setTimeout(()=>liftField(a),120)}})}}
