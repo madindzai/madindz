@@ -542,6 +542,8 @@ function dynamicPrompt(route, skillPrompt, personaPrompt, lang) {
 // and HTML outside code fences, and a first line that merely echoes
 // the question. Code fences are preserved byte-for-byte.
 function sanitizeReply(text, question) {
+  const env0 = typeof parseBridgeEnvelope === "function" ? parseBridgeEnvelope(text) : null;
+  if (env0) text = env0.reply;
   let out = String(text || "").split(/(```[\s\S]*?```)/g).map(seg => {
     if (seg.startsWith("```")) return seg;
     let x = seg.replace(/<think>[\s\S]*?<\/think>/gi, " ")
@@ -2374,9 +2376,17 @@ function retrievePlatformKnowledge(query, limit = 3) {
   if (!platformIntent(query)) return [];
   const words = new Set(normalizeText(query)
     .split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2));
+  const tri = x => { const o = new Set(); const y = " " + x + " ";
+    for (let i = 0; i + 3 <= y.length; i++) o.add(y.slice(i, i + 3)); return o; };
+  const qTri = tri(normalizeText(query));
   return PLATFORM_KNOWLEDGE.map(k => {
     const hay = normalizeText(k.title + " " + k.text);
-    let score = [...words].filter(w => hay.includes(w)).length;
+    // Hybrid (Orama idea, own light code, no dependency): exact token
+    // hits weigh double, char-trigram overlap catches dialect typos.
+    let score = [...words].filter(w => hay.includes(w)).length * 2;
+    const hTri = tri(hay);
+    score += [...qTri].filter(g => hTri.has(g)).length /
+      Math.max(1, Math.min(qTri.size, hTri.size));
     // Wing names are decisive even when the rest is dialect filler.
     if (hay.includes(normalizeText(query).trim()) && query.trim().length > 3) score += 3;
     return { ...k, score };
@@ -2389,7 +2399,7 @@ async function platformContext(env, query) {
     "[منصة " + (i + 1) + "] " + k.title + ": " + k.text);
   // Weak local match: try the platform Vectorize namespace (seeded docs
   // live under device="platform"); failure keeps the curated result.
-  if ((!local.length || local[0].score < 2) && env.VECTORIZE && env.AI &&
+  if ((!local.length || local[0].score < 3) && env.VECTORIZE && env.AI &&
       platformIntent(query)) {
     try {
       const emb = await aiRun(env, EMBED_MODEL,
@@ -2401,6 +2411,7 @@ async function platformContext(env, query) {
         const remote = (found.matches || [])
           .filter(m => m.score > 0.55 && m.metadata && m.metadata.text)
           .map(m => String(m.metadata.text).slice(0, 500));
+        texts = texts.slice(0, 2); // reserve a slot for remote evidence
         for (const t of remote)
           if (!texts.some(x => x.includes(t.slice(0, 60))))
             texts.push("[منصة " + (texts.length + 1) + "] " + t);
@@ -2464,6 +2475,78 @@ function agentPlan(text, opts = {}) {
   if (AGENT_EXTERNAL.test(normalizeText(t)))
     calls.push({ name: "publish", args: { target: "external" } });
   return calls.slice(0, 4).map(c => ({ ...c, ...validateAgentToolCall(c) }));
+}
+// Bridge light tools (owner 28 Dec): own light equivalent of Vercel AI
+// SDK tool-loop + Zod/Instructor structured output — no heavy
+// dependency (no LangChain/Vercel/Orama package ships). The model reply
+// and the machine command travel separately: reply streams as text,
+// bridge_command is a schema-validated JSON object in a header, and the
+// client re-validates before executing. Internal UI automation only
+// (open a wing, fill a draft for review); every external action stays
+// blocked for explicit human approval, never executed by the bridge.
+const BRIDGE_ACTIONS = Object.freeze({
+  open_poster: Object.freeze({ title: 120, description: 600 }),
+  open_studio: Object.freeze({ prompt: 600 }),
+  open_tech: Object.freeze({ goal: 600 }),
+  open_settings: Object.freeze({}),
+  open_chat: Object.freeze({}),
+});
+function validateBridgeCommand(cmd) {
+  if (!cmd || typeof cmd !== "object" || Array.isArray(cmd)) return null;
+  const spec = Object.hasOwn(BRIDGE_ACTIONS, cmd.action)
+    ? BRIDGE_ACTIONS[cmd.action] : null;
+  if (!spec) return null; // unknown/external action: never executed
+  const out = { action: cmd.action };
+  for (const [field, cap] of Object.entries(spec)) {
+    const v = cmd[field];
+    if (v === undefined) continue;
+    if (typeof v !== "string") return null;
+    const clean = v.replace(/[<>{}\[\]]/g, " ").replace(/\s+/g, " ")
+      .trim().slice(0, cap);
+    if (clean) out[field] = clean;
+  }
+  // Strict schema: any extra key rejects the whole command.
+  if (Object.keys(cmd).some(k => k !== "action" && !(k in spec)))
+    return null;
+  return out;
+}
+// Structured envelope {reply, bridge_command}: if a model ever emits
+// it as text, unwrap it — reply is shown, command is validated, and
+// raw JSON/programming tokens never reach the user's screen.
+function parseBridgeEnvelope(text) {
+  const t = String(text || "").trim();
+  if (!t.startsWith("{")) return null;
+  try {
+    const j = JSON.parse(t);
+    if (typeof j.reply !== "string") return null;
+    return { reply: j.reply,
+      bridge_command: validateBridgeCommand(j.bridge_command) };
+  } catch { return null; }
+}
+function bridgeCommandFor(text, opts = {}) {
+  const raw = String(text || "").trim();
+  const t = normalizeText(raw);
+  const imperative =
+    /(اصنع|صمم|جهز|حضر|افتح|دير|اكتب|حاب|نحب|بغيت|اريد|create|design|open|prepare)/.test(t);
+  if (!imperative && !opts.autopilot) return null;
+  const quoted = (raw.match(/[«"]([^«"]{3,120})[»"]/) || [])[1];
+  if (/بوستر|منشور|اعلان|poster/.test(t))
+    return validateBridgeCommand({ action: "open_poster",
+      title: quoted || raw.slice(0, 120), description: raw.slice(0, 600) });
+  if (/ستوديو|فيديو|صوره|studio|video/.test(t))
+    return validateBridgeCommand({ action: "open_studio",
+      prompt: raw.slice(0, 600) });
+  if (/تقني|حاسوب|ويندوز|windows/.test(t) && imperative)
+    return validateBridgeCommand({ action: "open_tech",
+      goal: raw.slice(0, 600) });
+  return null;
+}
+function encodeBridgeHeader(cmd) {
+  if (!cmd) return "none";
+  const bytes = new TextEncoder().encode(JSON.stringify(cmd));
+  let bin = ""; for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_")
+    .replace(/=+$/, "");
 }
 function groundingLine(sourceCount) {
   return sourceCount
@@ -2673,6 +2756,8 @@ function workflowGate(skill, persona, text) {
     memory: body.memory !== false && validDevice(body.deviceId),
     autopilot: body.autopilot === true });
   const agentTools = agentCalls.map(c => c.name);
+  const bridgeCmd = simple || !lastUser ? null :
+    bridgeCommandFor(lastUser.content, { autopilot: body.autopilot === true });
   const externalBlocked = agentCalls.some(c => c.needsApproval &&
     c.reason === "human_approval_required");
   const [memCtx, toolCtx, platformCtx] = simple ? ["", "", ""] :
@@ -2688,6 +2773,7 @@ function workflowGate(skill, persona, text) {
     lastUser ? platformContext(env, lastUser.content) : "",
   ]);
   system += memCtx + toolCtx + platformCtx;
+  if (bridgeCmd) system += "\nأمر جسر منظم سيفتح القسم المناسب ويملأ مسودة بطلب المستخدم للمراجعة: قل بالفصحى البسيطة إن المسودة جاهزة للمراجعة والموافقة، ولا تدّعِ النشر أو التنفيذ الخارجي.";
   if (externalBlocked) system += "\nأداة خارجية مطلوبة ومحظورة هنا: جهّز المسودة داخل MADINDZ فقط، وقل بالفصحى البسيطة إن التنفيذ الخارجي يحتاج موافقة صريحة، ولا تدّعِ أنه تم.";
   const toolFailed = /غير متاحة|لم تجد|لم يجد/.test(toolCtx);
   let grounded = Boolean(toolCtx && !toolFailed) || Boolean(memCtx) ||
@@ -2969,6 +3055,7 @@ function workflowGate(skill, persona, text) {
         "x-madindz-grounded": grounded ? "1" : "0",
         "x-madindz-sources": String(grounded ? Math.max(1, sourceCount) : 0),
         "x-madindz-agent": agentTools.join(",") || "none",
+        "x-madindz-bridge": encodeBridgeHeader(bridgeCmd),
       },
     });
   } catch (e) {

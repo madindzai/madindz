@@ -24,6 +24,7 @@
   var mode = document.getElementById('techMode');
   var status = document.getElementById('techStatus');
   if (!form || !text) return;
+  try { var g = new URLSearchParams(location.search).get('goal'); if (g && !text.value) text.value = g.slice(0, 600); } catch (e) {}
 
   /* Microphone (owner 28 Dec 2026: «مكاش ميكروفون»): same browser
      speech-recognition pattern as main chat (madindz.js), ar-DZ.
@@ -88,32 +89,7 @@
       });
     }
   }
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var clean = String(text.value || '').trim().slice(0, 1200)
-      .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g, '[رقم محذوف]')
-      .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi, '$1: [محذوف]');
-    if (!clean) {
-      if (status) status.textContent = 'اكتب طلبك التقني أولاً، ومن بعد اضغط «نفّذ».';
-      text.focus();
-      return;
-    }
-    var prefix = mode && mode.value === 'explain' ? 'اشرح لي تقنياً: '
-      : mode && mode.value === 'plan' ? 'خطة تقنية مفصلة وآمنة: '
-      : 'طلب تقني: ';
-    try {
-      localStorage.setItem('madindz-draft-sync-v1', JSON.stringify({
-        text: prefix + clean, idea: prefix + clean,
-        surface: 'developer', intent: 'developer',
-        expiresAt: Date.now() + 86400000
-      }));
-    } catch (e) { /* draft mirror is best-effort; chat still opens */ }
-    /* A tech draft ALWAYS lands in the chat composer (owner 28 Dec
-       2026: نفّذ landed in the Studio sheet). The main page restores
-       the last open sheet from sessionStorage on boot, so forget it
-       here — whatever sheet was open before /tech stays closed. */
-    try { sessionStorage.removeItem('madindz-open-sheet'); } catch (e) {}
-    if (status) status.textContent = 'طلبك تحفظ كمسودة. نرجعوك للمحادثة تراجعو وتبعثو بنفسك — ما تنفذ والو على جهازك.';
-    location.href = '/';
-  });
+  var answer=document.getElementById('techAnswer'),answerText=document.getElementById('techAnswerText');
+  function token(){return new Promise(function(resolve){function run(){try{var id=window.turnstile.render('#techTs',{sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:'ar',action:'madindz',execution:'execute',appearance:'interaction-only',callback:function(t){resolve(t||'')},'error-callback':function(){resolve('')},'expired-callback':function(){resolve('')}});window.turnstile.execute(id);}catch(e){resolve('')}}if(window.turnstile)return run();var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=run;s.onerror=function(){resolve('')};document.head.appendChild(s);setTimeout(function(){resolve('')},8000);});}
+  form.addEventListener('submit',async function(ev){ev.preventDefault();var clean=String(text.value||'').trim().slice(0,1200).replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]').replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}status.textContent='نجهّز الجواب…';answer.hidden=false;answerText.textContent='…';try{var tok=await token();var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني: '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});if(!r.ok)throw new Error(r.status);var raw=await r.text(),out='';raw.split(/\n/).forEach(function(l){if(l.startsWith('data:')){try{var j=JSON.parse(l.slice(5));out+=j.delta||j.text||j.content||'';}catch(e){}}});answerText.textContent=out.trim()||raw.trim()||'ما وصلش جواب واضح، عاود جرّب.';status.textContent='راجع الجواب. ما تنفذ والو على جهازك.';}catch(e){answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';}});
 })();

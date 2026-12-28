@@ -64,3 +64,8 @@ body.light .passbar{background:rgba(255,255,255,.97)}
 .techLinks{justify-content:center;border:0;background:none;backdrop-filter:none;padding:2px}
 .techLinks a{min-height:44px;border-radius:999px;font-size:13px;padding:6px 12px}
 @media(max-width:560px){.techMain{padding-top:22px}.techSteps{grid-template-columns:1fr 1fr 1fr;gap:6px}.techSteps li{padding:10px 5px}}
+
+/* Tech quality 29 Dec: one calm column, no clutter */
+.techMain{width:min(100%,620px);padding:28px 14px 10px;gap:14px}.techHero{padding:4px 6px}.techEyebrow{color:var(--mut);font-size:13px;font-weight:800;margin:0}.techHero h1{font-size:clamp(28px,7vw,38px);margin:6px 0}.techCard{padding:14px}.techAnswer{border:1px solid var(--line);background:var(--glass);border-radius:24px;padding:18px;line-height:1.9}.techAnswer h2{margin:0 0 8px;font-size:18px}.techAnswer p{color:var(--mut);font-size:13px;margin:10px 0 0}.techApproval{display:flex;gap:8px;margin-top:14px}.techApproval button{min-height:48px;flex:1;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-weight:800}.passbar{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,620px)}.passbar a{min-height:50px;font-size:13px}@media(max-width:420px){.techTop{padding:8px 10px}.techBack{padding:8px 10px}.techMain{padding-top:20px}#techText{font-size:16px;min-height:104px}}
+
+.techFoot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.techFoot a{color:var(--mut);font-size:13px;min-height:44px;display:inline-flex;align-items:center}
