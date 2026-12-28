@@ -1,0 +1,16 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const h=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('madindz.css','utf8');
+ok(h.includes('<details class="advancedSettings" id="advancedSettings" hidden><summary>متقدم'),'advanced hidden until registered/7 uses');
+const boot=fs.readFileSync('boot.js','utf8'),auth=fs.readFileSync('auth.js','utf8');
+ok(boot.includes('uses()>=7')&&boot.includes('__madindzSignedIn')&&boot.includes('__madindzOwner'),'reveal registered or 7 uses, owner always');
+ok(h.includes('سجّل مجاناً')&&h.includes('النتيجة ما تتحبسش'),'gentle free guidance guest not blocked');
+ok(auth.includes('madindz-auth'),'auth reveals');
+const adv=h.slice(h.indexOf('advancedSettings'),h.indexOf('</details>',h.indexOf('advancedSettings')));
+ok(adv.includes('التمرير والدعم المتبادل')&&adv.includes('id="swCarry"'),'carry inside advanced');
+ok(adv.includes('التحسين التلقائي'),'improve inside advanced');
+ok(!adv.includes(' open'),'not open by default');
+ok(/id="settingsTabBridge"[^>]*data-owner-only hidden/.test(h),'bridge tab owner-only hidden');
+ok(/id="bridgeCard" data-owner-only hidden/.test(h),'bridge card owner-only');
+ok(h.includes('افتح تطبيق')&&h.includes('حرّك ملف'),'bridge features kept not deleted');
+ok(css.includes('.advancedSettings>summary{min-height:44px'),'44px summary');
+console.log(`progressive ${n-f}/${n}`);process.exit(f?1:0);
