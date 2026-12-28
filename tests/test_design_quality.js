@@ -7,7 +7,7 @@ ok(int.includes("'auth.google':{state:'live'"),'auth.google live');
 ok((html.match(/class="safetyCharter"/g)||[]).length===1,'charter once');
 ok(html.includes('id="clearedNote" hidden'),'wipe note hidden initially');
 ok(css.includes('[hidden]{display:none!important}'),'hidden wins');
-for(const u of ['facebook.com/profile.php?id=61596559094553','instagram.com/cloud.dzsocial','tiktok.com/@clouddzsocial','youtube.com/@clouddzsocial'])
+for(const u of ['facebook.com/madindz.eu/','instagram.com/cloud.dzsocial','tiktok.com/@clouddzsocial','youtube.com/@clouddzsocial'])
  ok(html.includes(u),'follow '+u);
 ok((html.match(/class="followIcons"/g)||[]).length===1,'follow icons once');
 ok(css.includes('.followIcons a{width:44px;height:44px'),'tap 44');
