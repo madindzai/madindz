@@ -26,7 +26,7 @@ function makeEnv(storage=new Map()){
  const rates=[.75,1,1.25,1.5].map(rate=>{const b=new El();
   b.dataset.voiceRate=String(rate);b.setAttribute('aria-pressed',String(rate===1.25));return b;});
  const els={fixedVoiceSettings:settings,swFont:new El(),swImprove:new El(),
-  swCarry:new El(),swMemory:new El()};
+  swCarry:new El(),swMemory:new El(),swAutopilot:new El()};
  const document={body:new El('body'),
   querySelectorAll(sel){
    if(sel==='[data-voice-rate]')return rates;
@@ -43,7 +43,7 @@ function makeEnv(storage=new Map()){
   'setVoiceRate,syncVoiceRate,bindVoiceRate,toggleFixedVoice,restorePrefs,savePrefs,voiceDurationLabel};';
  const api=new Function('document','$','localStorage','Audio','effectiveMemory',
   'toast','syncTheme','syncTone','setMode','carry','memoryConsent','setTimeout',
-  'let tone="ودي",tech=false,autoImprove=true,carryOn=true,memoryOn=false,confirmSave=true;'+code)(
+  'let tone="ودي",tech=false,autoImprove=true,autopilot=false,carryOn=true,memoryOn=false,confirmSave=true;'+code)(
   document,id=>els[id]||null,localStorage,Audio,()=>false,()=>{},()=>{},()=>{},
   ()=>{},()=>{},()=>'yes',f=>{f();return 0;});
  return{api,settings,duration,context,rates,storage,audios};
@@ -60,7 +60,7 @@ ok(html.includes('id="fixedVoiceSettings" data-fixed-voice')&&
 for(const rate of['0.75','1','1.25','1.5'])
  ok(html.includes(`data-voice-rate="${rate}"`),'speed control offers '+rate+'x');
 ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
-   html.includes('madindz.js?v=2026d29i')&&hybrid.includes('extras.js?v=2026d28v'),
+   html.includes('madindz.js?v=2026d29j')&&hybrid.includes('extras.js?v=2026d28v'),
  'cache bumped for voice-rate change');
 
 // No saved preference: restore applies 1.25x to settings + context players.
