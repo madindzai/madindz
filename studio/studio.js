@@ -658,11 +658,13 @@ const HANDOFF_STYLES = ["manuscript", "cards", "wave", "info", "explain"];
 function buildStudioHandoff(prompt){
   const clean = String(prompt || "").replace(/\s+/g, " ").trim().slice(0, 300);
   if (!clean) return null;
-  const style = textStyleFromPrompt(clean);
+  const style = /دين|قرآن|حديث|إيمان|تاريخ|حضارة/.test(clean) ? "manuscript"
+    : textStyleFromPrompt(clean);
   const ex = style === "explain" ? textExplainScenes(clean) : null;
   const scenes = ex ? [ex[0], ex[1], ex[3]] : textScenes(clean);
   const first = clean.split(/[.!؟?،,؛;:\n]+/).map(x => x.trim()).filter(Boolean)[0] || clean;
-  return { hook: first.slice(0, 90), scenes, style };
+  return { hook: first.slice(0, 90), scenes, style,
+    cta: "شاركها مع لي يحتاجها", autostart: false };
 }
 function cleanStudioHandoff(d){
   if (!d || typeof d !== "object" || !Array.isArray(d.scenes)) return null;
@@ -671,7 +673,9 @@ function cleanStudioHandoff(d){
   if (scenes.length !== 3 || scenes.some(x => !x)) return null;
   const hook = String(d.hook || scenes[0]).replace(/\s+/g, " ").trim().slice(0, 90);
   return { hook, scenes,
-    style: HANDOFF_STYLES.includes(d.style) ? d.style : "" };
+    style: HANDOFF_STYLES.includes(d.style) ? d.style : "",
+    cta: String(d.cta || "").replace(/\s+/g, " ").trim().slice(0, 60),
+    autostart: d.autostart === true };
 }
 /* Saved visual identity: account name only, on this device only.
    Sanitised hard (length, symbols, bidi controls) — it is drawn on
@@ -703,6 +707,105 @@ function clearBrandIdentity(storage){
 function progressPct(done, total){
   if (!(total > 0)) return 0;
   return Math.max(0, Math.min(100, Math.round(done / total * 100)));
+}
+
+/* Natural motion: easing, keyword->visual units (1.5-2.5s each). */
+function easeOutCubic(t){ t=Math.max(0,Math.min(1,t)); return 1-Math.pow(1-t,3); }
+function easeOutBack(t){ t=Math.max(0,Math.min(1,t));
+  const c=1.70158; return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2); }
+const KEYWORD_VISUALS=[
+  ["clock",/وقت|ساعة|دقيقة|يوم|صباح|ليل/],
+  ["speed",/سرعة|سريع|بسرعة|مندفع/],
+  ["coin",/مال|دراهم|فلوس|سعر|دينار|دج/],
+  ["question",/سؤال|علاش|كيفاش|واش|؟|\?/],
+  ["check",/نجاح|صح|تمام|كمل|هدف|وصل/],
+  ["list",/خدمة|خدمتك|مهام|قائمة|تنظيم|خطوات/],
+  ["chart",/صعود|يصعد|نمو|زيادة|تطور|تقدم/],
+  ["phone",/هاتف|تيليفون|واتساب|اتصال/],
+  ["tag",/بيع|تخفيض|عرض|سلعة|متجر|محل/],
+  ["book",/تعلم|درس|قراءة|كتاب|علم|دراسة/],
+  ["heart",/حب|قلب|صحة|راحة|هدوء|صبر/],
+  ["sun",/شمس|طاقة|ضوء|نهار/]];
+function keywordVisuals(text){
+  const t=String(text||""); const found=[];
+  for(const [kind,re] of KEYWORD_VISUALS){
+    const m=t.match(re); if(m) found.push({kind,at:m.index});
+  }
+  found.sort((a,b)=>a.at-b.at);
+  let kinds=found.map(f=>f.kind).filter((k,i,a)=>a.indexOf(k)===i);
+  /* Owner example order: clock -> task list -> rising chart. */
+  if(kinds.includes("clock")&&kinds.includes("list"))
+    kinds=["clock","list","chart"]; /* ربح الوقت في خدمتك -> chart rises */
+  return kinds.slice(0,3);
+}
+function visualAt(text,at){
+  const kinds=keywordVisuals(text);
+  if(!kinds.length) return "";
+  const seg=Math.min(kinds.length-1,
+    Math.floor(Math.max(0,Math.min(.999,at))*kinds.length));
+  return kinds[seg];
+}
+function drawKeywordVisual(x,kind,at,style,grad,cx,cy){
+  if(!kind) return;
+  const segT=(at*3)%1, pop=easeOutBack(Math.min(1,segT*3+.25));
+  const ink=style==="manuscript"?"#8a5a2b":"#ffffff";
+  x.save(); x.translate(cx,cy); x.scale(pop,pop);
+  x.globalAlpha=.92; x.lineCap="round"; x.lineJoin="round";
+  x.strokeStyle=ink; x.fillStyle=grad; x.lineWidth=13;
+  const circ=r=>{x.beginPath();x.arc(0,0,r,0,6.29);x.stroke();};
+  if(kind==="clock"){ circ(86);
+    const a=at*12.56;
+    x.beginPath();x.moveTo(0,0);x.lineTo(Math.sin(a)*58,-Math.cos(a)*58);x.stroke();
+    x.beginPath();x.moveTo(0,0);x.lineTo(Math.sin(a/12)*40,-Math.cos(a/12)*40);x.stroke();
+  }else if(kind==="speed"){
+    x.beginPath();x.moveTo(-110,0);x.lineTo(70,0);x.stroke();
+    x.beginPath();x.moveTo(30,-52);x.lineTo(112,0);x.lineTo(30,52);x.stroke();
+    x.lineWidth=8;
+    for(const dy of[-64,64]){x.beginPath();x.moveTo(-130,dy);x.lineTo(-30,dy);x.stroke();}
+  }else if(kind==="coin"){ circ(84); circ(62);
+    x.fillStyle=ink;x.font="800 84px system-ui,Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("د",0,4);
+  }else if(kind==="question"){
+    x.fillStyle=ink;x.font="800 190px system-ui,Arial";x.textAlign="center";x.textBaseline="middle";
+    x.fillText("؟",0,Math.sin(at*6.28)*10);
+  }else if(kind==="check"){ circ(86);
+    x.beginPath();x.moveTo(-48,2);x.lineTo(-14,38);x.lineTo(56,-42);x.stroke();
+  }else if(kind==="list"){
+    if(x.roundRect){x.beginPath();x.roundRect(-84,-104,168,208,22);x.stroke();}
+    else x.strokeRect(-84,-104,168,208);
+    for(let i=0;i<3;i++){const y=-56+i*56;
+      x.beginPath();x.moveTo(-58,y);x.lineTo(-42,y+14);x.lineTo(-14,y-18);x.stroke();
+      x.beginPath();x.moveTo(6,y);x.lineTo(58,y);x.stroke();}
+  }else if(kind==="chart"){
+    x.beginPath();x.moveTo(-104,84);x.lineTo(-104,-84);x.moveTo(-104,84);x.lineTo(104,84);x.stroke();
+    const g=easeOutCubic(Math.min(1,segT*1.6+.2));
+    x.strokeStyle=grad;x.lineWidth=17;x.beginPath();
+    x.moveTo(-84,58);x.lineTo(-30,58-52*g);x.lineTo(18,58-30*g);x.lineTo(82,58-118*g);x.stroke();
+    x.fillStyle=grad;x.beginPath();x.arc(82,58-118*g,15,0,6.29);x.fill();
+  }else if(kind==="phone"){
+    if(x.roundRect){x.beginPath();x.roundRect(-52,-104,104,208,26);x.stroke();}
+    else x.strokeRect(-52,-104,104,208);
+    x.beginPath();x.moveTo(-24,72);x.lineTo(24,72);x.stroke();
+  }else if(kind==="tag"){
+    x.beginPath();x.moveTo(-88,-40);x.lineTo(20,-88);x.lineTo(96,-12);x.lineTo(-12,96);x.lineTo(-88,20);x.closePath();x.stroke();
+    circ(0); x.beginPath();x.arc(38,-38,15,0,6.29);x.stroke();
+  }else if(kind==="book"){
+    x.beginPath();x.moveTo(0,-84);x.quadraticCurveTo(-70,-112,-104,-84);
+    x.lineTo(-104,84);x.quadraticCurveTo(-52,58,0,84);
+    x.quadraticCurveTo(52,58,104,84);x.lineTo(104,-84);
+    x.quadraticCurveTo(70,-112,0,-84);x.stroke();
+    x.beginPath();x.moveTo(0,-84);x.lineTo(0,84);x.stroke();
+  }else if(kind==="heart"){
+    x.beginPath();x.moveTo(0,86);
+    x.bezierCurveTo(-128,8,-84,-96,-28,-96);
+    x.bezierCurveTo(-6,-96,0,-78,0,-62);
+    x.bezierCurveTo(0,-78,6,-96,28,-96);
+    x.bezierCurveTo(84,-96,128,8,0,86);x.stroke();
+  }else if(kind==="sun"){ circ(54);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+at*.6;
+      x.beginPath();x.moveTo(Math.cos(a)*72,Math.sin(a)*72);
+      x.lineTo(Math.cos(a)*104,Math.sin(a)*104);x.stroke();}
+  }
+  x.restore();
 }
 /*textgen-end*/
 const textState = { style: "auto" };
@@ -748,8 +851,7 @@ function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t, act){
         : Math.max(0, Math.min(1, (t - at * .45) / .18));
       seen++;
       if (local > 0) {
-        const pop = (1 + .22 * Math.sin(local * Math.PI) * (1 - local)) *
-          (isActive ? 1.14 : 1);
+        const pop = easeOutBack(local) * (isActive ? 1.14 : 1);
         x.save();
         x.globalAlpha *= local;
         x.translate(px - widths[i] / 2, y + (1 - local) * 26);
@@ -816,8 +918,9 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   const at = anim ? Math.max(0, Math.min(1, anim.t)) : 1;
   x.save(); x.scale(k, k);
   if (anim) { /* slow continuous zoom, centred, no layout jump */
-    const z = 1 + .055 * at;
-    x.translate(540, 960); x.scale(z, z); x.translate(-540, -960);
+    const z = 1 + .12 * easeOutCubic(at); /* Ken Burns 1.0 -> 1.12 */
+    x.translate(540 + (at - .5) * 26, 960); x.scale(z, z);
+    x.translate(-540, -960);
   }
   const W = 1080, H = 1920, rnd = textSeedRand(1234 + idx * 777);
   const grad = x.createLinearGradient(0, 0, W, H);
@@ -959,11 +1062,12 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   } else { /* cards */
     x.fillStyle = "#0b1226"; x.fillRect(0, 0, W, H);
     const blobs = [[180, 320, "#0b5ed7"], [920, 620, "#7b4ddb"], [240, 1560, "#e2497f"]];
-    for (const [bx, by, col] of blobs) {
+    blobs.forEach(([bx0, by, col], bi) => {
+      const bx = bx0 + (at - .5) * (40 + bi * 46); /* parallax layers */
       const rg = x.createRadialGradient(bx, by, 0, bx, by, 520);
       rg.addColorStop(0, col + "aa"); rg.addColorStop(1, col + "00");
       x.fillStyle = rg; x.fillRect(0, 0, W, H);
-    }
+    });
     x.fillStyle = "rgba(255,255,255,.09)";
     x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2;
     x.beginPath();
@@ -983,6 +1087,21 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi,
     textKeyword(sceneText), anim ? at : null,
     style === "manuscript" ? "#b91c1c" : "#ffd166");
+  drawKeywordVisual(x, visualAt(sceneText, anim ? at : .5), anim ? at : .5,
+    style, grad, W / 2, style === "explain" ? 985 : 330);
+  if (anim && idx === (anim.n || 3) - 1 && at > .62) {
+    /* Ending: clear CTA + identity, fades in with easing. */
+    const cta = (opts && opts.cta) || "شاركها مع لي يحتاجها";
+    x.save(); x.globalAlpha = easeOutCubic((at - .62) / .3);
+    x.font = "800 46px " + fontFam; x.textAlign = "center";
+    x.textBaseline = "middle";
+    const cw = Math.min(840, x.measureText(cta).width + 90);
+    x.fillStyle = grad; x.beginPath();
+    if (x.roundRect) x.roundRect(W / 2 - cw / 2, 1648, cw, 92, 46);
+    else x.rect(W / 2 - cw / 2, 1648, cw, 92);
+    x.fill(); x.fillStyle = "#ffffff"; x.fillText(cta, W / 2, 1696);
+    x.restore();
+  }
   drawBrandMark(x);
   if (!opts || !opts.noBrand) drawBrandName(x, style);
   if (anim) {
@@ -1010,6 +1129,26 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   }
   x.restore();
 }
+/* Unified renderer: ONE drawFrame(t) for preview, Pro and FFmpeg.
+   Only compression differs — same frames, same motion, same captions. */
+function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
+  const start = i => i * (dur - td);
+  let idx = 0;
+  while (idx < scenes.length - 1 && t >= start(idx + 1)) idx++;
+  const local = Math.max(0, Math.min(1, (t - start(idx)) / dur));
+  drawTextScene(canvas, scenes[idx], style, idx,
+    { t: local, g: totalDur ? t / totalDur : 0, n: scenes.length }, opts);
+  const nextAt = idx < scenes.length - 1 ? start(idx + 1) : Infinity;
+  if (blend && style !== "explain" && idx < scenes.length - 1 &&
+      t >= nextAt - td) { /* 0.3s crossfade into next scene */
+    const a = easeOutCubic((t - (nextAt - td)) / td);
+    drawTextScene(blend, scenes[idx + 1], style, idx + 1,
+      { t: 0, g: totalDur ? t / totalDur : 0, n: scenes.length }, opts);
+    const bx = canvas.getContext("2d");
+    bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
+  }
+  return idx;
+}
 async function textSceneJPEG(scene, style, idx){
   const c = document.createElement("canvas"); c.width = 1215; c.height = 2160;
   drawTextScene(c, scene, style, idx);
@@ -1024,7 +1163,10 @@ async function textMusicRender(style, totalDur, sceneDur){
   if (!OC) return null;
   const sr = 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
   const master = ctx.createGain(); master.gain.value = .8;
-  master.connect(ctx.destination);
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.value = 800; lp.Q.value = .4; /* warm, no harshness */
+  const comp = ctx.createDynamicsCompressor();
+  master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
   const roots = { manuscript: 196, cards: 220, wave: 174.61, info: 261.63, explain: 233.08 };
   const root = roots[style] || 220;
   const chords = [[1, 1.189, 1.498], [0.891, 1.122, 1.335],
@@ -1033,10 +1175,12 @@ async function textMusicRender(style, totalDur, sceneDur){
     const t0 = s * sceneDur, chord = chords[s % chords.length];
     for (const ratio of chord) {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "triangle"; o.frequency.value = root * ratio;
+      o.type = "sine"; o.frequency.value = root * ratio / 2; /* warm low */
+      /* ADSR envelope: soft attack/decay, no clicks */
       g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(.05, t0 + .35);
-      g.gain.setValueAtTime(.05, t0 + sceneDur - .4);
+      g.gain.linearRampToValueAtTime(.055, t0 + .45);
+      g.gain.exponentialRampToValueAtTime(.038, t0 + 1.1);
+      g.gain.setValueAtTime(.038, Math.max(t0 + 1.1, t0 + sceneDur - .55));
       g.gain.linearRampToValueAtTime(0, t0 + sceneDur);
       o.connect(g); g.connect(master);
       o.start(t0); o.stop(t0 + sceneDur + .05);
@@ -1058,12 +1202,21 @@ async function textMusicRender(style, totalDur, sceneDur){
   for (let t = .25, i = 0; t < totalDur - .3; t += .5, i++) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine";
-    o.frequency.value = root * 2 * scale[(i * 2 + (i % 3)) % scale.length];
+    o.frequency.value = root * scale[(i * 2 + (i % 3)) % scale.length];
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(.045, t + .02);
     g.gain.exponentialRampToValueAtTime(.0001, t + .45);
     o.connect(g); g.connect(master);
     o.start(t); o.stop(t + .5);
+  }
+  for (let s = 1; s * sceneDur < totalDur; s++) { /* soft check click */
+    const t0 = s * sceneDur, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(880, t0);
+    o.frequency.exponentialRampToValueAtTime(660, t0 + .09);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(.035, t0 + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + .12);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + .14);
   }
   const rendered = await ctx.startRendering();
   return { sr, ch: rendered.getChannelData(0) };
@@ -1089,7 +1242,7 @@ async function textMusicWAV(style, totalDur, sceneDur){
 /* Handoff scenes, once applied, are the source of truth for preview
    and export (lightly editable in 3 short fields). Editing the main
    sentence by hand clears them — the newest words win, no stale mix. */
-const handoffState = { hook: "", scenes: null };
+const handoffState = { hook: "", scenes: null, cta: "", autostart: false };
 function currentScenes(prompt, style){
   if (handoffState.scenes) {
     const edited = [1, 2, 3].map(i => $("scene" + i).value.trim());
@@ -1102,6 +1255,8 @@ function applyHandoff(d){
   if (!clean) return false;
   handoffState.hook = clean.hook;
   handoffState.scenes = clean.scenes;
+  handoffState.cta = clean.cta || "";
+  handoffState.autostart = clean.autostart === true;
   $("hookText").textContent = clean.hook;
   $("hookCard").hidden = false;
   clean.scenes.forEach((sc, i) => { $("scene" + (i + 1)).value = sc; });
@@ -1123,13 +1278,32 @@ function applyHandoff(d){
     "Scenario received ✓ hook and scenes ready, tap “Create video”."));
   return true;
 }
+let previewBlend = null, previewRaf = 0, previewT0 = 0;
 function textPreviewDraw(){
   const cv = $("textPreview"); if (!cv) return;
   const prompt = $("textPrompt").value.trim() ||
     "حكمة جزائرية عن الصبر والنجاح";
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
-  drawTextScene(cv, currentScenes(prompt, style)[0], style, 0);
+  const scenes = currentScenes(prompt, style);
+  const dur = 3.5, td = 0.3;
+  const totalDur = dur * scenes.length - td * (scenes.length - 1);
+  if (!previewBlend) { previewBlend = document.createElement("canvas");
+    previewBlend.width = cv.width; previewBlend.height = cv.height; }
+  /* Live preview = same unified drawFrame, looping, paused when the
+     page is hidden or a render is running (battery honesty). */
+  cancelAnimationFrame(previewRaf); previewT0 = performance.now();
+  const tick = now => {
+    if (document.hidden || running) { previewRaf = 0; return; }
+    const t = ((now - previewT0) / 1000) % (totalDur + .6);
+    drawFrame(cv, previewBlend, scenes, style,
+      Math.min(t, totalDur - .01), totalDur, dur, td,
+      { cta: handoffState.cta || "" });
+    previewRaf = requestAnimationFrame(tick);
+  };
+  drawFrame(cv, previewBlend, scenes, style, .4, totalDur, dur, td,
+    { cta: handoffState.cta || "" });
+  previewRaf = requestAnimationFrame(tick);
 }
 /* Style thumbnails: tiny canvases drawn by the same drawTextScene —
    a real miniature of the result, no external images, drawn once. */
@@ -1378,20 +1552,8 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     if (cancelled) { try { venc.close(); } catch (e) {} throw new Error("cancelled"); }
     if (vError) throw vError;
     const t = f / FPS;
-    let idx = 0;
-    while (idx < scenes.length - 1 && t >= sceneStart(idx + 1)) idx++;
-    const local = Math.max(0, Math.min(1, (t - sceneStart(idx)) / dur));
-    drawTextScene(canvas, scenes[idx], style, idx,
-      { t: local, g: t / totalDur, n: scenes.length });
-    const nextAt = idx < scenes.length - 1 ? sceneStart(idx + 1) : Infinity;
-    if (style !== "explain" && t >= nextAt - td &&
-        idx < scenes.length - 1) { /* crossfade into next scene */
-      const a = Math.max(0, Math.min(1, (t - (nextAt - td)) / td));
-      drawTextScene(blend, scenes[idx + 1], style, idx + 1,
-        { t: 0, g: t / totalDur, n: scenes.length });
-      const bx = canvas.getContext("2d");
-      bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
-    }
+    drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td,
+      { cta: handoffState.cta || "" });
     const frame = new VideoFrame(canvas, {
       timestamp: Math.round(f * 1000000 / FPS),
       duration: Math.round(1000000 / FPS) });
@@ -1476,6 +1638,120 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
       samples: vSamples, description: vDesc }, audio);
   return { bytes, width: W, height: H, music: !!audio };
 }
+
+/* FFmpeg path: same unified frames, only compression differs.
+   Frames render in a Web Worker + OffscreenCanvas when supported;
+   any failure falls back to the main thread honestly (log says so). */
+async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps){
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const blend = document.createElement("canvas");
+  blend.width = W; blend.height = H;
+  const total = Math.round(totalDur * fps), out = [];
+  for (let f = 0; f < total; f++) {
+    if (cancelled) throw new Error("cancelled");
+    drawFrame(canvas, blend, scenes, style, f / fps, totalDur, dur, td,
+      { cta: handoffState.cta || "" });
+    const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .82));
+    if (!blob) throw new Error("frame-blob");
+    out.push(new Uint8Array(await blob.arrayBuffer()));
+    if (f % 10 === 0) {
+      logProgress(mdzPick("راني نرسم الإطارات…", "Je dessine les images…",
+        "Drawing frames…"), Math.round(progressPct(f, total) * .35));
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  return out;
+}
+async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps){
+  if (!window.Worker || !window.OffscreenCanvas)
+    throw new Error("worker-unsupported");
+  const fns = [easeOutCubic, easeOutBack, keywordVisuals, visualAt,
+    drawKeywordVisual, textSeedRand, textWrap, textDrawWords,
+    drawBrandMark, drawBrandName, textKeyword, drawTextScene, drawFrame];
+  const src = "let brandIdentity=" + JSON.stringify(brandIdentity) + ";\n" +
+    "const KEYWORD_VISUALS=" + JSON.stringify(KEYWORD_VISUALS.map(
+      ([k, re]) => [k, re.source])) + ".map(([k,s])=>[k,new RegExp(s)]);\n" +
+    fns.map(f => f.toString()).join("\n") + "\n" +
+    "onmessage=async e=>{try{const d=e.data;" +
+    "const c=new OffscreenCanvas(d.W,d.H),b=new OffscreenCanvas(d.W,d.H);" +
+    "const total=Math.round(d.totalDur*d.fps),bufs=[];" +
+    "for(let f=0;f<total;f++){" +
+    "drawFrame(c,b,d.scenes,d.style,f/d.fps,d.totalDur,d.dur,d.td,{cta:d.cta});" +
+    "const blob=await c.convertToBlob({type:'image/jpeg',quality:.82});" +
+    "bufs.push(await blob.arrayBuffer());" +
+    "if(f%15===0)postMessage({type:'progress',done:f,total});}" +
+    "postMessage({type:'done',bufs},bufs);" +
+    "}catch(err){postMessage({type:'error',message:String(err&&err.message||err)});}};";
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  try {
+    return await new Promise((resolve, reject) => {
+      const wk = new Worker(url);
+      const timer = setTimeout(() => { wk.terminate();
+        reject(new Error("worker-timeout")); }, 120000);
+      const poll = setInterval(() => {
+        if (cancelled) { clearInterval(poll); clearTimeout(timer);
+          wk.terminate(); reject(new Error("cancelled")); }
+      }, 300);
+      wk.onmessage = e => {
+        const d = e.data || {};
+        if (d.type === "progress")
+          logProgress(mdzPick("راني نرسم الإطارات في الخلفية…",
+            "Images en arrière-plan…", "Drawing frames in background…"),
+            Math.round(progressPct(d.done, d.total) * .35));
+        else if (d.type === "done") { clearInterval(poll);
+          clearTimeout(timer); wk.terminate();
+          resolve(d.bufs.map(b => new Uint8Array(b))); }
+        else if (d.type === "error") { clearInterval(poll);
+          clearTimeout(timer); wk.terminate();
+          reject(new Error("worker:" + d.message)); }
+      };
+      wk.onerror = e => { clearInterval(poll); clearTimeout(timer);
+        wk.terminate(); reject(new Error("worker-error")); };
+      wk.postMessage({ scenes, style, dur, td, totalDur, W, H, fps,
+        cta: handoffState.cta || "" });
+    });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function renderFrames(scenes, style, dur, td, totalDur, W, H, fps){
+  try {
+    const frames = await renderFramesWorker(scenes, style, dur, td,
+      totalDur, W, H, fps);
+    log("frames rendered in worker (OffscreenCanvas): " + frames.length);
+    return frames;
+  } catch (e) {
+    if (cancelled) throw e;
+    log("worker frames unavailable (" + (e && e.message || e) +
+      "), main thread frames");
+    return renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps);
+  }
+}
+function compileFramesPlan(plan){
+  const fail = m => { throw new Error("plan:" + m); };
+  if (!plan || plan.version !== 2) fail("version");
+  const lite = plan.quality === "lite";
+  const W = lite ? 720 : 1080, H = lite ? 1280 : 1920;
+  const fps = Number(plan.fps);
+  if (![12, 15, 18, 20, 24].includes(fps)) fail("fps");
+  const totalDur = Number(plan.totalDur);
+  if (!(totalDur >= 2 && totalDur <= 30)) fail("duration");
+  const audio = plan.audio || {}, args = ["-framerate", String(fps), "-start_number", "0",
+    "-i", "f%04d.jpg"];
+  if (audio.kind === "generated") {
+    if (!/^textvoice\.[a-z0-9]{2,5}$/.test(audio.input || "")) fail("voice");
+    args.push("-i", audio.input);
+  } else if (audio.kind === "silence") {
+    args.push("-f", "lavfi", "-t", "60", "-i",
+      "anullsrc=channel_layout=stereo:sample_rate=48000");
+  } else fail("audio");
+  args.push("-map", "0:v", "-map", "1:a", "-t", totalDur.toFixed(2),
+    "-r", String(fps), "-c:v", "libx264",
+    "-preset", lite ? "ultrafast" : "superfast",
+    "-crf", lite ? "24" : "21", "-pix_fmt", "yuv420p",
+    "-vf", "scale=" + W + ":" + H,
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "out.mp4");
+  return { args, totalDur };
+}
 async function runTextVideo(forceLite, skipPro){
   if (running) return;
   const prompt = $("textPrompt").value.trim().slice(0, 300);
@@ -1490,7 +1766,7 @@ async function runTextVideo(forceLite, skipPro){
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
   const scenes = currentScenes(prompt, style);
-  const dur = 3.5, td = 0.5;
+  const dur = 3.5, td = 0.3; /* 0.3s crossfade */
   const totalDur = dur * scenes.length - td * (scenes.length - 1);
   cancelled = false; hideResult(); showFix(null);
   setFlowStep(3); setRunning(true); setBar(0);
@@ -1542,43 +1818,19 @@ async function runTextVideo(forceLite, skipPro){
         setBar(0);
       }
     }
-    status(mdzPick("راني نرسم المشاهد ونولّد الموسيقى على جهازك…",
-      "Je dessine les scènes et compose la musique sur ton appareil…",
-      "Drawing scenes and composing music on your device…"));
-    const imgs = [];
-    for (let i = 0; i < scenes.length; i++) {
-      imgs.push(await textSceneJPEG(scenes[i], style, i));
-      logProgress(mdzPick("راني نرسم المشاهد…",
-        "Je dessine les scènes…", "Drawing scenes…"),
-        Math.round(progressPct(i + 1, scenes.length) * .1));
-    }
+    status(mdzPick("راني نرسم الإطارات ونولّد الموسيقى على جهازك…",
+      "Je dessine les images et compose la musique sur ton appareil…",
+      "Drawing frames and composing music on your device…"));
     const music = await textMusicWAV(style, totalDur + .5, dur).catch(() => null);
     if (cancelled) throw new Error("cancelled");
     status("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
     ff = await loadFFmpeg();
     if (cancelled) throw new Error("cancelled");
-    const imgNames = [], capNames = [];
-    for (let i = 0; i < scenes.length; i++) {
-      const name = "scene" + i + ".jpg";
-      await ff.writeFile(name, imgs[i]); written.push(name); imgNames.push(name);
-      const cap = "scenecap" + i + ".png";
-      await ff.writeFile(cap, await textBlankPNG());
-      written.push(cap); capNames.push(cap);
-    }
     let voiceName = null;
     if (music) {
       voiceName = "textvoice.wav";
       await ff.writeFile(voiceName, music); written.push(voiceName);
     }
-    const mkPlan = (quality, withMusic) => ({ version: 1, quality,
-      scenes: imgNames.map((input, i) => ({ input, overlay: capNames[i],
-        duration: dur, motion: style === "explain" ? "pan"
-          : ["zoom-in", "none", "pan"][i % 3] })),
-      transitions: imgNames.slice(1).map((_, i) => ({
-        type: style === "explain" ? "fade"
-          : ["fade", "slideleft"][i % 2], duration: td })),
-      audio: (withMusic && voiceName)
-        ? { kind: "generated", input: voiceName } : { kind: "silence" } });
     const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
     const attempts = forceLite || lowTier
       ? [["lite", true]] : [["std", true], ["lite", true]];
@@ -1586,15 +1838,30 @@ async function runTextVideo(forceLite, skipPro){
     let data = null, usedQuality = "", usedMusic = true, lastErr = null;
     for (const [quality, withMusic] of attempts) {
       if (cancelled) throw new Error("cancelled");
-      const compiled = compileTextPlan(mkPlan(quality, withMusic));
-      try { await ff.deleteFile("out.mp4"); } catch (e) {}
-      log("text attempt " + quality + " style=" + style +
-        " music=" + (withMusic && voiceName ? "generated" : "none"));
-      setBar(0);
-      status(quality === "lite"
-        ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
-        : "راني نصنع الفيديو في جهازك…");
+      const lite = quality === "lite";
+      const W = lite ? 720 : 1080, H = lite ? 1280 : 1920;
+      const fps = lite ? 15 : 20;
+      let frameNames = [];
       try {
+        const frames = await renderFrames(scenes, style, dur, td,
+          totalDur, W, H, fps);
+        for (let i = 0; i < frames.length; i++) {
+          const name = "f" + String(i).padStart(4, "0") + ".jpg";
+          await ff.writeFile(name, frames[i]);
+          written.push(name); frameNames.push(name);
+        }
+        const compiled = compileFramesPlan({ version: 2, quality, fps,
+          totalDur, audio: (withMusic && voiceName)
+            ? { kind: "generated", input: voiceName }
+            : { kind: "silence" } });
+        try { await ff.deleteFile("out.mp4"); } catch (e) {}
+        log("text frames attempt " + quality + " fps=" + fps +
+          " frames=" + frames.length + " style=" + style +
+          " music=" + (withMusic && voiceName ? "generated" : "none"));
+        setBar(35);
+        status(quality === "lite"
+          ? "راني نضغط الفيديو بخفيف باش يكمل في جهازك…"
+          : "راني نضغط الفيديو في جهازك…");
         const ret = await ff.exec(compiled.args);
         if (ret !== 0) throw new Error("ffmpeg exit " + ret);
         data = await ff.readFile("out.mp4");
@@ -1605,6 +1872,10 @@ async function runTextVideo(forceLite, skipPro){
         lastErr = e; data = null;
         log("ERROR text attempt " + quality + " " + String(e && e.message || e));
         if (cancelled) throw e;
+      } finally {
+        for (const name of frameNames) {
+          try { await ff.deleteFile(name); } catch (e) {}
+        }
       }
     }
     if (!data) throw lastErr || new Error("text failed");
@@ -1623,9 +1894,9 @@ async function runTextVideo(forceLite, skipPro){
     status(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
       check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
       mdzPick(" ثوانٍ", " secondes", " seconds") +
-      mdzPick(" · الترجمة كلمة بكلمة تظهر بمحرك Pro.",
-        " · Les sous-titres mot à mot arrivent avec le moteur Pro.",
-        " · Word-by-word captions come with the Pro engine.") +
+      mdzPick(" · نفس الحركة والترجمة كلمة بكلمة.",
+        " · Même mouvement et sous-titres mot à mot.",
+        " · Same motion and word-by-word captions.") +
       (voiceName && !usedMusic
         ? mdzPick(" — عاود بخفيف وتزيد الموسيقى المولّدة.",
             " — réessaie en léger pour ajouter la musique générée.",
@@ -1744,7 +2015,7 @@ $("runCmd").onclick = () => runTextVideo(false);
 {
   const clean = new URLSearchParams(location.search);
   let changed = false;
-  for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt","wf","text","handoff"])
+  for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt","wf","text","handoff","autostart"])
     if (clean.has(k)) { clean.delete(k); changed = true; }
   if (changed || location.hash)
     history.replaceState(null, "", location.pathname +
@@ -1768,6 +2039,12 @@ $("runCmd").onclick = () => runTextVideo(false);
     }
   } catch (e) { try { localStorage.removeItem(HANDOFF_KEY); } catch (e2) {} }
   if (!handed) applyText(preParams.get("text") || "");
+  if ((handed && handoffState.autostart) ||
+      preParams.get("autostart") === "1") {
+    status(mdzPick("وافقنا ✓ راني نصنع الفيديو وحدي…",
+      "Approuvé ✓ je crée la vidéo…", "Approved ✓ creating your video…"));
+    setTimeout(() => runTextVideo(false), 400);
+  }
   const nonce = preParams.get("handoff") || "";
   if (nonce && window.opener) {
     const onText = e => {
