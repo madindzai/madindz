@@ -10,16 +10,9 @@ let MDZ_LANG = (() => { try {
 } catch { return "ar"; } })();
 const mdzPick = (ar, fr, en) => MDZ_LANG === "fr" ? fr : MDZ_LANG === "en" ? en : ar;
 const MDZ_UI_TEXT = {
-  "أدوات الفيديو":["Outils vidéo","Video tools"],
-  "الفيديو يبقى في جهازك":["Ta vidéo reste sur ton appareil","Your video stays on your device"],
   "المظهر":["Thème","Theme"],
   "رجوع للمساعد":["Retour à l’assistant","Back to assistant"],
-  "وصلتك الترجمة — اختر ونفّذ":["Sous-titres reçus — choisis et lance","Captions received — choose and run"],
-  "👁 عاين النص":["👁 Voir le texte","👁 Preview text"],
   "افتح في Chrome":["Ouvrir dans Chrome","Open in Chrome"],
-  "انسخ الرابط":["Copier le lien","Copy link"], "كمّل هنا":["Continuer ici","Continue here"],
-  "🎬 فيديو من 3 صور":["🎬 Vidéo de 3 photos","🎬 3-photo video"],
-  "✍️ فيديو من نص برك":["✍️ Vidéo depuis un texte","✍️ Video from text only"],
   "اكتب جملة برك":["Écris une phrase","Write one sentence"],
   "بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك.":["Sans photos ni voix : ta phrase devient une vidéo verticale 9:16, scènes dessinées et musique générée, tout sur ton appareil.","No photos, no voice: your sentence becomes a vertical 9:16 video with drawn scenes and generated music, all on your device."],
   "✨ آلي":["✨ Auto","✨ Auto"],
@@ -28,122 +21,14 @@ const MDZ_UI_TEXT = {
   "🎙️ موجات وبودكاست":["🎙️ Ondes et podcast","🎙️ Waves and podcast"],
   "🔢 إنفوجرافيك":["🔢 Infographie","🔢 Infographic"],
   "المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.":["L’aperçu change pendant que tu écris. Touche « Créer la vidéo » ci-dessous.","The preview updates as you type. Tap “Create video” below."],
-  "🎞️ عدّل فيديو":["🎞️ Modifier une vidéo","🎞️ Edit a video"],
-  "⚡ مونتاج آلي":["⚡ Montage auto","⚡ Auto montage"],
-  "المصدر":["Source","Source"], "العمل":["Travail","Work"], "النتيجة":["Résultat","Result"],
-  "خيّر 3 صور، وبعدها اصنع من تحت.":["Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below."],
-  "خيّر 3 صور":["Choisis 3 photos","Choose 3 photos"],
-  "احكي قصتك في جملة، وخيّر صورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.":["Raconte ton histoire en une phrase et choisis tes photos ici sans envoyer aucun fichier. Sans phrase, un petit aperçu est analysé une fois; la vidéo est créée sur ton appareil.","Tell your story in one sentence and choose your photos here without uploading any file. With no sentence, a small preview is analyzed once; the video is made on your device."],
-  "📣 إعلان":["📣 Pub","📣 Ad"], "🎬 فيديو":["🎬 Vidéo","🎬 Video"],
-  "تصويرة 1":["Photo 1","Photo 1"], "تصويرة 2":["Photo 2","Photo 2"], "تصويرة 3":["Photo 3","Photo 3"],
-  "اضغط وخير":["Touche pour choisir","Tap to choose"],
-  "قوالب جاهزة":["Modèles prêts","Ready templates"],
-  "🛍️ إعلان منتج":["🛍️ Pub produit","🛍️ Product ad"],
-  "↔️ قبل وبعد":["↔️ Avant / après","↔️ Before / after"],
-  "⚡ فكرة سريعة":["⚡ Idée rapide","⚡ Quick idea"],
-  "🎙️ بصوتك":["🎙️ Avec ta voix","🎙️ With your voice"],
-  "📚 درس في نقاط":["📚 Cours en points","📚 Lesson in points"],
-  "صوت وترجمة وتعديل اختياري":["Voix, sous-titres et réglages optionnels","Optional voice, captions and edits"],
-  "الإيقاع":["Rythme","Rhythm"], "هادئ":["Calme","Calm"], "متوازن":["Équilibré","Balanced"],
-  "سريع":["Rapide","Fast"], "كل مشهد":["Chaque scène","Each scene"],
-  "3 ثوانٍ":["3 secondes","3 seconds"], "3.5 ثوانٍ":["3,5 secondes","3.5 seconds"],
-  "4 ثوانٍ":["4 secondes","4 seconds"], "قسّم 3 مشاهد":["Diviser en 3 scènes","Split into 3 scenes"],
-  "شعار اختياري":["Logo optionnel","Optional logo"], "صوتك اختياري":["Ta voix, optionnel","Your voice, optional"],
-  "🎙️ سجّل صوتك":["🎙️ Enregistrer ta voix","🎙️ Record your voice"],
-  "🎙️ عاود التسجيل":["🎙️ Réenregistrer","🎙️ Record again"],
-  "⏹ وقّف التسجيل":["⏹ Arrêter l’enregistrement","⏹ Stop recording"],
-  "بلا صوت يخرج الفيديو صامتاً. ما كانش صوت دارجة خادمي.":["Sans voix, la vidéo sort silencieuse. Aucune voix darija serveur n’est promise.","Without voice, the video is silent. No server Darija voice is promised."],
-  "اختر الفيديو":["Choisis la vidéo","Choose the video"],
-  "حتى 8 مقاطع، والخدمة في جهازك.":["Jusqu’à 8 clips, traités sur ton appareil.","Up to 8 clips, processed on your device."],
-  "اسحب الفيديو وحطّو هنا":["Glisse la vidéo ici","Drag the video here"],
-  "طيّح الفيديو هنا 👇":["Dépose la vidéo ici 👇","Drop the video here 👇"],
-  "ولا اضغط للاختيار من الجهاز":["ou touche pour choisir sur l’appareil","or tap to choose from your device"],
-  "اختر ملف من الجهاز":["Choisir un fichier","Choose a file"],
-  "المقاطع الخفيفة أسرع في المعالجة.":["Les clips légers sont plus rapides et sûrs.","Light clips are faster and safer."],
-  "ما زال ما اخترت حتى ملف":["Aucun fichier choisi pour l’instant","No file chosen yet"],
-  "🧠 تحليل ذكي":["🧠 Analyse intelligente","🧠 Smart analysis"],
-  "راني نحلّل…":["Analyse en cours…","Analyzing…"],
-  "📚 ملخص":["📚 Résumé","📚 Summary"], "🌍 ترجمة":["🌍 Sous-titres","🌍 Captions"],
-  "⚡ مونتاج":["⚡ Montage","⚡ Montage"],
-  "إطارات صغيرة تتحلل مرة وحدة باش نقترح، والفيديو يبقى في جهازك.":["De petites images sont analysées une fois pour proposer; la vidéo reste sur ton appareil.","Small frames are analyzed once to suggest; the video stays on your device."],
-  "⚡ المونتاج الآلي: حذف الصمت + قالب 9:16 في مرة وحدة. الترجمة اختيارية في الخطوة 2.":["⚡ Montage auto : silences retirés + format 9:16 en une fois. Sous-titres optionnels à l’étape 2.","⚡ Auto montage: silence cut + 9:16 in one pass. Captions are optional in step 2."],
-  "قول واش تحب":["Dis ce que tu veux","Say what you want"],
-  "اكتب كما تهدر، ولا خير أداة.":["Écris comme tu parles, ou choisis un outil.","Type as you speak, or choose a tool."],
-  "أساسي":["Essentiel","Basics"], "قص":["Couper","Trim"], "ثانية":["secondes","seconds"],
-  "ضغط":["Compresser","Compress"], "استخراج الصوت":["Extraire l’audio","Extract audio"],
-  "تصغير":["Réduire","Resize"], "تحويل WebM":["Convertir en WebM","Convert to WebM"],
-  "تحويل GIF":["Convertir en GIF","Convert to GIF"], "صورة مصغرة":["Miniature","Thumbnail"],
-  "مونتاج":["Montage","Editing"], "حذف الصمت":["Retirer les silences","Remove silence"],
-  "دمج المقاطع":["Fusionner les clips","Merge clips"],
-  "ترجمة على الفيديو":["Sous-titres sur la vidéo","Captions on video"],
-  "ترجمة على الفيديو":["Transcrire et graver","Transcribe and burn"],
-  "مراجعة":["Révision","Review"], "بلا وجه":["Sans visage","Faceless"],
-  "ترجمة فرنسية":["Sous-titres français","French captions"],
-  "ترجمة إنجليزية":["Sous-titres anglais","English captions"],
-  "تنظيف الصوت":["Nettoyer l’audio","Clean audio"],
-  "قالب TikTok":["Modèle TikTok","TikTok template"], "قالب Shorts":["Modèle Shorts","Shorts template"],
-  "خلفية ضبابية":["Fond flou","Blurred background"], "قالب YouTube":["Modèle YouTube","YouTube template"],
-  "مربع":["Carré","Square"], "إضافات المصممين":["Options créatives","Creative extras"],
-  "علامة مائية":["Filigrane","Watermark"], "عنوان":["Titre","Title"],
-  "سرعة":["Vitesse","Speed"], "بطيء":["Lent","Slow"], "عكس الفيديو":["Inverser la vidéo","Reverse video"],
-  "فلتر ألوان":["Filtre couleur","Color filter"], "أبيض وأسود":["Noir et blanc","Black and white"],
-  "تلاشي":["Fondu","Fade"], "تدوير":["Pivoter","Rotate"], "قلب مرآة":["Miroir","Mirror"],
-  "كتم الصوت":["Couper le son","Mute"], "نص الترجمة والعنوان":["Sous-titres et titre","Captions and title"],
-  "الصق الترجمة، ولا اختر «ترجمة على الفيديو». الفيديو يبقى عندك.":["Colle les sous-titres, ou « Transcrire les sous-titres ». La vidéo reste chez toi.","Paste captions, or use “Transcribe captions”. The video stays with you."],
-  "صحّح بالدارجة قبل الحرق":["Corriger en darija avant de graver","Correct Darija before burning"],
-  "استورد SRT":["Importer SRT","Import SRT"], "نزّل SRT":["Télécharger SRT","Download SRT"],
-  "نفّذ ونزّل النتيجة":["Lancer et télécharger","Run and download"],
-  "المحرك يتحمّل مع «نفّذ» برك.":["Le moteur se charge seulement au lancement.","The engine loads only when you run."],
-  "نفّذ":["Lancer","Run"], "اصنع الإعلان":["Créer la pub","Create ad"],
-  "اصنع الفيديو":["Créer la vidéo","Create video"], "وقّف":["Arrêter","Stop"],
-  "جاهز":["Prêt","Ready"], "جاهز.":["Prêt.","Ready."],
   "⬇ نزّل الفيديو":["⬇ Télécharger la vidéo","⬇ Download video"],
   "⬇ نزّل النتيجة":["⬇ Télécharger le résultat","⬇ Download result"],
   "شارك النتيجة":["Partager le résultat","Share result"],
-  "لخّص في المساعد":["Résumer dans l’assistant","Summarize in assistant"],
-  "ترجم في المساعد":["Traduire dans l’assistant","Translate in assistant"],
   "سجل المعالجة":["Journal de traitement","Processing log"],
-  "اختر 3 صور واضغط «نفّذ» من تحت.":["Choisis 3 photos, puis lance ci-dessous.","Choose 3 photos, then run below."],
-  "اختر الفيديو واضغط «نفّذ» من تحت.":["Choisis la vidéo, puis lance ci-dessous.","Choose the video, then run below."],
-  "اختر الفيديو أولاً.":["Choisis d’abord la vidéo.","Choose the video first."],
-  "اختر الفيديو أولاً في الخطوة 1":["Choisis d’abord la vidéo à l’étape 1","Choose the video first in step 1"],
-  "اختر فيديو":["Choisis une vidéo","Choose a video"],
-  "العملية مختارة، اضغط «نفّذ» في الخطوة 3":["Outil choisi, lance à l’étape 3","Tool selected, run in step 3"],
   "أوقفت المعالجة.":["Traitement arrêté.","Processing stopped."],
-  "أوقفت المعالجة. تقدر تعاود وقت ما تحب.":["Traitement arrêté. Tu peux recommencer quand tu veux.","Processing stopped. You can try again anytime."],
-  "عاود المحاولة":["Réessayer","Try again"], "عاود بخفيف":["Réessayer en léger","Retry lighter"],
   "عاود تحميل المحرك":["Recharger le moteur","Reload engine"],
   "تنسخ ✓ الصقو في Chrome":["Copié ✓ colle-le dans Chrome","Copied ✓ paste it in Chrome"],
-  /* Attributes */
-  "التنقل":["Navigation","Navigation"], "تبديل المظهر":["Changer le thème","Change theme"],
-  "مسار الفيديو الموحد":["Parcours vidéo unifié","Unified video flow"],
-  "اختر نوع العمل":["Choisir le type de travail","Choose work type"],
-  "خطوات العمل":["Étapes","Steps"], "إعلان ولا فيديو":["Pub ou vidéo","Ad or video"],
-  "معاينة الفيديو":["Aperçu vidéo","Video preview"],
-  "جملة اختيارية بالدارجة":["Phrase optionnelle","Optional sentence"],
-  "جملة اختيارية… مثلا: هذا الصباط جديد، السعر والمدينة نكتبهم أنا":["Phrase optionnelle… Ex. : nouvelles chaussures; j’écrirai le prix et la ville","Optional sentence… E.g. new shoes; I will add price and city"],
-  "إيقاع الفيديو":["Rythme de la vidéo","Video rhythm"], "مدة كل مشهد":["Durée de chaque scène","Each scene duration"],
-  "شارة اختيارية":["Badge optionnel","Optional badge"],
-  "شارة اختيارية: اكتبها كما تحب":["Badge optionnel : écris-le comme tu veux","Optional badge: write it your way"],
-  "نص المشهد الأول":["Texte de la première scène","First scene text"], "المشهد 1":["Scène 1","Scene 1"],
-  "نص المشهد الثاني":["Texte de la deuxième scène","Second scene text"], "المشهد 2":["Scène 2","Scene 2"],
-  "نص المشهد الثالث":["Texte de la troisième scène","Third scene text"], "المشهد 3":["Scène 3","Scene 3"],
-  "اختر ملف فيديو أو صوت من الجهاز، أو عدة مقاطع للدمج":["Choisir une vidéo ou un audio, ou plusieurs clips à fusionner","Choose a video or audio file, or several clips to merge"],
-  "نتيجة مقترحة بنقرة":["Résultat proposé en un toucher","One-tap suggested result"],
-  "طلبك بالدارجة":["Ta demande","Your request"],
-  "مثلا: قص من 5 ل 20 ثانية / ضغط / حول Shorts 9:16":["Ex. : couper de 5 à 20 secondes / compresser / Shorts 9:16","E.g. trim 5 to 20 seconds / compress / Shorts 9:16"],
-  "ترجمة على الفيديو":["Sous-titres sur la vidéo","Captions on video"],
-  "اكتب الترجمة على الفيديو":["Transcrire les sous-titres","Transcribe captions"],
-  "محاضرة ومراجعة 9:16":["Cours et révision 9:16","Lecture and 9:16 review"],
-  "محتوى بلا وجه":["Contenu sans visage","Faceless content"],
-  "عنوان على الفيديو":["Titre sur la vidéo","Title on video"],
-  "تلاشي دخول وخروج":["Fondu d’entrée et de sortie","Fade in and out"],
-  "اختر ملف ترجمة SRT من الجهاز":["Choisir un fichier SRT","Choose an SRT file"],
-  "نص الترجمة":["Texte des sous-titres","Caption text"],
-  "نص الترجمة هنا…":["Sous-titres ici…","Captions here…"],
-  "نص العنوان أو العلامة المائية":["Titre ou filigrane","Title or watermark"],
-  "العنوان ولا العلامة المائية، مثلا: MADINDZ":["Titre ou filigrane, ex. : MADINDZ","Title or watermark, e.g. MADINDZ"],
-  "تقدم المعالجة":["Progression du traitement","Processing progress"]
+  "تقدم المعالجة":["Progression du traitement","Processing progress"],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -181,19 +66,17 @@ function mdzApplyLanguage(next, announce) {
   try { localStorage.setItem("madindz-lang", MDZ_LANG); } catch {}
   document.documentElement.lang = MDZ_LANG;
   document.documentElement.dir = MDZ_LANG === "ar" ? "rtl" : "ltr";
-  document.title = mdzPick("MDZ Studio — أدوات الفيديو", "MDZ Studio — outils vidéo", "MDZ Studio — video tools");
+  document.title = mdzPick("Studio MADINDZ — فيديو من نص برك", "Studio MADINDZ — vidéo depuis un texte", "Studio MADINDZ — video from text only");
   const sel = $("langSelect"); if (sel) sel.value = MDZ_LANG;
   mdzTranslateTree(document.body);
   if (typeof applyTheme === "function") applyTheme(document.documentElement.dataset.theme);
-  if (typeof setVideoMode === "function" && typeof videoMode !== "undefined")
-    setVideoMode(videoMode, true);
+  if (typeof textPreviewDraw === "function") textPreviewDraw();
   if (announce && typeof status === "function")
     status(mdzPick("اللغة: العربية", "Langue : français", "Language: English"));
 }
 const logEl = $("log"), statusEl = $("status"), bar = $("bar"), prog = $("prog");
-let file = null, files = [], meta = {duration:0, width:0, height:0};
 let ffmpeg = null, loading = null, running = false, cancelled = false;
-let previewUrl = null, outUrl = null, ramWarnAck = false, logBuffer = [];
+let outUrl = null;
 /*env-start*/
 /* Pure environment logic (unit-tested): in-app browser detection, Safari/iOS,
    and a device-capability tier from deviceMemory + hardwareConcurrency.
@@ -222,10 +105,6 @@ function deviceTier(o){
   if (mem && mem <= 4) return {name:"desktop-low", softMB:200, hardMB:300};
   return {name:"desktop", softMB:300, hardMB:500};
 }
-function isHeavyOp(text){
-  return /عكس|reverse|دمج|merge|صمت|silence|ترجمة|فرغ|فرّغ|محاضرة|بلا وجه|ضبابية|blur|قالب|tiktok|shorts|youtube|مربع|square/i
-    .test(String(text || ""));
-}
 /*env-end*/
 const UA = navigator.userAgent || "";
 const IN_APP = detectInApp(UA);
@@ -233,16 +112,6 @@ const IS_IOS = detectIOS(UA);
 const IS_MOBILE = (navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|Mobile/i.test(UA);
 const TIER = deviceTier({mobile: IS_MOBILE, deviceMemory: navigator.deviceMemory || 0,
                          cores: navigator.hardwareConcurrency || 0});
-const MAX_BYTES = TIER.hardMB * 1048576;        /* dynamic hard cap by device */
-const MOBILE_SOFT_BYTES = TIER.softMB * 1048576; /* warn + confirm above this */
-const MEDIA_EXT = ["mp4","mov","mkv","webm","avi","m4v","3gp","mpg","mpeg","ts","wmv","flv","mp3","wav","m4a","aac","ogg","opus","flac"];
-function fileExt(f){
-  const m = /\.([a-z0-9]{2,5})$/i.exec(f.name || "");
-  const ext = m ? m[1].toLowerCase() : "";
-  if (MEDIA_EXT.includes(ext)) return ext;
-  const sub = ((f.type || "").split("/")[1] || "").toLowerCase().replace("x-matroska","mkv").replace("quicktime","mov").replace("mpeg","mp3");
-  return MEDIA_EXT.includes(sub) ? sub : "mp4";
-}
 function applyTheme(t){
   const theme = t === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
@@ -286,18 +155,15 @@ applyTheme(document.documentElement.dataset.theme);
       android);
   } else if (IS_IOS && !isolated) {
     show(mdzPick("متصفحك يخدم بمحرك خفيف","Ton navigateur utilise le moteur léger","Your browser uses the light engine"),
-      mdzPick("Safari ما يدعمش تعدد الخيوط هنا، المعالجة تخدم عادي بصح أبطأ شوية. جرّب مقاطع قصيرة لنتيجة أسرع.",
-        "Safari ne prend pas en charge le multithread ici; ça fonctionne, un peu plus lentement. Essaie des clips courts.",
-        "Safari does not support multithreading here; it works, a bit slower. Try short clips."),
+      mdzPick("Safari ما يدعمش تعدد الخيوط هنا، المعالجة تخدم عادي بصح أبطأ شوية. التوليد يخدم عادي.",
+        "Safari ne prend pas en charge le multithread ici; ça fonctionne, un peu plus lentement. La génération fonctionne.",
+        "Safari does not support multithreading here; it works, a bit slower. Generation still works."),
       false);
   } else if (TIER.name === "low") {
     show(mdzPick("جهازك خفيف، نعاونوك","Appareil léger, on t’aide","Light device, we will help"),
-      mdzPick("المعالجة في ذاكرة المتصفح: الأحسن مقاطع تحت " + TIER.softMB +
-        " ميغا. القص والضغط والتصغير يخففو بزاف قبل العمليات الثقيلة.",
-        "Traitement dans la mémoire du navigateur : clips sous " + TIER.softMB +
-        " Mo de préférence. Couper, compresser et réduire aident avant les gros traitements.",
-        "Processing uses browser memory: clips under " + TIER.softMB +
-        " MB work best. Trim, compress and resize help before heavy work."),
+      mdzPick("التوليد في ذاكرة المتصفح بمحرك خفيف، والنتيجة تخرج على جهازك.",
+        "Génération légère dans le navigateur, résultat sur ton appareil.",
+        "Light generation in the browser, result on your device."),
       false);
   }
   $("envDismiss").onclick = () => { $("envBanner").hidden = true; };
@@ -311,172 +177,31 @@ applyTheme(document.documentElement.dataset.theme);
     }
     $("envCopyLink").textContent = mdzTranslateValue("تنسخ ✓ الصقو في Chrome");
   };
-  $("ramNote").textContent = mdzPick(
-    "ذاكرة جهازك: الأحسن تحت " + TIER.softMB + " ميغا، والحد " + TIER.hardMB + " ميغا.",
-    "Mémoire de ton appareil : sous " + TIER.softMB + " Mo de préférence, limite " + TIER.hardMB + " Mo.",
-    "Your device memory: under " + TIER.softMB + " MB works best, limit " + TIER.hardMB + " MB.");
   log("env: inApp=" + (IN_APP || "no") + " ios=" + IS_IOS + " mobile=" + !!IS_MOBILE +
       " tier=" + TIER.name + " soft=" + TIER.softMB + "MB hard=" + TIER.hardMB + "MB" +
       " isolated=" + !!isolated);
 })();
 $("themeBtn").onclick = () => applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 const preParams = new URLSearchParams(location.search);
-const preCmd = preParams.get("cmd");
-if (preCmd) {
-  $("cmd").value = preCmd.slice(0, 200);
-  /* Direct link from the assistant (قص/ضغط/صوت…): visually select the
-     matching tool and highlight step 2, without overwriting the command
-     or scrolling — user just picks the video and presses «نفّذ». */
-  const tool = /استخرج|استخراج|الصوت|mp3|audio/i.test(preCmd) ? "audio"
-    : /ضغط|compress/i.test(preCmd) ? "compress"
-    : /قص|trim|cut/i.test(preCmd) ? "trim"
-    : /ترجمة|caption|subtitle/i.test(preCmd) ? "captions" : "";
-  const b = tool && document.querySelector('[data-tool="' + tool + '"]');
-  if (b) { b.classList.add("selected"); b.setAttribute("aria-pressed", "true"); }
-  $("step2").classList.add("highlight");
-}
-/* Smart direct link from the assistant: ?captions= / ?subtitle= (plain or
-   timed text) or ?segments= / ?srt= (timed segments: JSON, SRT, or
-   [start-end] lines). The hash form (#captions=…) works too, so long text
-   never reaches any server. Prefill + banner + step 2 highlighted; the user
-   only picks the video and presses «نفّذ». */
-let assistantCaption = false;
-const hashParams = (() => {
-  try { return new URLSearchParams(location.hash.replace(/^#/, "")); }
-  catch (e) { return new URLSearchParams(); }
-})();
-const getPreParam = names => {
-  for (const n of names) {
-    const v = preParams.get(n) || hashParams.get(n);
-    if (v && v.trim()) return v;
-  }
-  return "";
-};
-const preCaptionRaw =
-  getPreParam(["segments", "segment", "segs", "timed", "srt"]) ||
-  getPreParam(["captions", "caption", "subtitle", "subtitles", "subs"]);
-if (preCaptionRaw) {
-  const norm = normalizeCaptionInput(preCaptionRaw);
-  if (norm.text) {
-    assistantCaption = true;
-    $("captionText").value = norm.text.slice(0, 12000);
-    if (!$("cmd").value) $("cmd").value = "ترجمة على الفيديو";
-    $("captionBox").open = true;
-    $("step2").classList.add("highlight");
-    if ($("cmd").value === "ترجمة على الفيديو") selectCaptionsTool();
-    $("assistantBannerSub").textContent = norm.timed
-      ? mdzPick(norm.count + " مقطع موقّت جاهز في الخطوة 2، والنص يقدر يتعدّل قبل التنفيذ.",
-          norm.count + " segments synchronisés prêts à l’étape 2, modifiables avant lancement.",
-          norm.count + " timed segments ready in step 2, editable before running.")
-      : mdzPick("النص جاهز في الخطوة 2، ويقدر يتعدّل قبل التنفيذ.",
-          "Texte prêt à l’étape 2, modifiable avant lancement.",
-          "Text ready in step 2, editable before running.");
-    /* Visual confirmation: first two lines right in the banner, so the
-       user sees the caption arrived without scrolling to step 2. Timing
-       brackets are stripped for display only; the box keeps them. */
-    const previewLines = norm.text.split(/\r?\n/)
-      .map(l => l.replace(/^\s*\[\d+(?:\.\d+)?-\d+(?:\.\d+)?\]\s*/, "").trim())
-      .filter(Boolean).slice(0, 2);
-    if (previewLines.length) {
-      const pv = $("assistantBannerPreview");
-      pv.textContent = "";
-      previewLines.forEach(l => {
-        const d = document.createElement("div");
-        d.textContent = "«" + (l.length > 90 ? l.slice(0, 90) + "…" : l) + "»";
-        pv.appendChild(d);
-      });
-      pv.hidden = false;
-    }
-    $("assistantBanner").hidden = false;
-  }
-}
-/* «عاين النص»: smooth-scroll from the banner to the caption box in
-   step 2, open it, flash it, and focus the textarea. */
-$("assistantPreviewBtn").onclick = () => {
-  if (videoMode === "story") setVideoMode("video", true);
-  const box = $("captionBox");
-  box.open = true;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  box.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"});
-  box.classList.remove("flash");
-  void box.offsetWidth;
-  box.classList.add("flash");
-  setTimeout(() => { try { $("captionText").focus({preventScroll: true}); } catch (e) {} },
-             reduce ? 0 : 550);
-};
-const preWf = {lecture:"محاضرة ملخص مراجعة 9:16", faceless:"محتوى بلا وجه",
-               capfr:"ترجمة فرنسية على الفيديو", capen:"ترجمة إنجليزية على الفيديو",
-               autocap:"اكتب الترجمة على الفيديو", automontage:"مونتاج آلي"}[preParams.get("wf") || ""];
-if (preWf) {
-  $("cmd").value = preWf; $("captionBox").open = true;
-  const capBtn = document.querySelector('[data-tool="captions"]');
-  if (capBtn) { capBtn.classList.remove("selected"); capBtn.setAttribute("aria-pressed", "false"); }
-}
 function log(m){
   logEl.textContent += "\n" + m;
   if (logEl.textContent.length > 20000) logEl.textContent = logEl.textContent.slice(-12000);
   logEl.scrollTop = logEl.scrollHeight;
 }
-function mdzStatusText(m){
-  const t = String(m || ""), exact = mdzTranslateValue(t);
-  if (exact !== t || MDZ_LANG === "ar") return exact;
-  const fr = MDZ_LANG === "fr";
-  const rules = [
-    [/^الصورة (\d) جاهزة ✓$/, x => fr ? "Photo " + x[1] + " prête ✓" : "Photo " + x[1] + " ready ✓"],
-    [/^بقات صورة (\d)\./, x => fr ? "Il manque la photo " + x[1] + ". Touche-la, choisis-la, puis lance." : "Photo " + x[1] + " is missing. Tap it, choose it, then run."],
-    [/^راني نعالج… (\d+)%$/, x => fr ? "Traitement… " + x[1] + "%" : "Processing… " + x[1] + "%"],
-    [/^كملت ومتحقق منها(.*)$/, x => (fr ? "Terminé et vérifié" : "Done and verified") + x[1].replace("ثانية", fr ? "secondes" : "seconds").replace("النتيجة جاهزة", fr ? "résultat prêt" : "result ready")],
-    [/^بدأ تنزيل (.+) ✓/, x => fr ? "Téléchargement commencé : " + x[1] + " ✓ Si tu ne le vois pas, touche « Partager le résultat »." : "Download started: " + x[1] + " ✓ If you cannot see it, tap “Share result”."],
-  ];
-  for (const [re, fn] of rules) { const x = re.exec(t); if (x) return fn(x); }
-  const known = {
-    "التنزيل ما لقاش الفيديو. عاود التنفيذ، والنتيجة تظهر هنا مع زر التنزيل.":["Téléchargement introuvable. Relance; le résultat et son bouton apparaîtront ici.","Download could not find the video. Run again; the result and download button will appear here."],
-    "التنزيل تعطل في هذا المتصفح. جرّب «شارك النتيجة» ولا افتح الأستوديو في Chrome.":["Téléchargement bloqué dans ce navigateur. Essaie « Partager le résultat » ou ouvre le Studio dans Chrome.","Download failed in this browser. Try “Share result” or open Studio in Chrome."],
-    "مونتاج مختار ✓ اضغط «نفّذ» من تحت.":["Montage choisi ✓ lance ci-dessous.","Montage selected ✓ run below."],
-    "إعلان مختار ✓ اختر 3 صور واضغط «اصنع الإعلان» من تحت.":["Pub choisie ✓ choisis 3 photos, puis « Créer la pub ».","Ad selected ✓ choose 3 photos, then “Create ad”."],
-    "فيديو مختار ✓ اختر 3 صور واضغط «نفّذ» من تحت.":["Vidéo choisie ✓ choisis 3 photos, puis lance.","Video selected ✓ choose 3 photos, then run."],
-    "البطاقة جاهزة: بدّل الكلمات، اختر 3 صور، واضغط اصنع.":["Modèle prêt : change les mots, choisis 3 photos, puis crée.","Template ready: change the words, choose 3 photos, then create."],
-    "سجّل صوتك أولاً، وبعدها اختر 3 صور واضغط اصنع — المشاهد على إيقاعك.":["Enregistre ta voix, choisis 3 photos, puis crée — les scènes suivent ton rythme.","Record your voice, choose 3 photos, then create — scenes follow your rhythm."],
-    "تشاركت النتيجة. بالتوفيق!":["Résultat partagé. Bonne chance !","Result shared. Good luck!"],
-    "المشاركة المباشرة ما تخدمش هنا. نزّل النتيجة وشاركها من جهازك.":["Partage direct indisponible ici. Télécharge puis partage depuis ton appareil.","Direct sharing is unavailable here. Download, then share from your device."],
-    "المشاركة ما كملتش. النتيجة باقية عندك، نزّلها وشاركها يدوياً.":["Partage interrompu. Le résultat est toujours là; télécharge-le et partage-le manuellement.","Sharing did not finish. Your result is still here; download and share it manually."],
-    "اكتب جملة بالدارجة أولاً، وبعدها قسّمها.":["Écris d’abord une phrase, puis divise-la.","Write a sentence first, then split it."],
-    "تقسمت لثلاثة مشاهد. عدّل أي مشهد إذا حبيت، وبعدها اصنع Reels.":["Divisé en 3 scènes. Modifie si tu veux, puis crée.","Split into 3 scenes. Edit if you like, then create."],
-    "التسجيل ما يخدمش في هذا المتصفح. اختر ملف صوت ولا كمّل صامتاً.":["Enregistrement indisponible ici. Choisis un audio ou continue sans voix.","Recording is unavailable here. Choose an audio file or continue silently."],
-    "تسجل صوتك في جهازك. اصنع Reels درك.":["Ta voix est sur ton appareil. Crée maintenant.","Your voice is on your device. Create now."],
-    "راني نسجل… اهدر بالدارجة، أقصى حد 15 ثانية.":["Enregistrement… parle, 15 secondes max.","Recording… speak, 15 seconds max."],
-    "الميكروفون ترفض ولا ما كانش. اسمح بيه من المتصفح، ولا اختر ملف صوت، ولا كمّل صامتاً.":["Micro refusé ou absent. Autorise-le, choisis un audio, ou continue sans voix.","Microphone denied or missing. Allow it, choose audio, or continue silently."],
-    "راني نفهم الصور ونكتب المشاهد…":["Je lis les photos et j’écris les scènes…","Reading the photos and writing scenes…"],
-    "تحليل الصور ما كملش، درنا نصاً عاماً وكملنا بلا ما نوقفوك.":["Analyse photo interrompue; texte général utilisé et création poursuivie.","Photo analysis did not finish; general text was used and creation continued."],
-    "راني نصنع الفيديو في جهازك…":["Création de la vidéo sur ton appareil…","Creating the video on your device…"],
-    "راني نصنع الفيديو بخفيف باش يكمل في جهازك…":["Création légère pour finir sur ton appareil…","Creating in light mode to finish on your device…"],
-    "أوقفت. الصور باقية، اضغط نفّذ وقت ما تحب.":["Arrêté. Tes photos sont toujours là; relance quand tu veux.","Stopped. Your photos are still here; run again anytime."],
-    "محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، الصور باقية وما تحتاجش تعاود ترفعها.":["Moteur vidéo non chargé depuis les deux sources. Vérifie la connexion et réessaie; tes photos sont toujours là.","Video engine did not load from either source. Check connection and retry; your photos are still here."],
-    "ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.":["La vidéo n’a pas fini sur ton appareil. Réessaie en léger.","The video did not finish on your device. Retry lighter."],
-    "اكتب واش تحب في الخطوة 2، ولا اختر عملية جاهزة.":["Écris ta demande à l’étape 2, ou choisis un outil.","Type your request in step 2, or choose a tool."],
-    "افتح «نص الترجمة والعنوان» في الخطوة 2 والصق نص الترجمة، وبعدها نفّذ.":["Ouvre « Sous-titres et titre » à l’étape 2, colle les sous-titres, puis lance.","Open “Captions and title” in step 2, paste captions, then run."],
-    "اكتب العنوان في «نص الترجمة والعنوان» في الخطوة 2، وبعدها نفّذ.":["Écris le titre dans « Sous-titres et titre » à l’étape 2, puis lance.","Write the title in “Captions and title” in step 2, then run."],
-    "ما فهمتش الطلب. جرّب: «قص من 5 ل 20»، «حذف الصمت»، «دمج المقاطع»، «ترجمة على الفيديو»، «توحيد الصوت»، «قالب TikTok»، «سرعة 2x»، «ضغط».":["Demande non comprise. Essaie : « couper de 5 à 20 », « retirer les silences », « fusionner », « sous-titres », « nettoyer l’audio », « modèle TikTok », « vitesse 2x », « compresser ».","Request not understood. Try: “trim 5 to 20”, “remove silence”, “merge clips”, “captions”, “clean audio”, “TikTok template”, “speed 2x”, “compress”."],
-  };
-  const hit = known[t];
-  return hit ? hit[fr ? 0 : 1] : t;
-}
+function mdzStatusText(m){ return mdzTranslateValue(String(m || "")); }
 function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.textContent = mdzStatusText(m); }
 function setBar(p){
   const v = Math.max(0, Math.min(100, Math.round(p || 0)));
   bar.style.width = v + "%"; prog.setAttribute("aria-valuenow", String(v));
 }
-/* One flow, one status, one progress, one fix button, one result —
-   whichever tool the user picked. */
-let videoMode = "story";
-const resultState = { blob:null, name:"madindz-result.mp4", mime:"video/mp4" };
+const resultState = { blob:null, name:"madindz-text-video.mp4", mime:"video/mp4" };
 function publishResult(blob, name, mime, url){
   resultState.blob = blob; resultState.name = name; resultState.mime = mime;
   const dl = $("download");
   dl.href = url; dl.download = name;
   dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو") : mdzTranslateValue("⬇ نزّل النتيجة");
   $("resultName").textContent = name;
-  $("storyShare").hidden = false;
+  $("shareBtn").hidden = false;
   $("outCard").hidden = false;
 }
 function downloadResult(){
@@ -495,7 +220,7 @@ function downloadResult(){
     return true;
   } catch (e) {
     status("التنزيل تعطل في هذا المتصفح. جرّب «شارك النتيجة» ولا افتح الأستوديو في Chrome.");
-    showFix(mdzTranslateValue("شارك النتيجة"), () => $("storyShare").click());
+    showFix(mdzTranslateValue("شارك النتيجة"), () => $("shareBtn").click());
     return false;
   }
 }
@@ -513,72 +238,17 @@ function showFix(label, fn){
   b.textContent = mdzStatusText(label); b.hidden = false;
   b.onclick = () => { showFix(null); if (fn) fn(); };
 }
-function setVideoMode(mode, keepResult){
-  if (!["story","text","video","auto"].includes(mode)) mode = "story";
-  videoMode = mode;
-  document.querySelectorAll("[data-video-mode]").forEach(b => {
-    const on = b.dataset.videoMode === mode;
-    b.classList.toggle("selected", on);
-    b.setAttribute("aria-pressed", String(on));
-  });
-  $("storyCard").hidden = mode !== "story";
-  $("textCard").hidden = mode !== "text";
-  if (mode === "text") textPreviewDraw();
-  $("step1").hidden = mode === "story" || mode === "text";
-  $("step2").hidden = mode === "story" || mode === "text";
-  $("step2").classList.toggle("autoOnly", mode === "auto");
-  $("autoNote").hidden = mode !== "auto";
-  $("step2Title").textContent = mode === "auto" ? mdzPick("ترجمة اختيارية","Sous-titres optionnels","Optional captions") : mdzPick("قول واش تحب","Dis ce que tu veux","Say what you want");
-  if (mode === "auto") { $("cmd").value = "مونتاج آلي"; $("captionBox").open = false; }
-  $("flowHint").textContent = mode === "text"
-    ? mdzPick("اكتب جملة برك، والباقي علينا.","Écris une phrase, on s’occupe du reste.","Write one sentence, we do the rest.")
-    : mode === "story"
-    ? mdzPick("خيّر 3 صور، وبعدها اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
-    : mode === "auto"
-    ? mdzPick("خير فيديو، والباقي آلي: حذف صمت وقالب 9:16.","Choisis une vidéo; silences et 9:16 sont automatiques.","Choose a video; silence cut and 9:16 are automatic.")
-    : mdzPick("خير فيديو، قول واش تحب ولا خير أداة.","Choisis une vidéo, dis ce que tu veux ou prends un outil.","Choose a video, say what you want or pick a tool.");
-  $("runCmd").textContent = mode === "text" ? mdzTranslateValue("اصنع الفيديو") : mode === "story" && storyState ? mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو") : mdzTranslateValue("نفّذ");
-  if (!keepResult) hideResult();
-  showFix(null); setBar(0); setFlowStep(1);
-  status(mode === "text" ? mdzPick("اكتب جملة واضغط اصنع من تحت.","Écris une phrase, puis crée ci-dessous.","Write a sentence, then create below.")
-    : mode === "story" ? mdzPick("خيّر 3 صور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
-    : mode === "auto" ? mdzTranslateValue("اختر الفيديو واضغط «نفّذ» من تحت.")
-    : mdzTranslateValue("اختر الفيديو أولاً."));
-}
-document.querySelectorAll("[data-video-mode]").forEach(b =>
-  b.onclick = () => { if (!running) setVideoMode(b.dataset.videoMode); });
-function setStep(n){
-  [1,2,3].forEach(i => {
-    const c = $("step"+i);
-    c.classList.toggle("active", i === n);
-    c.classList.toggle("done", i < n);
-    c.querySelector(".badge").textContent = i < n ? "✓" : String(i);
-  });
-  setFlowStep(Math.min(n, 4));
-}
-/* «لخّص/ترجم في المساعد» stay hidden and disabled until a verified
-   result exists — they only ever act on that result's text. */
-function setAssistantLinks(enabled){
-  ["toMainSummary","toMainTranslate"].forEach(id => {
-    const el = $(id);
-    el.hidden = !enabled;
-    el.setAttribute("aria-disabled", enabled ? "false" : "true");
-    if (enabled) el.removeAttribute("tabindex");
-    else { el.setAttribute("tabindex", "-1"); el.removeAttribute("href"); }
-  });
-}
 function hideResult(){
   /* Step 3 preview stays completely hidden (display:none via [hidden])
      until processing actually finishes — no empty/broken media icons,
      and no stale result from a previous run shown as the new one. */
   $("outCard").hidden = true;
-  ["outVideo","outAudio","outImg"].forEach(id => {
+  ["outVideo"].forEach(id => {
     const el = $(id); el.hidden = true; el.removeAttribute("src");
   });
   $("download").removeAttribute("href");
   resultState.blob = null; $("resultName").textContent = "";
-  const sh = $("storyShare"); if (sh) sh.hidden = true;
-  setAssistantLinks(false);
+  const sh = $("shareBtn"); if (sh) sh.hidden = true;
 }
 /* Probe before edit: duration/dimensions measured from the media itself,
    never guessed from the file name. */
@@ -600,158 +270,6 @@ function probeBlob(blob){
 /* Smart video: upload -> automatic analysis -> one-click result.
    Local facts first (duration/resolution/orientation), then 3 small
    frames for vision scenes/title. Failure keeps local suggestions. */
-async function videoFramesSheet(f){
-  const url = URL.createObjectURL(f);
-  try {
-    const v = document.createElement("video");
-    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
-    await new Promise((res, rej) => {
-      v.onloadedmetadata = res; v.onerror = rej;
-      setTimeout(rej, 6000);
-    });
-    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 3;
-    const c = document.createElement("canvas"); c.width = 1080; c.height = 640;
-    const x = c.getContext("2d"); x.fillStyle = "#081426"; x.fillRect(0,0,1080,640);
-    for (let i = 0; i < 3; i++) {
-      const t = Math.min(dur - 0.05, dur * [0.1, 0.5, 0.9][i]);
-      await new Promise(res => {
-        const done = () => res();
-        v.onseeked = done; setTimeout(done, 2500);
-        try { v.currentTime = Math.max(0, t); } catch { done(); }
-      });
-      x.drawImage(v, i * 360, 0, 360, 640);
-    }
-    return c.toDataURL("image/jpeg", 0.72);
-  } finally { URL.revokeObjectURL(url); }
-}
-async function analyzeVideoSmart(){
-  const card = $("smartCard"), info = $("smartInfo");
-  if (!card || !file || files.length !== 1 || !meta.width) {
-    if (card) card.hidden = true;
-    return;
-  }
-  card.hidden = false;
-  const orient = meta.height > meta.width ? "عمودي 9:16" :
-    meta.width > meta.height ? "أفقي" : "مربع";
-  const local = meta.duration.toFixed(0) + " ثانية · " + meta.width + "x" +
-    meta.height + " · " + orient + " — اختر النتيجة بنقرة:";
-  info.textContent = local + " راني نفهم المشاهد…";
-  try {
-    const image = await videoFramesSheet(file);
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 30000);
-    const res = await fetch("https://madindz.eu.org/api/story-vision", {
-      method: "POST", headers: {"content-type": "application/json"},
-      signal: ctrl.signal,
-      body: JSON.stringify({ image, kind: "ad",
-        turnstile: await turnstileToken() }) });
-    clearTimeout(timer);
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.ok || !Array.isArray(j.scenes) || j.scenes.length < 3)
-      throw new Error("story-vision " + res.status);
-    if (j.title && !$("overlayText").value.trim())
-      $("overlayText").value = String(j.title).slice(0, 80);
-    if (!$("captionText").value.trim()) {
-      const d = meta.duration > 0 ? meta.duration : 9;
-      $("captionText").value = j.scenes.slice(0,3).map((s,i) =>
-        "[" + (d*i/3).toFixed(1) + "-" + (d*(i+1)/3).toFixed(1) + "] " + s).join("\n");
-    }
-    info.textContent = local + " فهمت المشاهد ✓ " +
-      (j.title ? "«" + j.title + "»" : "");
-  } catch (e) {
-    log("ERROR smart-video " + String(e && e.message || e));
-    info.textContent = local + " التحليل البصري ما كملش، الاقتراحات باقية وتخدم.";
-  }
-}
-document.querySelectorAll("[data-smart]").forEach(btn => {
-  btn.onclick = () => {
-    const k = btn.dataset.smart;
-    document.querySelectorAll("[data-smart]").forEach(b =>
-      b.classList.toggle("selected", b === btn));
-    if (k === "montage") {
-      setVideoMode("auto", true);
-      status("مونتاج مختار ✓ اضغط «نفّذ» من تحت.");
-    } else {
-      if (videoMode === "story") setVideoMode("video", true);
-      $("cmd").value = k === "ad" ? "مونتاج آلي"
-        : k === "summary" ? "محاضرة ملخص مراجعة 9:16"
-        : "فرغ واحرق الترجمة";
-      if (k !== "ad") $("captionBox").open = true;
-      setFlowStep(3);
-      status((k === "ad" ? "إعلان" : k === "summary" ? "ملخص" : "ترجمة") +
-        " مختار ✓ اضغط «نفّذ» من تحت.");
-    }
-    $("step3").scrollIntoView({behavior:"smooth", block:"center"});
-  };
-});
-
-async function pickFiles(list){
-  if (running) return;
-  const picked = Array.from(list || []).filter(Boolean).slice(0, 8);
-  if (!picked.length) return;
-  for (const f of picked) {
-    const extOk = MEDIA_EXT.includes((/\.([a-z0-9]{2,5})$/i.exec(f.name || "") || [])[1]?.toLowerCase());
-    const typeOk = /^(video|audio)\//.test(f.type || "");
-    if (!extOk && !typeOk) { status("«" + f.name + "» ماشي فيديو ولا صوت. اختر ملفات فيديو."); return; }
-    if (!f.size) { status("«" + f.name + "» فارغ. اختر ملف آخر."); return; }
-  }
-  const total = picked.reduce((a, f) => a + f.size, 0);
-  if (total > MAX_BYTES) {
-    status("وقفنا هنا لحماية متصفحك: المجموع " + (total/1048576).toFixed(0) +
-      " ميغا، وحد جهازك " + TIER.hardMB + " ميغا لأن المعالجة تصير في ذاكرة المتصفح (RAM) والملف الأكبر يقدر ينهّرو. قصّ المقطع، صغّرو، ولا اختر ملفاً أصغر.");
-    return;
-  }
-  files = picked; file = picked[0]; ramWarnAck = false;
-  hideResult();
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = URL.createObjectURL(file);
-  $("preview").src = previewUrl; $("preview").hidden = false;
-  meta = await probeBlob(file);
-  const dims = meta.width ? " — " + meta.width + "x" + meta.height : "";
-  const dur = meta.duration ? " — " + meta.duration.toFixed(1) + " ثانية" : "";
-  $("fileInfo").innerHTML = "<small></small>";
-  $("fileInfo").firstChild.textContent = file.name + " — " + (file.size/1048576).toFixed(1) + " ميغا" + dims + dur +
-    (total > MOBILE_SOFT_BYTES ? " — فوق " + TIER.softMB + " ميغا الموصى بها لجهازك: المعالجة تقدر تثقل المتصفح، مقطع أصغر ولا قصّو يعاون" :
-     total > 200 * 1048576 ? " (كبير، المعالجة تقدر تطوّل)" : "");
-  $("fileList").firstChild.textContent = files.length > 1
-    ? files.length + " مقاطع للدمج: " + files.map(f => f.name).join(" + ") : "";
-  $("step2").classList.remove("highlight");
-  /* Caption arrived from the assistant and the video is now picked:
-     nothing left but «نفّذ» in step 3. */
-  const readyToRun = assistantCaption && files.length === 1 &&
-                     !(total > MOBILE_SOFT_BYTES);
-  setFlowStep(videoMode === "auto" ? 3 : 2);
-  status(total > MOBILE_SOFT_BYTES
-    ? "ملاحظة: الملف " + (total/1048576).toFixed(0) + " ميغا، فوق " + TIER.softMB + " ميغا الموصى بها لجهازك. تقدر تكمل، بصح المعالجة تقدر تثقل المتصفح — ولا قصّ المقطع ولا صغّرو أولاً."
-    : files.length > 1 ? "المقاطع جاهزة، اختر «دمج المقاطع» في الخطوة 2"
-    : readyToRun ? "الفيديو والترجمة جاهزين — اضغط «نفّذ» في الخطوة 3"
-                          : "الفيديو جاهز، روّح للخطوة 2 وقول واش تحب");
-  setStep(readyToRun ? 3 : 2);
-  if (files.length === 1 && meta.width) {
-    analyzeVideoSmart();
-    $("smartCard").scrollIntoView({behavior:"smooth", block:"center"});
-  } else {
-    $(readyToRun ? "step3" : "step2").scrollIntoView({behavior:"smooth", block:"center"});
-  }
-}
-$("file").addEventListener("change", e => { pickFiles(e.target.files); e.target.value = ""; });
-const drop = $("drop");
-let dragDepth = 0;
-const dropBig = $("dropBig"), dropBigDefault = dropBig.textContent;
-drop.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; drop.classList.add("over"); dropBig.textContent = "طيّح الفيديو هنا 👇"; });
-drop.addEventListener("dragover", e => e.preventDefault());
-drop.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; drop.classList.remove("over"); dropBig.textContent = dropBigDefault; } });
-drop.addEventListener("drop", e => {
-  e.preventDefault(); dragDepth = 0; drop.classList.remove("over"); dropBig.textContent = dropBigDefault;
-  pickFiles(e.dataTransfer.files);
-});
-/* Dropping outside the frame must not navigate away and lose the work. */
-["dragover","drop"].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
-document.addEventListener("paste", e => {
-  const f = e.clipboardData && e.clipboardData.files;
-  if (f && f.length) pickFiles(f);
-});
-window.addEventListener("beforeunload", e => { if (running) e.preventDefault(); });
 /* FFmpeg engine sources: same pinned npm packages from two trusted CDNs.
    jsDelivr first, unpkg only if the first source/import fails. Core is
    aligned with @ffmpeg/ffmpeg 0.12.10 (official usage docs), replacing the
@@ -993,426 +511,12 @@ async function loadFFmpeg(){
   return loading;
 }
 /*parse-start*/
-/* Darija / Arabic / French command builder -> ffmpeg args.
-   Returns {args,out,mime} or {error:"…"} — never silently guesses. */
-function normalizeCmd(text){
-  return (text || "").toLowerCase()
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-    .replace(/[ً-ٰٟـ]/g, "");
-}
-/*caption-parse-start*/
-/* Timed caption lines: "[12.30-15.10] نص" per line (Whisper segments).
-   Plain text returns [] and falls back to even distribution. */
-function parseTimedCaptions(text){
-  const out = [];
-  for (const line of String(text || "").split(/\n+/)) {
-    const m = /^\s*\[(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\]\s*(.+)$/.exec(line);
-    if (!m) continue;
-    const start = Number(m[1].replace(",", ".")), end = Number(m[2].replace(",", "."));
-    const t = m[3].trim();
-    if (t && end > start) out.push({start, end, text:t});
-  }
-  out.sort((a,b) => a.start - b.start);
-  /* Merge neighbours down to 40 overlays max, keeping first start/last end. */
-  let segs = out;
-  while (segs.length > 40) {
-    const merged = [];
-    for (let i = 0; i < segs.length; i += 2) {
-      const a = segs[i], b = segs[i+1];
-      merged.push(b ? {start:a.start, end:b.end, text:a.text + " " + b.text} : a);
-    }
-    segs = merged;
-  }
-  return segs;
-}
-function formatTimedCaptions(segs){
-  return (segs || []).map(g =>
-    "[" + Number(g.start).toFixed(2) + "-" + Number(g.end).toFixed(2) + "] " + g.text).join("\n");
-}
-/*caption-parse-end*/
-/*srt-start*/
-/* SRT + timed-segment helpers (pure, no DOM). All numbers stay western. */
-function parseTimeValue(v){
-  if (typeof v === "number") return v;
-  const s = String(v == null ? "" : v).trim()
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
-    .replace(",", ".");
-  if (!s) return NaN;
-  if (s.includes(":")) return s.split(":").reduce((a, p) => a * 60 + Number(p), 0);
-  return Number(s);
-}
-function parseSRT(text){
-  const clean = String(text || "").replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
-  const out = [];
-  for (const block of clean.split(/\n{2,}/)) {
-    const lines = block.split("\n").map(s => s.trim()).filter(Boolean);
-    const ti = lines.findIndex(l => l.includes("-->"));
-    if (ti < 0) continue;
-    const m = /([\d:.]+[.,]?\d*)\s*-->\s*([\d:.]+[.,]?\d*)/.exec(lines[ti]);
-    if (!m) continue;
-    const start = parseTimeValue(m[1]), end = parseTimeValue(m[2]);
-    const t = lines.slice(ti + 1).join(" ")
-      .replace(/<[^>]+>/g, "").replace(/\{\\[^}]+\}/g, "").trim();
-    if (t && isFinite(start) && end > start) out.push({start, end, text:t});
-  }
-  return out.sort((a, b) => a.start - b.start);
-}
-/* Every [start-end] line, unmerged (export/import keep full granularity;
-   parseTimedCaptions above merges to 40 only for the burn step). */
-function parseTimedLines(text){
-  const out = [];
-  for (const line of String(text || "").split(/\n+/)) {
-    const m = /^\s*\[(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\]\s*(.+)$/.exec(line);
-    if (!m) continue;
-    const start = Number(m[1].replace(",", ".")), end = Number(m[2].replace(",", "."));
-    const t = m[3].trim();
-    if (t && end > start) out.push({start, end, text:t});
-  }
-  return out.sort((a, b) => a.start - b.start);
-}
-function timedResult(segs){
-  const clean = (segs || []).filter(g =>
-    g && g.text && isFinite(g.start) && isFinite(g.end) && g.end > g.start)
-    .sort((a, b) => a.start - b.start);
-  return clean.length
-    ? { text: formatTimedCaptions(clean), count: clean.length, timed: true }
-    : null;
-}
-/* One entry point for assistant params: JSON segments, SRT text,
-   [start-end] lines, "start|end|text" lines, or plain caption text. */
-function normalizeCaptionInput(rawInput){
-  const raw = String(rawInput || "")
-    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
-  if (!raw) return { text:"", count:0, timed:false };
-  if (raw[0] === "[" || raw[0] === "{") {
-    try {
-      const j = JSON.parse(raw);
-      const arr = Array.isArray(j) ? j : (j.segments || j.captions || j.subtitles);
-      if (Array.isArray(arr) && arr.length) {
-        if (arr.every(x => typeof x === "string"))
-          return { text: arr.join("\n"), count: arr.length, timed:false };
-        const r = timedResult(arr.map(o => o && {
-          start: parseTimeValue(o.start ?? o.from ?? o.begin ?? o.s ?? o.startTime),
-          end: parseTimeValue(o.end ?? o.to ?? o.e ?? o.endTime),
-          text: String(o.text ?? o.caption ?? o.content ?? o.t ?? "").trim() }));
-        if (r) return r;
-      }
-    } catch (e) { /* not JSON: fall through to the text forms */ }
-  }
-  if (raw.includes("-->")) {
-    const r = timedResult(parseSRT(raw));
-    if (r) return r;
-  }
-  const bracket = parseTimedLines(raw);
-  if (bracket.length) return timedResult(bracket);
-  const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
-  const piped = [];
-  for (const line of lines) {
-    const m = /^([\d:.]+)\s*[|;]\s*([\d:.]+)\s*[|;]\s*(.+)$/.exec(line);
-    if (m) piped.push({ start: parseTimeValue(m[1]), end: parseTimeValue(m[2]),
-                        text: m[3].trim() });
-  }
-  if (piped.length && piped.length >= Math.ceil(lines.length / 2)) {
-    const r = timedResult(piped);
-    if (r) return r;
-  }
-  return { text: raw, count: 0, timed: false };
-}
-function srtTimestamp(sec){
-  const ms = Math.max(0, Math.round((Number(sec) || 0) * 1000));
-  const pad = (n, w) => String(n).padStart(w, "0");
-  return pad(Math.floor(ms / 3600000), 2) + ":" +
-         pad(Math.floor(ms / 60000) % 60, 2) + ":" +
-         pad(Math.floor(ms / 1000) % 60, 2) + "," + pad(ms % 1000, 3);
-}
-/* Caption box -> SRT. Timed lines keep their times; plain text is split
-   by line/sentence and spread over the video duration (3s each if the
-   duration is not known yet, e.g. no video picked). */
-function captionToSRT(text, duration){
-  let segs = parseTimedLines(text);
-  if (!segs.length) {
-    let parts = String(text || "").split(/\n+/).map(s => s.trim()).filter(Boolean);
-    if (parts.length <= 1)
-      parts = ((parts[0] || "").match(/[^.!؟?]+[.!؟?]?/g) || [])
-        .map(s => s.trim()).filter(Boolean);
-    const chunked = [];
-    for (const p of parts) {
-      const words = p.split(/\s+/).filter(Boolean);
-      if (words.length <= 10) chunked.push(p);
-      else for (let i = 0; i < words.length; i += 10)
-        chunked.push(words.slice(i, i + 10).join(" "));
-    }
-    if (!chunked.length) return "";
-    const each = (duration > 0 ? duration : chunked.length * 3) / chunked.length;
-    segs = chunked.map((t, i) => ({ start: i * each, end: (i + 1) * each, text: t }));
-  }
-  return segs.map((g, i) => (i + 1) + "\n" + srtTimestamp(g.start) + " --> " +
-    srtTimestamp(Math.max(g.end, g.start + 0.5)) + "\n" + g.text).join("\n\n") + "\n";
-}
-/*srt-end*/
-function selectCaptionsTool(){
-  const b = document.querySelector('[data-tool="captions"]');
-  if (b) { b.classList.add("selected"); b.setAttribute("aria-pressed", "true"); }
-}
-$("srtImportBtn").onclick = () => $("srtFile").click();
-$("srtFile").addEventListener("change", async e => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if (!f) return;
-  if (f.size > 1048576) { status("ملف SRT كبير بزاف. اختر ملف ترجمة أصغر."); return; }
-  try {
-    const buf = await f.arrayBuffer();
-    let text;
-    /* Arabic SRT files are often Windows-1256, not UTF-8. */
-    try { text = new TextDecoder("utf-8", {fatal:true}).decode(buf); }
-    catch (err) { text = new TextDecoder("windows-1256").decode(buf); }
-    const segs = parseSRT(text);
-    if (!segs.length) {
-      status("ما لقيتش مقاطع موقّتة في هذا الملف. تأكد بلي هو SRT صحيح.");
-      return;
-    }
-    const formatted = formatTimedCaptions(segs);
-    $("captionText").value = formatted.slice(0, 12000);
-    $("captionBox").open = true;
-    if (!$("cmd").value || $("cmd").value === "ترجمة على الفيديو") {
-      $("cmd").value = "ترجمة على الفيديو"; selectCaptionsTool();
-    }
-    const note = formatted.length > 12000 ? " (النص طويل وتقصّ في الصندوق)" : "";
-    if (file) {
-      $("step2").classList.remove("highlight"); setStep(3);
-      status("استوردت " + segs.length + " مقطع من SRT" + note +
-             " — اضغط «نفّذ» في الخطوة 3.");
-    } else {
-      $("step2").classList.add("highlight");
-      status("استوردت " + segs.length + " مقطع من SRT" + note +
-             " — اختر الفيديو في الخطوة 1 واضغط «نفّذ».");
-    }
-  } catch (err) {
-    status("ما قدرتش نقرا ملف SRT. عاود جرّب ملف آخر.");
-  }
-});
-$("srtExportBtn").onclick = () => {
-  const srt = captionToSRT($("captionText").value, meta.duration);
-  if (!srt) {
-    $("captionBox").open = true;
-    status("صندوق الترجمة فارغ. الصق النص ولا استورد SRT أولاً.");
-    $("captionText").focus();
-    return;
-  }
-  /* BOM so Windows players read the Arabic as UTF-8. */
-  const url = URL.createObjectURL(
-    new Blob(["\ufeff" + srt], {type:"text/plain;charset=utf-8"}));
-  const a = document.createElement("a");
-  const base = file
-    ? (file.name.replace(/\.[^.]+$/, "") || "madindz").slice(0, 40) : "madindz";
-  a.href = url; a.download = base + "-captions.srt";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  const n = parseTimedLines($("captionText").value).length;
-  status("ملف SRT جاهز" + (n ? " فيه " + n + " مقطع موقّت" : "") + ".");
-};
-function timeVal(tok){
-  if (tok.includes(":")) return tok.split(":").reduce((a, p) => a * 60 + Number(p), 0);
-  return Number(tok.replace(",", "."));
-}
-function buildCommand(text, input, opts){
-  opts = opts || {};
-  const t = normalizeCmd(text).trim();
-  const mp4 = extra => ({ args:["-i",input].concat(extra,
-    ["-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k",
-     "-movflags","+faststart","out.mp4"]), out:"out.mp4", mime:"video/mp4" });
-  const crf = (c, v) => { c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", String(v)); return c; };
-  if (!t) return { error:"اكتب واش تحب في الخطوة 2، ولا اختر عملية جاهزة." };
-  const wantsAudio = /استخرج|استخراج|الصوت|audio|mp3|son\b|extraire.*(audio|son)|extract.*audio/.test(t);
-  /* --- Montage expansion (checked before trim/audio so words like صوت
-         in «توحيد الصوت» are never read as plain extraction) --- */
-  if (/دمج|اجمع المقاطع|merge|join|fusionner|combiner/.test(t)) {
-    const inputs = opts.inputs || [];
-    if (inputs.length < 2)
-      return { error:"للدمج اختر زوج مقاطع ولا أكثر في الخطوة 1 (اضغط Ctrl وانت تختار)، وبعدها «دمج المقاطع»." };
-    const parts = [], labels = [];
-    inputs.forEach((inp, i) => {
-      parts.push("[" + i + ":v]scale=1280:720:force_original_aspect_ratio=decrease," +
-        "pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p,setsar=1[v" + i + "]");
-      parts.push("[" + i + ":a]aresample=48000[a" + i + "]");
-      labels.push("[v" + i + "][a" + i + "]");
-    });
-    parts.push(labels.join("") + "concat=n=" + inputs.length + ":v=1:a=1[v][a]");
-    const args = [];
-    inputs.forEach(inp => args.push("-i", inp));
-    args.push("-filter_complex", parts.join(";"), "-map", "[v]", "-map", "[a]",
-      "-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",
-      "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4");
-    return { args, out:"out.mp4", mime:"video/mp4", multi:true };
-  }
-  if (/مونتاج آلي|مونتاج الي|auto.?montage|montage auto/.test(t))
-    /* Auto-montage in browser: silence cut + 9:16 in one pass. Captions
-       stay the autocap flow (timing) or the bridge Footage Raw pipeline. */
-    return { silence:true, vertical:true,
-             overlay:(opts.captionText && opts.captionText.trim())
-               ? {kind:"captions", vertical:true} : null,
-             out:"out.mp4", mime:"video/mp4" };
-  if (/حذف الصمت|احذف الصمت|الصمت|السكات|silence|retirer les silences|remove silence/.test(t))
-    return { silence:true, out:"out.mp4", mime:"video/mp4" };
-  if (/اكتب الترجمة|فرغ واحرق|autocap|transcrire et graver|transcribe and burn/.test(t))
-    return { autocap:{mode:"captions"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/محاضرة|ملخص.*مراجعة|مراجعة.*9|lecture|révision vidéo|video review/.test(t))
-    return { autocap:{mode:"lecture"}, overlay:{kind:"captions", vertical:true}, out:"out.mp4", mime:"video/mp4" };
-  if (/بلا وجه|faceless|تعليق صوتي|sans visage/.test(t))
-    return { autocap:{mode:"faceless"}, overlay:{kind:"captions", vertical:true}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة فرنسية|فرنسية محروقة|capfr|sous-titres français|french captions/.test(t))
-    return { autocap:{mode:"translate", to:"fr"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة انجليزية|ترجمة إنجليزية|انجليزية محروقة|capen|sous-titres anglais|english captions/.test(t))
-    return { autocap:{mode:"translate", to:"en"}, overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  if (/ترجمة|كابشن|caption|subtitle|sous-titres?/.test(t)) {
-    if (!opts.captionText || !opts.captionText.trim())
-      return { error:"افتح «نص الترجمة والعنوان» في الخطوة 2 والصق نص الترجمة، وبعدها نفّذ." };
-    return { overlay:{kind:"captions"}, out:"out.mp4", mime:"video/mp4" };
-  }
-  if (/علامة مائية|واترمارك|watermark|شعار|filigrane/.test(t))
-    return { overlay:{kind:"watermark", text:(opts.overlayText || "").trim() || "MADINDZ"},
-             out:"out.mp4", mime:"video/mp4" };
-  if (/عنوان|title|titre/.test(t)) {
-    if (!opts.overlayText || !opts.overlayText.trim())
-      return { error:"اكتب العنوان في «نص الترجمة والعنوان» في الخطوة 2، وبعدها نفّذ." };
-    return { overlay:{kind:"title", text:opts.overlayText.trim()},
-             out:"out.mp4", mime:"video/mp4" };
-  }
-  if (/توحيد الصوت|تنظيف الصوت|نظف الصوت|ضجيج|loudnorm|normalize|nettoyer l’audio|clean audio/.test(t))
-    return crf(mp4(["-af","highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11"]), 20);
-  if (/كتم|بلا صوت|احذف الصوت|mute|couper le son/.test(t))
-    return { args:["-i",input,"-an","-c:v","libx264","-preset","veryfast","-crf","20",
-      "-pix_fmt","yuv420p","-movflags","+faststart","out.mp4"],
-      out:"out.mp4", mime:"video/mp4" };
-  const fadeVf = () => opts.duration > 2
-    ? ",fade=t=in:st=0:d=0.5,fade=t=out:st=" + Math.max(0, opts.duration - 0.5).toFixed(2) + ":d=0.5" : "";
-  if (/tiktok|تيك\s*توك/.test(t))
-    /* TikTok template: 9:16 cover-crop + loudness clean + fades. */
-    return crf(mp4(["-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" + fadeVf(),
-      "-af","highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11"]), 20);
-  if (/خلفية ضبابية|ضبابية|blur|fond flou|blurred background/.test(t))
-    return { args:["-i",input,"-filter_complex",
-      "[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40[bg];" +
-      "[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]",
-      "-map","[v]","-map","0:a?","-c:v","libx264","-preset","veryfast","-crf","20",
-      "-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4"],
-      out:"out.mp4", mime:"video/mp4" };
-  if (/يوتيوب|youtube|16\s*[:\/]\s*9/.test(t))
-    return crf(mp4(["-vf","scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1"]), 20);
-  if (/مربع|1\s*[:\/]\s*1|square|carré/.test(t))
-    return crf(mp4(["-vf","scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,setsar=1"]), 20);
-  if (/سرعة|speed|بطيء|slow|vitesse|lent/.test(t)) {
-    const m = /([\d]+(?:[.,]\d+)?)\s*x/.exec(t);
-    let f = m ? Number(m[1].replace(",", ".")) : (/بطيء|slow|lent/.test(t) ? 0.5 : 2);
-    if (!(f >= 0.25 && f <= 4)) return { error:"السرعة بين 0.25x و4x، مثلا «سرعة 2x»." };
-    return crf(mp4(["-vf","setpts=PTS/" + f, "-af","atempo=" + f]), 20);
-  }
-  if (/عكس|reverse|inverser/.test(t))
-    return crf(mp4(["-vf","reverse","-af","areverse"]), 20);
-  if (/ابيض واسود|أبيض وأسود|bw|noir|black and white/.test(t))
-    return crf(mp4(["-vf","hue=s=0,eq=contrast=1.05"]), 20);
-  if (/فلتر|الوان|ألوان|filter|vivid|filtre couleur|color filter/.test(t))
-    return crf(mp4(["-vf","eq=saturation=1.35:contrast=1.08:brightness=0.02,unsharp=5:5:0.6"]), 20);
-  if (/تلاشي|fade|fondu/.test(t)) {
-    if (!(opts.duration > 2)) return { error:"التلاشي يحتاج فيديو أطول من ثانيتين." };
-    return crf(mp4(["-vf","fade=t=in:st=0:d=0.5,fade=t=out:st=" +
-      (opts.duration - 0.5).toFixed(2) + ":d=0.5"]), 20);
-  }
-  if (/تدوير|دوّر|دور الفيديو|rotate|pivoter/.test(t))
-    return crf(mp4(["-vf","transpose=1"]), 20);
-  if (/قلب|مرآة|مراة|flip|mirror|miroir/.test(t))
-    return crf(mp4(["-vf","hflip"]), 20);
-  if (/صورة مصغرة|مصغرة|thumbnail|لقطة|miniature/.test(t)) {
-    const at = opts.duration > 2 ? (opts.duration / 2).toFixed(2) : "0.5";
-    return { args:["-ss",at,"-i",input,"-frames:v","1","-q:v","2","out.jpg"],
-             out:"out.jpg", mime:"image/jpeg" };
-  }
-  /* Shorts vertical 9:16 (1080x1920): scale to cover, center-crop.
-     Checked before trim/resize so "9:16" is never read as a time/height;
-     an optional trim range in the same command still applies. */
-  if (/shorts|شورتس|9\s*[:\/]\s*16|عمودي|ريلز|reels|تيك\s*توك|tiktok/.test(t)) {
-    const range = /من\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|à|a|to|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
-    let seek = [];
-    if (range) {
-      const a = timeVal(range[1]), b = timeVal(range[2]);
-      if (!(b > a)) return { error:"وقت القص ما صحيحش: النهاية لازم تكون بعد البداية، مثلا «قص من 5 ل 20 وحول Shorts»." };
-      seek = ["-ss", String(a), "-to", String(b)];
-    }
-    const c = mp4(["-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1"]);
-    c.args = seek.concat(c.args);
-    c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "20");
-    return c;
-  }
-  /* Trim first: "قص الصوت من 5 ل 20" is a trim, not a plain extraction. */
-  if (/قص|اقطع|قطع|trim|coupe|couper/.test(t) || /(?:من|de|from)\s*[\d:]+\s*(?:ل|إلى|الى|حتى|à|a|to|-)/.test(t)) {
-    const range = /([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)\s*(?:ل|إلى|الى|حتى|à|a|to|-|–|—)\s*([\d]+(?::\d{1,2}){0,2}(?:[.,]\d+)?)/.exec(t);
-    const times = (t.match(/\d+(?::\d{1,2}){1,2}|\d+(?:[.,]\d+)?/g) || []).map(timeVal);
-    let start, end = null;
-    if (range) { start = timeVal(range[1]); end = timeVal(range[2]); }
-    else if (times.length >= 2) { start = times[0]; end = times[1]; }
-    else if (times.length === 1 && /(?:من|de|from)/.test(t)) start = times[0];
-    else if (times.length === 1) { start = 0; end = times[0]; }
-    else { start = 0; end = 15; }
-    if (!(start >= 0) || (end !== null && !(end > start)))
-      return { error:"وقت القص ما صحيحش: النهاية لازم تكون بعد البداية، مثلا «قص من 5 ل 20»." };
-    const seek = ["-ss", String(start)].concat(end !== null ? ["-to", String(end)] : []);
-    if (wantsAudio)
-      return { args:seek.concat(["-i",input,"-vn","-codec:a","libmp3lame","-q:a","2","out.mp3"]),
-               out:"out.mp3", mime:"audio/mpeg" };
-    /* Re-encode (not -c copy): accurate cut, no black frames, works when the
-       source codec cannot live in MP4 (VP9/Opus from WebM/MKV). */
-    const c = mp4([]); c.args = seek.concat(c.args);
-    c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "20");
-    return c;
-  }
-  if (wantsAudio)
-    return { args:["-i",input,"-vn","-codec:a","libmp3lame","-q:a","2","out.mp3"],
-             out:"out.mp3", mime:"audio/mpeg" };
-  if (/gif/.test(t))
-    return { args:["-i",input,"-filter_complex",
-      "[0:v]fps=10,scale=480:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse",
-      "out.gif"], out:"out.gif", mime:"image/gif" };
-  if (/webm/.test(t))
-    /* realtime deadline + cpu-used: VP9 in single-thread WASM is otherwise
-       far too slow to ever finish. */
-    return { args:["-i",input,"-c:v","libvpx-vp9","-b:v","0","-crf","34",
-      "-deadline","realtime","-cpu-used","5","-c:a","libopus","-b:a","96k","out.webm"],
-      out:"out.webm", mime:"video/webm" };
-  const height = [2160,1440,1080,720,480,360,240].find(v => t.includes(String(v)));
-  if (height || /تصغير|صغر(?!\s*الحجم)|الأبعاد|الابعاد|resize|réduire à|resize to/.test(t)) {
-    const h = height || 720;
-    /* min(h,ih): "تصغير" must never upscale a smaller video. */
-    const c = mp4(["-vf", "scale=-2:min(" + h + "\\,ih)"]);
-    c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "23");
-    return c;
-  }
-  if (/ضغط|صغر\s*الحجم|قلل\s*الحجم|compress|compresser/.test(t)) {
-    const c = mp4([]);
-    c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "28");
-    return c;
-  }
-  if (/mp4|حول|تحويل|convert|convertir/.test(t)) {
-    const bad = /\b(avi|mov|mkv|wmv|flv)\b/.exec(t);
-    if (bad) return { error:"التحويل لـ " + bad[1].toUpperCase() + " ما كانش. المتاح: MP4 وWebM وGIF وMP3." };
-    const c = mp4([]);
-    c.args.splice(c.args.indexOf("-preset") + 2, 0, "-crf", "23");
-    return c;
-  }
-  return { error:"ما فهمتش الطلب. جرّب: «قص من 5 ل 20»، «حذف الصمت»، «دمج المقاطع»، «ترجمة على الفيديو»، «توحيد الصوت»، «قالب TikTok»، «سرعة 2x»، «ضغط»." };
-}
-/*parse-end*/
 function setRunning(on){
   running = on;
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
-  document.querySelectorAll("[data-video-mode]").forEach(b => b.disabled = on);
-  document.querySelectorAll("#storyCard input, #storyCard textarea, #storyCard button, #storyCard select, #textCard textarea, #textCard button")
+  document.querySelectorAll("#textCard textarea, #textCard button")
     .forEach(b => b.disabled = on);
-  $("cmd").disabled = on;
-  $("file").disabled = on;
-  document.querySelectorAll("[data-tool]").forEach(b => b.disabled = on);
-  /* Theme button stays usable while processing. */
 }
 $("cancelBtn").onclick = () => {
   if (!running) return;
@@ -1421,764 +525,17 @@ $("cancelBtn").onclick = () => {
   ffmpeg = null; loading = null;
   status("أوقفت المعالجة.");
 };
-/* Text overlays are rendered with Canvas 2D (the browser shapes Arabic
-   correctly) to transparent PNGs, then composited by FFmpeg overlay.
-   drawtext in the WASM core cannot be trusted for Arabic shaping. */
-function makeTextPNG(text, w, h, fontPx, align){
-  return new Promise((resolve, reject) => {
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const x = c.getContext("2d");
-    /* Arabic shaping + bidi order: explicit RTL direction so mixed
-       Arabic/Latin/numbers/punctuation keep their logical order
-       (canvas default direction is LTR and can flip trailing marks). */
-    const rtl = /[\u0590-\u08FF]/.test(text);
-    x.direction = rtl ? "rtl" : "ltr";
-    x.textAlign = align || "center"; x.textBaseline = "middle";
-    /* Wrap to <=2 lines and shrink the font instead of fillText maxWidth,
-       which squashes long captions horizontally and distorts shaping. */
-    const maxTextW = w - 64, maxLines = h >= 150 ? 2 : 1;
-    let px = fontPx, lines = [text];
-    const wrap = () => {
-      const out = []; let line = "";
-      for (const word of text.split(/\s+/).filter(Boolean)) {
-        const trial = line ? line + " " + word : word;
-        if (line && x.measureText(trial).width > maxTextW) { out.push(line); line = word; }
-        else line = trial;
-      }
-      if (line) out.push(line);
-      return out.length ? out : [text];
-    };
-    while (px > 26) {
-      x.font = "800 " + px + "px 'Segoe UI', Tahoma, Arial, sans-serif";
-      lines = wrap();
-      if (lines.length <= maxLines &&
-          lines.every(l => x.measureText(l).width <= maxTextW)) break;
-      px -= 4;
-    }
-    x.font = "800 " + px + "px 'Segoe UI', Tahoma, Arial, sans-serif";
-    lines = wrap().slice(0, maxLines);
-    const lineH = px * 1.3;
-    const tx = align === "right" ? w - 18 : w / 2;
-    const tw = Math.min(w - 24,
-      Math.max(...lines.map(l => x.measureText(l).width)) + 44);
-    const bx = align === "right" ? w - tw - 6 : (w - tw) / 2;
-    const bh = Math.min(h - 8, lines.length * lineH + px * 0.55);
-    x.fillStyle = "rgba(4,12,28,0.62)";
-    x.beginPath();
-    if (x.roundRect) x.roundRect(bx, h/2 - bh/2, tw, bh, 18);
-    else x.rect(bx, h/2 - bh/2, tw, bh);
-    x.fill();
-    x.fillStyle = "#ffffff";
-    x.shadowColor = "rgba(0,0,0,0.55)"; x.shadowBlur = 6; x.shadowOffsetY = 2;
-    lines.forEach((l, i) =>
-      x.fillText(l, tx, h/2 + 2 + (i - (lines.length - 1) / 2) * lineH));
-    c.toBlob(async b => {
-      if (!b) return reject(new Error("canvas png"));
-      resolve(new Uint8Array(await b.arrayBuffer()));
-    }, "image/png");
-  });
-}
-async function buildOverlay(ff, cmd, input, captionText){
-  const kind = cmd.overlay.kind;
-  const vw = meta.width || 1080;
-  let items = []; /* {png, x, y, enable} */
-  if (kind === "captions") {
-    const timed = parseTimedCaptions(captionText);
-    if (timed.length) {
-      for (const g of timed) {
-        items.push({ png: await makeTextPNG(g.text, Math.min(1280, cmd.overlay.vertical ? 1080 : vw), 190, 52),
-          x:"(W-w)/2", y:"H-h-36",
-          enable:"between(t," + g.start.toFixed(2) + "," + g.end.toFixed(2) + ")" });
-      }
-    } else {
-    const words = captionText.trim().split(/\s+/).filter(Boolean);
-    let chunks = [];
-    for (let i = 0; i < words.length; i += 7) chunks.push(words.slice(i, i + 7).join(" "));
-    if (chunks.length > 24) { /* merge down to 24 timed chunks max */
-      const per = Math.ceil(chunks.length / 24), merged = [];
-      for (let i = 0; i < chunks.length; i += per) merged.push(chunks.slice(i, i + per).join(" "));
-      chunks = merged;
-    }
-    const dur = meta.duration > 0 ? meta.duration : chunks.length * 3;
-    const each = dur / chunks.length;
-    for (let i = 0; i < chunks.length; i++) {
-      items.push({ png: await makeTextPNG(chunks[i], Math.min(1280, vw), 190, 52),
-        x:"(W-w)/2", y:"H-h-36",
-        enable:"between(t," + (i*each).toFixed(2) + "," + ((i+1)*each).toFixed(2) + ")" });
-    }
-    }
-  } else if (kind === "watermark") {
-    items.push({ png: await makeTextPNG(cmd.overlay.text, 460, 110, 44, "right"),
-      x:"W-w-18", y:"H-h-18", enable:null });
-  } else { /* title */
-    items.push({ png: await makeTextPNG(cmd.overlay.text, Math.min(1280, vw), 170, 60),
-      x:"(W-w)/2", y:"28", enable:null });
-  }
-  const args = ["-i", input], parts = [];
-  let prev = "[0:v]";
-  if (cmd.overlay.vertical) {
-    parts.push("[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[base]");
-    prev = "[base]";
-  }
-  for (let i = 0; i < items.length; i++) {
-    const name = "ov" + i + ".png";
-    await ff.writeFile(name, items[i].png);
-    args.push("-i", name);
-    const last = i === items.length - 1;
-    const out = last ? "[v]" : "[v" + i + "]";
-    parts.push(prev + "[" + (i+1) + ":v]overlay=" + items[i].x + ":" + items[i].y +
-      (items[i].enable ? ":enable='" + items[i].enable + "'" : "") + out);
-    prev = out;
-  }
-  if (cmd.cleanAudio) parts.push("[0:a]highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11[aout]");
-  args.push("-filter_complex", parts.join(";"), "-map", "[v]",
-    "-map", cmd.cleanAudio ? "[aout]" : "0:a?",
-    "-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",
-    "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4");
-  return args;
-}
-async function buildSilence(ff, input, vertical){
-  /* Pass 1: detect. Pass 2: keep speech segments (jump cuts), margin 0.08s. */
-  logBuffer = [];
-  status("راني نكشف الصمت…");
-  const ret = await ff.exec(["-i", input, "-af", "silencedetect=noise=-35dB:d=0.4",
-                             "-f", "null", "-"]);
-  if (ret !== 0) throw new Error("silencedetect exit " + ret);
-  const silences = []; let start = null;
-  for (const line of logBuffer) {
-    let m = /silence_start:\s*([\d.]+)/.exec(line);
-    if (m) start = Number(m[1]);
-    m = /silence_end:\s*([\d.]+)/.exec(line);
-    if (m && start !== null) { silences.push([start, Number(m[1])]); start = null; }
-  }
-  const dur = meta.duration > 0 ? meta.duration : 0;
-  if (start !== null && dur) silences.push([start, dur]);
-  if (!silences.length) throw new Error("no-silence");
-  const keep = []; let cursor = 0;
-  for (const [a, b] of silences) {
-    if (a - cursor > 0.15) keep.push([cursor, Math.min(a + 0.08, dur || a + 0.08)]);
-    cursor = Math.max(cursor, b - 0.08);
-  }
-  if (!dur || dur - cursor > 0.15) keep.push([cursor, dur || cursor + 1]);
-  const segs = keep.filter(([a, b]) => b - a > 0.1);
-  if (!segs.length) throw new Error("all-silence");
-  if (segs.length > 80) throw new Error("too-many-segments");
-  silenceSegs = segs;
-  log("silence: " + silences.length + " silent spans, keeping " + segs.length + " speech segments");
-  const expr = segs.map(([a, b]) =>
-    "between(t\\," + a.toFixed(2) + "\\," + b.toFixed(2) + ")").join("+");
-  return ["-i", input,
-    "-vf", "select='" + expr + "',setpts=N/FRAME_RATE/TB" +
-      (vertical ? ",scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1" : ""),
-    "-af", "aselect='" + expr + "',asetpts=N/SR/TB",
-    "-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",
-    "-c:a","aac","-b:a","128k","-movflags","+faststart","out.mp4"];
-}
-let silenceSegs = [];
-let tsId = null, tsQueue = Promise.resolve(), tsPending = null, tsTimer = null;
-/* Silent by default like the main chat: nothing shows unless the widget
-   demands a tap, then the box surfaces in-viewport. Callbacks delegate
-   to the CURRENT resolver — binding them to the first call (old bug)
-   left every later token empty. */
-function tsArm(ms){ clearTimeout(tsTimer);
-  tsTimer = setTimeout(() => { if (tsPending) tsPending(""); }, ms); }
-function tsBox(show){ const b = document.getElementById("turnstileBox");
-  if (!b) return; b.classList.toggle("ts-show", !!show);
-  if (show) b.removeAttribute("aria-hidden"); else b.setAttribute("aria-hidden","true"); }
-function turnstileToken(){
-  const job = () => new Promise(resolve => {
-    let done = false;
-    const finish = t => { if (!done) { done = true; clearTimeout(tsTimer);
-      if (tsPending === finish) tsPending = null; tsBox(false); resolve(t || ""); } };
-    const started = Date.now();
-    const tick = () => {
-      if (done) return;
-      if (window.__mdzTsFailed) finish("");
-      else if (window.turnstile) {
-        try {
-          tsPending = finish;
-          if (tsId === null)
-            tsId = turnstile.render("#turnstileBox", {
-              sitekey: "0x4AAAAAAGzCIG4gfYKCul8Q", size: "flexible",
-              execution: "execute", appearance: "interaction-only",
-              retry: "never", "refresh-expired": "manual",
-              callback: t => { if (tsPending) tsPending(t); },
-              "error-callback": () => { if (tsPending) tsPending(""); },
-              "expired-callback": () => { if (tsPending) tsPending(""); },
-              "timeout-callback": () => { if (tsPending) tsPending(""); },
-              "before-interactive-callback": () => { tsBox(true); tsArm(90000); },
-              "after-interactive-callback": () => tsBox(true),
-              "unsupported-callback": () => { if (tsPending) tsPending(""); } });
-          else turnstile.reset(tsId);
-          tsArm(10000);
-          turnstile.execute(tsId);
-        } catch { finish(""); }
-      } else if (Date.now() - started > 8000) finish("");
-      else setTimeout(tick, 150);
-    };
-    tick();
-  });
-  const runJob = tsQueue.then(job, job);
-  tsQueue = runJob.then(() => {}, () => {});
-  return runJob;
-}
-function bytesToBase64(bytes){
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 32768)
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
-  return btoa(bin);
-}
-/* One-click autocap: extract audio locally, Whisper timed segments via
-   /api/transcribe (Turnstile), prefill caption box, then burn in sync.
-   Lecture: summary captions on 9:16. Faceless: voice = 2nd file if given
-   (background = 1st), clean+loudnorm audio. Translate: fr/en segments. */
-async function autocapCaptions(ff, cmd, input, voiceName){
-  status("راني نستخرج الصوت في جهازك…");
-  try { await ff.deleteFile("cap.mp3"); } catch (e) {}
-  const src = voiceName || input;
-  const ret = await ff.exec(["-i", src, "-vn", "-ac", "1", "-ar", "16000",
-                             "-b:a", "32k", "cap.mp3"]);
-  if (ret !== 0) throw new Error("no-audio");
-  const audio = await ff.readFile("cap.mp3");
-  try { await ff.deleteFile("cap.mp3"); } catch (e) {}
-  if (!audio || !audio.length) throw new Error("no-audio");
-  if (audio.length > 8 * 1048576) throw new Error("audio-too-big");
-  status("راني نفرّغ الصوت بـWhisper مع التوقيت… (" +
-         (audio.length/1048576).toFixed(1) + " ميغا صوت برك)");
-  const mode = cmd.autocap.mode;
-  const res = await fetch("https://madindz.eu.org/api/transcribe", {
-    method: "POST", headers: {"content-type": "application/json"},
-    body: JSON.stringify({
-      audio: "data:audio/mpeg;base64," + bytesToBase64(audio),
-      turnstile: await turnstileToken(), lang: "ar",
-      correct: $("correctDarija").checked && mode !== "translate",
-      translateTo: mode === "translate" ? cmd.autocap.to : undefined,
-      summarize: mode === "lecture" }) });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error("transcribe-" + res.status + "-" + (j.error || ""));
-  const segs = Array.isArray(j.segments) ? j.segments : [];
-  if (mode === "lecture" && j.summary) {
-    /* Summary points become captions spread over the video duration. */
-    const pts = j.summary.split(/\n+/).map(x => x.replace(/^[-•*\d.)\s]+/, "").trim())
-      .filter(Boolean).slice(0, 12);
-    const dur = meta.duration > 0 ? meta.duration : pts.length * 4;
-    const each = dur / Math.max(1, pts.length);
-    const timed = pts.map((t, i) => ({start: i*each, end: (i+1)*each, text: t}));
-    $("captionText").value = formatTimedCaptions(timed);
-    log("lecture summary: " + pts.length + " points, transcript " +
-        (j.text || "").length + " chars");
-  } else if (segs.length) {
-    $("captionText").value = formatTimedCaptions(segs);
-    log("whisper: " + segs.length + " timed segments" +
-        (j.corrected ? ", darija-corrected" : "") +
-        (j.translated ? ", translated " + j.translated : ""));
-  } else if (j.text) {
-    $("captionText").value = j.text;
-    log("whisper: text only, no segments — even distribution fallback");
-  } else throw new Error("transcribe-empty");
-  $("captionBox").open = true;
-  status("التفريغ جاهز في صندوق الترجمة، راني نحرقها متزامنة…");
-}
-async function run(text){
-  if (running) return;
-  if (!file) { status("اختر الفيديو أولاً في الخطوة 1"); setStep(1);
-    showFix("اختر الفيديو", () => $("file").click()); return; }
-  const total = files.reduce((a, f) => a + f.size, 0);
-  const heavy = isHeavyOp(text);
-  if (!ramWarnAck && (total > MOBILE_SOFT_BYTES ||
-      (heavy && total > MOBILE_SOFT_BYTES * 0.5))) {
-    ramWarnAck = true;
-    status("ملاحظة: الملف " + (total/1048576).toFixed(0) + " ميغا" +
-      (heavy ? " والعملية ثقيلة على جهازك" : "") +
-      "، والمعالجة في المتصفح تقدر تثقّلو ولا تنهّرو. اضغط «نفّذ» مرة أخرى إذا حبيت تكمل، ولا قصّ المقطع ولا صغّرو أولاً (الأحسن تحت " +
-      TIER.softMB + " ميغا).");
-    showFix("كمّل رغم الحجم", () => run(text));
-    return;
-  }
-  const input = "input." + fileExt(file);
-  const inputs = files.map((f, i) => "input" + i + "." + fileExt(f));
-  const cmd = buildCommand(text, input, {
-    duration: meta.duration, inputs,
-    captionText: $("captionText").value, overlayText: $("overlayText").value });
-  if (cmd.error) { /* Validate before downloading the 31MB engine. */
-    if (/ترجمة|عنوان/.test(cmd.error)) $("captionBox").open = true;
-    status(cmd.error); setStep(2);
-    showFix(/ترجمة|عنوان/.test(cmd.error) ? "افتح صندوق الترجمة" : "اختر عملية",
-      () => { if (/ترجمة|عنوان/.test(cmd.error)) { $("captionBox").open = true; $("captionText").focus(); }
-              else $("cmd").focus(); });
-    return;
-  }
-  if (/عكس|reverse/.test(normalizeCmd(text)) && meta.duration > 120) {
-    status("العكس ياكل ذاكرة كبيرة: جرّب مقطع أقصر من دقيقتين.");
-    showFix("قصّ أولاً", () => { $("cmd").value = "قص من 0 ل 60"; run($("cmd").value); });
-    return;
-  }
-  cancelled = false;
-  hideResult(); showFix(null);
-  setStep(3); setRunning(true); setBar(0);
-  const written = [];
-  try {
-    const ff = await loadFFmpeg();
-    if (cancelled) { /* Cancel pressed while the engine was downloading. */
-      try { ff.terminate(); } catch (e) {}
-      ffmpeg = null; loading = null;
-      throw new Error("cancelled");
-    }
-    const { fetchFile } = window.FFmpegUtil;
-    if (cmd.multi) {
-      for (let i = 0; i < files.length; i++) {
-        await ff.writeFile(inputs[i], await fetchFile(files[i])); written.push(inputs[i]);
-      }
-    } else {
-      await ff.writeFile(input, await fetchFile(file)); written.push(input);
-    }
-    /* Remove any stale output: a failed run must never offer the previous
-       run's file as if it were the new result. */
-    try { await ff.deleteFile(cmd.out); } catch (e) {}
-    let args = cmd.args;
-    if (cmd.autocap) {
-      if (!meta.width && cmd.autocap.mode !== "faceless")
-        throw new Error("need-video");
-      let voiceName = null;
-      if (cmd.autocap.mode === "faceless" && files.length > 1) {
-        voiceName = "voice." + fileExt(files[1]);
-        await ff.writeFile(voiceName, await fetchFile(files[1]));
-        written.push(voiceName);
-        cmd.cleanAudio = true;
-      } else if (cmd.autocap.mode === "faceless") cmd.cleanAudio = true;
-      await autocapCaptions(ff, cmd, input, voiceName);
-      if (voiceName) {
-        /* Background loops under the voice; voice audio cleaned+levelled,
-           captions burned, 9:16. Duration = voice length (-shortest). */
-        const timed = parseTimedCaptions($("captionText").value);
-        const items = [];
-        for (const g of timed.slice(0, 40))
-          items.push({png: await makeTextPNG(g.text, 1080, 190, 52),
-            enable: "between(t," + g.start.toFixed(2) + "," + g.end.toFixed(2) + ")"});
-        const parts = ["[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1[base]",
-                       "[1:a]highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"];
-        args = ["-stream_loop", "-1", "-i", input, "-i", voiceName];
-        let prev = "[base]";
-        for (let i = 0; i < items.length; i++) {
-          const name = "ov" + i + ".png";
-          await ff.writeFile(name, items[i].png); written.push(name);
-          args.push("-i", name);
-          const last = i === items.length - 1;
-          const out = last ? "[v]" : "[v" + i + "]";
-          parts.push(prev + "[" + (i+2) + ":v]overlay=(W-w)/2:H-h-36:enable='" +
-                     items[i].enable + "'" + out);
-          prev = out;
-        }
-        if (!items.length) parts.push("[base]null[v]");
-        args.push("-filter_complex", parts.join(";"), "-map", "[v]", "-map", "[aout]",
-          "-shortest", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
-          "-movflags", "+faststart", "out.mp4");
-      } else {
-        args = await buildOverlay(ff, cmd, input, $("captionText").value);
-      }
-    } else if (cmd.silence) {
-      args = await buildSilence(ff, input, cmd.vertical);
-      if (cmd.overlay) {
-        /* Auto-montage + captions: cut first, retime timed captions onto
-           the cut timeline, then burn — one pass for the user. */
-        const stepArgs = args.map(a => a === "out.mp4" ? "auto-step.mp4" : a);
-        status("راني نقص الصمت ونجهّز الترجمة…");
-        const r1 = await ff.exec(stepArgs);
-        if (r1 !== 0) throw new Error("ffmpeg exit " + r1);
-        written.push("auto-step.mp4");
-        let cap = $("captionText").value;
-        const timed = parseTimedCaptions(cap);
-        if (timed.length && silenceSegs.length) {
-          const mapT = t => { let acc = 0;
-            for (const [a,b] of silenceSegs) {
-              if (t <= a) return acc;
-              if (t <= b) return acc + (t - a);
-              acc += b - a;
-            } return acc; };
-          cap = timed.map(g => "[" + mapT(g.start).toFixed(2) + "-" +
-            Math.max(mapT(g.start) + 0.4, mapT(g.end)).toFixed(2) + "] " + g.text).join("\n");
-        }
-        args = await buildOverlay(ff, cmd, "auto-step.mp4", cap);
-      }
-    } else if (cmd.overlay) args = await buildOverlay(ff, cmd, input, $("captionText").value);
-    log("ffmpeg " + args.join(" "));
-    setBar(0); status("راني نعالج… 0%");
-    const ret = await ff.exec(args);
-    if (ret !== 0) throw new Error("ffmpeg exit " + ret);
-    const data = await ff.readFile(cmd.out);
-    if (!data || !data.length) throw new Error("empty output");
-    const blob = new Blob([data], {type: cmd.mime});
-    /* Verify before success: probe the written output itself. */
-    const check = cmd.mime.startsWith("image/") ? {duration:0,width:0,height:0}
-                                                 : await probeBlob(blob);
-    log("verify: " + (data.length/1048576).toFixed(2) + "MB" +
-        (check.width ? ", " + check.width + "x" + check.height : "") +
-        (check.duration ? ", " + check.duration.toFixed(1) + "s" : ""));
-    if (outUrl) URL.revokeObjectURL(outUrl);
-    outUrl = URL.createObjectURL(blob);
-    $("outCard").hidden = false;
-    const isImg = cmd.mime.startsWith("image/"), isAud = cmd.mime.startsWith("audio/");
-    $("outVideo").hidden = isImg || isAud;
-    $("outAudio").hidden = !isAud;
-    $("outImg").hidden = !isImg;
-    if (isImg) $("outImg").src = outUrl;
-    else if (isAud) $("outAudio").src = outUrl;
-    else $("outVideo").src = outUrl;
-    const base = (file.name.replace(/\.[^.]+$/, "") || "video").slice(0, 40);
-    publishResult(blob, base + "-madindz." + cmd.out.split(".").pop(), cmd.mime, outUrl);
-    const capText = $("captionText").value.replace(/\[\d+(?:\.\d+)?-\d+(?:\.\d+)?\]\s*/g, "").trim();
-    const theme = document.documentElement.dataset.theme || "dark";
-    const ctx = capText ? capText.slice(0, 1500) : ("فيديو: " + file.name);
-    $("toMainSummary").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
-      "&q=" + encodeURIComponent(mdzPick("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n",
-        "Résume ce texte en points courts :\n", "Summarize this text in short points:\n") + ctx);
-    $("toMainTranslate").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
-      "&q=" + encodeURIComponent(mdzPick("ترجم لي هذا النص إلى الفرنسية:\n",
-        "Traduis ce texte en arabe/darija :\n", "Translate this text to French:\n") + ctx);
-    setAssistantLinks(true);
-    setBar(100);
-    status("كملت ومتحقق منها" +
-      (check.width ? ": " + check.width + "x" + check.height : "") +
-      (check.duration ? "، " + check.duration.toFixed(1) + " ثانية" : "") +
-      " — النتيجة جاهزة");
-    setStep(4);
-    for (const name of written.concat([cmd.out])) {
-      try { await ff.deleteFile(name); } catch (e) {}
-    }
-  } catch (e) {
-    const msg = String(e && e.message || e);
-    if (cancelled) { log("cancelled by user"); status("أوقفت المعالجة. تقدر تعاود وقت ما تحب."); }
-    else if (msg === "no-silence") { status("ما لقيتش صمت واضح في هذا الفيديو، ما كانش واش يتحذف.");
-      if (videoMode === "auto") showFix("حوّل 9:16 برك", () => { $("cmd").value = "حول shorts 9:16"; run($("cmd").value); }); }
-    else if (msg === "all-silence") status("الفيديو كامل صمت تقريباً، ما بقى حتى كلام يتحفظ.");
-    else if (msg === "too-many-segments") status("الصمت متقطع بزاف في هذا الفيديو، جرّب مقطع أقصر.");
-    else if (msg === "need-video") { status("هذا يحتاج فيديو بصورة، ماشي صوت برك. اختر فيديو في الخطوة 1.");
-      showFix("اختر فيديو", () => $("file").click()); }
-    else if (msg === "no-audio") status("ما لقيتش صوت في الملف باش نفرّغو.");
-    else if (msg === "audio-too-big") status("هذا المقطع طويل شوية للتفريغ. قصّو أولاً ولا جرّب جزء أقصر.");
-    else if (msg.startsWith("transcribe-403")) status("التحقق الأمني ما كملش، عاود اضغط «نفّذ».");
-    else if (msg.startsWith("transcribe-429")) status("حصة الذكاء اليومية كملت ولا بزاف طلبات. عاود بعد شوية.");
-    else if (msg.startsWith("transcribe-")) { status("التفريغ ما كملش درك. عاود، ولا الصق النص يدوياً في صندوق الترجمة.");
-      showFix("الصق الترجمة يدوياً", () => { $("captionBox").open = true; $("captionText").focus(); }); }
-    else if (msg === "transcribe-empty") status("ما سمعتش كلام واضح في الصوت.");
-    else {
-      log("ERROR " + msg);
-      status(/ffmpeg-engine-load|failed to import|load |globals|fetch|network/i.test(msg)
-        ? "محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود المحاولة، الصور والملف باقيين."
-        : "صرا مشكل في المعالجة (يمكن الملف ما فيهش صوت ولا الصيغة ما تتدعمش)، شوف السجل.");
-      showFix("عاود المحاولة", () => run(text));
-    }
-    setBar(0); setStep(3);
-  } finally {
-    setRunning(false);
-  }
-}
-$("runCmd").onclick = () => {
-  if (videoMode === "text") { runTextVideo(false); return; }
-  const photoCount = [0,1,2].filter(i => $("storyImg"+i).files && $("storyImg"+i).files[0]).length;
-  if (photoCount > 0 && (videoMode === "story" || !file)) {
-    if (videoMode !== "story") setVideoMode("story", true);
-    runStory(false);
-  } else if (videoMode === "story" && file && photoCount === 0) {
-    setVideoMode("video", true);
-    run($("cmd").value);
-  } else if (videoMode === "story") runStory(false);
-  else run($("cmd").value);
-};
-$("cmd").addEventListener("keydown", e => { if (e.key === "Enter") run($("cmd").value); });
-$("cmd").addEventListener("input", () =>
-  document.querySelectorAll("[data-tool]").forEach(b => {
-    b.classList.remove("selected"); b.setAttribute("aria-pressed", "false");
-  }));
-document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
-  const map = {
-    trim:mdzPick("قص من 0 ل 15","Couper de 0 à 15","Trim 0 to 15"),
-    compress:mdzPick("ضغط الفيديو","Compresser la vidéo","Compress video"),
-    audio:mdzPick("استخرج الصوت mp3","Extraire l’audio mp3","Extract audio mp3"),
-    resize:mdzPick("صغر ل 720","Réduire à 720","Resize to 720"),
-    webm:mdzPick("حول webm","Convertir en webm","Convert to webm"),
-    gif:mdzPick("حول gif","Convertir en gif","Convert to gif"),
-    thumb:mdzPick("صورة مصغرة","Miniature","Thumbnail"),
-    silence:mdzPick("حذف الصمت","Retirer les silences","Remove silence"),
-    merge:mdzPick("دمج المقاطع","Fusionner les clips","Merge clips"),
-    captions:mdzPick("ترجمة على الفيديو","Sous-titres sur la vidéo","Captions on video"),
-    autocap:mdzPick("فرغ واحرق الترجمة","Transcrire et graver","Transcribe and burn"),
-    lecture:mdzPick("محاضرة ملخص مراجعة 9:16","Révision vidéo 9:16","Video review 9:16"),
-    faceless:mdzPick("محتوى بلا وجه","Sans visage","Faceless"),
-    capfr:mdzPick("ترجمة فرنسية على الفيديو","Sous-titres français","French captions"),
-    capen:mdzPick("ترجمة إنجليزية على الفيديو","Sous-titres anglais","English captions"),
-    loud:mdzPick("تنظيف الصوت","Nettoyer l’audio","Clean audio"),
-    tiktok:mdzPick("قالب tiktok","Modèle TikTok","TikTok template"),
-    shorts:mdzPick("حول shorts 9:16","Shorts 9:16","Shorts 9:16"),
-    blurbg:mdzPick("خلفية ضبابية 9:16","Fond flou 9:16","Blurred background 9:16"),
-    youtube:mdzPick("قالب youtube 16:9","Modèle YouTube 16:9","YouTube template 16:9"),
-    square:mdzPick("مربع 1:1","Carré 1:1","Square 1:1"),
-    watermark:mdzPick("علامة مائية","Filigrane","Watermark"),
-    title:mdzPick("عنوان على الفيديو","Titre sur la vidéo","Title on video"),
-    speed2:mdzPick("سرعة 2x","Vitesse 2x","Speed 2x"),
-    slow:mdzPick("بطيء 0.5x","Lent 0.5x","Slow 0.5x"),
-    reverse:mdzPick("عكس الفيديو","Inverser la vidéo","Reverse video"),
-    filter:mdzPick("فلتر ألوان","Filtre couleur","Color filter"),
-    bw:mdzPick("أبيض وأسود","Noir et blanc","Black and white"),
-    fade:mdzPick("تلاشي","Fondu","Fade"), rotate:mdzPick("تدوير","Pivoter","Rotate"),
-    flip:mdzPick("قلب مرآة","Miroir","Mirror"), mute:mdzPick("كتم الصوت","Couper le son","Mute")};
-  if (["captions","title","watermark","autocap","lecture","faceless","capfr","capen"]
-      .includes(b.dataset.tool)) $("captionBox").open = true;
-  if (b.dataset.tool === "faceless")
-    status(mdzPick("بلا وجه: خير فيديو الخلفية ثم ملف صوتك، ولا فيديو واحد بصوتك. بعدها اصنع.","Sans visage : choisis le fond puis ta voix, ou une vidéo avec ta voix. Puis lance.","Faceless: choose background then your voice, or one video with your voice. Then run."));
-  if (b.dataset.tool === "lecture")
-    status(mdzPick("مراجعة: خير فيديو الدرس واضغط نفّذ — ملخص محروق 9:16.","Révision : choisis la vidéo du cours et lance — résumé gravé en 9:16.","Review: choose the lesson video and run — burned 9:16 summary."));
-  $("cmd").value = map[b.dataset.tool];
-  document.querySelectorAll("[data-tool]").forEach(x => {
-    const on = x === b;
-    x.classList.toggle("selected", on);
-    x.setAttribute("aria-pressed", String(on));
-  });
-  status("العملية مختارة، اضغط «نفّذ» في الخطوة 3");
-  $("step2").classList.remove("highlight");
-  setStep(3);
-  $("step3").scrollIntoView({behavior:"smooth", block:"center"});
-});
-
-
-/* Lazy feature packs: fetched from KV only on click, data never code.
-   localStorage cache 24h + sha256 fingerprint verify; stale cache is the
-   offline fallback. First page ships only this loader. */
-function mdzCanonical(v){
-  if (Array.isArray(v)) return "[" + v.map(mdzCanonical).join(",") + "]";
-  if (v && typeof v === "object")
-    return "{" + Object.keys(v).sort().map(k =>
-      JSON.stringify(k) + ":" + mdzCanonical(v[k])).join(",") + "}";
-  return JSON.stringify(v);
-}
-async function mdzPackOk(pack){
-  if (!pack || !/^[a-f0-9]{64}$/.test(pack.sha256 || "")) return false;
-  const body = { ...pack }; delete body.sha256;
-  try {
-    const buf = await crypto.subtle.digest("SHA-256",
-      new TextEncoder().encode("madz-feature-v1\n" + mdzCanonical(body)));
-    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
-    return hex === pack.sha256;
-  } catch { return false; }
-}
-async function loadFeaturePack(id){
-  const key = "mdz-feature:" + id;
-  let cached = null;
-  try { cached = JSON.parse(localStorage.getItem(key) || "null"); } catch {}
-  if (cached && Date.now() - cached.at < 86400000 && await mdzPackOk(cached.pack))
-    return cached.pack;
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch("https://madindz.eu.org/api/feature?id=" +
-      encodeURIComponent(id), { signal: ctl.signal });
-    clearTimeout(timer);
-    if (!r.ok) throw new Error("feature " + r.status);
-    const j = await r.json();
-    if (!await mdzPackOk(j.pack)) throw new Error("fingerprint");
-    try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), pack: j.pack })); } catch {}
-    return j.pack;
-  } catch {
-    return cached && await mdzPackOk(cached.pack) ? cached.pack : null;
-  }
-}
-
-/* ---- Smart Storyboard Capsule: 3 images + Darija text -> Reels ----
-   100% in-browser (Zero-Egress): images/logo/voice never upload.
-   No server Darija TTS exists, so voice is the user's own recording/file
-   or honest silence. No watermark is added. */
-function storyExt(f){
-  const m = /\.([a-z0-9]{2,5})$/i.exec(f.name || "");
-  const ext = m ? m[1].toLowerCase() : "";
-  if (["jpg","jpeg","png","webp","gif","bmp","avif"].includes(ext)) return ext;
-  const sub = ((f.type || "").split("/")[1] || "").toLowerCase();
-  return ["jpeg","png","webp","gif","bmp","avif"].includes(sub) ? sub : "jpg";
-}
-const storyState = { voiceBlob:null, recorder:null, chunks:[], recTimer:null, outBlob:null, template:null, kind:"video" };
-/* Simple-first feedback inside the card itself: one Darija line + at most
-   one fix button. The far step-3 status stays as a mirror. */
-function storySay(m){ status(m); }
-function storyFixBtn(label, fn){ showFix(label, fn); }
-/* Decode + cover-crop + resize BEFORE FFmpeg. Phone photos (4032px, HEIC)
-   fed raw into WASM were the main failure: HEIC bytes renamed .jpg cannot
-   decode, and 1620x2880 zoompan on full-size inputs OOMs/times out on
-   single-thread browsers. Canvas decode handles HEIC where the browser
-   supports it (Safari/iOS); undecodable files get a named, fixable error.
-   Output is a bounded 1215x2160 JPEG (~hundreds of KB) every time. */
-async function storyPrepareImage(file, idx){
-  let bmp = null;
-  try {
-    if (window.createImageBitmap) {
-      try { bmp = await createImageBitmap(file, {imageOrientation:"from-image"}); }
-      catch (e) { bmp = await createImageBitmap(file); }
-    }
-  } catch (e) { bmp = null; }
-  if (!bmp) {
-    bmp = await new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
-      img.src = url;
-    }).catch(() => null);
-  }
-  const iw = bmp && (bmp.width || bmp.naturalWidth), ih = bmp && (bmp.height || bmp.naturalHeight);
-  if (!iw || !ih) throw new Error("photo" + (idx + 1));
-  const W = 1215, H = 2160, c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const x = c.getContext("2d");
-  const scale = Math.max(W / iw, H / ih), dw = iw * scale, dh = ih * scale;
-  x.drawImage(bmp, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  if (bmp.close) bmp.close();
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
-  if (!blob) throw new Error("photo" + (idx + 1));
-  return new Uint8Array(await blob.arrayBuffer());
-}
-async function storyBlankPNG(){
+async function textBlankPNG(){
   const c = document.createElement("canvas"); c.width = 1080; c.height = 190;
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/* Instant result: as soon as 3 photos exist, an animated preview plays
-   in the card (1-2s, no engine load). The heavy render continues behind
-   it with progress — never a frozen empty wait. */
-function storyLivePreview(){
-  const urls = [0,1,2].map(i => $("storyPrev"+i).dataset.url);
-  const box = $("storyPreview");
-  if (!box) return;
-  if (urls.some(u => !u)) { box.hidden = true; return; }
-  urls.forEach((u,i) => { $("storyPv"+i).src = u; });
-  $("storyPvCap").textContent = $("storyText").value.trim().slice(0, 80);
-  box.hidden = false;
-  setFlowStep(3);
-  storySay(mdzPick("هادي المعاينة ✓ اضغط اصنع من تحت.",
-    "Voici l’aperçu ✓ crée ci-dessous.", "Here is the preview ✓ create below."));
-}
-function storySplitText(text){
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
-  if (!clean) return ["", "", ""];
-  let parts = clean.split(/(?<=[.!؟?])\s+|[،,؛;]\s*/).map(x => x.trim()).filter(Boolean);
-  if (parts.length === 1) {
-    const w = parts[0].split(" ");
-    if (w.length >= 6) {
-      const a = Math.ceil(w.length / 3);
-      parts = [w.slice(0,a).join(" "), w.slice(a,2*a).join(" "), w.slice(2*a).join(" ")];
-    } else parts = [parts[0], parts[0], parts[0]];
-  } else if (parts.length === 2) {
-    const w = parts[1].split(" "), a = Math.ceil(w.length / 2);
-    parts = [parts[0], w.slice(0,a).join(" ") || parts[1], w.slice(a).join(" ") || parts[1]];
-  } else if (parts.length > 3) {
-    parts = [parts[0], parts[1], parts.slice(2).join("، ")];
-  }
-  return parts.map(x => x.slice(0, 120));
-}
-function storyScenes(){
-  /* Text is optional: empty means a clean video with no captions. */
-  let scenes = [0,1,2].map(i => $("storyScene"+i).value.trim());
-  if (scenes.some(x => !x) && $("storyText").value.trim()) {
-    scenes = storySplitText($("storyText").value);
-    scenes.forEach((x,i) => { $("storyScene"+i).value = x; });
-  }
-  return scenes;
-}
-const STORY_TEMPLATES = {
-  commerce: { rhythm:"balanced", badge:"",
-    text: mdzPick("شوف [المنتج] بعينيك. [أهم فائدة حقيقية]. السعر [ ] والتوصيل [ ]. ابعث رسالة للطلب.",
-      "Regarde [produit] de près. [Bénéfice réel principal]. Prix [ ], livraison [ ]. Écris-nous pour commander.",
-      "See [product] up close. [Main real benefit]. Price [ ], delivery [ ]. Message us to order.") },
-  beforeafter: { rhythm:"balanced", badge: mdzPick("قبل وبعد","Avant / après","Before / after"),
-    text: mdzPick("قبل: [الحالة]. بعد: [النتيجة]. شوف الفرق واحكم بنفسك.",
-      "Avant : [situation]. Après : [résultat]. Regarde la différence et juge par toi-même.",
-      "Before: [situation]. After: [result]. See the difference and judge for yourself.") },
-  shorts: { rhythm:"fast", badge:"",
-    text: mdzPick("نقطة وحدة تهمك اليوم: [الفكرة]. طبّقها خطوة بخطوة.",
-      "Un point qui compte aujourd’hui : [idée]. Applique-le étape par étape.",
-      "One point that matters today: [idea]. Apply it step by step.") },
-  voicerhythm: { rhythm:"balanced", badge:"", voice:true,
-    text: mdzPick("سجّل صوتك، والمشاهد تتبدل على إيقاع كلامك. اهدر براحتك.",
-      "Enregistre ta voix; les scènes suivent ton rythme. Parle à ton aise.",
-      "Record your voice; scenes follow your rhythm. Speak naturally.") },
-  multilang: { rhythm:"balanced", badge:"AR · FR · EN",
-    text:"مرحبا بيك. Bienvenue. Welcome." },
-  lesson: { rhythm:"calm", badge: mdzPick("درس في نقاط","Cours en points","Lesson in points"),
-    text: mdzPick("درس اليوم في ثلاث نقاط: الفكرة أولاً، مثال يوضحها، وخلاصة للمراجعة.",
-      "Le cours en trois points : l’idée, un exemple clair, puis l’essentiel à réviser.",
-      "Today’s lesson in three points: the idea, a clear example, then the key review point.") },
-};
-function storyTemplate(id){
-  const base = STORY_TEMPLATES[id]; if (!base) return null;
-  /* Rebuild localized copy at click time so a language switch is honoured
-     without overwriting text the user already typed. */
-  const copy = {
-    commerce:[mdzPick("شوف [المنتج] بعينيك. [أهم فائدة حقيقية]. السعر [ ] والتوصيل [ ]. ابعث رسالة للطلب.",
-      "Regarde [produit] de près. [Bénéfice réel principal]. Prix [ ], livraison [ ]. Écris-nous pour commander.",
-      "See [product] up close. [Main real benefit]. Price [ ], delivery [ ]. Message us to order."),""],
-    beforeafter:[mdzPick("قبل: [الحالة]. بعد: [النتيجة]. شوف الفرق واحكم بنفسك.",
-      "Avant : [situation]. Après : [résultat]. Regarde la différence et juge par toi-même.",
-      "Before: [situation]. After: [result]. See the difference and judge for yourself."),
-      mdzPick("قبل وبعد","Avant / après","Before / after")],
-    shorts:[mdzPick("نقطة وحدة تهمك اليوم: [الفكرة]. طبّقها خطوة بخطوة.",
-      "Un point qui compte aujourd’hui : [idée]. Applique-le étape par étape.",
-      "One point that matters today: [idea]. Apply it step by step."),""],
-    voicerhythm:[mdzPick("سجّل صوتك، والمشاهد تتبدل على إيقاع كلامك. اهدر براحتك.",
-      "Enregistre ta voix; les scènes suivent ton rythme. Parle à ton aise.",
-      "Record your voice; scenes follow your rhythm. Speak naturally."),""],
-    multilang:["مرحبا بيك. Bienvenue. Welcome.","AR · FR · EN"],
-    lesson:[mdzPick("درس اليوم في ثلاث نقاط: الفكرة أولاً، مثال يوضحها، وخلاصة للمراجعة.",
-      "Le cours en trois points : l’idée, un exemple clair, puis l’essentiel à réviser.",
-      "Today’s lesson in three points: the idea, a clear example, then the key review point."),
-      mdzPick("درس في نقاط","Cours en points","Lesson in points")]
-  }[id];
-  return copy ? { ...base, text:copy[0], badge:copy[1] } : base;
-}
-document.querySelectorAll("[data-story-template]").forEach(btn => {
-  btn.onclick = () => {
-    const t = storyTemplate(btn.dataset.storyTemplate);
-    if (!t) return;
-    storyState.template = btn.dataset.storyTemplate;
-    if (btn.dataset.storyTemplate === "commerce") {
-      const adBtn = document.querySelector('[data-story-kind="ad"]');
-      if (adBtn && storyState.kind !== "ad") adBtn.click();
-    }
-    $("storyRhythm").value = t.rhythm;
-    $("storyBadge").value = t.badge || "";
-    $("storyText").value = t.text;
-    $("storySplit").click();
-    status(t.voice ? "سجّل صوتك أولاً، وبعدها اختر 3 صور واضغط اصنع — المشاهد على إيقاعك." : "البطاقة جاهزة: بدّل الكلمات، اختر 3 صور، واضغط اصنع.");
-  };
-});
-/* One-click acceptance path: 3 photos + optional sentence -> ad or
-   video -> instant preview -> execute -> download/share. Choosing a
-   kind never overwrites the user's own sentence. */
-document.querySelectorAll("[data-story-kind]").forEach(btn => {
-  btn.onclick = () => {
-    storyState.kind = btn.dataset.storyKind;
-    document.querySelectorAll("[data-story-kind]").forEach(b => {
-      const on = b === btn;
-      b.classList.toggle("selected", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    if (storyState.kind === "ad") {
-      storyState.template = "commerce";
-      if (!$("storyText").value.trim()) {
-        $("storyText").value = storyTemplate("commerce").text;
-        $("storySplit").click();
-      }
-    } else if (storyState.template === "commerce") storyState.template = null;
-    $("runCmd").textContent = mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو");
-    storyLivePreview();
-    if ($("storyPreview").hidden)
-      storySay(storyState.kind === "ad"
-        ? "إعلان مختار ✓ اختر 3 صور واضغط «اصنع الإعلان» من تحت."
-        : "فيديو مختار ✓ اختر 3 صور واضغط «نفّذ» من تحت.");
-  };
-});
 $("download").addEventListener("click", e => {
   e.preventDefault();
   downloadResult();
 });
-$("storyShare").onclick = async () => {
+$("shareBtn").onclick = async () => {
   if (!resultState.blob) return;
   const f = new File([resultState.blob], resultState.name, {type:resultState.mime});
   try {
@@ -2194,65 +551,13 @@ $("storyShare").onclick = async () => {
       status("المشاركة ما كملتش. النتيجة باقية عندك، نزّلها وشاركها يدوياً.");
   }
 };
-if ($("storyExample")) $("storyExample").onclick = () => {
-  $("storyText").value = storyTemplate("commerce").text;
-  $("storySplit").click();
-  status(mdzPick("المثال جاهز: خيّر 3 صور واضغط اصنع.","Exemple prêt : choisis 3 photos, puis crée.","Example ready: choose 3 photos, then create."));
-};
-$("storySplit").onclick = () => {
-  const scenes = storySplitText($("storyText").value);
-  if (!scenes[0]) { status("اكتب جملة بالدارجة أولاً، وبعدها قسّمها."); $("storyText").focus(); return; }
-  scenes.forEach((x,i) => { $("storyScene"+i).value = x; });
-  status("تقسمت لثلاثة مشاهد. عدّل أي مشهد إذا حبيت، وبعدها اصنع Reels.");
-};
-[0,1,2].forEach(i => {
-  $("storyImg"+i).addEventListener("change", e => {
-    const f = e.target.files && e.target.files[0], img = $("storyPrev"+i);
-    if (!f) { img.hidden = true; img.removeAttribute("src"); return; }
-    if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
-    img.dataset.url = URL.createObjectURL(f);
-    img.onerror = () => storySay("الصورة " + (i + 1) + " ما تبانش هنا، بصح نجربو نقراوها وقت التنفيذ. إذا فشلت بدّلها.");
-    img.src = img.dataset.url; img.hidden = false;
-    if (videoMode !== "story") setVideoMode("story", true);
-    storySay("الصورة " + (i + 1) + " جاهزة ✓");
-    storyLivePreview();
-  });
-});
-$("storyRec").onclick = async () => {
-  const btn = $("storyRec");
-  if (storyState.recorder && storyState.recorder.state === "recording") {
-    storyState.recorder.stop(); return;
-  }
-  if (!navigator.mediaDevices || !window.MediaRecorder) {
-    status("التسجيل ما يخدمش في هذا المتصفح. اختر ملف صوت ولا كمّل صامتاً."); return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    storyState.chunks = [];
-    const rec = new MediaRecorder(stream);
-    storyState.recorder = rec;
-    rec.ondataavailable = e => { if (e.data && e.data.size) storyState.chunks.push(e.data); };
-    rec.onstop = () => {
-      clearTimeout(storyState.recTimer);
-      stream.getTracks().forEach(t => t.stop());
-      storyState.voiceBlob = new Blob(storyState.chunks, {type: rec.mimeType || "audio/webm"});
-      btn.textContent = mdzTranslateValue("🎙️ عاود التسجيل");
-      status("تسجل صوتك في جهازك. اصنع Reels درك.");
-    };
-    rec.start(); btn.textContent = mdzTranslateValue("⏹ وقّف التسجيل");
-    status("راني نسجل… اهدر بالدارجة، أقصى حد 15 ثانية.");
-    storyState.recTimer = setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 15000);
-  } catch (e) {
-    status("الميكروفون ترفض ولا ما كانش. اسمح بيه من المتصفح، ولا اختر ملف صوت، ولا كمّل صامتاً.");
-  }
-};
-
 /* ===== Text-only video: one sentence -> 3 drawn scenes + generated
    music, rendered by the same FFmpeg plan compiler. No upload, no
    server, no stock media: Canvas draws, WebAudio composes. ===== */
 /*textgen-start*/
 function textStyleFromPrompt(prompt){
   const t = String(prompt || "");
+  if (/اشرح|شرح|كيفاش|علاش|واش هي|واش هو|فهمّني|فهمني|explain/i.test(t)) return "explain";
   if (/نقاط|خطوات|أسباب|فوائد|معلوم|درس|تعلّم|تعلم|إنفوجرافيك/.test(t)) return "info";
   if (/بودكاست|اقتباس|نصيحة|قال|صوت|موجات/.test(t)) return "wave";
   if (/حكمة|قصة|تاريخ|صبر|دعاء|شعر|عتيق|مخطوط|نجاح/.test(t)) return "manuscript";
@@ -2278,6 +583,28 @@ function textScenes(prompt){
       words.slice(a + b).join(" ") || words[words.length - 1]];
   }
   return [clean, clean, clean];
+}
+/* Explainer for the public: any topic, one journey to the goal.
+   Studio structures the user's/assistant's own words only — it never
+   invents facts. A bare topic gets honest framing, not fake content. */
+function textExplainScenes(prompt){
+  const clean = String(prompt || "").replace(/\s+/g, " ").trim().slice(0, 300)
+    .replace(/^(اشرح|شرح)( لي|لي)?[:\s]*/i, "").trim();
+  const topic = clean || "الموضوع";
+  const parts = clean.split(/[.!؟?،,؛;:\n]+|\s+ثم\s+|\s+وبعدها\s+/)
+    .map(x => x.trim()).filter(Boolean);
+  const labels = ["واش هي؟", "علاش مهمة؟", "كيفاش تخدم؟", "الهدف 🎯"];
+  let bodies;
+  if (parts.length >= 4)
+    bodies = [parts[0], parts[1], parts.slice(2, -1).join("، "), parts[parts.length - 1]];
+  else if (parts.length === 3)
+    bodies = [parts[0], parts[1], parts[2], "تفهمها وتطبقها ببساطة"];
+  else if (parts.length === 2)
+    bodies = [parts[0], parts[1], "خطوة بخطوة، بلا تعقيد", "تفهمها وتطبقها ببساطة"];
+  else
+    bodies = [topic, "باش تفهمها مليح قبل ما تبدا",
+      "نقسموها خطوة بخطوة، بلا تعقيد", "تفهم " + topic + " ببساطة"];
+  return labels.map((label, i) => label + "\n" + bodies[i]);
 }
 function textKeyword(scene){
   const words = String(scene || "").split(/\s+/).filter(Boolean);
@@ -2336,6 +663,30 @@ function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t){
     y += lh;
   }
 }
+/* Small lens/cloud brand mark at the top of every frame (owner order:
+   logo only, no MADINDZ word, small, never distracting). ~64px on the
+   1215x2160 canvas = 57 units here; centred under the progress bar
+   (y=44) and above the explainer label pill (y=150). */
+function drawBrandMark(x){
+  const cx = 540, cy = 112;
+  x.save(); x.globalAlpha = .88;
+  const g = x.createLinearGradient(cx - 32, cy - 24, cx + 32, cy + 24);
+  g.addColorStop(0, "#0b5ed7"); g.addColorStop(.55, "#7b4ddb");
+  g.addColorStop(1, "#e2497f");
+  x.fillStyle = g;
+  x.beginPath(); x.arc(cx - 17, cy + 7, 15, 0, 6.29); x.fill();
+  x.beginPath(); x.arc(cx, cy - 5, 20, 0, 6.29); x.fill();
+  x.beginPath(); x.arc(cx + 18, cy + 8, 14, 0, 6.29); x.fill();
+  x.beginPath();
+  if (x.roundRect) x.roundRect(cx - 31, cy + 2, 62, 20, 10);
+  else x.rect(cx - 31, cy + 2, 62, 20);
+  x.fill();
+  x.strokeStyle = "#ffffff"; x.lineWidth = 4;
+  x.beginPath(); x.arc(cx, cy + 3, 11, 0, 6.29); x.stroke();
+  x.fillStyle = "#ffffff";
+  x.beginPath(); x.arc(cx, cy + 3, 4, 0, 6.29); x.fill();
+  x.restore();
+}
 function drawTextScene(canvas, scene, style, idx, anim){
   const x = canvas.getContext("2d");
   const k = canvas.width / 1080;
@@ -2350,7 +701,7 @@ function drawTextScene(canvas, scene, style, idx, anim){
   grad.addColorStop(0, "#0b5ed7"); grad.addColorStop(.55, "#7b4ddb");
   grad.addColorStop(1, "#e2497f");
   let base = "#ffffff", hi = "#ff7aa8", fontFam = "system-ui,'Segoe UI',Arial,sans-serif";
-  let textY = 960, maxW = 880;
+  let textY = 960, maxW = 880, sceneText = scene;
   if (style === "manuscript") {
     const bg = x.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, "#f4e3bc"); bg.addColorStop(1, "#dfc088");
@@ -2389,6 +740,99 @@ function drawTextScene(canvas, scene, style, idx, anim){
     x.font = "800 330px " + fontFam;
     x.fillText("0" + (idx + 1), W / 2, 520);
     textY = 1180;
+  } else if (style === "explain") {
+    /* ONE background for the whole video: same sky, same winding path.
+       It scrolls (parallax hills/stars) and the traveller dot walks the
+       path to the goal flag as global progress advances — scene changes
+       never restart the world. Static renders use idx, Pro uses anim.g. */
+    const prog = Math.max(0, Math.min(1,
+      anim && anim.g != null ? anim.g : idx / 3));
+    const sky = x.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#081426"); sky.addColorStop(.6, "#141038");
+    sky.addColorStop(1, "#2a0f2e");
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    const srnd = textSeedRand(4242);
+    for (let i = 0; i < 90; i++) {
+      const sx = srnd() * W;
+      const sy = (srnd() * H + prog * 260 * (0.4 + srnd())) % H;
+      x.globalAlpha = .25 + srnd() * .55; x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(sx, sy, 1.6 + srnd() * 2.6, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+    for (const [baseY, amp, col, par] of
+        [[1560, 90, "rgba(11,94,215,.20)", 140],
+         [1720, 70, "rgba(123,77,219,.24)", 260]]) {
+      x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+      for (let hx = 0; hx <= W; hx += 60)
+        x.lineTo(hx, baseY + Math.sin((hx + prog * par) / 190) * amp);
+      x.lineTo(W, H); x.closePath(); x.fill();
+    }
+    const P = [[300, 1820], [920, 1420], [170, 920], [700, 330]];
+    const pathPt = u => {
+      const v = 1 - u;
+      return [v*v*v*P[0][0] + 3*v*v*u*P[1][0] + 3*v*u*u*P[2][0] + u*u*u*P[3][0],
+              v*v*v*P[0][1] + 3*v*v*u*P[1][1] + 3*v*u*u*P[2][1] + u*u*u*P[3][1]];
+    };
+    x.lineCap = "round";
+    for (const [wdt, col, dash] of [[26, "rgba(255,255,255,.14)", []],
+                                    [7, grad, [2, 26]]]) {
+      x.strokeStyle = col; x.lineWidth = wdt; x.setLineDash(dash);
+      x.beginPath(); x.moveTo(P[0][0], P[0][1]);
+      x.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]);
+      x.stroke();
+    }
+    x.setLineDash([]);
+    /* travelled part glows solid */
+    x.strokeStyle = grad; x.lineWidth = 9; x.beginPath();
+    for (let u = 0; u <= prog; u += .02) {
+      const [px3, py3] = pathPt(u);
+      if (u === 0) x.moveTo(px3, py3); else x.lineTo(px3, py3);
+    }
+    x.stroke();
+    for (let m = 0; m < 4; m++) {
+      const [mx, my] = pathPt(m / 3), done = prog >= m / 3 - .001;
+      x.beginPath(); x.arc(mx, my, m === idx ? 46 : 36, 0, 6.29);
+      x.fillStyle = done ? grad : "rgba(255,255,255,.14)"; x.fill();
+      x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 3; x.stroke();
+      x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = "800 38px " + fontFam; x.fillText(String(m + 1), mx, my + 2);
+    }
+    /* goal flag at the end of the same path */
+    const [gx, gy] = pathPt(1);
+    x.strokeStyle = "#ffffff"; x.lineWidth = 7;
+    x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx, gy - 150); x.stroke();
+    x.fillStyle = grad; x.beginPath();
+    x.moveTo(gx, gy - 150); x.lineTo(gx - 118, gy - 112);
+    x.lineTo(gx, gy - 74); x.closePath(); x.fill();
+    const [tx, ty] = pathPt(prog);
+    const pulse = 20 + 6 * Math.sin(at * 6.28);
+    const glow = x.createRadialGradient(tx, ty, 0, tx, ty, 90);
+    glow.addColorStop(0, "rgba(255,255,255,.95)");
+    glow.addColorStop(.35, "rgba(226,73,127,.65)");
+    glow.addColorStop(1, "rgba(226,73,127,0)");
+    x.fillStyle = glow; x.beginPath(); x.arc(tx, ty, 90, 0, 6.29); x.fill();
+    x.fillStyle = "#ffffff"; x.beginPath();
+    x.arc(tx, ty, Math.max(12, pulse), 0, 6.29); x.fill();
+    const nl = String(scene || "").indexOf("\n");
+    const label = nl > 0 ? String(scene).slice(0, nl) : "";
+    sceneText = nl > 0 ? String(scene).slice(nl + 1) : scene;
+    if (label) {
+      x.font = "800 52px " + fontFam;
+      const lw = x.measureText(label).width + 84;
+      x.fillStyle = grad; x.beginPath();
+      if (x.roundRect) x.roundRect((W - lw) / 2, 150, lw, 96, 48);
+      else x.rect((W - lw) / 2, 150, lw, 96);
+      x.fill();
+      x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(label, W / 2, 200);
+    }
+    x.fillStyle = "rgba(8,16,38,.62)";
+    x.strokeStyle = "rgba(255,255,255,.30)"; x.lineWidth = 2;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(80, 1150, W - 160, 470, 44);
+    else x.rect(80, 1150, W - 160, 470);
+    x.fill(); x.stroke();
+    textY = 1385; maxW = 800;
   } else { /* cards */
     x.fillStyle = "#0b1226"; x.fillRect(0, 0, W, H);
     const blobs = [[180, 320, "#0b5ed7"], [920, 620, "#7b4ddb"], [240, 1560, "#e2497f"]];
@@ -2409,17 +853,12 @@ function drawTextScene(canvas, scene, style, idx, anim){
   let px = 88, lines = [];
   while (px > 40) {
     x.font = "800 " + px + "px " + fontFam;
-    lines = textWrap(x, scene, maxW);
+    lines = textWrap(x, sceneText, maxW);
     if (lines.length <= 5) break;
     px -= 8;
   }
-  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(scene), anim ? at : null);
-  x.globalAlpha = .75;
-  x.fillStyle = style === "manuscript" ? "#8a5a2b" : "#ffffff";
-  x.font = "700 40px system-ui,Arial,sans-serif";
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText("MADINDZ", W / 2, H - 110);
-  x.globalAlpha = 1;
+  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(sceneText), anim ? at : null);
+  drawBrandMark(x);
   if (anim) {
     /* Light particles drifting up + smart top progress (scene ticks). */
     const prnd = textSeedRand(9871 + idx * 131);
@@ -2438,9 +877,9 @@ function drawTextScene(canvas, scene, style, idx, anim){
     x.fillRect(64, 44, W - 128, 9);
     x.fillStyle = grad;
     x.fillRect(64, 44, (W - 128) * g, 9);
-    for (let i = 1; i < 3; i++) {
+    for (let i = 1; i < (anim.n || 3); i++) {
       x.fillStyle = style === "manuscript" ? "#f4e3bc" : "#0b1226";
-      x.fillRect(64 + (W - 128) * i / 3 - 2, 42, 4, 13);
+      x.fillRect(64 + (W - 128) * i / (anim.n || 3) - 2, 42, 4, 13);
     }
   }
   x.restore();
@@ -2460,7 +899,7 @@ async function textMusicRender(style, totalDur, sceneDur){
   const sr = 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
   const master = ctx.createGain(); master.gain.value = .8;
   master.connect(ctx.destination);
-  const roots = { manuscript: 196, cards: 220, wave: 174.61, info: 261.63 };
+  const roots = { manuscript: 196, cards: 220, wave: 174.61, info: 261.63, explain: 233.08 };
   const root = roots[style] || 220;
   const chords = [[1, 1.189, 1.498], [0.891, 1.122, 1.335],
     [1.122, 1.335, 1.682], [0.749, 0.944, 1.122]];
@@ -2527,7 +966,8 @@ function textPreviewDraw(){
     "حكمة جزائرية عن الصبر والنجاح";
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
-  drawTextScene(cv, textScenes(prompt)[0], style, 0);
+  drawTextScene(cv, (style === "explain"
+    ? textExplainScenes(prompt) : textScenes(prompt))[0], style, 0);
 }
 document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
   textState.style = b.dataset.textStyle;
@@ -2730,15 +1170,16 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     if (vError) throw vError;
     const t = f / FPS;
     let idx = 0;
-    while (idx < 2 && t >= sceneStart(idx + 1)) idx++;
+    while (idx < scenes.length - 1 && t >= sceneStart(idx + 1)) idx++;
     const local = Math.max(0, Math.min(1, (t - sceneStart(idx)) / dur));
     drawTextScene(canvas, scenes[idx], style, idx,
-      { t: local, g: t / totalDur });
-    const nextAt = idx < 2 ? sceneStart(idx + 1) : Infinity;
-    if (t >= nextAt - td && idx < 2) { /* crossfade into next scene */
+      { t: local, g: t / totalDur, n: scenes.length });
+    const nextAt = idx < scenes.length - 1 ? sceneStart(idx + 1) : Infinity;
+    if (style !== "explain" && t >= nextAt - td &&
+        idx < scenes.length - 1) { /* crossfade into next scene */
       const a = Math.max(0, Math.min(1, (t - (nextAt - td)) / td));
       drawTextScene(blend, scenes[idx + 1], style, idx + 1,
-        { t: 0, g: t / totalDur });
+        { t: 0, g: t / totalDur, n: scenes.length });
       const bx = canvas.getContext("2d");
       bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
     }
@@ -2823,7 +1264,7 @@ async function runTextVideo(forceLite, skipPro){
   if (running) return;
   const prompt = $("textPrompt").value.trim().slice(0, 300);
   if (!prompt) {
-    storySay(mdzPick("اكتب جملة برك، والباقي علينا.",
+    status(mdzPick("اكتب جملة برك، والباقي علينا.",
       "Écris une phrase, on s’occupe du reste.",
       "Write one sentence, we do the rest."));
     $("textPrompt").focus();
@@ -2832,8 +1273,10 @@ async function runTextVideo(forceLite, skipPro){
   }
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
-  const scenes = textScenes(prompt);
-  const dur = 3.5, td = 0.5, totalDur = dur * 3 - td * 2;
+  const scenes = style === "explain"
+    ? textExplainScenes(prompt) : textScenes(prompt);
+  const dur = 3.5, td = 0.5;
+  const totalDur = dur * scenes.length - td * (scenes.length - 1);
   cancelled = false; hideResult(); showFix(null);
   setFlowStep(3); setRunning(true); setBar(0);
   const written = [];
@@ -2841,7 +1284,7 @@ async function runTextVideo(forceLite, skipPro){
   try {
     if (!skipPro) {
       try {
-        storySay(mdzPick("راني نصنع بمحرك Pro السريع على جهازك…",
+        status(mdzPick("راني نصنع بمحرك Pro السريع على جهازك…",
           "Création avec le moteur Pro rapide sur ton appareil…",
           "Creating with the fast Pro engine on your device…"));
         const t0 = performance.now();
@@ -2860,13 +1303,11 @@ async function runTextVideo(forceLite, skipPro){
         if (outUrl) URL.revokeObjectURL(outUrl);
         outUrl = URL.createObjectURL(blob);
         $("outCard").hidden = false;
-        $("outVideo").hidden = false; $("outAudio").hidden = true;
-        $("outImg").hidden = true;
+        $("outVideo").hidden = false;
         $("outVideo").src = outUrl;
-        storyState.outBlob = blob;
         publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
         setBar(100); setFlowStep(4);
-        storySay(mdzPick("الفيديو جاهز ✓ بمحرك Pro في " + secs + " ثوانٍ · ",
+        status(mdzPick("الفيديو جاهز ✓ بمحرك Pro في " + secs + " ثوانٍ · ",
             "Vidéo prête ✓ moteur Pro en " + secs + " s · ",
             "Video ready ✓ Pro engine in " + secs + "s · ") +
           check.width + "x" + check.height +
@@ -2885,37 +1326,38 @@ async function runTextVideo(forceLite, skipPro){
         setBar(0);
       }
     }
-    storySay(mdzPick("راني نرسم المشاهد ونولّد الموسيقى على جهازك…",
+    status(mdzPick("راني نرسم المشاهد ونولّد الموسيقى على جهازك…",
       "Je dessine les scènes et compose la musique sur ton appareil…",
       "Drawing scenes and composing music on your device…"));
     const imgs = [];
-    for (let i = 0; i < 3; i++) imgs.push(await textSceneJPEG(scenes[i], style, i));
+    for (let i = 0; i < scenes.length; i++) imgs.push(await textSceneJPEG(scenes[i], style, i));
     const music = await textMusicWAV(style, totalDur + .5, dur).catch(() => null);
     if (cancelled) throw new Error("cancelled");
-    storySay("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
+    status("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
     ff = await loadFFmpeg();
     if (cancelled) throw new Error("cancelled");
     const imgNames = [], capNames = [];
-    for (let i = 0; i < 3; i++) {
-      const name = "story" + i + ".jpg";
+    for (let i = 0; i < scenes.length; i++) {
+      const name = "scene" + i + ".jpg";
       await ff.writeFile(name, imgs[i]); written.push(name); imgNames.push(name);
-      const cap = "storycap" + i + ".png";
-      await ff.writeFile(cap, await storyBlankPNG());
+      const cap = "scenecap" + i + ".png";
+      await ff.writeFile(cap, await textBlankPNG());
       written.push(cap); capNames.push(cap);
     }
     let voiceName = null;
     if (music) {
-      voiceName = "storyvoice.wav";
+      voiceName = "textvoice.wav";
       await ff.writeFile(voiceName, music); written.push(voiceName);
     }
     const mkPlan = (quality, withMusic) => ({ version: 1, quality,
-      scenes: imgNames.map((input, i) => ({ input, caption: capNames[i],
-        duration: dur, motion: ["zoom-in", "none", "pan"][i] })),
-      transitions: [{ type: "fade", duration: td },
-                    { type: "slideleft", duration: td }],
-      logo: null, badge: null,
+      scenes: imgNames.map((input, i) => ({ input, overlay: capNames[i],
+        duration: dur, motion: style === "explain" ? "pan"
+          : ["zoom-in", "none", "pan"][i % 3] })),
+      transitions: imgNames.slice(1).map((_, i) => ({
+        type: style === "explain" ? "fade"
+          : ["fade", "slideleft"][i % 2], duration: td })),
       audio: (withMusic && voiceName)
-        ? { kind: "user", input: voiceName } : { kind: "silence" } });
+        ? { kind: "generated", input: voiceName } : { kind: "silence" } });
     const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
     const attempts = forceLite || lowTier
       ? [["lite", true]] : [["std", true], ["lite", true]];
@@ -2923,12 +1365,12 @@ async function runTextVideo(forceLite, skipPro){
     let data = null, usedQuality = "", usedMusic = true, lastErr = null;
     for (const [quality, withMusic] of attempts) {
       if (cancelled) throw new Error("cancelled");
-      const compiled = compileStoryPlan(mkPlan(quality, withMusic));
+      const compiled = compileTextPlan(mkPlan(quality, withMusic));
       try { await ff.deleteFile("out.mp4"); } catch (e) {}
       log("text attempt " + quality + " style=" + style +
         " music=" + (withMusic && voiceName ? "generated" : "silent"));
       setBar(0);
-      storySay(quality === "lite"
+      status(quality === "lite"
         ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
         : "راني نصنع الفيديو في جهازك…");
       try {
@@ -2953,12 +1395,11 @@ async function runTextVideo(forceLite, skipPro){
     if (outUrl) URL.revokeObjectURL(outUrl);
     outUrl = URL.createObjectURL(blob);
     $("outCard").hidden = false;
-    $("outVideo").hidden = false; $("outAudio").hidden = true; $("outImg").hidden = true;
+    $("outVideo").hidden = false;
     $("outVideo").src = outUrl;
-    storyState.outBlob = blob;
     publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
     setBar(100); setFlowStep(4);
-    storySay(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
+    status(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
       check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
       mdzPick(" ثوانٍ", " secondes", " seconds") +
       (voiceName && !usedMusic
@@ -2974,12 +1415,12 @@ async function runTextVideo(forceLite, skipPro){
     const msg = String(e && e.message || e);
     log("ERROR text " + msg);
     if (cancelled) {
-      storySay("أوقفت. جملتك باقية، اضغط اصنع وقت ما تحب.");
+      status("أوقفت. جملتك باقية، اضغط اصنع وقت ما تحب.");
     } else if (/ffmpeg-engine-load|failed to import/i.test(msg)) {
-      storySay("محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، جملتك باقية.");
+      status("محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، جملتك باقية.");
       showFix("عاود تحميل المحرك", () => runTextVideo(false));
     } else {
-      storySay("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
+      status("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
       showFix("عاود بخفيف", () => runTextVideo(true));
     }
     setBar(0);
@@ -2994,13 +1435,13 @@ async function runTextVideo(forceLite, skipPro){
 /* JSON-to-FFmpeg compiler: the director emits a scene JSON plan; only this
    allowlist compiler turns it into FFmpeg args. No free text, shell, filter
    strings, URLs or paths from the plan are ever executed. */
-function compileStoryPlan(plan){
+function compileTextPlan(plan){
   const fail = m => { throw new Error("plan:" + m); };
   if (!plan || plan.version !== 1) fail("version");
   const lite = plan.quality === "lite";
   const W = lite ? 720 : 1080, H = lite ? 1280 : 1920, FPS = lite ? 24 : 30;
   const SW = lite ? 810 : 1215, SH = lite ? 1440 : 2160;
-  if (!Array.isArray(plan.scenes) || plan.scenes.length !== 3) fail("scenes");
+  if (!Array.isArray(plan.scenes) || plan.scenes.length < 3 || plan.scenes.length > 5) fail("scenes");
   const MOTION = {
     "zoom-in": f => "zoompan=z='min(zoom+0.0012,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
     "zoom-out": f => "zoompan=z='if(eq(on,1),1.14,max(zoom-0.0012,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
@@ -3011,8 +1452,8 @@ function compileStoryPlan(plan){
   const args = [], parts = [];
   let total = 0;
   plan.scenes.forEach((sc, i) => {
-    if (!new RegExp("^story" + i + "\\.(jpg|jpeg|png|webp|gif|bmp|avif)$").test(sc.input || "")) fail("input" + i);
-    if (sc.caption !== "storycap" + i + ".png") fail("caption" + i);
+    if (!new RegExp("^scene" + i + "\\.(jpg|jpeg|png|webp|gif|bmp|avif)$").test(sc.input || "")) fail("input" + i);
+    if (sc.overlay !== "scenecap" + i + ".png") fail("overlay" + i);
     if (!MOTION[sc.motion]) fail("motion" + i);
     const dur = Number(sc.duration);
     if (!(dur >= 1 && dur <= 10)) fail("duration" + i);
@@ -3022,26 +1463,17 @@ function compileStoryPlan(plan){
        (~87x105) then trim — the main slowness/OOM cause in WASM. */
     args.push("-i",sc.input);
   });
-  plan.scenes.forEach(sc => args.push("-i", sc.caption));
-  let next = 6, logoIdx = -1, badgeIdx = -1, audioIdx = -1;
-  if (plan.logo) {
-    if (!/^storylogo\.(jpg|jpeg|png|webp|gif|bmp|avif)$/.test(plan.logo.input || "")) fail("logo");
-    args.push("-i", plan.logo.input); logoIdx = next++;
-  }
-  if (plan.badge) {
-    if (plan.badge.input !== "storybadge.png") fail("badge");
-    args.push("-i", plan.badge.input); badgeIdx = next++;
-  }
+  plan.scenes.forEach(sc => args.push("-i", sc.overlay));
+  let audioIdx = plan.scenes.length * 2;
   const audio = plan.audio || {};
-  if (audio.kind === "user") {
-    if (!/^storyvoice\.[a-z0-9]{2,5}$/.test(audio.input || "")) fail("voice");
+  if (audio.kind === "generated") {
+    if (!/^textvoice\.[a-z0-9]{2,5}$/.test(audio.input || "")) fail("voice");
     args.push("-i", audio.input);
   } else if (audio.kind === "silence") {
     args.push("-f","lavfi","-t","60","-i","anullsrc=channel_layout=stereo:sample_rate=48000");
   } else fail("audio");
-  audioIdx = next;
   const trans = Array.isArray(plan.transitions) ? plan.transitions : [];
-  if (trans.length !== 2) fail("transitions");
+  if (trans.length !== plan.scenes.length - 1) fail("transitions");
   let transTotal = 0;
   trans.forEach((t, i) => {
     if (!TRANS.includes(t.type)) fail("transition" + i);
@@ -3056,24 +1488,20 @@ function compileStoryPlan(plan){
       "crop=" + SW + ":" + SH + "," + MOTION[sc.motion](frames) +
       ":s=" + W + "x" + H + ":fps=" + FPS + ",trim=duration=" + Number(sc.duration) +
       ",setpts=PTS-STARTPTS,format=yuv420p[v" + i + "]");
-    parts.push("[v" + i + "][" + (i + 3) + ":v]overlay=(W-w)/2:H-h-120[s" + i + "]");
+    parts.push("[v" + i + "][" + (i + plan.scenes.length) + ":v]overlay=(W-w)/2:H-h-120[s" + i + "]");
   });
-  const d0 = Number(plan.scenes[0].duration), d1 = Number(plan.scenes[1].duration);
-  const td0 = Number(trans[0].duration), td1 = Number(trans[1].duration);
-  parts.push("[s0][s1]xfade=transition=" + trans[0].type + ":duration=" + td0 +
-    ":offset=" + (d0 - td0).toFixed(2) + "[x1]");
-  parts.push("[x1][s2]xfade=transition=" + trans[1].type + ":duration=" + td1 +
-    ":offset=" + (d0 + d1 - td0 - td1).toFixed(2) + "[vx]");
-  let vlabel = "[vx]";
-  if (badgeIdx >= 0) {
-    parts.push("[vx][" + badgeIdx + ":v]overlay=(W-w)/2:48[vb]"); vlabel = "[vb]";
-  }
-  if (logoIdx >= 0) {
-    parts.push("[" + logoIdx + ":v]scale=180:-1[logo]");
-    parts.push(vlabel + "[logo]overlay=36:36[v]"); vlabel = "[v]";
-  }
+  let acc = Number(plan.scenes[0].duration), prev = "[s0]";
+  trans.forEach((t, i) => {
+    const out = i === trans.length - 1 ? "[vx]" : "[x" + (i + 1) + "]";
+    parts.push(prev + "[s" + (i + 1) + "]xfade=transition=" + t.type +
+      ":duration=" + Number(t.duration) + ":offset=" +
+      (acc - Number(t.duration)).toFixed(2) + out);
+    acc += Number(plan.scenes[i + 1].duration) - Number(t.duration);
+    prev = out;
+  });
+  const vlabel = "[vx]";
   parts.push("[" + audioIdx + ":a]aresample=48000,apad,atrim=0:" + totalDur.toFixed(2) +
-    (audio.kind === "user" && !lite ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : "") + "[aout]");
+    (audio.kind === "generated" && !lite ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : "") + "[aout]");
   args.push("-filter_complex", parts.join(";"), "-map", vlabel, "-map", "[aout]",
     "-t", totalDur.toFixed(2), "-c:v","libx264","-preset", lite ? "ultrafast" : "superfast","-crf", lite ? "24" : "21",
     "-pix_fmt","yuv420p","-c:a","aac","-b:a","128k",
@@ -3082,325 +1510,49 @@ function compileStoryPlan(plan){
 }
 
 
-async function storyContactSheet(prepared){
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 640;
-  const x = c.getContext("2d"); x.fillStyle = "#081426"; x.fillRect(0,0,1080,640);
-  for (let i = 0; i < 3; i++) {
-    const bmp = await createImageBitmap(new Blob([prepared[i]], {type:"image/jpeg"}));
-    x.drawImage(bmp, i * 360, 0, 360, 640);
-    if (bmp.close) bmp.close();
-  }
-  return c.toDataURL("image/jpeg", 0.72);
-}
-async function storyAutoText(prepared){
-  /* No sentence from the user: vision reads the 3 photos and writes the
-     scenes. Any failure falls back to honest generic Darija and the
-     render continues — never a silent stop, never a demanded video. */
-  storySay("راني نفهم الصور ونكتب المشاهد…");
-  try {
-    const image = await storyContactSheet(prepared);
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 30000);
-    const res = await fetch("https://madindz.eu.org/api/story-vision", {
-      method: "POST", headers: {"content-type": "application/json"},
-      signal: ctrl.signal,
-      body: JSON.stringify({ image, kind: storyState.kind, lang: MDZ_LANG,
-        turnstile: await turnstileToken() }) });
-    clearTimeout(timer);
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.ok || !Array.isArray(j.scenes) || j.scenes.length < 3)
-      throw new Error("story-vision " + res.status);
-    j.scenes.slice(0,3).forEach((s,i) => { $("storyScene"+i).value = String(s).slice(0,120); });
-    if (j.title) $("storyText").value = String(j.title).slice(0,600);
-    if (j.badge && !$("storyBadge").value.trim()) $("storyBadge").value = String(j.badge).slice(0,40);
-    storyLivePreview();
-    storySay(mdzPick("فهمت الصور ✓ المشاهد جاهزة، راني نصنع…",
-      "Photos comprises ✓ scènes prêtes, création en cours…",
-      "Photos understood ✓ scenes ready, creating…"));
-    return j.scenes.slice(0,3);
-  } catch (e) {
-    log("ERROR story-vision " + String(e && e.message || e));
-    const generic = storyState.kind === "ad"
-      ? [mdzPick("شوف المنتج بعينيك.","Regarde le produit de près.","See the product up close."),
-         mdzPick("ركّز في التفاصيل.","Regarde les détails.","Focus on the details."),
-         mdzPick("ابعث رسالة للطلب.","Écris-nous pour commander.","Message us to order.")]
-      : [mdzPick("هادي البداية…","Voici le début…","Here is the start…"),
-         mdzPick("شوف التفاصيل مليح.","Regarde bien les détails.","Look closely at the details."),
-         mdzPick("والخاتمة تستاهلها.","Et la fin le mérite.","And the ending earns it.")];
-    generic.forEach((s,i) => { $("storyScene"+i).value = s; });
-    storySay("تحليل الصور ما كملش، درنا نصاً عاماً وكملنا بلا ما نوقفوك.");
-    return generic;
-  }
-}
-
-async function runStory(forceLite){
-  if (running) return;
-  const imgs = [0,1,2].map(i => $("storyImg"+i).files && $("storyImg"+i).files[0]);
-  const missing = imgs.findIndex(f => !f);
-  if (missing >= 0) {
-    storySay("بقات صورة " + (missing + 1) + ". اضغط عليها واخترها، وبعدها نفّذ.");
-    storyFixBtn(mdzPick("خير التصويرة ","Choisir la photo ","Choose photo ") + (missing + 1), () => $("storyImg" + missing).click());
-    setFlowStep(1);
-    $("storyImg" + missing).focus();
-    $("storyCard").scrollIntoView({behavior:"smooth"});
-    return;
-  }
-  const logo = $("storyLogo").files && $("storyLogo").files[0];
-  const voiceFile = $("storyVoice").files && $("storyVoice").files[0];
-  let voice = voiceFile || storyState.voiceBlob;
-  if (voice && voice.size > 25 * 1048576) {
-    storySay("الصوت كبير بزاف. اختر صوت أقصر، ولا كمّل بلا صوت.");
-    storyFixBtn("كمّل بلا صوت", () => { $("storyVoice").value = ""; storyState.voiceBlob = null; storyFixBtn(null); runStory(forceLite); });
-    return;
-  }
-  let scenes = storyScenes();
-  storyFixBtn(null);
-  const pack = await loadFeaturePack("story-3-pics").catch(() => null);
-  const pcfg = (pack && pack.config) || {};
-  const RHYTHM = { calm:{dur:4, trans:["fade","fade"]},
-    balanced:{dur:3.5, trans:["fade","slideleft"]},
-    fast:{dur:2.5, trans:["slideleft","wipeleft"]} };
-  const rhythm = RHYTHM[$("storyRhythm").value] || RHYTHM.balanced;
-  let dur = rhythm.dur;
-  const durSel = Number($("storyDur").value);
-  if (durSel && durSel !== 3.5) dur = durSel;
-  if (storyState.template === "voicerhythm" && voice) {
-    const vd = await probeBlob(voice).catch(() => null);
-    if (vd && vd.duration > 3) dur = Math.min(6, Math.max(2, vd.duration / 3));
-  }
-  if (dur === 3.5 && Number(pcfg.scene_seconds) >= 1 && Number(pcfg.scene_seconds) <= 10)
-    dur = Number(pcfg.scene_seconds);
-  cancelled = false; hideResult(); showFix(null);
-  setFlowStep(3); setRunning(true); setBar(0);
-  const written = [];
-  let ff = null;
-  try {
-    /* 1) Prepare bounded images first — this is what makes phone photos work. */
-    const prepared = [];
-    for (let i = 0; i < 3; i++) {
-      storySay("راني نجهّز الصورة " + (i + 1) + " من 3…");
-      try { prepared.push(await storyPrepareImage(imgs[i], i)); }
-      catch (e) {
-        storySay("الصورة " + (i + 1) + " ما قدرناش نقراوها. بدّلها بصورة أخرى وعاود.");
-        storyFixBtn("بدّل الصورة " + (i + 1), () => { storyFixBtn(null); $("storyImg" + i).click(); });
-        setRunning(false); return;
-      }
-    }
-    log("story prepared: " + prepared.map(p => Math.round(p.length/1024) + "KB").join("+"));
-    if (scenes.every(s => !s)) scenes = await storyAutoText(prepared);
-    if (cancelled) throw new Error("cancelled");
-    storySay("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
-    ff = await loadFFmpeg();
-    if (cancelled) throw new Error("cancelled");
-    const { fetchFile } = window.FFmpegUtil;
-    const imgNames = [], capNames = [];
-    for (let i = 0; i < 3; i++) {
-      const name = "story" + i + ".jpg";
-      await ff.writeFile(name, prepared[i]); written.push(name); imgNames.push(name);
-    }
-    for (let i = 0; i < 3; i++) {
-      const name = "storycap" + i + ".png";
-      await ff.writeFile(name, scenes[i] ? await makeTextPNG(scenes[i], 1080, 190, 52) : await storyBlankPNG());
-      written.push(name); capNames.push(name);
-    }
-    let logoName = null, voiceName = null;
-    if (logo) {
-      try {
-        await ff.writeFile("storylogo.jpg", await storyPrepareImage(logo, 0));
-        logoName = "storylogo.jpg"; written.push(logoName);
-      } catch (e) { log("story logo skipped: undecodable"); }
-    }
-    if (voice) {
-      voiceName = "storyvoice." + (voiceFile ? fileExt(voiceFile) : "webm");
-      await ff.writeFile(voiceName, await fetchFile(voice)); written.push(voiceName);
-    }
-    const motions = ["zoom-in","zoom-out","pan"]
-      .filter(m => (pcfg.motion || []).includes(m));
-    const trans = rhythm.trans;
-    const td = Math.min(2, Math.max(0.1, Number(pcfg.transition_seconds) || 0.5));
-    let badgeName = null;
-    const badgeText = $("storyBadge").value.trim().slice(0, 40);
-    if (badgeText) {
-      badgeName = "storybadge.png";
-      await ff.writeFile(badgeName, await makeTextPNG(badgeText, 720, 130, 48));
-      written.push(badgeName);
-    }
-    const mkPlan = (quality, withVoice) => ({ version: 1, quality,
-      scenes: imgNames.map((input, i) => ({ input, caption: capNames[i],
-        duration: dur, motion: motions[i] || ["zoom-in","zoom-out","pan"][i] })),
-      transitions: [{ type: trans[0] || "fade", duration: td },
-                    { type: trans[1] || trans[0] || "slideleft", duration: td }],
-      logo: logoName ? { input: logoName } : null,
-      badge: badgeName ? { input: badgeName } : null,
-      audio: (withVoice && voiceName) ? { kind: "user", input: voiceName } : { kind: "silence" } });
-    /* 2) Attempt ladder: standard -> lite -> lite+silent. The user never
-       has to understand why; each step is announced in one Darija line. */
-    /* Phones/in-app/Safari single-thread: lite first (720x1280) so it
-       finishes; desktop gets 1080x1920 with lite as automatic fallback. */
-    const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
-    const attempts = forceLite || lowTier
-      ? [["lite", true]]
-      : [["std", true], ["lite", true]];
-    if (voiceName) attempts.push(["lite", false]);
-    let data = null, usedQuality = "", usedVoice = true, lastErr = null;
-    for (const [quality, withVoice] of attempts) {
-      if (cancelled) throw new Error("cancelled");
-      const compiled = compileStoryPlan(mkPlan(quality, withVoice));
-      try { await ff.deleteFile("out.mp4"); } catch (e) {}
-      log("story attempt " + quality + " voice=" + (withVoice && voiceName ? "user" : "silent") +
-          " dur=" + compiled.totalDur.toFixed(1) + "s");
-      setBar(0);
-      storySay(quality === "lite"
-        ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
-        : "راني نصنع الفيديو في جهازك…");
-      try {
-        const ret = await ff.exec(compiled.args);
-        if (ret !== 0) throw new Error("ffmpeg exit " + ret);
-        data = await ff.readFile("out.mp4");
-        if (!data || !data.length) throw new Error("empty output");
-        usedQuality = quality; usedVoice = withVoice;
-        break;
-      } catch (e) {
-        lastErr = e; data = null;
-        log("ERROR story attempt " + quality + " " + String(e && e.message || e));
-        if (cancelled) throw e;
-      }
-    }
-    if (!data) throw lastErr || new Error("story failed");
-    const blob = new Blob([data], {type:"video/mp4"});
-    const check = await probeBlob(blob);
-    log("verify story: " + (data.length/1048576).toFixed(2) + "MB, " +
-        check.width + "x" + check.height + ", " + check.duration.toFixed(1) + "s, " + usedQuality);
-    if (outUrl) URL.revokeObjectURL(outUrl);
-    outUrl = URL.createObjectURL(blob);
-    $("outCard").hidden = false;
-    $("outVideo").hidden = false; $("outAudio").hidden = true; $("outImg").hidden = true;
-    $("outVideo").src = outUrl;
-    storyState.outBlob = blob;
-    publishResult(blob,
-      storyState.kind === "ad" ? "madindz-ad-3-photos.mp4" : "madindz-video-3-photos.mp4",
-      "video/mp4", outUrl);
-    const theme = document.documentElement.dataset.theme || "dark";
-    const ctx = scenes.filter(Boolean).join("\n");
-    $("toMainSummary").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
-      "&q=" + encodeURIComponent(mdzPick("لخّص لي هذا النص بالدارجة في نقاط قصيرة:\n",
-        "Résume ce texte en points courts :\n", "Summarize this text in short points:\n") + ctx);
-    $("toMainTranslate").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme +
-      "&q=" + encodeURIComponent(mdzPick("ترجم لي هذا النص إلى الفرنسية:\n",
-        "Traduis ce texte en arabe/darija :\n", "Translate this text to French:\n") + ctx);
-    setAssistantLinks(!!ctx);
-    setBar(100); setFlowStep(4);
-    storySay(mdzPick(storyState.kind === "ad" ? "الإعلان جاهز ✓ " : "الفيديو جاهز ✓ ",
-        storyState.kind === "ad" ? "Pub prête ✓ " : "Vidéo prête ✓ ",
-        storyState.kind === "ad" ? "Ad ready ✓ " : "Video ready ✓ ") +
-      check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
-      mdzPick(" ثوانٍ"," secondes"," seconds") +
-      (voiceName && !usedVoice ? mdzPick(" — الصوت ما خدمش، خرج صامتاً."," — voix non appliquée, vidéo silencieuse."," — voice was not applied, video is silent.") : "") +
-      mdzPick(" نزّلو ولا شاركو من فوق المعاينة."," Télécharge ou partage au-dessus de l’aperçu."," Download or share above the preview."));
-    $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
-    setTimeout(() => $("download").focus({preventScroll:true}), 350);
-  } catch (e) {
-    const msg = String(e && e.message || e);
-    log("ERROR story " + msg);
-    if (cancelled) {
-      storySay("أوقفت. الصور باقية، اضغط نفّذ وقت ما تحب.");
-    } else if (/ffmpeg-engine-load|failed to import/i.test(msg)) {
-      storySay("محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، الصور باقية وما تحتاجش تعاود ترفعها.");
-      storyFixBtn("عاود تحميل المحرك", () => { storyFixBtn(null); runStory(false); });
-    } else {
-      storySay("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
-      storyFixBtn("عاود بخفيف", () => { storyFixBtn(null); runStory(true); });
-    }
-    setBar(0);
-  } finally {
-    if (ff) for (const name of written.concat(["out.mp4"])) {
-      try { await ff.deleteFile(name); } catch (e) {}
-    }
-    setRunning(false);
-  }
-}
-$("storyText").addEventListener("input", () => {
-  const cap = $("storyPvCap");
-  if (cap && !$("storyPreview").hidden) cap.textContent = $("storyText").value.trim().slice(0, 80);
-});
+$("runCmd").onclick = () => runTextVideo(false);
 { const sel = $("langSelect");
   if (sel) sel.onchange = () => mdzApplyLanguage(sel.value, true);
   mdzApplyLanguage(MDZ_LANG, false); }
-/* Assistant/capsule entry: private story/captions/cmd arrive by
-   postMessage from the exact assistant origin (never in a URL).
-   Legacy private query/hash params are scrubbed at once. */
+/* Assistant handoff: the idea/text arrives, Studio renders it. Private
+   text by postMessage from the exact assistant origin, never in a URL;
+   ?text= is scrubbed at once. Legacy params are dropped, not honoured. */
 {
   const clean = new URLSearchParams(location.search);
   let changed = false;
-  for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt"])
+  for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt","wf","text","handoff"])
     if (clean.has(k)) { clean.delete(k); changed = true; }
   if (changed || location.hash)
     history.replaceState(null, "", location.pathname +
       (clean.toString() ? "?" + clean.toString() : ""));
-}
-if (preParams.get("wf") === "story3" || preParams.get("story") || preParams.get("handoff")) {
-  const applyStory = t => {
-    if (typeof t !== "string" || !t) return;
-    setVideoMode("story");
-    $("storyText").value = t.slice(0, 600); $("storySplit").click();
+  const applyText = t => {
+    if (typeof t !== "string" || !t.trim()) return;
+    $("textPrompt").value = t.trim().slice(0, 300);
+    textPreviewDraw();
+    status(mdzPick("وصلتك الفكرة ✓ اضغط «اصنع الفيديو».",
+      "Idée reçue ✓ touche « Créer la vidéo ».",
+      "Idea received ✓ tap “Create video”."));
   };
-  const applyPayload = payload => {
-    if (!payload || typeof payload !== "object") return;
-    if (typeof payload.story === "string" && payload.story) applyStory(payload.story);
-    if (typeof payload.cmd === "string" && payload.cmd) {
-      setVideoMode("video", true);
-      $("cmd").value = payload.cmd.slice(0, 200);
-      $("step2").classList.add("highlight");
-    }
-    if (typeof payload.captions === "string" && payload.captions) {
-      const norm = normalizeCaptionInput(payload.captions);
-      if (norm.text) {
-        setVideoMode("video", true);
-        assistantCaption = true;
-        $("captionText").value = norm.text.slice(0, 12000);
-        if (!$("cmd").value) $("cmd").value = "ترجمة على الفيديو";
-        $("captionBox").open = true;
-        $("step2").classList.add("highlight");
-        if ($("cmd").value === "ترجمة على الفيديو") selectCaptionsTool();
-        $("assistantBanner").hidden = false;
-      }
-    }
-  };
-  const legacy = preParams.get("story") || "";
+  applyText(preParams.get("text") || "");
   const nonce = preParams.get("handoff") || "";
-  if (legacy || nonce) {
-    const clean = new URLSearchParams(location.search);
-    clean.delete("story"); clean.delete("handoff");
-    history.replaceState(null, "", location.pathname +
-      (clean.toString() ? "?" + clean.toString() : ""));
-  }
-  if (legacy) applyStory(legacy);
   if (nonce && window.opener) {
-    const onStory = e => {
-      if (e.origin !== "https://madindz.eu.org" || e.source !== window.opener)
-        return;
+    const onText = e => {
+      if (e.origin !== "https://madindz.eu.org" || e.source !== window.opener) return;
       const d = e.data;
       if (!d || typeof d !== "object" || d.nonce !== nonce) return;
-      if (d.type === "mdz-story" && typeof d.story === "string") {
-        window.removeEventListener("message", onStory); applyStory(d.story);
-      } else if (d.type === "mdz-studio-payload") {
-        window.removeEventListener("message", onStory); applyPayload(d.payload);
+      if ((d.type === "mdz-text" || d.type === "mdz-story") &&
+          typeof (d.text || d.story) === "string") {
+        window.removeEventListener("message", onText);
+        applyText(d.text || d.story);
       }
     };
-    window.addEventListener("message", onStory);
-    setTimeout(() => window.removeEventListener("message", onStory), 20000);
-    /* Ready ping carries only the nonce, no private text. */
+    window.addEventListener("message", onText);
+    setTimeout(() => window.removeEventListener("message", onText), 20000);
     window.opener.postMessage({ type: "mdz-studio-ready", nonce },
       "https://madindz.eu.org");
   }
-  if (preParams.get("wf") === "story3" || preParams.get("story")) setVideoMode("story");
-  $("storyCard").classList.add("highlight");
-  setTimeout(() => $("storyCard").scrollIntoView({behavior:"smooth", block:"start"}), 80);
-} else if (preParams.get("wf") === "automontage") {
-  setVideoMode("auto");
-} else if (preWf || preCmd || preCaptionRaw) {
-  setVideoMode("video", true);
-  if (preWf) $("cmd").value = preWf;
-} else {
-  setVideoMode("story");
 }
+textPreviewDraw();
+status(mdzPick("اكتب جملة واضغط اصنع من تحت.",
+  "Écris une phrase, puis crée ci-dessous.",
+  "Write a sentence, then create below."));

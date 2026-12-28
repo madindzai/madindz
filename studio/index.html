@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Studio MADINDZ | قص وتحويل الفيديو على جهازك بالدارجة</title>
-<meta name="description" content="قص، ضغط، تحويل واستخراج صوت للفيديو بأوامر بالدارجة الجزائرية، والمعالجة كاملة على جهازك بلا رفع.">
+<title>Studio MADINDZ | فيديو من نص برك على جهازك بالدارجة</title>
+<meta name="description" content="اكتب جملة برك وتولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك بلا رفع وبلا تسجيل.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="author" content="MADINDZ">
 <link rel="canonical" href="https://studio.madindz.eu.org/">
@@ -32,17 +32,17 @@
 var t=(p==="light"||p==="dark")?p:localStorage.getItem("madindz-theme");
 if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Studio MADINDZ", "url": "https://studio.madindz.eu.org/", "description": "أدوات ويب محلية لقص الفيديو وتحويله وتنظيف صوته، بأوامر بالدارجة الجزائرية وبلا رفع الملف.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "fr", "en"], "isAccessibleForFree": true, "featureList": ["قص الفيديو", "حذف الصمت", "دمج مقاطع", "ترجمة مكتوبة على الفيديو", "تنظيف الصوت", "قوالب TikTok وShorts وYouTube", "علامة مائية وعنوان", "فيديو من 3 صور ونص بالدارجة", "سرعة وعكس وفلتر ألوان", "صورة مصغرة وخلفية ضبابية 9:16", "ضغط وتحويل WebM وGIF", "أوامر بالدارجة", "معالجة محلية في المتصفح"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/", "email": "content@madindz.eu.org"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Studio MADINDZ", "url": "https://studio.madindz.eu.org/", "description": "فيديو من نص برك: جملة واحدة تولي فيديو عمودي 9:16 بمشاهد مرسومة برمجياً وموسيقى مولّدة، على جهازك بلا رفع.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "fr", "en"], "isAccessibleForFree": true, "featureList": ["فيديو من نص برك", "مخطوطة عتيقة", "بطاقات عصرية", "موجات وبودكاست", "إنفوجرافيك","شرح يوصل للهدف", "موسيقى مولّدة", "محرك Pro سريع", "معالجة محلية في المتصفح"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/", "email": "content@madindz.eu.org"}}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=c57ae8246dd1" integrity="sha384-O6AqLMID92+XvoZhIgRy2xadTGX34KmJwU35NDjLwPn8LX4+I/DBumlqaLUAEBph" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=97f7cf26d652" integrity="sha384-S+if/69MgrsKogTvyVP6+9wb25Wd5aUE5Tg1s0vbPjMIUz+Dydw3/TqklRGlYqPD" crossorigin="anonymous">
 </head>
 <body>
 <main>
   <header class="topbar">
     <div class="brand"><span class="mark">MDZ</span>
-      <span><h1>Studio — صور وفيديو</h1><small>على جهازك، بلا رفع وبلا تسجيل</small></span>
+      <span><h1>Studio — فيديو من نص برك</h1><small>على جهازك، بلا رفع وبلا تسجيل</small></span>
     </div>
     <nav class="actions" aria-label="التنقل">
       <label class="langPick"><span aria-hidden="true">🌐</span><select id="langSelect" aria-label="اللغة · Langue · Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
@@ -54,14 +54,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </nav>
   </header>
 
-  <div class="banner" id="assistantBanner" role="status" aria-live="polite" hidden>
-    <strong>وصلتك الترجمة — اختر ونفّذ</strong>
-    <small id="assistantBannerSub"></small>
-    <div class="bannerPreview" id="assistantBannerPreview" hidden></div>
-    <div class="row bannerRow">
-      <button type="button" id="assistantPreviewBtn">👁 عاين النص</button>
-    </div>
-  </div>
 
   <div class="envBanner" id="envBanner" role="status" aria-live="polite" hidden>
     <strong id="envBannerTitle"></strong>
@@ -73,197 +65,50 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
   </div>
 
-  <section class="card flowCard" id="videoFlow" aria-label="مسار الفيديو الموحد">
-    <div class="flowModes" role="group" aria-label="اختر نوع العمل">
-      <button type="button" class="selected" data-video-mode="story" aria-pressed="true">🎬 فيديو من 3 صور</button>
-      <button type="button" data-video-mode="text" aria-pressed="false">✍️ فيديو من نص برك</button>
-      <button type="button" data-video-mode="video" aria-pressed="false">🎞️ عدّل فيديو</button>
-      <button type="button" data-video-mode="auto" aria-pressed="false">⚡ مونتاج آلي</button>
-    </div>
-    <ol class="flowSteps" aria-label="خطوات العمل">
-      <li id="flowStep1" class="active"><b>1</b> المصدر</li>
-      <li id="flowStep2"><b>2</b> العمل</li>
+  <section class="card flowCard" id="videoFlow" aria-label="فيديو من نص">
+        <ol class="flowSteps" aria-label="خطوات العمل">
+      <li id="flowStep1" class="active"><b>1</b> اكتب</li>
+      <li id="flowStep2"><b>2</b> اصنع</li>
       <li id="flowStep3"><b>3</b> النتيجة</li>
     </ol>
-    <p class="hint flowHint" id="flowHint">خيّر 3 صور، وبعدها اصنع من تحت.</p>
-  </section>
-
-  <section class="card storyCard" id="storyCard">
-    <h2 class="step"><span class="badge">1</span> خيّر 3 صور</h2>
-    <p class="hint">احكي قصتك في جملة، وخيّر صورك هنا بلا ما ترفع حتى ملف. بلا جملة، معاينة صغيرة تتحلل مرة وحدة؛ الفيديو يتصنع في جهازك.</p>
-    <div class="storyKind" role="group" aria-label="إعلان ولا فيديو">
-      <button type="button" data-story-kind="ad" aria-pressed="false">📣 إعلان</button>
-      <button type="button" class="selected" data-story-kind="video" aria-pressed="true">🎬 فيديو</button>
-    </div>
-    <div class="storyGrid">
-      <label class="storySlot"><span>تصويرة 1</span><input type="file" id="storyImg0" accept="image/*,.heic,.heif"><img id="storyPrev0" alt="" hidden><small>اضغط وخير</small></label>
-      <label class="storySlot"><span>تصويرة 2</span><input type="file" id="storyImg1" accept="image/*,.heic,.heif"><img id="storyPrev1" alt="" hidden><small>اضغط وخير</small></label>
-      <label class="storySlot"><span>تصويرة 3</span><input type="file" id="storyImg2" accept="image/*,.heic,.heif"><img id="storyPrev2" alt="" hidden><small>اضغط وخير</small></label>
-    </div>
-    <div class="storyPreview" id="storyPreview" hidden aria-label="معاينة الفيديو">
-      <img id="storyPv0" alt=""><img id="storyPv1" alt=""><img id="storyPv2" alt="">
-      <span id="storyPvCap"></span>
-    </div>
-    <textarea id="storyText" maxlength="600" rows="2" aria-label="جملة اختيارية بالدارجة" placeholder="جملة اختيارية… مثلا: هذا الصباط جديد، السعر والمدينة نكتبهم أنا"></textarea>
-    <div class="group"><h3>قوالب جاهزة</h3>
-      <div class="row storyTemplates" role="group" aria-label="قوالب جاهزة">
-        <button type="button" data-story-template="commerce">🛍️ إعلان منتج</button>
-        <button type="button" data-story-template="beforeafter">↔️ قبل وبعد</button>
-        <button type="button" data-story-template="shorts">⚡ فكرة سريعة</button>
-        <button type="button" data-story-template="voicerhythm">🎙️ بصوتك</button>
-        <button type="button" data-story-template="multilang">🌍 AR · FR · EN</button>
-        <button type="button" data-story-template="lesson">📚 درس في نقاط</button>
-      </div>
-    </div>
-    <details id="storyMore">
-      <summary>صوت وترجمة وتعديل اختياري</summary>
-      <div class="row"><label class="storyDur">الإيقاع
-        <select id="storyRhythm" aria-label="إيقاع الفيديو">
-          <option value="calm">هادئ</option>
-          <option value="balanced" selected>متوازن</option>
-          <option value="fast">سريع</option>
-        </select></label>
-      <label class="storyDur">كل مشهد
-        <select id="storyDur" aria-label="مدة كل مشهد"><option value="3">3 ثوانٍ</option><option value="3.5" selected>3.5 ثوانٍ</option><option value="4">4 ثوانٍ</option></select>
-      </label></div>
-      <div class="row"><button type="button" id="storySplit">قسّم 3 مشاهد</button></div>
-      <input type="text" id="storyBadge" maxlength="40" aria-label="شارة اختيارية" placeholder="شارة اختيارية: اكتبها كما تحب">
-      <div class="storyScenes">
-        <input type="text" id="storyScene0" maxlength="120" aria-label="نص المشهد الأول" placeholder="المشهد 1">
-        <input type="text" id="storyScene1" maxlength="120" aria-label="نص المشهد الثاني" placeholder="المشهد 2">
-        <input type="text" id="storyScene2" maxlength="120" aria-label="نص المشهد الثالث" placeholder="المشهد 3">
-      </div>
-      <div class="row storyOpts">
-        <label class="storyFile">شعار اختياري<input type="file" id="storyLogo" accept="image/*,.heic,.heif"></label>
-        <label class="storyFile">صوتك اختياري<input type="file" id="storyVoice" accept="audio/*"></label>
-        <button type="button" id="storyRec">🎙️ سجّل صوتك</button>
-      </div>
-      <p class="hint storyNote">بلا صوت يخرج الفيديو صامتاً. ما كانش صوت دارجة خادمي.</p>
-    </details>
+    <p class="hint flowHint" id="flowHint">اكتب جملة برك، والباقي علينا.</p>
   </section>
 
 
-  <section class="card textCard" id="textCard" hidden>
+
+  <section class="card textCard" id="textCard">
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
-    <p class="hint">بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك.</p>
-    <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: حكمة جزائرية عن الصبر والنجاح / إعلان تخفيضات 50% لمتجر أحذية"></textarea>
-    <div class="storyKind textStyles" role="group" aria-label="أسلوب الفيديو">
+    <p class="hint">بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.</p>
+    <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: اشرح كيفاش تخدم الطاقة الشمسية / حكمة عن الصبر / إعلان تخفيضات 50%"></textarea>
+    <div class="textStyles" role="group" aria-label="أسلوب الفيديو">
       <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
       <button type="button" data-text-style="manuscript" aria-pressed="false">📜 مخطوطة عتيقة</button>
       <button type="button" data-text-style="cards" aria-pressed="false">💎 بطاقات عصرية</button>
       <button type="button" data-text-style="wave" aria-pressed="false">🎙️ موجات وبودكاست</button>
       <button type="button" data-text-style="info" aria-pressed="false">🔢 إنفوجرافيك</button>
+      <button type="button" data-text-style="explain" aria-pressed="false">🧭 شرح يوصل للهدف</button>
     </div>
     <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
     <p class="hint">المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.</p>
   </section>
 
-  <section class="card active" id="step1" hidden>
-    <h2 class="step"><span class="badge">1</span> اختر الفيديو</h2>
-    <p class="hint">حتى 8 مقاطع، والخدمة في جهازك.</p>
-    <input type="file" id="file" multiple accept="video/*,audio/*,.mkv,.mov,.avi,.webm,.m4v,.ts,.mp3,.wav,.m4a,.ogg,.opus,.flac" aria-label="اختر ملف فيديو أو صوت من الجهاز، أو عدة مقاطع للدمج" aria-describedby="ramNote">
-    <label class="drop" id="drop" for="file">
-      <span class="big" id="dropBig">اسحب الفيديو وحطّو هنا</span>
-      <span class="sub">ولا اضغط للاختيار من الجهاز</span>
-      <span class="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>اختر ملف من الجهاز</span>
-      <span class="formats">MP4 · MOV · WebM · MKV · AVI + MP3 · WAV</span>
-    </label>
-    <p class="ramNote" id="ramNote">المقاطع الخفيفة أسرع في المعالجة.</p>
-    <video id="preview" controls hidden></video>
-    <div id="fileInfo" role="status" aria-live="polite"><small>ما زال ما اخترت حتى ملف</small></div>
-    <div id="fileList"><small></small></div>
-    <div class="smartCard" id="smartCard" hidden>
-      <strong>🧠 تحليل ذكي</strong>
-      <p class="hint" id="smartInfo">راني نحلّل…</p>
-      <div class="row smartBtns" role="group" aria-label="نتيجة مقترحة بنقرة">
-        <button type="button" data-smart="ad">📣 إعلان</button>
-        <button type="button" data-smart="summary">📚 ملخص</button>
-        <button type="button" data-smart="captions">🌍 ترجمة</button>
-        <button type="button" data-smart="montage">⚡ مونتاج</button>
-      </div>
-      <small>إطارات صغيرة تتحلل مرة وحدة باش نقترح، والفيديو يبقى في جهازك.</small>
-    </div>
-    <p class="autoNote" id="autoNote" hidden>⚡ المونتاج الآلي: حذف الصمت + قالب 9:16 في مرة وحدة. الترجمة اختيارية في الخطوة 2.</p>
-  </section>
 
-  <section class="card" id="step2" hidden>
-    <h2 class="step"><span class="badge">2</span> <span id="step2Title">قول واش تحب</span></h2>
-    <p class="hint" id="cmdHint">اكتب كما تهدر، ولا خير أداة.</p>
-    <div class="row">
-      <input type="text" id="cmd" maxlength="200" aria-label="طلبك بالدارجة" aria-describedby="cmdHint" placeholder="مثلا: قص من 5 ل 20 ثانية / ضغط / حول Shorts 9:16">
-    </div>
-    <div class="group"><h3>أساسي</h3><div class="row tools">
-      <button type="button" data-tool="trim" aria-pressed="false">قص <bdi>0-15</bdi> ثانية</button>
-      <button type="button" data-tool="compress" aria-pressed="false">ضغط</button>
-      <button type="button" data-tool="audio" aria-pressed="false">استخراج الصوت</button>
-      <button type="button" data-tool="resize" aria-pressed="false">تصغير <bdi>720</bdi></button>
-      <button type="button" data-tool="webm" aria-pressed="false">تحويل WebM</button>
-      <button type="button" data-tool="gif" aria-pressed="false">تحويل GIF</button>
-      <button type="button" data-tool="thumb" aria-pressed="false">صورة مصغرة</button>
-    </div></div>
-    <div class="group"><h3>مونتاج</h3><div class="row tools">
-      <button type="button" data-tool="silence" aria-pressed="false">حذف الصمت</button>
-      <button type="button" data-tool="merge" aria-pressed="false">دمج المقاطع</button>
-      <button type="button" data-tool="captions" aria-pressed="false" aria-label="ترجمة على الفيديو">ترجمة على الفيديو</button>
-      <button type="button" data-tool="autocap" aria-pressed="false" aria-label="فرّغ واحرق الترجمة">فرّغ واحرق الترجمة</button>
-      <button type="button" data-tool="lecture" aria-pressed="false" aria-label="محاضرة ومراجعة 9:16">مراجعة <bdi>9:16</bdi></button>
-      <button type="button" data-tool="faceless" aria-pressed="false" aria-label="محتوى بلا وجه">بلا وجه</button>
-      <button type="button" data-tool="capfr" aria-pressed="false">ترجمة فرنسية</button>
-      <button type="button" data-tool="capen" aria-pressed="false">ترجمة إنجليزية</button>
-      <button type="button" data-tool="loud" aria-pressed="false">تنظيف الصوت</button>
-      <button type="button" data-tool="tiktok" aria-pressed="false">قالب TikTok <bdi>(9:16)</bdi></button>
-      <button type="button" data-tool="shorts" aria-pressed="false">قالب Shorts <bdi>(9:16)</bdi></button>
-      <button type="button" data-tool="blurbg" aria-pressed="false">خلفية ضبابية <bdi>(9:16)</bdi></button>
-      <button type="button" data-tool="youtube" aria-pressed="false">قالب YouTube <bdi>(16:9)</bdi></button>
-      <button type="button" data-tool="square" aria-pressed="false">مربع <bdi>(1:1)</bdi></button>
-    </div></div>
-    <details id="moreTools"><summary>إضافات المصممين</summary><div class="group"><div class="row tools">
-      <button type="button" data-tool="watermark" aria-pressed="false">علامة مائية</button>
-      <button type="button" data-tool="title" aria-pressed="false" aria-label="عنوان على الفيديو">عنوان</button>
-      <button type="button" data-tool="speed2" aria-pressed="false">سرعة <bdi>2x</bdi></button>
-      <button type="button" data-tool="slow" aria-pressed="false">بطيء <bdi>0.5x</bdi></button>
-      <button type="button" data-tool="reverse" aria-pressed="false">عكس الفيديو</button>
-      <button type="button" data-tool="filter" aria-pressed="false">فلتر ألوان</button>
-      <button type="button" data-tool="bw" aria-pressed="false">أبيض وأسود</button>
-      <button type="button" data-tool="fade" aria-pressed="false" aria-label="تلاشي دخول وخروج">تلاشي</button>
-      <button type="button" data-tool="rotate" aria-pressed="false">تدوير</button>
-      <button type="button" data-tool="flip" aria-pressed="false">قلب مرآة</button>
-      <button type="button" data-tool="mute" aria-pressed="false">كتم الصوت</button>
-    </div></div></details>
-    <details id="captionBox">
-      <summary>نص الترجمة والعنوان</summary>
-      <p class="hint">الصق الترجمة، ولا اختر «ترجمة على الفيديو». الفيديو يبقى عندك.</p>
-      <label class="hint block-label"><input type="checkbox" id="correctDarija" checked> صحّح بالدارجة قبل الحرق</label>
-      <div class="row srtRow">
-        <button type="button" id="srtImportBtn">استورد SRT</button>
-        <button type="button" id="srtExportBtn">نزّل SRT</button>
-        <input type="file" id="srtFile" accept=".srt" hidden aria-label="اختر ملف ترجمة SRT من الجهاز">
-      </div>
-      <textarea id="captionText" maxlength="12000" aria-label="نص الترجمة" placeholder="نص الترجمة هنا…"></textarea>
-      <div class="row"><input type="text" id="overlayText" maxlength="80" aria-label="نص العنوان أو العلامة المائية" placeholder="العنوان ولا العلامة المائية، مثلا: MADINDZ"></div>
-    </details>
-  </section>
 
   <section class="card" id="step3">
-    <h2 class="step"><span class="badge">3</span> نفّذ ونزّل النتيجة</h2>
-    <p class="hint">المحرك يتحمّل مع «نفّذ» برك.</p>
-    <button type="button" class="primary runBig" id="runCmd">نفّذ</button>
+    <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
+    <p class="hint">محرك Pro يصنع على جهازك، وFFmpeg بديل إذا احتاج.</p>
+    <button type="button" class="primary runBig" id="runCmd">اصنع الفيديو</button>
     <button type="button" class="cancelBtn" id="cancelBtn" hidden>وقّف</button>
     <div class="prog" role="progressbar" aria-label="تقدم المعالجة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="bar"></i></div>
-    <div id="status" role="status" aria-live="polite"><small>جاهز</small></div>
+    <div id="status" role="status" aria-live="polite"><small>اكتب جملة واضغط اصنع من تحت.</small></div>
     <button type="button" id="fixBtn" hidden></button>
     <div id="outCard" hidden>
       <div class="resultActions" id="resultActions">
-        <a id="download" class="downloadBtn" download="madindz-video-3-photos.mp4">⬇ نزّل الفيديو</a>
-        <button type="button" id="storyShare" hidden>شارك النتيجة</button>
+        <a id="download" class="downloadBtn" download="madindz-text-video.mp4">⬇ نزّل الفيديو</a>
+        <button type="button" id="shareBtn" hidden>شارك النتيجة</button>
       </div>
       <p class="resultName" id="resultName" dir="ltr"></p>
       <video id="outVideo" controls hidden></video>
-      <audio id="outAudio" controls hidden></audio>
-      <img class="out" id="outImg" alt="النتيجة" hidden>
-      <div class="row">
-      <a id="toMainSummary" class="downloadBtn" aria-disabled="true" tabindex="-1" hidden>لخّص في المساعد</a>
-      <a id="toMainTranslate" class="downloadBtn" aria-disabled="true" tabindex="-1" hidden>ترجم في المساعد</a></div>
     </div>
   </section>
 
@@ -272,8 +117,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<div id="turnstileBox" aria-hidden="true"></div>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script>document.currentScript.previousElementSibling.addEventListener("error",function(){window.__mdzTsFailed=1});</script>
-<script src="studio.js?v=5e904a5b16d0" integrity="sha384-99aHvEc0YAhHQ4CbkGXVa3soRj//DPfPCGqTG/djGveq7QAcFMmkHkTW9vN2jtIO" crossorigin="anonymous"></script>
+<script src="studio.js?v=1aa76961e161" integrity="sha384-MUN79xg8WlkPH71kXUB58FjODFkC+fZ5Ds6f76N6MGPtIx0xjfev0IacBTKYoJXD" crossorigin="anonymous"></script>
 </body>
 </html>

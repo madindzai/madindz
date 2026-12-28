@@ -17,7 +17,7 @@ const HEADERS = {
   "x-frame-options": "DENY",
   "x-permitted-cross-domain-policies": "none",
   "referrer-policy": "no-referrer",
-  "permissions-policy": "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()",
+  "permissions-policy": "microphone=(), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()",
 };
 export default {
   async fetch(request, env) {
