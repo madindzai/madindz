@@ -27,12 +27,16 @@ for(const f of ['index.html','integrated.js','today.html','data-deletion.html','
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
 ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');
-for(const u of ['guide.html','faq.html','privacy.html','terms.html'])
+for(const u of ['guide.html','faq.html'])
  ok(!sm.includes(u),'sitemap no missing '+u);
+// 28 Dec 2026 policy stage: privacy/terms now exist, sitemap must list them
+for(const u of ['privacy.html','terms.html'])
+ ok(sm.includes(u)&&fs.existsSync(u),'sitemap lists existing '+u);
 for(const f of ['today.css','today.js','pages.css'])
  ok(fs.existsSync(f),f+' exists');
-for(const f of ['today.html','data-deletion.html'])
- ok(!/privacy\.html|terms\.html|logo-mark/.test(read(f)),f+' no broken refs');
+ok(!/privacy\.html|terms\.html|logo-mark/.test(read('today.html')),'today.html no broken refs');
+// 28 Dec 2026: data-deletion links the now-existing policy pages
+ok(read('data-deletion.html').includes('href="/privacy.html"')&&read('data-deletion.html').includes('href="/terms.html"'),'data-deletion policy links');
 console.log('adversary gates total OK',n,'checks');
 
 ok(!/جاوب بالدارجة (المغربية|التونسية)/.test(w),'reply always Algerian Darija');
