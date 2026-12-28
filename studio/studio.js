@@ -618,11 +618,6 @@ $("cancelBtn").onclick = () => {
   ffmpeg = null; loading = null;
   status("أوقفت المعالجة.");
 };
-async function textBlankPNG(){
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 190;
-  const blob = await new Promise(r => c.toBlob(r, "image/png"));
-  return new Uint8Array(await blob.arrayBuffer());
-}
 
 $("download").addEventListener("click", e => {
   e.preventDefault();

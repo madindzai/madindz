@@ -68,7 +68,7 @@ input[type=text],textarea{border-radius:var(--r-md);padding:12px 16px}
   main{padding:16px 12px 44px}.card{padding:18px 16px;border-radius:18px}
   h1{font-size:24px}
 }
-:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+
 @media(forced-colors:active){button,a{forced-color-adjust:auto}}
 
 
@@ -167,7 +167,7 @@ html[data-theme=light]{--bg:#eef1fb;--panel:#ffffff;--panel2:#f1f0fd;--border:#d
 body{background:radial-gradient(760px 420px at 88% -8%,rgba(11,94,215,.28),transparent 62%),radial-gradient(640px 380px at 4% 0%,rgba(226,73,127,.16),transparent 60%),var(--bg)}
 body::before{background:none}
 button{background:var(--panel2);color:var(--text)}
-button:hover{background:var(--hover)}
+
 button.selected,.primary,.runBig,.downloadBtn,.back,.resultActions #download{background:var(--grad);border-color:transparent;color:#fff}
 button.selected{box-shadow:0 10px 26px rgba(123,77,219,.38)}
 .card{background:linear-gradient(180deg,var(--panel),var(--field));border-radius:24px;box-shadow:0 18px 44px rgba(2,6,20,.34)}
