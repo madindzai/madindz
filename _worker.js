@@ -560,6 +560,16 @@ async function withBackpressure(pathname, fn) {
 // CSRF/abuse guard for endpoints without Turnstile (tts/feedback/memory):
 // browsers always send Origin on POST/DELETE; require it to be same-origin.
 // (Not authentication: a non-browser client can forge it, rate limits apply.)
+/* Unified login across wings: session cookie shared on our own
+   subdomains only (poster/tech/studio), never on preview/local hosts. */
+function cookieDomain(request) {
+  try {
+    const h = new URL(request.url).hostname;
+    if (h === "madindz.eu.org" || h.endsWith(".madindz.eu.org"))
+      return "; Domain=.madindz.eu.org";
+  } catch {}
+  return "";
+}
 function sameOrigin(request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
@@ -3662,7 +3672,7 @@ async function handleAuth(request, env, url) {
     const s = await getSession(request, env);
     if (s && env.CACHE) await env.CACHE.delete(await sessionKey(env, s.sid));
     return json({ ok: true }, 200, { "set-cookie":
-      "mdz_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" });
+      "mdz_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" + cookieDomain(request) });
   }
   if (sub !== "google/start" && sub !== "google/callback")
     return json({ error: "auth_not_connected",
@@ -3691,12 +3701,13 @@ async function handleAuth(request, env, url) {
         prompt: "select_account" }).toString();
     return new Response(null, { status: 302, headers: { location: u,
       "set-cookie": "mdz_oauth_state=" + state +
-        "; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=600" } });
+        "; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=600" +
+        cookieDomain(request) } });
   }
   const code = url.searchParams.get("code") || "";
   const state = url.searchParams.get("state") || "";
   const clearState = "mdz_oauth_state=; HttpOnly; Secure; SameSite=Lax; " +
-    "Path=/api/auth; Max-Age=0";
+    "Path=/api/auth; Max-Age=0" + cookieDomain(request);
   if (url.searchParams.get("error")) {
     if (state) await env.CACHE.delete(await oauthStateKey(env, state))
       .catch(() => {});
@@ -3747,9 +3758,11 @@ async function handleAuth(request, env, url) {
   const headers = new Headers({
     location: "https://madindz.eu.org/?auth=google" });
   headers.append("set-cookie", "mdz_session=" + sid +
-    "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + 30 * 86400);
+    "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + 30 * 86400 +
+    cookieDomain(request));
   headers.append("set-cookie",
-    "mdz_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=0");
+    "mdz_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; Max-Age=0" +
+    cookieDomain(request));
   return new Response(null, { status: 302, headers });
 }
 async function handleDashboard(request, env) {
@@ -4110,5 +4123,15 @@ async function route(request, env, ctx) {
     return json({ error: "not_found" }, 404);
   if (request.method !== "GET" && request.method !== "HEAD")
     return methodNotAllowed("GET, HEAD");
-  return env.ASSETS ? fetchAsset(request, env) : json({ error: "not_found" }, 404);
+  if (!env.ASSETS) return json({ error: "not_found" }, 404);
+  /* Wing hosts open their wing at root, URL stays clean: tech serves
+     the tech page in place; poster serves the app and the client opens
+     the Poster sheet by hostname. Only "/" is remapped — deep links,
+     /api/*, auth and sync above are untouched, no redirect, no loop. */
+  if (url.pathname === "/" && url.hostname === "tech.madindz.eu.org") {
+    const wing = new URL(request.url);
+    wing.pathname = "/tech.html";
+    return fetchAsset(new Request(wing, request), env);
+  }
+  return fetchAsset(request, env);
 }
