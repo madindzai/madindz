@@ -19,5 +19,5 @@ assert(s.includes('name="description"')&&s.includes('noindex'));
 assert(r.includes('Sitemap: https://madindz.eu.org/sitemap.xml')&&x.includes('poster.madindz.eu.org'));
 // honesty/copy locks from audit angles
 assert(!h.includes('وان-كليك')&&!h.includes('قلب واحد يفهم'));
-assert(h.includes('2026d29t'));
+assert(h.includes('2026d29u'));
 console.log('full_audit 11/11');

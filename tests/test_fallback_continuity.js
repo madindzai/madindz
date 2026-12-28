@@ -118,6 +118,8 @@ const fail = status => ({ ok: false, status, body: null,
   const logged = [];
   global.analytics = (e, ev, cat) => logged.push(ev + ":" + cat);
   global.audit = (e, ctx, ev, cat) => logged.push("audit:" + ev + ":" + cat);
+  const bumped=[];global.bumpUsage=(e,k)=>bumped.push(k);
+  global.aiKind=()=>"text";global.neuronEstimate=()=>1;
   for (const name of ["aiErrorCategory", "aiRun"]) (0, eval)(grab(name));
   const aiCalls = [];
   const envAi = { AI: { run: async (model, inputs, opts) => {
@@ -132,6 +134,7 @@ const fail = status => ({ ok: false, status, body: null,
      aiCalls[0].gateway.id === "madindz" &&
      aiCalls[0].gateway.skipCache === true && aiCalls[1] === undefined,
      "gateway failure retries direct once, cache opt-in preserved");
+  ok(bumped.filter(k=>k==="ai_text").length===2,"both ai runs counted");
   ok(logged.join("|") ===
      "ai_gateway_fallback:model_deprecated|audit:ai_gateway_fallback:model_deprecated" &&
      !logged.join(" ").includes("secret-content"),

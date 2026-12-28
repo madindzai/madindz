@@ -11,5 +11,5 @@ ok(j.includes('No account needed'),'en dict');
 ok(j.includes("q('#brandTitle')"),'apply title on lang switch');
 ok(c.includes('.brand .sub{display:block!important'),'sub visible 360');
 ok(c.includes('@media(max-width:420px)')&&c.includes('.brand h1{font-size:16.5px}'),'360 elegant');
-ok(h.includes('madindz.css?v=2026d29t'),'cache bump');
+ok(h.includes('madindz.css?v=2026d29u'),'cache bump');
 console.log('header_result',n+'/'+n);

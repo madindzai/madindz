@@ -470,7 +470,7 @@ async function main() {
     'WhatsApp share path no longer stores number or opens directly');
   ok(headers.includes("worker-src 'self'") && worker.includes("worker-src 'self'"),
     'CSP explicitly allows same-origin worker only');
-  ok(html.includes('2026d28v') && read('hybrid.js').includes('2026d28v'),
+  ok(html.includes('hybrid.js?v=2026d29u') && read('hybrid.js').includes('extras.js?v=2026d29u'),
     'cache version bumped');
   const manifest = JSON.parse(read('SYNC-MANIFEST.json'));
   for (const file of ['poster-media.js', 'poster-image-worker.js',
