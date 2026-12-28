@@ -36,6 +36,9 @@ const MDZ_UI_TEXT = {
   "الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.":["Le mot actif se colore et grandit légèrement avec le temps de la scène, moteur Pro.","The active word colours and grows slightly with scene time, Pro engine."],
   "🪟 شاشة منقسمة":["🪟 Écran partagé","🪟 Split screen"],
   "البصريات الفوق، النص والترجمة التحت. بلا تفعيل يبقى الفيديو كيما كان.":["Visuels en haut, texte et sous-titres en bas. Sans l’activer, la vidéo reste comme avant.","Visuals on top, text and captions below. Off keeps the video exactly as before."],
+  "حوّل فيديو أفقي لعمودي":["Convertir une vidéo horizontale en verticale","Turn a horizontal video vertical"],
+  "📱 اختر فيديو أفقي":["📱 Choisir une vidéo horizontale","📱 Pick a horizontal video"],
+  "وقّف التحويل":["Arrêter la conversion","Stop conversion"],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -2415,6 +2418,218 @@ $("voicePlay").onclick = () => {
   a.src = voiceState.url; a.hidden = false; a.play().catch(() => {});
 };
 voiceUi();
+
+
+/* ===== Smart reframe 16:9 -> 9:16, on device only. Test before
+   promise: FaceDetector when the browser offers it, else simple
+   motion/contrast centre, else an honest centre crop, said plainly.
+   Nothing uploads; the file never leaves the phone. ===== */
+/*reframe-start*/
+const REFRAME_MAX_SEC = 60, REFRAME_MAX_BYTES = 100 * 1024 * 1024;
+function reframeCrop(vw, vh, cx){
+  /* Largest 9:16 window inside the frame, centred on cx (0..1),
+     clamped so it never leaves the picture. */
+  vw = Math.max(2, vw | 0); vh = Math.max(2, vh | 0);
+  let w = Math.min(vw, Math.round(vh * 9 / 16)), h = Math.round(w * 16 / 9);
+  if (h > vh) { h = vh; w = Math.round(h * 9 / 16); }
+  const c = Math.max(0, Math.min(1, (cx == null || isNaN(cx)) ? .5 : cx));
+  const x = Math.max(0, Math.min(vw - w, Math.round(c * vw - w / 2)));
+  const y = Math.max(0, Math.min(vh - h, Math.round((vh - h) / 2)));
+  return { x, y, w, h };
+}
+function smoothCropX(prev, target, dt){
+  /* Exponential smoothing with a speed cap: follows the subject
+     without jumps, ~0.35s time constant. */
+  if (prev == null || isNaN(prev)) return target;
+  const k = 1 - Math.exp(-Math.max(0, dt || 0) / .35);
+  let next = prev + (target - prev) * k;
+  const cap = .45 * Math.max(0, dt || 0); /* max 45% of width / second */
+  if (next - prev > cap) next = prev + cap;
+  if (prev - next > cap) next = prev - cap;
+  return Math.max(0, Math.min(1, next));
+}
+function motionCenter(prev, cur, w, h){
+  /* Centre of change between two small grayscale frames. Returns
+     null when nothing moved enough: caller falls back honestly. */
+  if (!prev || !cur || prev.length !== cur.length || !w || !h) return null;
+  let sx = 0, sw = 0;
+  for (let i = 0; i < cur.length; i++) {
+    const d = Math.abs(cur[i] - prev[i]);
+    if (d > 18) { sx += (i % w) * d; sw += d; }
+  }
+  if (sw < w * h * 2) return null;
+  return Math.max(0, Math.min(1, (sx / sw) / Math.max(1, w - 1)));
+}
+function reframeReject(size, dur){
+  if (size > REFRAME_MAX_BYTES) return "size";
+  if (dur > REFRAME_MAX_SEC + .5) return "duration";
+  return "";
+}
+/*reframe-end*/
+const reframeState = { busy: false, stop: false };
+function reframeStatus(m){
+  const el = $("reframeStatus"); if (el) el.textContent = mdzStatusText(m);
+  status(m);
+}
+async function runReframe(file){
+  if (reframeState.busy || running) return;
+  if (!file) return;
+  if (reframeReject(file.size, 0) === "size") {
+    reframeStatus("الفيديو كبير بزاف على التحويل في الجهاز (الحد 100MB). قصّ منو مقطع أقصر وعاود.");
+    return;
+  }
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    reframeStatus("التحويل ما يخدمش في هذا المتصفح. جرّب Chrome، وخدمة فيديو النص تبقى خدامة عادي.");
+    return;
+  }
+  reframeState.busy = true; reframeState.stop = false;
+  $("reframeCancel").hidden = false; $("runCmd").disabled = true;
+  hideResult(); setFlowStep(2); setBar(0);
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  v.src = url; v.muted = true; v.playsInline = true; v.preload = "auto";
+  let audioCtx = null;
+  try {
+    await new Promise((res, rej) => {
+      v.onloadedmetadata = res;
+      v.onerror = () => rej(new Error("badfile"));
+      setTimeout(() => rej(new Error("badfile")), 15000);
+    });
+    const dur = v.duration, vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh || !isFinite(dur) || dur <= 0) throw new Error("badfile");
+    if (reframeReject(file.size, dur) === "duration") {
+      reframeStatus("الفيديو أطول من 60 ثانية. قصّ منو مقطع حتى دقيقة وعاود، باش يبقى التحويل خفيف على جهازك.");
+      return;
+    }
+    const already = vw / vh <= 9 / 16 + .02;
+    const outH = Math.min(1920, Math.max(640, vh - vh % 2));
+    const outW = Math.round(outH * 9 / 16 / 2) * 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+    const stream = canvas.captureStream(30);
+    /* Original sound when the browser allows routing it; video-only
+       is stated, never silent pretence. */
+    let withAudio = false;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && v.captureStream) {
+        audioCtx = new AC();
+        const src = audioCtx.createMediaStreamSource(v.captureStream());
+        const dest = audioCtx.createMediaStreamDestination();
+        src.connect(dest);
+        dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        withAudio = dest.stream.getAudioTracks().length > 0;
+      }
+    } catch (e) { withAudio = false; }
+    const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
+      "video/webm;codecs=vp9,opus", "video/webm"]
+      .find(m => { try { return MediaRecorder.isTypeSupported(m); }
+        catch (e) { return false; } }) || "";
+    const rec = new MediaRecorder(stream,
+      mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(res => { rec.onstop = res; });
+    /* Subject tracking: face first, motion second, centre last. */
+    let detector = null;
+    try {
+      if ("FaceDetector" in window)
+        detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+    } catch (e) { detector = null; }
+    const probe = document.createElement("canvas");
+    probe.width = 96; probe.height = Math.max(16, Math.round(96 * vh / vw));
+    const pctx = probe.getContext("2d", { willReadFrequently: true });
+    let prevGray = null, cx = .5, mode = "centre", lastT = 0, lastProbe = -1;
+    reframeStatus(already
+      ? "الفيديو عمودي أصلاً، راني نجهزو 9:16 كيما هو…"
+      : "راني نحوّل على جهازك، القصّ يتبع الموضوع… خلي الصفحة مفتوحة.");
+    rec.start(250);
+    v.currentTime = 0;
+    await v.play();
+    await new Promise(resolve => {
+      const step = async () => {
+        if (reframeState.stop || v.ended || v.currentTime >= dur - .03) {
+          resolve(); return;
+        }
+        const t = v.currentTime, dt = Math.max(0, t - lastT); lastT = t;
+        if (!already && t - lastProbe >= .25) {
+          lastProbe = t;
+          let target = null;
+          if (detector) {
+            try {
+              const faces = await detector.detect(v);
+              if (faces && faces.length) {
+                const b = faces.map(f => f.boundingBox)
+                  .sort((a, b2) => b2.width * b2.height - a.width * a.height)[0];
+                target = (b.x + b.width / 2) / vw; mode = "face";
+              }
+            } catch (e) { detector = null; }
+          }
+          if (target == null) {
+            try {
+              pctx.drawImage(v, 0, 0, probe.width, probe.height);
+              const px = pctx.getImageData(0, 0, probe.width, probe.height).data;
+              const gray = new Uint8Array(probe.width * probe.height);
+              for (let i = 0; i < gray.length; i++)
+                gray[i] = (px[i * 4] * 3 + px[i * 4 + 1] * 5 + px[i * 4 + 2] * 2) / 10;
+              target = motionCenter(prevGray, gray, probe.width, probe.height);
+              prevGray = gray;
+              if (target != null && mode !== "face") mode = "motion";
+            } catch (e) { target = null; }
+          }
+          if (target != null) cx = smoothCropX(cx, target, .25);
+        }
+        const c = reframeCrop(vw, vh, cx);
+        ctx.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, outW, outH);
+        logProgress("تحويل لعمودي", Math.round(t / dur * 100));
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+    v.pause();
+    if (reframeState.stop) {
+      try { rec.stop(); } catch (e) {}
+      await done;
+      reframeStatus("أوقفت التحويل. فيديوك الأصلي ما تمسّش، وخدمة النص باقية.");
+      setBar(0); return;
+    }
+    try { rec.stop(); } catch (e) {}
+    await done;
+    const type = (rec.mimeType || mime || "video/webm").split(";")[0];
+    const blob = new Blob(chunks, { type });
+    if (!blob.size) throw new Error("empty");
+    const ext = type.includes("mp4") ? "mp4" : "webm";
+    const name = "madindz-vertical." + ext;
+    const outUrl = URL.createObjectURL(blob);
+    publishResult(blob, name, type, outUrl);
+    const ov = $("outVideo"); ov.src = outUrl; ov.hidden = false;
+    setFlowStep(4); logProgress("تحويل لعمودي", 100);
+    const how = already ? "كان عمودياً أصلاً"
+      : mode === "face" ? "القصّ تبع الوجه"
+      : mode === "motion" ? "القصّ تبع الحركة (متصفحك ما يعطيش كشف وجه)"
+      : "ما بانش موضوع واضح، فقصّينا من الوسط";
+    reframeStatus("جاهز ✓ " + how + (withAudio
+      ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك."));
+    log("reframe " + vw + "x" + vh + " -> " + outW + "x" + outH +
+      " mode=" + mode + " audio=" + withAudio);
+  } catch (e) {
+    reframeStatus("ما قدرناش نقراو هذا الفيديو في المتصفح. جرّب فيديو MP4 آخر ولا Chrome، وخدمة النص تبقى خدامة.");
+    setBar(0);
+  } finally {
+    reframeState.busy = false;
+    $("reframeCancel").hidden = true; $("runCmd").disabled = false;
+    $("reframeFile").value = "";
+    try { v.pause(); v.removeAttribute("src"); } catch (e) {}
+    if (audioCtx) audioCtx.close().catch(() => {});
+    URL.revokeObjectURL(url);
+  }
+}
+$("reframeFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (f) runReframe(f);
+});
+$("reframeCancel").onclick = () => { reframeState.stop = true; };
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */

@@ -36,7 +36,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=f4c2b2473a4a" integrity="sha384-mMYupEjKcjIjuwmDpemQqFWKxGoPpHnrflUSsqcyNH8ioEG8gd0cDqxGIp2FuiYs" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=02f122998e10" integrity="sha384-HxwarCGk05FU6utupwvIFJoSNJEtI4U14arquZC2Lk+Ru1M1SYeTowLnEspr7zzd" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -119,6 +119,16 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
+  <section class="card" id="reframeCard">
+    <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
+    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه ولا الحركة على جهازك برك، ما يترفع والو. إذا ما لقاش موضوع واضح، يقصّ من الوسط ويقولها بصراحة. حدّ التجربة: حتى 60 ثانية و100MB.</p>
+    <div class="reframeRow">
+      <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
+      <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
+      <p class="hint" id="reframeStatus" role="status" aria-live="polite">النتيجة تظهر تحت في نفس بلاصة التنزيل والمشاركة.</p>
+    </div>
+  </section>
+
   <section class="card" id="step3">
     <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
     <p class="hint">محرك رسم موحد على جهازك: Pro يضغط بسرعة، وFFmpeg بديل بنفس الإطارات إذا احتاج.</p>
@@ -149,6 +159,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=32d049ad91a6" integrity="sha384-aU55PEhKO5LKdd8YErmd7aTszUQYV89pVv3GzbITQw3IFHJiQKxB1Uz0qeSFpNGX" crossorigin="anonymous"></script>
+<script src="studio.js?v=7eb66ef15301" integrity="sha384-DpO0jfnhARRrh/M4vzcs5KVAiNj5Jj8a5j1Gc34akM8v7HmVcRxCv1aawQdfylJG" crossorigin="anonymous"></script>
 </body>
 </html>
