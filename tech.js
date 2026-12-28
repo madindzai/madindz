@@ -90,6 +90,133 @@
     }
   }
   var answer=document.getElementById('techAnswer'),answerText=document.getElementById('techAnswerText');
-  function token(){return new Promise(function(resolve){function run(){try{var id=window.turnstile.render('#techTs',{sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:'ar',action:'madindz',execution:'execute',appearance:'interaction-only',callback:function(t){resolve(t||'')},'error-callback':function(){resolve('')},'expired-callback':function(){resolve('')}});window.turnstile.execute(id);}catch(e){resolve('')}}if(window.turnstile)return run();var s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=run;s.onerror=function(){resolve('')};document.head.appendChild(s);setTimeout(function(){resolve('')},8000);});}
-  form.addEventListener('submit',async function(ev){ev.preventDefault();var clean=String(text.value||'').trim().slice(0,1200).replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]').replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}status.textContent='نجهّز الجواب…';answer.hidden=false;answerText.textContent='…';try{var tok=await token();var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني: '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});if(!r.ok)throw new Error(r.status);var raw=await r.text(),out='';raw.split(/\n/).forEach(function(l){if(l.startsWith('data:')){try{var j=JSON.parse(l.slice(5));out+=j.delta||j.text||j.content||'';}catch(e){}}});answerText.textContent=out.trim()||raw.trim()||'ما وصلش جواب واضح، عاود جرّب.';status.textContent='راجع الجواب. ما تنفذ والو على جهازك.';}catch(e){answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';}});
+  /* tech stream parser: /api/chat streams OpenAI-style SSE
+     (choices[0].delta.content) and some providers use response.
+     Protocol bytes are parsed here and are NEVER shown as the answer;
+     an unparseable/empty stream is an error the caller retries once. */
+  function techPiece(j){
+    if(!j||typeof j!=='object')return '';
+    var c=(j.choices&&j.choices[0])||{};
+    var v=j.response||j.reply||j.answer||j.text||j.content||
+      (typeof j.delta==='string'?j.delta:(j.delta&&j.delta.content))||
+      (c.delta&&c.delta.content)||(c.message&&c.message.content)||c.text||'';
+    if(Array.isArray(v))return v.map(function(x){
+      return typeof x==='string'?x:(x&&(x.text||x.content))||'';
+    }).join('');
+    return typeof v==='string'?v:'';
+  }
+  function techClean(s){
+    s=String(s||'').replace(/<think>[\s\S]*?(?:<\/think>|$)/gi,'');
+    try{var j=JSON.parse(s);if(j&&(j.reply||j.response||j.answer))s=techPiece(j);}catch(e){}
+    return s.replace(/\[(?:DONE|Refresh)\]/gi,'').trim();
+  }
+  function techParseSse(raw){
+    var out='',data=[];
+    function flush(){
+      if(!data.length)return;
+      var d=data.join('\n').trim();data=[];
+      if(!d||d==='[DONE]')return;
+      try{out+=techPiece(JSON.parse(d));}catch(e){/* malformed event: skip, never display */}
+    }
+    String(raw||'').split(/\r?\n/).forEach(function(line){
+      if(!line.trim())flush();
+      else if(line.indexOf('data:')===0)data.push(line.slice(5).replace(/^ /,''));
+    });
+    flush();
+    return techClean(out);
+  }
+  async function techRead(r,onText){
+    var type=(r.headers&&r.headers.get('content-type'))||'';
+    if(type.indexOf('text/event-stream')<0){
+      var raw=await r.text();
+      try{return techClean(techPiece(JSON.parse(raw)));}
+      catch(e){return /(^|\n)data:/.test(raw)?techParseSse(raw):techClean(raw);}
+    }
+    if(!r.body||!r.body.getReader)return techParseSse(await r.text());
+    var reader=r.body.getReader(),dec=new TextDecoder(),rawAll='';
+    for(;;){
+      var part=await reader.read();
+      if(part.done)break;
+      rawAll+=dec.decode(part.value,{stream:true});
+      var clean=techParseSse(rawAll);
+      if(clean&&onText)onText(clean);
+    }
+    rawAll+=dec.decode();
+    return techParseSse(rawAll);
+  }
+  /* tech stream parser end */
+  var tsId=null,tsResolve=null;
+  function token(){
+    return new Promise(function(resolve){
+      var done=false;
+      function finish(t){if(!done){done=true;resolve(t||'');}}
+      function run(){
+        try{
+          tsResolve=finish;
+          if(tsId!==null){
+            window.turnstile.reset(tsId);
+            window.turnstile.execute(tsId);
+            return;
+          }
+          tsId=window.turnstile.render('#techTs',{
+            sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:'ar',
+            action:'madindz',execution:'execute',appearance:'interaction-only',
+            callback:function(t){if(tsResolve)tsResolve(t||'');},
+            'error-callback':function(){if(tsResolve)tsResolve('');},
+            'expired-callback':function(){if(tsResolve)tsResolve('');}
+          });
+          window.turnstile.execute(tsId);
+        }catch(e){finish('');}
+      }
+      if(window.turnstile)run();
+      else{
+        var s=document.createElement('script');
+        s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async=true;s.onload=run;s.onerror=function(){finish('');};
+        document.head.appendChild(s);
+      }
+      setTimeout(function(){finish('');},8000);
+    });
+  }
+  async function techAsk(clean,onText){
+    var lastError=null;
+    for(var attempt=0;attempt<2;attempt++){
+      try{
+        var tok=await token();
+        var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني: '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
+        if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
+        var out=await techRead(r,onText);
+        if(out)return out;
+        throw new Error('empty-answer');
+      }catch(e){
+        lastError=e;
+        if(attempt===0&&status)status.textContent='ما وصلش الجواب نظيف، نعاودو المحاولة مرة وحدة…';
+      }
+    }
+    throw lastError||new Error('empty-answer');
+  }
+  form.addEventListener('submit',async function(ev){
+    ev.preventDefault();
+    var clean=String(text.value||'').trim().slice(0,1200)
+      .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]')
+      .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');
+    if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}
+    var submit=form.querySelector('button[type="submit"]');
+    if(submit)submit.disabled=true;
+    status.textContent='نجهّز الجواب…';
+    if(answer)answer.hidden=false;
+    if(answerText)answerText.textContent='…';
+    try{
+      var out=await techAsk(clean,function(partial){
+        if(answerText)answerText.textContent=partial;
+      });
+      if(answerText)answerText.textContent=out;
+      status.textContent='راجع الجواب. ما تنفذ والو على جهازك.';
+    }catch(e){
+      if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
+      status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
+    }finally{
+      if(submit)submit.disabled=false;
+    }
+  });
 })();
