@@ -8,7 +8,7 @@ function grab(name) {
   let i = worker.indexOf("function " + name);
   assert(i >= 0, "missing " + name);
   if (worker.slice(Math.max(0, i - 6), i) === "async ") i -= 6;
-  let d = 0; const j = worker.indexOf("{", i);
+  let d = 0; const j = worker.indexOf(") {", i) + 2;
   for (let k = j; k < worker.length; k++) {
     if (worker[k] === "{") d++;
     if (worker[k] === "}" && --d === 0) return worker.slice(i, k + 1);
@@ -22,8 +22,9 @@ ok(worker.includes('["workers-fast", "groq", "gemini", "openrouter"'),
    "fast chain complete");
 ok(worker.includes('"workers-70b", "nvidia", "sambanova", "workers-fast"]'),
    "complex chain ends workers-fast");
-ok(!worker.includes("return env.AI.run(model, inputs);\n  }"),
-   "no same-provider Workers retry");
+ok(worker.includes('const FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"') &&
+   !worker.includes('"@cf/meta/llama-3.1-8b-instruct-fp8"'),
+   "fast model is current catalog, deprecated fp8 gone (410 since 2026-11-20)");
 ok(worker.includes('providerCooldown.get("openrouter")'),
    "openrouter cooldown checked");
 ok(worker.includes("local-safe-fallback"), "local safe last reply");
@@ -110,6 +111,39 @@ const fail = status => ({ ok: false, status, body: null,
   const txt = await new Response(localSafeStream()).text();
   ok(txt.includes("ما طاحتش") && txt.includes("[DONE]"),
      "all-fail local safe stream");
+
+  // aiRun: gateway failure -> one direct retry without gateway option;
+  // log carries category only, never message/content/secret.
+  global.GATEWAY_ID = "madindz";
+  const logged = [];
+  global.analytics = (e, ev, cat) => logged.push(ev + ":" + cat);
+  global.audit = (e, ctx, ev, cat) => logged.push("audit:" + ev + ":" + cat);
+  for (const name of ["aiErrorCategory", "aiRun"]) (0, eval)(grab(name));
+  const aiCalls = [];
+  const envAi = { AI: { run: async (model, inputs, opts) => {
+    aiCalls.push(opts);
+    if (opts && opts.gateway)
+      throw new Error("gateway 410 deprecated secret-content-xyz");
+    return { response: "ok" };
+  } } };
+  const out = await aiRun(envAi, "m", { messages: msgs },
+    { ctx: { waitUntil() {} } });
+  ok(out.response === "ok" && aiCalls.length === 2 &&
+     aiCalls[0].gateway.id === "madindz" &&
+     aiCalls[0].gateway.skipCache === true && aiCalls[1] === undefined,
+     "gateway failure retries direct once, cache opt-in preserved");
+  ok(logged.join("|") ===
+     "ai_gateway_fallback:model_deprecated|audit:ai_gateway_fallback:model_deprecated" &&
+     !logged.join(" ").includes("secret-content"),
+     "fallback log is category only, no content/secret");
+  // Gateway success: no direct retry.
+  aiCalls.length = 0;
+  const envOk = { AI: { run: async (model, inputs, opts) => {
+    aiCalls.push(opts); return { response: "gw" }; } } };
+  const out2 = await aiRun(envOk, "m", {}, { cache: true });
+  ok(out2.response === "gw" && aiCalls.length === 1 &&
+     aiCalls[0].gateway.skipCache === false,
+     "gateway success single call, cache opt-in on");
 
   console.log("fallback-continuity " + n + "/" + n + " OK");
 })().catch(e => { console.error(e); process.exit(1); });
