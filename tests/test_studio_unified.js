@@ -1,80 +1,157 @@
-/* Unified studio flow: one entry/execute/status/fix/result, real FFmpeg
-   renders for 3-photo story + auto-montage captions, deliberate failures. */
+/* Studio text-only: one sentence, 4 styles, Pro engine + FFmpeg fallback.
+   Old duplicated services (3 photos, video edit, auto montage, tools)
+   are deleted — guards below keep them out. Real FFmpeg + muxer proof. */
 const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process'),assert=require('assert');
 const root=path.join(__dirname,'..','studio');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const js=fs.readFileSync(path.join(root,'studio.js'),'utf8');
 let n=0; const ok=(c,m)=>{assert(c,m);n++;};
-// one path in UI
-ok((html.match(/data-video-mode=/g)||[]).length===3,'3 modes');
+// one path in UI: text only, old duplicated services deleted
+ok((html.match(/data-video-mode=/g)||[]).length===0,'no old modes');
 ok((html.match(/class="primary runBig"/g)||[]).length===1,'one execute button');
-ok(!html.includes('id="storyRun"')&&!html.includes('id="storyStatus"')&&!html.includes('id="storyFix"'),'no duplicate story run/status/fix');
 ok((html.match(/id="status"/g)||[]).length===1&&(html.match(/id="fixBtn"/g)||[]).length===1&&(html.match(/id="prog"/g)||[]).length===1,'one status/fix/progress');
-ok(html.includes('id="storyShare"')&&html.includes('شارك النتيجة'),'unified share');
+ok(html.includes('id="shareBtn"')&&html.includes('شارك النتيجة'),'unified share');
 ok(js.includes('function publishResult(blob, name, mime, url)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
-ok(js.includes('photoCount > 0')&&js.includes('runStory(false)'),'execute follows actual photos, never demands video');
-ok(js.includes('storyAutoText')&&js.includes('/api/story-vision'),'vision writes scenes when no text');
-ok(js.includes('تحليل الصور ما كملش، درنا نصاً عاماً وكملنا'),'vision failure fallback continues');
-ok((html.match(/data-smart=/g)||[]).length===4,'smart video 4 one-click results');
-ok(js.includes('analyzeVideoSmart')&&js.includes('videoFramesSheet'),'automatic video analysis');
-ok(js.includes('showFix("عاود المحاولة"')&&js.includes('storyFixBtn("عاود بخفيف"'),'Darija fix buttons');
+for(const dead of ['id="storyCard"','id="step1"','id="step2"','data-tool=','data-smart=','id="captionText"','id="file"','turnstile'])
+  ok(!html.includes(dead),'old UI deleted: '+dead);
+for(const dead of ['function runStory','function buildCommand','analyzeVideoSmart','pickFiles','getUserMedia','storyAutoText'])
+  ok(!js.includes(dead),'old JS deleted: '+dead);
 const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 ok(new Set(ids).size===ids.length,'unique ids '+ids.length);
-// every tool button has a command mapping (no dead tool)
-const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
-const mapBlock=js.slice(js.indexOf('const map = {'),js.indexOf('};',js.indexOf('const map = {')));
-for(const t of tools) ok(new RegExp('\\b'+t+':').test(mapBlock),'tool mapped '+t);
-const templates=[...html.matchAll(/data-story-template="([^"]+)"/g)].map(m=>m[1]);
-ok(templates.length===6,'6 story templates visible');
-ok((html.match(/data-story-kind=/g)||[]).length===2,'ad/video one-click choice');
-ok(js.includes('اصنع الإعلان')&&js.includes('madindz-ad-3-photos.mp4'),'ad execute/result naming');
-ok(js.includes('Choosing a')&&js.includes('never overwrites'),'user sentence preserved');
-// extract pure command builder + story compiler
+const refs=[...js.matchAll(/\$\("([^"]+)"\)/g)].map(m=>m[1]);
+for(const r of new Set(refs)) ok(ids.includes(r),'js ref exists in html: '+r);
+// text-only video: 4 styles, one sentence, Canvas + generated music + FFmpeg
+ok((html.match(/data-text-style=/g)||[]).length===6,'text style picker auto+5');
+ok(html.includes('شرح يوصل للهدف'),'explainer style in UI');
+ok(html.includes('id="textPrompt"')&&html.includes('id="textPreview"'),'text prompt + preview');
+ok(js.includes('function runTextVideo')&&js.includes('drawTextScene')&&js.includes('textMusicWAV'),'text generator wired');
+ok(js.includes('OfflineAudioContext')&&js.includes('textvoice.wav'),'music generated mathematically, no audio files');
+ok(js.includes('function proEncodeTextVideo')&&js.includes('VideoEncoder')&&js.includes('AudioEncoder'),'pro webcodecs engine wired');
+ok(js.includes('function muxMP4')&&!js.includes('mp4-muxer'),'own mp4 muxer, no external lib');
+ok(js.includes('pro engine fallback to ffmpeg'),'pro failure falls back to ffmpeg');
+ok(js.includes('Kinetic typography')&&js.includes('Light particles')&&js.includes('smart top progress'),'kinetic words + particles + progress');
+ok(!/textMusicWAV[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing');
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
-const pure=slice('function normalizeCmd','function selectCaptionsTool')
-  +slice('function timeVal','function buildCommand')
-  +slice('function buildCommand','/*parse-end*/')
-  +slice('function compileStoryPlan','async function runStory');
-const api=new Function(pure+';return {buildCommand,compileStoryPlan,parseTimedCaptions};')();
-const opts={duration:12,inputs:['input0.mp4','input1.mp4'],captionText:'[0-2] مرحبا\n[4-6] بالعالم',overlayText:'MADINDZ'};
-for(const cmd of ['قص من 0 ل 15','ضغط الفيديو','استخرج الصوت mp3','صغر ل 720','حول webm','حول gif','صورة مصغرة','حذف الصمت','دمج المقاطع','ترجمة على الفيديو','اكتب الترجمة على الفيديو','محاضرة ملخص مراجعة 9:16','محتوى بلا وجه','ترجمة فرنسية على الفيديو','ترجمة إنجليزية على الفيديو','توحيد وتنظيف الصوت','قالب tiktok','حول shorts 9:16','خلفية ضبابية 9:16','قالب youtube 16:9','مربع 1:1','علامة مائية','عنوان على الفيديو','سرعة 2x','بطيء 0.5x','عكس الفيديو','فلتر ألوان','أبيض وأسود','تلاشي','تدوير','قلب مرآة','كتم الصوت','مونتاج آلي']){
-  const c=api.buildCommand(cmd,'input.mp4',opts);
-  ok(c&&!c.error,'command builds: '+cmd+' '+(c&&c.error||''));
+const pure=slice('/*textgen-start*/','/*textgen-end*/')
+  +slice('function compileTextPlan','\$("runCmd")');
+const muxPure=slice('/*promux-start*/','/*promux-end*/');
+const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds};')();
+assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
+n++;
+ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
+ok(api.textStyleFromPrompt('إعلان تخفيضات 50% لمتجر أحذية')==='cards','style cards');
+ok(api.textStyleFromPrompt('نصيحة بودكاست عن الهدوء')==='wave','style wave');
+ok(api.textStyleFromPrompt('معلومات في نقاط عن التعلم')==='info','style info');
+ok(api.textScenes('حكمة عن الصبر، والنجاح يجي مع الوقت، وما تستسلمش أبدا').length===3,'scenes split 3');
+ok(api.textScenes('جملة وحدة قصيرة').length===3,'short prompt still 3 scenes');
+ok(api.textKeyword('تخفيضات 50% اليوم')==='50%','keyword number highlighted');
+ok(api.textStyleFromPrompt('اشرح كيفاش تخدم الطاقة الشمسية')==='explain','style explain auto');
+ok(api.textStyleFromPrompt('علاش السماء زرقاء؟')==='explain','style explain why');
+const ex=api.textExplainScenes('اشرح الطاقة الشمسية: الشمس تعطي ضوء، اللوح يحولو كهرباء، البطارية تخزن، والدار تخدم بلا انقطاع');
+ok(ex.length===4&&ex[0].startsWith('واش هي؟')&&ex[3].startsWith('الهدف'),'explain 4 steps to goal '+JSON.stringify(ex));
+ok(ex[0].includes('الطاقة الشمسية')&&ex[3].includes('بلا انقطاع'),'explain keeps user words, invents nothing');
+const exTopic=api.textExplainScenes('الذكاء الاصطناعي');
+ok(exTopic.length===4&&exTopic.every(x=>x.includes('\n')),'bare topic still framed 4 steps');
+// brand mark: small lens/cloud logo at the top, NO MADINDZ word drawn
+ok(!js.includes('fillText("MADINDZ"'),'no MADINDZ word drawn in frames');
+ok(js.includes('function drawBrandMark(x)')&&js.includes('drawBrandMark(x);'),'brand mark wired into drawTextScene');
+{
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const D=new Function(drawCode+';return{drawTextScene};')();
+  for(const style of ['manuscript','cards','wave','info','explain']){
+    for(const anim of [null,{t:.5,g:.5,n:style==='explain'?4:3}]){
+      const texts=[],arcs=[];
+      const grad={addColorStop(){}};
+      const ctx={save(){},restore(){},scale(){},translate(){},rotate(){},
+        beginPath(){},moveTo(){},lineTo(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},fill(){},stroke(){},
+        fillRect(){},strokeRect(){},rect(){},roundRect(){},setLineDash(){},
+        arc(x,y,r){arcs.push([x,y,r]);},
+        fillText(t,x,y){texts.push([String(t),x,y]);},
+        measureText(t){return{width:String(t).length*30};},
+        createLinearGradient(){return grad;},createRadialGradient(){return grad;}};
+      D.drawTextScene({width:1215,height:2160,getContext:()=>ctx},
+        style==='explain'?'واش هي؟\nالطاقة الشمسية':'حكمة عن الصبر والنجاح',style,0,anim);
+      ok(!texts.some(([t])=>t.includes('MADINDZ')),style+' frame has no MADINDZ word');
+      ok(arcs.some(([x,y,r])=>Math.abs(x-540)<2&&y>80&&y<140&&r<=20),
+        style+' small logo drawn at top centre');
+    }
+  }
 }
-const auto=api.buildCommand('مونتاج آلي','input.mp4',opts);
-ok(auto.silence&&auto.vertical&&auto.overlay&&auto.overlay.kind==='captions','auto+captions unified');
-const autoNoCap=api.buildCommand('مونتاج آلي','input.mp4',{...opts,captionText:''});
-ok(autoNoCap.silence&&!autoNoCap.overlay,'auto without captions');
-// deliberate failures are named, never silent
-ok(!!api.buildCommand('حاجة ما تتفهمش','input.mp4',opts).error,'unknown command error');
-ok(!!api.buildCommand('ترجمة على الفيديو','input.mp4',{...opts,captionText:''}).error,'missing caption error');
-ok(!!api.buildCommand('دمج المقاطع','input.mp4',{...opts,inputs:['input0.mp4']}).error,'merge needs 2 error');
-assert.throws(()=>api.compileStoryPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',caption:'c.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));n++;
-// real FFmpeg: 3-photo story (lite) + auto silence/vertical/caption overlay
+ok(js.includes('ONE background for the whole video')&&js.includes('style !== "explain"'),'one continuous background, no crossfade restart');
+// real FFmpeg: text pipeline (drawn scenes + generated wav, lite)
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mdz-studio-'));
 const run=(args,allowFail)=>{const r=cp.spawnSync('ffmpeg',['-y','-hide_banner','-loglevel','error',...args],{cwd:dir,encoding:'utf8'});
   if(!allowFail)assert.strictEqual(r.status,0,'ffmpeg '+args.join(' ')+' '+r.stderr);return r;};
-for(let i=0;i<3;i++)run(['-f','lavfi','-i',`color=c=${['red','green','blue'][i]}:s=1215x2160:d=0.1`,'-frames:v','1',`story${i}.jpg`]);
-for(let i=0;i<3;i++)run(['-f','lavfi','-i','color=c=black@0.6:s=1080x190:d=0.1,format=rgba','-frames:v','1',`storycap${i}.png`]);
-const plan={version:1,quality:'lite',scenes:[0,1,2].map(i=>({input:`story${i}.jpg`,caption:`storycap${i}.png`,duration:2,motion:['zoom-in','zoom-out','pan'][i]})),
-  transitions:[{type:'fade',duration:.5},{type:'slideleft',duration:.5}],logo:null,badge:null,audio:{kind:'silence'}};
-const compiled=api.compileStoryPlan(plan);
-run(compiled.args);
+for(let i=0;i<3;i++)run(['-f','lavfi','-i',`color=c=${['red','green','blue'][i]}:s=1215x2160:d=0.1`,'-frames:v','1',`scene${i}.jpg`]);
+for(let i=0;i<3;i++)run(['-f','lavfi','-i','color=c=black@0.6:s=1080x190:d=0.1,format=rgba','-frames:v','1',`scenecap${i}.png`]);
+// text-only pipeline: drawn scenes + generated wav through same compiler
+run(['-f','lavfi','-i','sine=frequency=440:d=9.5','-c:a','pcm_s16le','textvoice.wav']);
+const textPlan={version:1,quality:'lite',scenes:[0,1,2].map(i=>({input:`scene${i}.jpg`,overlay:`scenecap${i}.png`,duration:3.5,motion:['zoom-in','none','pan'][i]})),transitions:[{type:'fade',duration:.5},{type:'slideleft',duration:.5}],audio:{kind:'generated',input:'textvoice.wav'}};
+run(api.compileTextPlan(textPlan).args);
 let probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_type','-show_entries','format=duration','-of','json','out.mp4'],{cwd:dir,encoding:'utf8'});
 let info=JSON.parse(probe.stdout);
-ok(info.streams.some(s=>s.width===720&&s.height===1280),'story 720x1280');
-ok(Number(info.format.duration)>4,'story duration '+info.format.duration);
-// auto: speech-silence-speech -> cut + 9:16 + caption overlay
-run(['-f','lavfi','-i','testsrc2=s=640x360:r=25:d=6','-f','lavfi','-i','sine=frequency=440:d=2','-f','lavfi','-i','anullsrc=r=48000:cl=stereo:d=2','-f','lavfi','-i','sine=frequency=660:d=2',
-  '-filter_complex','[1:a][2:a][3:a]concat=n=3:v=0:a=1[a]','-map','0:v','-map','[a]','-shortest','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','auto-in.mp4']);
-run(['-i','auto-in.mp4','-filter_complex',"[0:v]trim=start=0:end=2.08,setpts=PTS-STARTPTS[v0];[0:v]trim=start=3.92:end=6,setpts=PTS-STARTPTS[v1];[v0][v1]concat=n=2:v=1:a=0,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1[v];[0:a]atrim=start=0:end=2.08,asetpts=PTS-STARTPTS[a0];[0:a]atrim=start=3.92:end=6,asetpts=PTS-STARTPTS[a1];[a0][a1]concat=n=2:v=0:a=1[a]",'-map','[v]','-map','[a]','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-step.mp4']);
-run(['-i','auto-step.mp4','-i','storycap0.png','-filter_complex',"[0:v][1:v]overlay=(W-w)/2:H-h-36:enable='between(t,0,2)'[v]",'-map','[v]','-map','0:a?','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','auto-out.mp4']);
-probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height','-show_entries','format=duration','-of','json','auto-out.mp4'],{cwd:dir,encoding:'utf8'});
+ok(info.streams.some(s=>s.width===720&&s.height===1280),'text video 720x1280');
+ok(info.streams.some(s=>s.codec_type==='audio'),'text video has generated audio');
+ok(Number(info.format.duration)>8,'text video duration '+info.format.duration);
+// Pro muxer proof: extract real AVC+AAC samples from the FFmpeg file and
+// remux with our own muxMP4; ffprobe must read the result back.
+{
+  const buf=fs.readFileSync(path.join(dir,'out.mp4'));
+  const boxes=(b,start,end)=>{const out=[];let o=start;while(o+8<=end){const size=b.readUInt32BE(o);if(size<8)break;out.push({type:b.toString('latin1',o+4,o+8),start:o,size});o+=size;}return out;};
+  const find=(b,start,end,type)=>boxes(b,start,end).find(x=>x.type===type);
+  const moov=find(buf,0,buf.length,'moov');
+  const traks=boxes(buf,moov.start+8,moov.start+moov.size).filter(x=>x.type==='trak');
+  const tracks=traks.map((trak,ti)=>{
+    const mdia=find(buf,trak.start+8,trak.start+trak.size,'mdia');
+    const minf=find(buf,mdia.start+8,mdia.start+mdia.size,'minf');
+    const stbl=find(buf,minf.start+8,minf.start+minf.size,'stbl');
+    const stsd=find(buf,stbl.start+8,stbl.start+stbl.size,'stsd');
+    const entry=boxes(buf,stsd.start+16,stsd.start+stsd.size)[0];
+    const stsz=find(buf,stbl.start+8,stbl.start+stbl.size,'stsz');
+    const count=buf.readUInt32BE(stsz.start+16);
+    const sizes=[...Array(count)].map((_,i)=>buf.readUInt32BE(stsz.start+20+i*4));
+    const stco=find(buf,stbl.start+8,stbl.start+stbl.size,'stco');
+    const chunks=buf.readUInt32BE(stco.start+12);
+    const offsets=[...Array(chunks)].map((_,i)=>buf.readUInt32BE(stco.start+16+i*4));
+    const stsc=find(buf,stbl.start+8,stbl.start+stbl.size,'stsc');
+    const stts=find(buf,stbl.start+8,stbl.start+stbl.size,'stts');
+    const deltas=[];const runs=buf.readUInt32BE(stts.start+12);
+    for(let r=0;r<runs;r++){const c=buf.readUInt32BE(stts.start+16+r*8),d=buf.readUInt32BE(stts.start+20+r*8);for(let i=0;i<c;i++)deltas.push(d);}
+    // samples per chunk from stsc
+    const per=[];const scRuns=buf.readUInt32BE(stsc.start+12);
+    for(let cix=0;cix<chunks;cix++){let spc=1;for(let r=0;r<scRuns;r++){const first=buf.readUInt32BE(stsc.start+16+r*12);if(cix+1>=first)spc=buf.readUInt32BE(stsc.start+20+r*12);}per.push(spc);}
+    const samples=[];let si=0;
+    offsets.forEach((off,cix)=>{let o=off;for(let k=0;k<per[cix]&&si<count;k++,si++){samples.push({data:new Uint8Array(buf.subarray(o,o+sizes[si])),key:si%30===0,duration:deltas[si]||1024});o+=sizes[si];}});
+    if(entry.type==='avc1'){
+      const avcC=find(buf,entry.start+86,entry.start+entry.size,'avcC');
+      return {kind:'video',id:1,timescale:90000,width:720,height:1280,samples:samples.map(x=>({...x,duration:3000})),description:new Uint8Array(buf.subarray(avcC.start+8,avcC.start+avcC.size))};
+    }
+    const esds=find(buf,entry.start+36,entry.start+entry.size,'esds');
+    return {kind:'audio',id:2,timescale:48000,sampleRate:48000,channels:2,samples,description:new Uint8Array(buf.subarray(esds.start+8,esds.start+esds.size))};
+  });
+  const video=tracks.find(t=>t.kind==='video'),audio=tracks.find(t=>t.kind==='audio');
+  ok(video&&video.samples.length>30,'extracted real avc samples '+ (video&&video.samples.length));
+  const remuxed=api.muxMP4(video,audio);
+  fs.writeFileSync(path.join(dir,'pro.mp4'),remuxed);
+  const pp=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_type,codec_name','-show_entries','format=duration','-of','json','pro.mp4'],{cwd:dir,encoding:'utf8'});
+  const pi=JSON.parse(pp.stdout);
+  ok(pi.streams.some(x=>x.codec_name==='h264'&&x.width===720&&x.height===1280),'pro muxer h264 readable '+JSON.stringify(pi.streams));
+  ok(pi.streams.some(x=>x.codec_name==='aac'),'pro muxer aac readable');
+  ok(Number(pi.format.duration)>8,'pro muxer duration '+pi.format.duration);
+  const dec=run(['-i','pro.mp4','-f','null','-'],true);
+  ok(dec.status===0,'pro muxer decodes clean '+dec.stderr.slice(0,200));
+}
+// real FFmpeg: 4-scene explainer plan (one journey to the goal)
+run(['-f','lavfi','-i','color=c=purple:s=1215x2160:d=0.1','-frames:v','1','scene3.jpg']);
+run(['-f','lavfi','-i','color=c=black@0.6:s=1080x190:d=0.1,format=rgba','-frames:v','1','scenecap3.png']);
+const exPlan={version:1,quality:'lite',scenes:[0,1,2,3].map(i=>({input:`scene${i}.jpg`,overlay:`scenecap${i}.png`,duration:3.5,motion:'pan'})),transitions:[0,1,2].map(()=>({type:'fade',duration:.5})),audio:{kind:'generated',input:'textvoice.wav'}};
+run(api.compileTextPlan(exPlan).args);
+probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_type','-show_entries','format=duration','-of','json','out.mp4'],{cwd:dir,encoding:'utf8'});
 info=JSON.parse(probe.stdout);
-ok(info.streams[0].width===720&&info.streams[0].height===1280,'auto 720x1280');
-ok(Number(info.format.duration)<5,'auto silence cut duration '+info.format.duration);
+ok(info.streams.some(x=>x.width===720&&x.height===1280),'explainer 720x1280');
+ok(Number(info.format.duration)>11,'explainer duration '+info.format.duration);
 // deliberate ffmpeg failure surfaces nonzero (UI turns it into Darija+fix)
 const bad=run(['-i','missing.mp4','-c','copy','bad.mp4'],true);
 ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
 fs.rmSync(dir,{recursive:true,force:true});
-console.log('studio unified OK',n,'checks');
+console.log('studio text-only OK',n,'checks');

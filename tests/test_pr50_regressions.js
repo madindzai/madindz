@@ -45,16 +45,14 @@ function canvasMock(record){
   'Studio headline adds no ellipsis');
 
  // 1) Manual quote edit becomes the single current Studio context.
- const els={};['studioTools','studioQuote','studioPhoto','studioMontage',
-  'studioVideo','studioOut','inp'].forEach(id=>els[id]=new El(id));
+ const els={};['studioTools','studioQuote','studioOut','inp'].forEach(id=>els[id]=new El(id));
  const phone='هاتف يطفى والبطارية تخلص';
  els.inp.value=phone;els.inp.dataset.exampleMode='support';
  els.studioTools.dataset.fp='support:phone';
  els.studioQuote.value='هاتف بطارية';els.studioQuote.dataset.fp='support:phone';
  els.studioOut.innerHTML='<a>old phone output</a>';
  const status=new El('status');status.innerHTML='<p>old phone plan</p>';
- const toolState={tool:'studio.auto-montage',
-  plans:{'studio.auto-montage':{plan:{title:phone}}},lastError:'old'};
+ const toolState={tool:'studio.text-video',plans:{},lastError:'old'};
  const win={__tone:'تسويقي',__studioPreview:'old',__studioBlob:'old',
   __studioPreviewFingerprint:'support:phone',__mediaUrl:'old',
   MADINDZAdaptive:{detect:t=>String(t).includes('زيت')?'media':'support'}};
@@ -76,8 +74,7 @@ function canvasMock(record){
     els.studioQuote.dataset.manual==='1',
   'manual quote edit syncs conversation idea and quote text');
  const fp='media:'+manual+':تسويقي';
- ok(['studioTools','studioQuote','studioPhoto','studioMontage','studioVideo',
-     'studioOut'].every(id=>els[id].dataset.fp===fp)&&
+ ok(['studioTools','studioQuote','studioOut'].every(id=>els[id].dataset.fp===fp)&&
     els.studioOut.innerHTML===''&&status.innerHTML===''&&
     Object.keys(toolState.plans).length===0&&toolState.lastError===''&&
     win.__studioPreview===null&&win.__studioBlob===null&&refreshes>0&&renders>0,
@@ -89,8 +86,8 @@ function canvasMock(record){
  ok(M.syncStudioFields(fp,manual)===false&&els.studioQuote.value===manual,
   'same manual fingerprint preserves exact edited quote');
  ok(integrated.includes("$('studioQuote').addEventListener('input',e=>syncStudioManualText(e.target.value))")&&
-    integrated.includes("syncStudioManualText($('studioQuote').value);const q=$('studioQuote').value;"),
-  'quote input and quote button both sync manual context');
+    integrated.includes("syncStudioManualText($('studioQuote').value);const idea="),
+  'sentence input and create button both sync manual context');
  ok(M.syncStudioFields('support:new-phone','هاتف جديد يطفى')===true&&
     M.studioManualText()===''&&!els.studioQuote.value.includes('زيت'),
   'a genuinely new external idea clears manual Studio context');
@@ -146,9 +143,9 @@ function canvasMock(record){
  ok(![html,js,integrated,extras,hybrid].some(s=>s.includes('تنظيم وقتي')),
   'no تنظيم وقتي label remains in frontend contexts');
 
- ok(html.includes('madindz.js?v=2026d27am')&&
-    html.includes('integrated.js?v=2026d27am')&&
-    hybrid.includes('extras.js?v=2026d27am'),
+ ok(html.includes('madindz.js?v=2026d28a')&&
+    html.includes('integrated.js?v=2026d28a')&&
+    hybrid.includes('extras.js?v=2026d28a'),
   'cache bump for PR50 fixes');
  console.log('pr50 regressions OK '+n+' checks');
 })();

@@ -85,11 +85,8 @@ class El{
  ok(res.status===400,'invalid deviceId rejected');
 
  // 2) Studio fields: phone/battery quote never survives a creative idea.
- const els={};['studioTools','studioQuote','studioPhoto','studioMontage',
-  'studioVideo','studioOut'].forEach(id=>els[id]=new El());
+ const els={};['studioTools','studioQuote','studioOut'].forEach(id=>els[id]=new El());
  els.studioQuote.value='هاتف يطفى والبطارية تخلص';
- els.studioPhoto.value='phone.png';els.studioMontage.value='a.png';
- els.studioVideo.value='clip.mp4';
  els.studioOut.innerHTML='<a>old phone result</a>';
  const studioCode=extract(integrated,'function studioManualText',
   'async function ensurePosterForIdea');
@@ -100,11 +97,10 @@ class El{
  ok(S.syncStudioFields('media:olive','نحب صورة منتج وفيديو إعلان لزيت زيتون سطيف')===true&&
     els.studioQuote.value==='زيت زيتون سطيف'&&
     !els.studioQuote.value.includes('بطارية')&&
-    els.studioPhoto.value===''&&els.studioMontage.value===''&&
-    els.studioVideo.value===''&&els.studioOut.innerHTML===''&&
+    els.studioOut.innerHTML===''&&
     els.studioTools.dataset.fp==='media:olive'&&
     els.studioQuote.dataset.fp==='media:olive',
-  'new creative fingerprint clears quote/files/output from phone context');
+  'new creative fingerprint clears sentence/output from phone context');
  els.studioQuote.value='جملة كتبها المستخدم بنفسه';
  ok(S.syncStudioFields('media:olive','نحب صورة منتج وفيديو إعلان لزيت زيتون سطيف')===false&&
     els.studioQuote.value==='جملة كتبها المستخدم بنفسه',
@@ -173,9 +169,9 @@ class El{
     host.hidden===false&&host.innerHTML.includes('1200'),
   'resume click restores commerce idea and result visibly');
 
- ok(html.includes('madindz.js?v=2026d27am')&&
-    html.includes('integrated.js?v=2026d27am')&&
-    hybrid.includes('proactive.js?v=2026d27am'),
+ ok(html.includes('madindz.js?v=2026d28a')&&
+    html.includes('integrated.js?v=2026d28a')&&
+    hybrid.includes('proactive.js?v=2026d28a'),
   'cache bump for PR45 fixes');
  console.log('pr45 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

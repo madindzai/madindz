@@ -60,8 +60,7 @@ function canvasMock(record){
  // Real Studio manual-sync code with a browser-like inp input dispatch:
  // madindz detects from a trimmed copy and integrated refresh syncs fields
  // from ocCurrentIdea() (also trimmed); neither may rewrite the quote field.
- const els={};['studioTools','studioQuote','studioPhoto','studioMontage',
-  'studioVideo','studioOut','inp','studioPosterPreview','posterPosterPreview',
+ const els={};['studioTools','studioQuote','studioOut','inp','studioPosterPreview','posterPosterPreview',
   'posterCaption','studioCanvas','posterCanvas','studioPreviewFigure',
   'studioPrevCap','studioPreviewGuide','posterPrevCap'].forEach(id=>els[id]=new El(id));
  els.posterCanvas._closest=new El('posterFigure');
@@ -212,9 +211,9 @@ function canvasMock(record){
     !integrated.includes("if(q.value!==clean)q.value=clean"),
   'manual sync never rewrites field with trimmed copy');
 
- ok(html.includes('madindz.js?v=2026d27am')&&
-    html.includes('integrated.js?v=2026d27am')&&
-    hybrid.includes('extras.js?v=2026d27am'),
+ ok(html.includes('madindz.js?v=2026d28a')&&
+    html.includes('integrated.js?v=2026d28a')&&
+    hybrid.includes('extras.js?v=2026d28a'),
   'cache bump for PR51 fixes');
  console.log('pr51 regressions OK '+n+' checks');
 })();
