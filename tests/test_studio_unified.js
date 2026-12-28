@@ -36,7 +36,7 @@ const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileFramesPlan','async function runTextVideo')
   +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC};')();
+const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
 assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -366,6 +366,73 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     'microphone self only both header paths');
   ok(!headers.includes('microphone=*')&&!worker.includes('microphone=*'),
     'microphone never wildcard');
+}
+
+// split screen + audio-reactive zoom (28 Dec): one toggle, same drawFrame
+{
+  ok(html.includes('id="splitBtn"')&&html.includes('شاشة منقسمة')&&
+     html.includes('aria-pressed="false"'),'one split toggle, off by default');
+  ok(js.includes('textState.split = !textState.split')&&
+     js.includes('split: textState.split'),'toggle wired into frame opts');
+  const lay=api.splitLayout();
+  ok(lay.splitY===960&&lay.visualCy<lay.splitY&&lay.textY>lay.splitY,
+    'split layout visuals top text bottom '+JSON.stringify(lay));
+  ok(js.includes('Elegant divider')&&js.includes('Upper half = animated visuals'),
+    'elegant divider drawn in unified renderer');
+  // pulse envelope from PCM: loud follows, silence decays, smoothed
+  const sr=44100, pcm=new Float32Array(sr*3);
+  for(let i=sr;i<sr*2;i++)pcm[i]=.6*Math.sin(i/12);
+  const env=api.audioPulseEnvelope(pcm,sr);
+  ok(env.values.length>=55&&env.values.length<=65,'envelope hops '+env.values.length);
+  ok(api.pulseAt(env,.2)<.25,'quiet intro low pulse '+api.pulseAt(env,.2).toFixed(2));
+  ok(api.pulseAt(env,1.8)>.7,'loud part high pulse '+api.pulseAt(env,1.8).toFixed(2));
+  ok(api.pulseAt(env,2.9)<api.pulseAt(env,1.8),'pulse decays after sound');
+  let maxStep=0; for(let i=1;i<env.values.length;i++)
+    maxStep=Math.max(maxStep,Math.abs(env.values[i]-env.values[i-1]));
+  ok(maxStep<=.56,'smoothed, no jitter step '+maxStep.toFixed(2));
+  ok(api.pulseAt(null,1)===0&&api.pulseAt(env,-5)>=0&&api.pulseAt(env,99)<=1,
+    'pulseAt safe null/clamp');
+  ok(api.pulseScale(0)===1&&api.pulseScale(1)<=1.035&&api.pulseScale(9)===api.pulseScale(1),
+    'pulse zoom capped +3.5%');
+  ok(api.audioPulseEnvelope(new Float32Array(0),sr).values.length===0,
+    'empty pcm empty envelope');
+  // same envelope both engines + preview, from the same unified PCM
+  ok(js.includes('audioPulseEnvelope(music.ch, music.sr)')&&
+     js.includes('audioPulseEnvelope(audioPCM.ch, audioPCM.sr)'),
+    'pro and ffmpeg envelope from unified PCM');
+  ok(js.includes('schedulePreviewPulse')&&js.includes('frameOpts(previewPulse.env)'),
+    'preview same pulse, debounced once per style/voice');
+  ok(js.includes('frameOpts(pulseEnv)')&&
+     (js.match(/frameOpts\(pulseEnv\)/g)||[]).length>=2,
+    'both engines draw with same pulse opts');
+  ok(js.includes('split:d.split,pulse:d.pulse')&&
+     js.includes('values: Array.from(pulseEnv.values)'),
+    'worker frames get split+pulse, identical to main thread');
+  ok(js.includes('pulseScale(pulse)'),'keyword visual breathes with pulse');
+  // drawn proof: split moves captions to lower half, off stays centred
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const D=new Function(drawCode+';return{drawTextScene};')();
+  const draw=(style,opts,pulse)=>{
+    const texts=[];const grad={addColorStop(){}};let ty=0;
+    const ctx={save(){},restore(){},scale(){},translate(x,y){ty=y;},rotate(){},
+      beginPath(){},moveTo(){},lineTo(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},fill(){},stroke(){},
+      fillRect(){},strokeRect(){},rect(){},roundRect(){},setLineDash(){},arc(){},
+      fillText(t,x,y){texts.push({t:String(t),x,y:y+ty});},
+      measureText(t){return{width:String(t).length*30};},
+      createLinearGradient(){return grad;},createRadialGradient(){return grad;}};
+    D.drawTextScene({width:1080,height:1920,getContext:()=>ctx},
+      'تربح الوقت في خدمتك',style,0,{t:.6,g:.4,n:3,pulse:pulse||0},opts);
+    return texts;
+  };
+  for(const style of ['manuscript','cards','wave','info']){
+    const off=draw(style,{}), on=draw(style,{split:true},1);
+    const wordY=a=>{const w=a.find(x=>x.t==='الوقت');return w&&w.y;};
+    ok(wordY(on)>1200,style+' split captions lower half y='+wordY(on));
+    ok(wordY(on)>wordY(off)+150,style+' off unchanged above split y='+wordY(off));
+    ok(!on.some(x=>x.t.includes('MADINDZ')),style+' split no MADINDZ word');
+  }
+  const css=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+  ok(css.includes('.splitRow button{min-height:48px'),'split tap target 48px');
 }
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
