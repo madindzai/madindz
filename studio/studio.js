@@ -2956,11 +2956,27 @@ function selfieCoverCrop(iw, ih, tw, th, focusY){
   const y = Math.max(0, Math.min(ih - h, ih * fy - h / 2));
   return { x, y, w, h };
 }
+function selfieFaceCrop(iw, ih, tw, th, box){
+  /* Head-and-shoulders crop around a detected face (normalized box).
+     No box -> honest centre cover crop. Face centre sits ~32% from
+     the top so head + shoulders fill the frame, never the whole photo. */
+  if (!box || !(box.w > 0) || !(box.h > 0))
+    return selfieCoverCrop(iw, ih, tw, th, .30);
+  iw = Math.max(1, iw || 1); ih = Math.max(1, ih || 1);
+  const aspect = tw / th;
+  let w = Math.min(iw, Math.max(box.w * iw * 2.7, iw * .34));
+  let h = w / aspect;
+  if (h > ih) { h = ih; w = h * aspect; }
+  const cx = (box.x + box.w / 2) * iw, cy = (box.y + box.h / 2) * ih;
+  const x = Math.max(0, Math.min(iw - w, cx - w / 2));
+  const y = Math.max(0, Math.min(ih - h, cy - h * .32));
+  return { x, y, w, h, face: true };
+}
 function selfieRand(seed){
   let a = seed >>> 0;
   return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
 }
-function drawSelfiePoster(canvas, img, teamKey, styleKey){
+function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const rnd = selfieRand(20261228);
@@ -3084,7 +3100,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey){
   x.fillStyle = t.accent; x.fillRect(390, 368, 300, 12);
   x.restore();
   /* User photo in an arch mask — face untouched, cover crop only */
-  const px = 150, py = 440, pw = 780, ph = 1080;
+  const px = 86, py = 408, pw = 908, ph = 1164;
   const arch = () => {
     x.beginPath();
     x.moveTo(px, py + ph - 48);
@@ -3102,8 +3118,16 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey){
   x.restore();
   x.save(); arch(); x.clip();
   const iw = img.naturalWidth || img.width || pw, ih = img.naturalHeight || img.height || ph;
-  const crop = selfieCoverCrop(iw, ih, pw, ph, .30);
+  const crop = selfieFaceCrop(iw, ih, pw, ph, faceBox);
+  try { x.filter = "brightness(1.06) contrast(1.10) saturate(1.14)"; } catch (e) {}
   x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+  try { x.filter = "none"; } catch (e) {}
+  /* 2027 depth: diagonal glass light + team rim inside the mask */
+  const glass = x.createLinearGradient(px, py, px + pw, py + ph);
+  glass.addColorStop(0, "rgba(255,255,255,.20)");
+  glass.addColorStop(.38, "rgba(255,255,255,0)");
+  glass.addColorStop(1, "rgba(" + t.glow + ",.16)");
+  x.fillStyle = glass; x.fillRect(px, py, pw, ph);
   const shade = x.createLinearGradient(0, py + ph - 520, 0, py + ph);
   shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.55)");
   x.fillStyle = shade; x.fillRect(px, py, pw, ph);
@@ -3111,7 +3135,10 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey){
   x.save(); arch();
   const frame = x.createLinearGradient(px, py, px + pw, py + ph);
   frame.addColorStop(0, t.c1); frame.addColorStop(.5, "#ffffff"); frame.addColorStop(1, t.accent);
-  x.strokeStyle = frame; x.lineWidth = 12; x.stroke(); x.restore();
+  x.strokeStyle = frame; x.lineWidth = 12; x.stroke();
+  x.globalAlpha = .55; x.lineWidth = 3;
+  x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
+  x.globalAlpha = 1; x.restore();
   /* Striped trico drawn below the photo (torso + sleeves, V collar) */
   const jx = 540, jy = 1330, jw = 660, jh = 470;
   const jersey = () => {
@@ -3164,7 +3191,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey){
   x.restore();
 }
 /*selfie-end*/
-const selfieState = { team: "national", style: "fire", img: null };
+const selfieState = { team: "national", style: "fire", img: null, face: undefined };
 function selfieStatus(m){
   const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
 }
@@ -3179,12 +3206,48 @@ async function selfiePublish(){
   canvas.hidden = false;
   $("selfieActions").hidden = false;
 }
+async function selfieDetectFace(img){
+  /* Lazy on-device face box: native FaceDetector, else the same
+     verified MediaPipe engine as reframe. Null = honest centre crop. */
+  const iw = img.naturalWidth || img.width || 0;
+  const ih = img.naturalHeight || img.height || 0;
+  if (!iw || !ih) return null;
+  const norm = b => b && b.width > 0 ? {
+    x: (b.x != null ? b.x : b.originX || 0) / iw,
+    y: (b.y != null ? b.y : b.originY || 0) / ih,
+    w: b.width / iw, h: b.height / ih } : null;
+  try {
+    if ("FaceDetector" in window) {
+      const det = new FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+      const faces = await det.detect(img);
+      const best = (faces || []).map(f => f.boundingBox).filter(Boolean)
+        .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+      if (best) return norm(best);
+    }
+  } catch (e) { /* fall through to MediaPipe */ }
+  try {
+    const detector = await Promise.race([loadMediaPipeFace(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("mp-timeout")), 15000))]);
+    const out = detector.detectForVideo(img, performance.now());
+    const best = ((out && out.detections) || []).map(d => d.boundingBox)
+      .filter(Boolean).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    if (best) return norm(best);
+  } catch (e) { log("selfie face detect fallback: " + (e && e.message || e)); }
+  return null;
+}
 async function selfieRender(){
   if (!selfieState.img) return;
+  if (selfieState.face === undefined) {
+    selfieStatus("راني نركز على وجهك على جهازك…");
+    selfieState.face = await selfieDetectFace(selfieState.img);
+  }
   drawSelfiePoster($("selfieCanvas"), selfieState.img,
-    selfieState.team, selfieState.style);
+    selfieState.team, selfieState.style, selfieState.face);
   await selfiePublish();
-  selfieStatus("جاهز ✓ بوستر " + selfieTeam(selfieState.team).label +
+  selfieStatus((selfieState.face
+    ? "جاهز ✓ ركزنا على وجهك وكتفيك، بوستر "
+    : "جاهز ✓ ما بانش وجه واضح فقصّينا من الوسط، بوستر ") +
+    selfieTeam(selfieState.team).label +
     " بأسلوب " + selfieStyle(selfieState.style).label +
     "، مصنوع على جهازك بلا رفع. نزّلو ولا شاركو فوراً.");
   log("selfie poster " + selfieState.team + "/" + selfieState.style +
@@ -3228,7 +3291,7 @@ $("selfieFile").addEventListener("change", async e => {
       });
     }
     if (selfieState.img && selfieState.img.close) selfieState.img.close();
-    selfieState.img = img;
+    selfieState.img = img; selfieState.face = undefined;
     await selfieRender();
     $("selfieCanvas").scrollIntoView({ block: "center", behavior: "smooth" });
   } catch (err) {
