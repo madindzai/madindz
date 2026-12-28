@@ -178,5 +178,44 @@ eval(src.slice(start, end));
   ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
      'queue cancel leaves no obstacle');
 
+  /* 8) Send path must not call undefined functions (28 Dec owner phone:
+     «مبلكي ارسال» — send() called renderPending(), defined only in
+     app.js which index.html never loads; the throw happened before the
+     input cleared, so the button looked dead with no error shown).
+     Every bare helper send()/new-chat call must be defined in a script
+     index.html actually loads. */
+  const extras = fs.readFileSync(__dirname + '/../extras.js', 'utf8');
+  ok(src.includes('function renderPending()'),
+     'renderPending defined in madindz.js (loaded), not only in app.js');
+  ok(!html.includes('app.js') || src.includes('function renderPending()'),
+     'send path does not depend on unloaded app.js');
+  ok((src.match(/renderPending\(\)/g) || []).length >= 3,
+     'renderPending definition plus send/new-chat call sites present');
+  ok(!/MADINDZExtras=\{[^}]*\bspeak\b/.test(extras) ||
+     extras.includes('function speak('),
+     'extras export references no undefined speak');
+  /* Behavioural: run the extracted renderPending against a fake DOM. */
+  {
+    const start = src.indexOf('function renderPending()');
+    const end = src.indexOf('\nlet tsId=null', start);
+    const fnSrc = src.slice(start, end);
+    const mkEl = () => ({ children: [], dataset: {}, hidden: true, className: '',
+      set innerHTML(v) { if (!v) this.children = []; }, get innerHTML() { return ''; },
+      appendChild(c) { this.children.push(c); },
+      setAttribute() {}, textContent: '' });
+    const pendingEl = mkEl();
+    const sandbox = { pendingFiles: [{ name: 'a.png' }, { name: 'b.pdf' }],
+      $: id => (id === 'pending' ? pendingEl : null),
+      document: { createElement: mkEl }, syncComposer() {} };
+    require('vm').createContext(sandbox);
+    require('vm').runInContext(fnSrc + ';renderPending();', sandbox);
+    ok(pendingEl.hidden === false && pendingEl.children.length === 2,
+       'renderPending shows one chip per pending file');
+    sandbox.pendingFiles = [];
+    require('vm').runInContext('renderPending();', sandbox);
+    ok(pendingEl.hidden === true && pendingEl.children.length === 0,
+       'renderPending clears and hides when no files (send path)');
+  }
+
   console.log('turnstile-silent tests OK:', n);
 })().catch(e => { console.error(e); process.exit(1); });
