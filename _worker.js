@@ -2147,7 +2147,23 @@ async function handleChat(request, env, ctx) {
   let memoryOn = false; // set in the parallel enrichment below
   const simple = skill === "chat" && !body.image &&
     Boolean(lastUser) && isSimpleChat(lastUser.content);
+
+// Agent-skill workflow gates (.agents/skills/): one short gate line only
+// for studio/poster/tech intents; simple chat prompt stays byte-identical.
+const WORKFLOW_GATES = {
+  studio: "بوابة مهارة Studio: سيناريو من كلمات المستخدم فقط، موافقته قبل الصنع، معاينة=تصدير، ولا تدّعِ أنك صنعت الفيديو في الشات.",
+  poster: "بوابة مهارة Poster: مسودة للمعاينة فقط، لا نشر ولا رد بلا موافقة صريحة من صاحب الحساب، أسعار الجملة لا تظهر للزوار، ومحتوى الذكاء موسوم.",
+  tech: "بوابة مهارة تقني: خطة قصيرة آمنة أولاً، لا تنفيذ بلا جسر مربوط وموافقة لكل فعل، والأسرار والمال والحذف الكلي والتثبيت ممنوعة.",
+};
+function workflowGate(skill, persona, text) {
+  const t = normalizeText(text || "");
+  if (skill === "cinematic" || /فيديو|ريلز|مونتاج|ستوديو|studio/.test(t)) return WORKFLOW_GATES.studio;
+  if (/poster|بوستر|منشور|انشر|نشر/.test(t)) return WORKFLOW_GATES.poster;
+  if (persona === "tech" || /تقني|حاسوبي|ويندوز|windows/.test(t)) return WORKFLOW_GATES.tech;
+  return "";
+}
   let system = SYSTEM + "\n" + SKILLS[skill] + "\n" + PERSONAS[persona].prompt;
+  if (!simple && lastUser) { const gate = workflowGate(skill, persona, lastUser.content); if (gate) system += "\n" + gate; }
   try {
     system += "\nتاريخ اليوم: " + new Intl.DateTimeFormat("ar-DZ",
       { timeZone: "Africa/Algiers", dateStyle: "full" }).format(new Date()) + ".";
