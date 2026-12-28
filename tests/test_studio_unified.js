@@ -591,7 +591,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ';const brandIdentity={name:"@fan",show:true};'+
     slice('function cleanBrandName','function loadBrandIdentity')+
     slice('function drawBrandMark','/* Poster eye-catch')+
-    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,selfieMaskAlpha,selfieMaskCoverage,drawSelfiePoster};')();
+    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,selfieMaskAlpha,selfieMaskCoverage,selfieSceneLight,selfieHarmonize,drawSelfiePoster};')();
   ok(Object.keys(S.SELFIE_TEAMS).length===7&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
   ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
@@ -611,6 +611,22 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('selfieSegmentPerson')&&js.includes('coverage < .03 || coverage > .92'),'cutout coverage sanity gate, honest fallback');
   ok(js.includes('عزلنا الخلفية على جهازك')&&js.includes('destination-in'),'honest cutout status, alpha composite on device');
   ok(js.includes('rim')||js.includes('shadowBlur = 64'),'team rim light hides mask edges');
+  /* stronger on-device composite: measured scene light, bounded
+     harmonize, light wrap, ground shadow, depth, unified grade */
+  const sceneDark=S.selfieSceneLight('usma','cinematic',null);
+  const sceneBg=S.selfieSceneLight('usma','cinematic',{r:240,g:220,b:200,lum:.88});
+  ok(sceneBg.lum>sceneDark.lum,'scene light blends sampled generated-bg pixels');
+  ok(sceneDark.rgb.split(',').length===3&&sceneDark.lum>=0&&sceneDark.lum<=1,'scene light measured rgb/luminance');
+  const harmBright=S.selfieHarmonize(sceneDark,{lum:.85});
+  const harmDark=S.selfieHarmonize(sceneBg,{lum:.12});
+  ok(harmBright.brightness<harmDark.brightness,'bright selfie dimmed toward night scene, dark selfie lifted');
+  ok([harmBright,harmDark].every(h=>h.brightness>=.94&&h.brightness<=1.10&&h.contrast<=1.12&&h.saturate<=1.16&&h.sepia<=.10),'harmonize bounded, face features untouched');
+  ok(harmBright.filter.includes('brightness(')&&harmBright.filter.includes('hue-rotate('),'harmonize filter built from measured light');
+  ok(js.includes('selfieTintedSilhouette')&&js.includes('blur(16px)'),'light wrap from scene colour on cutout edges');
+  ok(js.includes('Ground shadow anchors')&&js.includes('drawSelfieDepth'),'ground shadow + background depth');
+  ok(js.includes('drawSelfieGrade')&&js.includes('soft-light')&&js.includes('unified fine grain'),'one 2027 grade + grain over both layers');
+  ok(js.includes('drawSelfieGeneratedBg')&&js.includes('blur(18px)'),'generated bg blurred depth base, sharp centre');
+  ok(js.includes('selfieSampleStats(src, crop)'),'person light sampled on device only');
   ok(js.includes('Fabric folds + side light'),'jersey fold shading, not flat');
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
