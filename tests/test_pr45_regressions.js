@@ -170,7 +170,7 @@ class El{
   'resume click restores commerce idea and result visibly');
 
  ok(html.includes('madindz.js?v=2026d28l')&&
-    html.includes('integrated.js?v=2026d28k')&&
+    html.includes('integrated.js?v=2026d28m')&&
     hybrid.includes('proactive.js?v=2026d28k'),
   'cache bump for PR45 fixes');
  console.log('pr45 regressions OK '+n+' checks');

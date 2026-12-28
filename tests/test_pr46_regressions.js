@@ -215,8 +215,8 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
     js.includes('consentAsked=false;closeSheets(true);consentPrompt();'),
   'memory wipe forgets under-sheet context; consent prompt forces chat');
  ok(html.includes('madindz.js?v=2026d28l')&&
-    html.includes('integrated.js?v=2026d28k')&&
-    hybrid.includes('extras.js?v=2026d28l'),
+    html.includes('integrated.js?v=2026d28m')&&
+    hybrid.includes('extras.js?v=2026d28m'),
   'cache bump for PR46 sheet-return fixes');
 
  console.log('pr46 regressions OK',n,'checks');

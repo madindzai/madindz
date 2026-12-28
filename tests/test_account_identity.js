@@ -7,11 +7,11 @@ ok(/publicUser\(s\)/.test(worker)&&/name: s\.name, email: s\.email, picture: s\.
 ok(auth.includes("window.__madindzSignedIn=true")&&auth.includes('d.user.email')&&auth.includes('d.user.picture'),'signed-in identity rendered');
 ok(auth.includes("gBtn.hidden=true"),'Gmail button hidden when signed in');
 ok(auth.includes("val.textContent='ضيف'")&&auth.includes("lo.remove()"),'guest ضيف, logout removed');
-ok(extras.includes('if(window.__madindzSignedIn){'),'local account never overrides signed-in');
-ok(html.includes('auth.js?v=2026d28l'),'auth cache bumped');
+ok(!extras.includes('accountCreate'),'local account UI removed');
+ok(html.includes('auth.js?v=2026d28m'),'auth cache bumped');
 ok(!/accountVal[^<]*>Madindz</.test(html),'static card never Madindz person');
 ok(fs.readFileSync('madindz.js','utf8').includes('if(openId===to){closeSheets();return}'),'settings bottom icon toggles close');
 ok(html.includes('<a href="/terms">')&&html.includes('<a href="/privacy">'),'settings guide links clean /terms /privacy');
 ok(!extras.includes('<b>راك ضيف.</b> كلش خدام بلا حساب. الحساب المحلي'),'duplicate guest text removed');
-ok(extras.includes("['accountState','accountCreate']"),'local account hidden when signed in');
+ok(!extras.includes('اسم الحساب المحلي'),'local account texts deleted');
 console.log(`account-identity ${pass}/${pass+fail}`);process.exit(fail?1:0);
