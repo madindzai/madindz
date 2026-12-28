@@ -83,8 +83,9 @@ pendingFiles.forEach((f,i)=>{const chip=document.createElement('span');chip.clas
 const name=document.createElement('span');name.textContent='📎 '+f.name;chip.appendChild(name);
 const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','نحّي '+f.name);
 x.onclick=()=>{pendingFiles.splice(i,1);renderPending();syncComposer();};chip.appendChild(x);p.appendChild(chip);});}
+
 let tsId=null,tsPending=null,tsQueue=Promise.resolve(),tsGen=0,tsSilent=false,tsTimer=null,tsScriptPromise=null;function setTurnstileStatus(text,state,actions){const el=$('turnstileStatus');if(!el)return;el.hidden=!text;el.dataset.state=state||'';el.textContent='';if(!text)return;const span=document.createElement('span');span.textContent=text;el.appendChild(span);(actions||[]).forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='tsAct';b.textContent=label;b.onclick=fn;el.appendChild(b)});}
-window.MADINDZTurnstileStatus=setTurnstileStatus;function tsArm(ms){clearTimeout(tsTimer);tsTimer=setTimeout(()=>{if(tsPending)tsPending('')},ms);}
+/* Upload wiring (was only in dead app.js): attach opens picker; chosen files become pending chips. */const attachBtn=$('attach'),fileInput=$('fileInput');if(attachBtn&&fileInput){attachBtn.onclick=()=>fileInput.click();fileInput.addEventListener('change',e=>{const chosen=[...e.target.files].slice(0,5);e.target.value='';if(!chosen.length)return;pendingFiles.push(...chosen);renderPending();syncComposer();toast('📎 تزاد '+chosen.length+' ملف — اكتب طلبك وابعت.');inp.focus();});}window.MADINDZTurnstileStatus=setTurnstileStatus;function tsArm(ms){clearTimeout(tsTimer);tsTimer=setTimeout(()=>{if(tsPending)tsPending('')},ms);}
 function cancelTurnstileWait(){tsGen++;if(tsPending)tsPending('');tsBox(false);setTurnstileStatus('');}
 function tsBox(show){const b=$('turnstileBox');if(b)b.classList.toggle('ts-show',!!show);if(show)setTurnstileStatus('🛡️ ضغطة وحدة في صندوق التحقق اللي بان، وطلبك يتبعث وحدو — فكرتك محفوظة.','interactive',[['إلغاء',()=>{cancelTurnstileWait();if(abortCtl)abortCtl.abort();}]]);}
 function tsLoadScript(){
