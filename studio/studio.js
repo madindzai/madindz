@@ -1047,6 +1047,98 @@ function drawBrandName(x, style){
   x.fillText(name, 540, 1816);
   x.restore();
 }
+/* Poster eye-catch (owner order 28 Dec 2026): backlight halo, glowing
+   smoke, light rays and rich trico-inspired layers (emerald / white /
+   red) blended with the locked identity gradient — no club logos, no
+   copied posters. One drawPosterFX inside drawTextScene, so preview,
+   Pro and FFmpeg frames match exactly. Weak-phone budget: capped
+   particles/smoke, radial gradients only, NO per-frame blur filter. */
+/*poster-start*/
+const POSTER_PARTICLE_CAP = 28, POSTER_SMOKE_CAP = 10;
+function posterHook(sec, idx){
+  if (idx !== 0) return .35;
+  if (sec == null) return .8; /* static thumb/poster still catches eye */
+  return Math.max(.3, Math.min(1, 1.25 - Math.max(0, sec) * .75));
+}
+function posterSmokePuffs(sec){
+  const t = sec == null ? .35 : Math.max(0, sec), out = [];
+  for (let i = 0; i < POSTER_SMOKE_CAP; i++) {
+    const u = (i / POSTER_SMOKE_CAP + t * (.03 + (i % 4) * .008)) % 1;
+    out.push({ x: 120 + ((i * 173) % 840) + Math.sin(t * .7 + i * 1.7) * 46,
+      y: 1840 - u * 1560, r: 150 + (i % 5) * 52,
+      a: .05 + .07 * Math.sin(u * Math.PI), c: i % 3 });
+  }
+  return out;
+}
+function drawPosterFX(x, style, idx, at, sec, split, word, fontFam, textY){
+  const W = 1080, H = 1920, hook = posterHook(sec, idx);
+  const light = style === "manuscript";
+  const cy = split ? 540 : style === "explain" ? 760 : 800;
+  x.save();
+  if (!light) x.globalCompositeOperation = "lighter";
+  /* Backlight: identity halo centre, emerald left, red right (trico
+     layers), strongest in the first second, then a calm glow. */
+  const halos = [[W / 2, cy, 640, "123,77,219", .20],
+    [90, 420, 560, "10,150,90", .16], [990, 460, 560, "200,16,46", .15],
+    [W / 2, 1760, 620, "11,94,215", .13]];
+  for (const [hx, hy, hr, rgb, ha] of halos) {
+    const g = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    const a = (light ? ha * .45 : ha) * (.55 + hook);
+    g.addColorStop(0, "rgba(" + rgb + "," + a.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(" + rgb + ",0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  /* Light rays fanning slowly from the halo, capped and cheap. */
+  x.lineCap = "round";
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6 + at * .22 + (sec || 0) * .05;
+    x.strokeStyle = i % 3 === 0 ? "rgba(16,185,129,.55)"
+      : i % 3 === 1 ? "rgba(255,255,255,.5)" : "rgba(226,73,127,.55)";
+    x.globalAlpha = (light ? .035 : .05) + .075 * hook;
+    x.lineWidth = 20;
+    x.beginPath(); x.moveTo(W / 2, cy);
+    x.lineTo(W / 2 + Math.cos(a) * 980, cy + Math.sin(a) * 980);
+    x.stroke();
+  }
+  x.globalAlpha = 1;
+  /* Glowing smoke: capped puffs drifting up, tinted trico/identity. */
+  const tints = light ? ["176,122,46", "90,120,70", "154,52,18"]
+    : ["16,185,129", "255,255,255", "226,73,127"];
+  for (const p of posterSmokePuffs(sec)) {
+    const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    const a = p.a * (light ? .6 : 1) * (.6 + hook * .8);
+    g.addColorStop(0, "rgba(" + tints[p.c] + "," + a.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(" + tints[p.c] + ",0)");
+    x.fillStyle = g;
+    x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill();
+  }
+  x.restore();
+  /* Readability plate behind captions: glow never eats the words. */
+  x.save();
+  const plate = x.createRadialGradient(W / 2, textY, 0, W / 2, textY, 560);
+  plate.addColorStop(0, light ? "rgba(247,232,200,.34)"
+    : "rgba(4,10,28,.42)");
+  plate.addColorStop(1, "rgba(4,10,28,0)");
+  x.fillStyle = plate; x.fillRect(0, textY - 560, W, 1120);
+  x.restore();
+  /* First-second hook word: huge, easeOutBack pop, then fades back so
+     word-by-word captions stay the readable hero. */
+  if (word && hook > .3) {
+    const pop = easeOutBack(sec == null ? 1 : Math.min(1, sec * 2.4 + .15));
+    x.save();
+    x.translate(W / 2, split ? 500 : style === "explain" ? 700 : 420);
+    x.scale(pop, pop);
+    x.font = "900 158px " + fontFam;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.globalAlpha = .10 + .5 * Math.max(0, hook - .3) / .7;
+    x.strokeStyle = light ? "rgba(138,90,43,.8)" : "rgba(255,255,255,.85)";
+    x.lineWidth = 3; if (x.strokeText) x.strokeText(word, 0, 0);
+    x.fillStyle = light ? "rgba(58,36,16,.55)" : "rgba(255,255,255,.6)";
+    x.fillText(word, 0, 0);
+    x.restore();
+  }
+}
+/*poster-end*/
 function drawTextScene(canvas, scene, style, idx, anim, opts){
   const x = canvas.getContext("2d");
   const k = canvas.width / 1080;
@@ -1216,6 +1308,9 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     x.fillStyle = grad; x.fillRect(90, cardY, W - 180, 10);
     maxW = 780;
   }
+  drawPosterFX(x, style, idx, at, anim ? anim.sec : null, split,
+    String(sceneText || "").trim().split(/\s+/)[0] || "", fontFam,
+    split ? lay.textY : textY);
   if (split) {
     /* Elegant divider: gradient line + small diamond, no clutter.
        Upper half = animated visuals, lower = text/captions. */
@@ -1261,7 +1356,7 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   if (anim) {
     /* Light particles drifting up + smart top progress (scene ticks). */
     const prnd = textSeedRand(9871 + idx * 131);
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < POSTER_PARTICLE_CAP; i++) {
       const px2 = prnd() * W, speed = .25 + prnd() * .75;
       const py2 = (prnd() * H - at * H * speed) % H;
       const r = 2 + prnd() * 5;
@@ -1292,13 +1387,13 @@ function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
   const local = Math.max(0, Math.min(1, (t - start(idx)) / dur));
   const pulse = pulseAt(opts && opts.pulse, t);
   drawTextScene(canvas, scenes[idx], style, idx,
-    { t: local, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
+    { t: local, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
   const nextAt = idx < scenes.length - 1 ? start(idx + 1) : Infinity;
   if (blend && style !== "explain" && idx < scenes.length - 1 &&
       t >= nextAt - td) { /* 0.3s crossfade into next scene */
     const a = easeOutCubic((t - (nextAt - td)) / td);
     drawTextScene(blend, scenes[idx + 1], style, idx + 1,
-      { t: 0, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
+      { t: 0, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
     const bx = canvas.getContext("2d");
     bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
   }
@@ -1902,11 +1997,14 @@ async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps, pul
 async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, pulseEnv){
   if (!window.Worker || !window.OffscreenCanvas)
     throw new Error("worker-unsupported");
-  const fns = [easeOutCubic, easeOutBack, keywordVisuals, visualAt,
+  const fns = [easeOutCubic, easeOutBack, posterHook, posterSmokePuffs,
+    drawPosterFX, keywordVisuals, visualAt,
     drawKeywordVisual, textSeedRand, textWrap, textDrawWords,
     drawBrandMark, drawBrandName, textKeyword, splitLayout, pulseAt,
     pulseScale, drawTextScene, drawFrame];
   const src = "let brandIdentity=" + JSON.stringify(brandIdentity) + ";\n" +
+    "const POSTER_PARTICLE_CAP=" + POSTER_PARTICLE_CAP +
+    ",POSTER_SMOKE_CAP=" + POSTER_SMOKE_CAP + ";\n" +
     "const KEYWORD_VISUALS=" + JSON.stringify(KEYWORD_VISUALS.map(
       ([k, re]) => [k, re.source])) + ".map(([k,s])=>[k,new RegExp(s)]);\n" +
     fns.map(f => f.toString()).join("\n") + "\n" +
