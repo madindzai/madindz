@@ -7,7 +7,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const VERSION = '2026d28a';
+  const VERSION = '2026d28b';
   const WORKER_URL = 'poster-image-worker.js?v=' + VERSION;
   const MAX_WIDTH = 1080;
   const MAX_BYTES = 300 * 1024;
