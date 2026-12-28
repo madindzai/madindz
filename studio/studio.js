@@ -2305,25 +2305,46 @@ function textWrap(x, text, maxW){
   if (line.length) lines.push(line);
   return lines.length ? lines : [[String(text || "")]];
 }
-function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword){
+function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t){
   const space = x.measureText(" ").width;
+  const total = lines.reduce((n, l) => n + l.length, 0) || 1;
+  let seen = 0;
   let y = cy - (lines.length - 1) * lh / 2;
   x.textAlign = "right"; x.textBaseline = "middle";
   for (const line of lines) {
     const widths = line.map(w => x.measureText(w).width);
     let px = cx + (widths.reduce((s, w) => s + w, 0) + space * (line.length - 1)) / 2;
     line.forEach((w, i) => {
-      x.fillStyle = keyword && w === keyword ? hi : base;
-      x.fillText(w, px, y);
+      /* Kinetic typography: words land one by one in the first 45% of
+         the scene with a soft pop; t>=1 is exactly the static look. */
+      const at = total > 1 ? seen / total : 0;
+      const local = t == null ? 1
+        : Math.max(0, Math.min(1, (t - at * .45) / .18));
+      seen++;
+      if (local > 0) {
+        const pop = 1 + .22 * Math.sin(local * Math.PI) * (1 - local);
+        x.save();
+        x.globalAlpha *= local;
+        x.translate(px - widths[i] / 2, y + (1 - local) * 26);
+        x.scale(pop, pop);
+        x.fillStyle = keyword && w === keyword ? hi : base;
+        x.fillText(w, widths[i] / 2, 0);
+        x.restore();
+      }
       px -= widths[i] + space;
     });
     y += lh;
   }
 }
-function drawTextScene(canvas, scene, style, idx){
+function drawTextScene(canvas, scene, style, idx, anim){
   const x = canvas.getContext("2d");
   const k = canvas.width / 1080;
+  const at = anim ? Math.max(0, Math.min(1, anim.t)) : 1;
   x.save(); x.scale(k, k);
+  if (anim) { /* slow continuous zoom, centred, no layout jump */
+    const z = 1 + .055 * at;
+    x.translate(540, 960); x.scale(z, z); x.translate(-540, -960);
+  }
   const W = 1080, H = 1920, rnd = textSeedRand(1234 + idx * 777);
   const grad = x.createLinearGradient(0, 0, W, H);
   grad.addColorStop(0, "#0b5ed7"); grad.addColorStop(.55, "#7b4ddb");
@@ -2349,8 +2370,8 @@ function drawTextScene(canvas, scene, style, idx){
     x.fillStyle = "#070d24"; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 56; i++) {
       const bx = 70 + i * (W - 140) / 55;
-      const bh = 90 + Math.abs(Math.sin(i * .55 + idx)) * 330 +
-        Math.abs(Math.sin(i * .13)) * 120;
+      const bh = 90 + Math.abs(Math.sin(i * .55 + idx + at * 9)) * 330 +
+        Math.abs(Math.sin(i * .13 + at * 4)) * 120;
       x.fillStyle = grad; x.globalAlpha = .5 + .5 * Math.abs(Math.sin(i * .4));
       const bw = 9;
       x.beginPath();
@@ -2392,13 +2413,36 @@ function drawTextScene(canvas, scene, style, idx){
     if (lines.length <= 5) break;
     px -= 8;
   }
-  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(scene));
+  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(scene), anim ? at : null);
   x.globalAlpha = .75;
   x.fillStyle = style === "manuscript" ? "#8a5a2b" : "#ffffff";
   x.font = "700 40px system-ui,Arial,sans-serif";
   x.textAlign = "center"; x.textBaseline = "middle";
   x.fillText("MADINDZ", W / 2, H - 110);
   x.globalAlpha = 1;
+  if (anim) {
+    /* Light particles drifting up + smart top progress (scene ticks). */
+    const prnd = textSeedRand(9871 + idx * 131);
+    for (let i = 0; i < 42; i++) {
+      const px2 = prnd() * W, speed = .25 + prnd() * .75;
+      const py2 = (prnd() * H - at * H * speed) % H;
+      const r = 2 + prnd() * 5;
+      x.globalAlpha = .12 + .3 * Math.abs(Math.sin(at * 6.28 + i));
+      x.fillStyle = style === "manuscript" ? "#b07a2e" : "#ffffff";
+      x.beginPath(); x.arc(px2, py2 < 0 ? py2 + H : py2, r, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+    const g = Math.max(0, Math.min(1, anim.g == null ? at : anim.g));
+    x.fillStyle = style === "manuscript"
+      ? "rgba(122,82,32,.25)" : "rgba(255,255,255,.22)";
+    x.fillRect(64, 44, W - 128, 9);
+    x.fillStyle = grad;
+    x.fillRect(64, 44, (W - 128) * g, 9);
+    for (let i = 1; i < 3; i++) {
+      x.fillStyle = style === "manuscript" ? "#f4e3bc" : "#0b1226";
+      x.fillRect(64 + (W - 128) * i / 3 - 2, 42, 4, 13);
+    }
+  }
   x.restore();
 }
 async function textSceneJPEG(scene, style, idx){
@@ -2410,7 +2454,7 @@ async function textSceneJPEG(scene, style, idx){
 }
 /* Music composed mathematically: soft chord pad + pentatonic plucks +
    a filtered-noise whoosh at each scene change. No audio files. */
-async function textMusicWAV(style, totalDur, sceneDur){
+async function textMusicRender(style, totalDur, sceneDur){
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OC) return null;
   const sr = 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
@@ -2457,7 +2501,12 @@ async function textMusicWAV(style, totalDur, sceneDur){
     o.start(t); o.stop(t + .5);
   }
   const rendered = await ctx.startRendering();
-  const ch = rendered.getChannelData(0), n = ch.length;
+  return { sr, ch: rendered.getChannelData(0) };
+}
+async function textMusicWAV(style, totalDur, sceneDur){
+  const music = await textMusicRender(style, totalDur, sceneDur);
+  if (!music) return null;
+  const { sr, ch } = music, n = ch.length;
   const wav = new DataView(new ArrayBuffer(44 + n * 2));
   const wstr = (off, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); };
   wstr(0, "RIFF"); wav.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
@@ -2490,7 +2539,287 @@ document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
   textPreviewDraw();
 });
 if ($("textPrompt")) $("textPrompt").addEventListener("input", textPreviewDraw);
-async function runTextVideo(forceLite){
+/* ===== Pro engine: WebCodecs hardware encode + own MP4 muxer =====
+   Frames are drawn and encoded faster than real time (no MediaRecorder,
+   no waiting the video duration). No external muxer library: the boxes
+   below are ours, pure and unit-tested. Any failure anywhere in this
+   path falls back to the FFmpeg plan compiler — never a dead end. */
+/*promux-start*/
+function mp4Box(type, ...parts){
+  let size = 8;
+  for (const p of parts) size += p.length;
+  const out = new Uint8Array(size), dv = new DataView(out.buffer);
+  dv.setUint32(0, size);
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  let off = 8;
+  for (const p of parts) { out.set(p, off); off += p.length; }
+  return out;
+}
+function mp4U8(...vals){ return new Uint8Array(vals); }
+function mp4U16(v){ const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); return b; }
+function mp4U32(v){ const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0); return b; }
+function mp4FullBox(type, version, flags, ...parts){
+  return mp4Box(type, mp4U8(version, (flags >> 16) & 255,
+    (flags >> 8) & 255, flags & 255), ...parts);
+}
+function mp4Stts(samples){
+  const runs = [];
+  for (const s of samples) {
+    const last = runs[runs.length - 1];
+    if (last && last[1] === s.duration) last[0]++;
+    else runs.push([1, s.duration]);
+  }
+  const parts = [mp4U32(runs.length)];
+  for (const [count, delta] of runs) parts.push(mp4U32(count), mp4U32(delta));
+  return mp4FullBox("stts", 0, 0, ...parts);
+}
+function mp4Track(track, chunkOffset){
+  const dur = track.samples.reduce((n, s) => n + s.duration, 0);
+  const movieDur = Math.round(dur * 1000 / track.timescale);
+  const isVideo = track.kind === "video";
+  const tkhd = mp4FullBox("tkhd", 0, 3,
+    mp4U32(0), mp4U32(0), mp4U32(track.id), mp4U32(0), mp4U32(movieDur),
+    mp4U32(0), mp4U32(0), mp4U16(0), mp4U16(0),
+    mp4U16(isVideo ? 0 : 0x0100), mp4U16(0),
+    mp4U32(0x00010000), mp4U32(0), mp4U32(0),
+    mp4U32(0), mp4U32(0x00010000), mp4U32(0),
+    mp4U32(0), mp4U32(0), mp4U32(0x40000000),
+    mp4U32(isVideo ? track.width << 16 : 0),
+    mp4U32(isVideo ? track.height << 16 : 0));
+  const mdhd = mp4FullBox("mdhd", 0, 0,
+    mp4U32(0), mp4U32(0), mp4U32(track.timescale), mp4U32(dur),
+    mp4U16(0x55c4), mp4U16(0));
+  const hdlr = mp4FullBox("hdlr", 0, 0, mp4U32(0),
+    mp4U8(...[...(isVideo ? "vide" : "soun")].map(c => c.charCodeAt(0))),
+    mp4U32(0), mp4U32(0), mp4U32(0),
+    mp4U8(...[...(isVideo ? "VideoHandler" : "SoundHandler")]
+      .map(c => c.charCodeAt(0)), 0));
+  const mediaHeader = isVideo
+    ? mp4FullBox("vmhd", 0, 1, mp4U16(0), mp4U16(0), mp4U16(0), mp4U16(0))
+    : mp4FullBox("smhd", 0, 0, mp4U16(0), mp4U16(0));
+  const dinf = mp4Box("dinf", mp4Box("dref",
+    mp4U8(0, 0, 0, 0), mp4U32(1), mp4FullBox("url ", 0, 1)));
+  let entry;
+  if (isVideo) {
+    entry = mp4Box("avc1",
+      mp4U8(0,0,0,0,0,0, 0,1), mp4U16(0), mp4U16(0),
+      mp4U32(0), mp4U32(0), mp4U32(0),
+      mp4U16(track.width), mp4U16(track.height),
+      mp4U32(0x00480000), mp4U32(0x00480000), mp4U32(0), mp4U16(1),
+      mp4U8(0, ...new Array(31).fill(0)),
+      mp4U16(0x18), mp4U16(0xffff),
+      mp4Box("avcC", track.description));
+  } else {
+    entry = mp4Box("mp4a",
+      mp4U8(0,0,0,0,0,0, 0,1), mp4U32(0), mp4U32(0),
+      mp4U16(track.channels), mp4U16(16), mp4U16(0), mp4U16(0),
+      mp4U32(track.sampleRate << 16),
+      mp4Box("esds", track.description));
+  }
+  const stblParts = [
+    mp4FullBox("stsd", 0, 0, mp4U32(1), entry),
+    mp4Stts(track.samples),
+  ];
+  const keys = track.samples
+    .map((s, i) => s.key ? i + 1 : 0).filter(Boolean);
+  if (isVideo && keys.length && keys.length < track.samples.length)
+    stblParts.push(mp4FullBox("stss", 0, 0, mp4U32(keys.length),
+      ...keys.map(mp4U32)));
+  stblParts.push(
+    mp4FullBox("stsc", 0, 0, mp4U32(1), mp4U32(1),
+      mp4U32(track.samples.length), mp4U32(1)),
+    mp4FullBox("stsz", 0, 0, mp4U32(0), mp4U32(track.samples.length),
+      ...track.samples.map(s => mp4U32(s.data.length))),
+    mp4FullBox("stco", 0, 0, mp4U32(1), mp4U32(chunkOffset)));
+  const minf = mp4Box("minf", mediaHeader, dinf, mp4Box("stbl", ...stblParts));
+  return mp4Box("trak", tkhd, mp4Box("mdia", mdhd, hdlr, minf));
+}
+function mp4Esds(asc){
+  /* esds wrapping the AudioSpecificConfig from the encoder (or ours). */
+  const decSpecific = mp4U8(0x05, asc.length, ...asc);
+  const decConfig = mp4U8(0x04, 13 + decSpecific.length,
+    0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...decSpecific);
+  const slConfig = mp4U8(0x06, 1, 0x02);
+  const es = mp4U8(0x03, 3 + decConfig.length + slConfig.length,
+    0, 2, 0, ...decConfig, ...slConfig);
+  return mp4U8(0, 0, 0, 0, ...es);
+}
+function muxMP4(video, audio){
+  const ftyp = mp4Box("ftyp",
+    mp4U8(...[..."isom"].map(c => c.charCodeAt(0))), mp4U32(512),
+    mp4U8(...[..."isomiso2avc1mp41"].map(c => c.charCodeAt(0))));
+  const tracks = audio && audio.samples.length ? [video, audio] : [video];
+  const movieDur = Math.max(...tracks.map(t =>
+    t.samples.reduce((n, s) => n + s.duration, 0) * 1000 / t.timescale));
+  const mvhd = mp4FullBox("mvhd", 0, 0,
+    mp4U32(0), mp4U32(0), mp4U32(1000), mp4U32(Math.round(movieDur)),
+    mp4U32(0x00010000), mp4U16(0x0100), mp4U16(0),
+    mp4U32(0), mp4U32(0),
+    mp4U32(0x00010000), mp4U32(0), mp4U32(0),
+    mp4U32(0), mp4U32(0x00010000), mp4U32(0),
+    mp4U32(0), mp4U32(0), mp4U32(0x40000000),
+    mp4U32(0), mp4U32(0), mp4U32(0), mp4U32(0), mp4U32(0), mp4U32(0),
+    mp4U32(tracks.length + 1));
+  /* Two passes: moov size is offset-independent (32-bit stco), so measure
+     once, then rebuild with real chunk offsets. moov before mdat =
+     faststart, plays while downloading. */
+  const build = offsets => mp4Box("moov", mvhd,
+    ...tracks.map((t, i) => mp4Track(t, offsets[i])));
+  const moovSize = build(tracks.map(() => 0)).length;
+  const offsets = [];
+  let cursor = ftyp.length + moovSize + 8;
+  for (const t of tracks) {
+    offsets.push(cursor);
+    cursor += t.samples.reduce((n, s) => n + s.data.length, 0);
+  }
+  const moov = build(offsets);
+  const mdatSize = cursor - (ftyp.length + moov.length);
+  const out = new Uint8Array(ftyp.length + moov.length + mdatSize);
+  out.set(ftyp, 0); out.set(moov, ftyp.length);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(ftyp.length + moov.length, mdatSize);
+  out.set(mp4U8(..."mdat".split("").map(c => c.charCodeAt(0))),
+    ftyp.length + moov.length + 4);
+  tracks.forEach((t, i) => {
+    let off = offsets[i];
+    for (const s of t.samples) { out.set(s.data, off); off += s.data.length; }
+  });
+  return out;
+}
+/*promux-end*/
+async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
+  if (!window.VideoEncoder || !window.VideoFrame)
+    throw new Error("webcodecs-missing");
+  const W = lite ? 720 : 1080, H = lite ? 1280 : 1920, FPS = 30;
+  const codecs = lite
+    ? ["avc1.64001f", "avc1.4d401f", "avc1.42001f"]
+    : ["avc1.640028", "avc1.4d4028", "avc1.64001f"];
+  let vcfg = null;
+  for (const codec of codecs) {
+    const cfg = { codec, width: W, height: H, bitrate: lite ? 3500000 : 7000000,
+      framerate: FPS, latencyMode: "quality",
+      avc: { format: "avc" } };
+    try {
+      const sup = await VideoEncoder.isConfigSupported(cfg);
+      if (sup && sup.supported) { vcfg = sup.config; break; }
+    } catch (e) { /* try next codec */ }
+  }
+  if (!vcfg) throw new Error("webcodecs-avc-unsupported");
+  const vSamples = [];
+  let vDesc = null, vError = null;
+  const venc = new VideoEncoder({
+    output: (chunk, meta) => {
+      if (meta && meta.decoderConfig && meta.decoderConfig.description)
+        vDesc = new Uint8Array(meta.decoderConfig.description);
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      vSamples.push({ data, key: chunk.type === "key",
+        duration: Math.round(90000 / FPS) });
+    },
+    error: e => { vError = e; },
+  });
+  venc.configure(vcfg);
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const blend = document.createElement("canvas");
+  blend.width = W; blend.height = H;
+  const frames = Math.round(totalDur * FPS);
+  const sceneStart = i => i * (dur - td);
+  for (let f = 0; f < frames; f++) {
+    if (cancelled) { try { venc.close(); } catch (e) {} throw new Error("cancelled"); }
+    if (vError) throw vError;
+    const t = f / FPS;
+    let idx = 0;
+    while (idx < 2 && t >= sceneStart(idx + 1)) idx++;
+    const local = Math.max(0, Math.min(1, (t - sceneStart(idx)) / dur));
+    drawTextScene(canvas, scenes[idx], style, idx,
+      { t: local, g: t / totalDur });
+    const nextAt = idx < 2 ? sceneStart(idx + 1) : Infinity;
+    if (t >= nextAt - td && idx < 2) { /* crossfade into next scene */
+      const a = Math.max(0, Math.min(1, (t - (nextAt - td)) / td));
+      drawTextScene(blend, scenes[idx + 1], style, idx + 1,
+        { t: 0, g: t / totalDur });
+      const bx = canvas.getContext("2d");
+      bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
+    }
+    const frame = new VideoFrame(canvas, {
+      timestamp: Math.round(f * 1000000 / FPS),
+      duration: Math.round(1000000 / FPS) });
+    venc.encode(frame, { keyFrame: f % 90 === 0 });
+    frame.close();
+    if (f % 15 === 0) {
+      setBar(Math.round(f / frames * 80));
+      while (venc.encodeQueueSize > 8 && !vError)
+        await new Promise(r => setTimeout(r, 4));
+    }
+  }
+  await venc.flush();
+  venc.close();
+  if (vError) throw vError;
+  if (!vSamples.length || !vDesc) throw new Error("webcodecs-empty");
+  /* Generated music through WebAudio -> AAC when supported; silent MP4
+     is still a win, FFmpeg remains the fallback for everything else. */
+  let audio = null;
+  try {
+    if (!window.AudioEncoder || !window.AudioData)
+      throw new Error("webcodecs-audio-missing");
+    const music = await textMusicRender(style, totalDur + .5, dur);
+    if (!music) throw new Error("music-null");
+    const acfg = { codec: "mp4a.40.2", sampleRate: music.sr,
+      numberOfChannels: 2, bitrate: 128000 };
+    const sup = await AudioEncoder.isConfigSupported(acfg);
+    if (!sup || !sup.supported) throw new Error("aac-unsupported");
+    const aSamples = [];
+    let aDesc = null, aError = null;
+    const aenc = new AudioEncoder({
+      output: (chunk, meta) => {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description)
+          aDesc = new Uint8Array(meta.decoderConfig.description);
+        const data = new Uint8Array(chunk.byteLength);
+        chunk.copyTo(data);
+        aSamples.push({ data, key: true,
+          duration: Math.max(1, Math.round(
+            (chunk.duration || 1024 * 1000000 / music.sr) *
+            music.sr / 1000000)) });
+      },
+      error: e => { aError = e; },
+    });
+    aenc.configure(sup.config);
+    const total = Math.floor(totalDur * music.sr);
+    for (let off = 0; off < total; off += 1024) {
+      const n = Math.min(1024, total - off);
+      const planar = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        planar[i] = music.ch[off + i] || 0;
+        planar[n + i] = music.ch[off + i] || 0;
+      }
+      const ad = new AudioData({ format: "f32-planar",
+        sampleRate: music.sr, numberOfFrames: n, numberOfChannels: 2,
+        timestamp: Math.round(off * 1000000 / music.sr), data: planar });
+      aenc.encode(ad);
+      ad.close();
+      if (aenc.encodeQueueSize > 16)
+        await new Promise(r => setTimeout(r, 2));
+    }
+    await aenc.flush();
+    aenc.close();
+    if (aError) throw aError;
+    if (aSamples.length)
+      audio = { kind: "audio", id: 2, timescale: music.sr,
+        sampleRate: music.sr, channels: 2, samples: aSamples,
+        description: mp4Esds(aDesc && aDesc.length ? aDesc
+          : new Uint8Array([0x12, 0x10])) };
+  } catch (e) {
+    log("pro audio skipped: " + (e && e.message || e));
+    audio = null;
+  }
+  setBar(95);
+  const bytes = muxMP4(
+    { kind: "video", id: 1, timescale: 90000, width: W, height: H,
+      samples: vSamples, description: vDesc }, audio);
+  return { bytes, width: W, height: H, music: !!audio };
+}
+async function runTextVideo(forceLite, skipPro){
   if (running) return;
   const prompt = $("textPrompt").value.trim().slice(0, 300);
   if (!prompt) {
@@ -2510,6 +2839,52 @@ async function runTextVideo(forceLite){
   const written = [];
   let ff = null;
   try {
+    if (!skipPro) {
+      try {
+        storySay(mdzPick("راني نصنع بمحرك Pro السريع على جهازك…",
+          "Création avec le moteur Pro rapide sur ton appareil…",
+          "Creating with the fast Pro engine on your device…"));
+        const t0 = performance.now();
+        const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
+        const pro = await proEncodeTextVideo(scenes, style, dur, td,
+          totalDur, forceLite || lowTier);
+        if (cancelled) throw new Error("cancelled");
+        const blob = new Blob([pro.bytes], {type:"video/mp4"});
+        const check = await probeBlob(blob);
+        if (!check.width || !(check.duration > 2))
+          throw new Error("pro-verify-failed");
+        const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+        log("verify pro: " + (pro.bytes.length/1048576).toFixed(2) +
+          "MB, " + check.width + "x" + check.height + ", " +
+          check.duration.toFixed(1) + "s, made in " + secs + "s, " + style);
+        if (outUrl) URL.revokeObjectURL(outUrl);
+        outUrl = URL.createObjectURL(blob);
+        $("outCard").hidden = false;
+        $("outVideo").hidden = false; $("outAudio").hidden = true;
+        $("outImg").hidden = true;
+        $("outVideo").src = outUrl;
+        storyState.outBlob = blob;
+        publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
+        setBar(100); setFlowStep(4);
+        storySay(mdzPick("الفيديو جاهز ✓ بمحرك Pro في " + secs + " ثوانٍ · ",
+            "Vidéo prête ✓ moteur Pro en " + secs + " s · ",
+            "Video ready ✓ Pro engine in " + secs + "s · ") +
+          check.width + "x" + check.height +
+          (pro.music ? "" : mdzPick(" — بلا موسيقى هذي المرة.",
+            " — sans musique cette fois.", " — no music this time.")) +
+          mdzPick(" نزّلو ولا شاركو من فوق المعاينة.",
+            " Télécharge ou partage au-dessus de l’aperçu.",
+            " Download or share above the preview."));
+        $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
+        setTimeout(() => $("download").focus({preventScroll:true}), 350);
+        setRunning(false);
+        return;
+      } catch (e) {
+        if (cancelled) throw e;
+        log("pro engine fallback to ffmpeg: " + (e && e.message || e));
+        setBar(0);
+      }
+    }
     storySay(mdzPick("راني نرسم المشاهد ونولّد الموسيقى على جهازك…",
       "Je dessine les scènes et compose la musique sur ton appareil…",
       "Drawing scenes and composing music on your device…"));
