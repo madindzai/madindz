@@ -183,7 +183,7 @@ class El{
    'invalid saved settings tab falls back safely');
  }
 
- ok(html.includes('madindz.js?v=2026d28r')&&
+ ok(html.includes('madindz.js?v=2026d28t')&&
     html.includes('integrated.js?v=2026d28p')&&
     hybrid.includes('extras.js?v=2026d28m'),
   'cache bump for PR48 fixes');
