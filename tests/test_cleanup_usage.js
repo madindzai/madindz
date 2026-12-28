@@ -8,5 +8,5 @@ ok(res.includes('AbortController')&&res.includes('15000'),'fetch timeout');
 ok(res.includes("!url.includes('/api/chat')"),'chat stream exempt');
 ok(ex.includes('الاستهلاك والتخزين')&&ex.includes('ما نخترعوش رقم'),'honest usage');
 ok(ex.includes('1,000')&&ex.includes('10,000')&&ex.includes('500'),'limits labelled');
-ok(idx.includes('boot.js?v=2026d28x')&&idx.includes('resilience.js?v=2026d28v'),'cache bump');
+ok(idx.includes('boot.js?v=2026d29a')&&idx.includes('resilience.js?v=2026d28v'),'cache bump');
 console.log(`cleanup_usage ${n-f}/${n}`);process.exit(f?1:0);

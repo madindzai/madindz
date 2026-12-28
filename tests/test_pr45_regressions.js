@@ -169,7 +169,7 @@ class El{
     host.hidden===false&&host.innerHTML.includes('1200'),
   'resume click restores commerce idea and result visibly');
 
- ok(html.includes('madindz.js?v=2026d28u')&&
+ ok(html.includes('madindz.js?v=2026d29a')&&
     html.includes('integrated.js?v=2026d28p')&&
     hybrid.includes('proactive.js?v=2026d28t'),
   'cache bump for PR45 fixes');

@@ -66,7 +66,7 @@ const integrated = read("integrated.js"), css = read("madindz.css");
 ok((index.match(/class="safetyCharter"/g) || []).length === 1,
   "charter in settings + poster");
 for (const phrase of ["ميثاق الأمان", "رسمي برك", "موافقتك قبل كل نشر",
-  "بلا أرقام وهمية", "ما نبيعوش بياناتك", "محتوى الذكاء الاصطناعي موسوم",
+  "بلا أرقام وهمية", "ما نبيعوش بياناتك", "يبان بلي المحتوى بالذكاء الاصطناعي",
   "يتخدمو على جهازك"])
   ok((index.split(phrase).length - 1) >= 1, "charter once: " + phrase);
 ok(css.includes(".safetyCharter{"), "charter style");

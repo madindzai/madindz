@@ -65,7 +65,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!css.includes('.places') && !css.includes('#place') &&
      !css.includes('#sheetSettings .passbar') && !css.includes('position:sticky;top:30px'),
      'old places and in-sheet passbar CSS removed, not contradicted');
-  ok(js.includes("document.querySelectorAll('.passbar [data-pass]')") &&
+  ok(js.includes("document.querySelectorAll('.passbar [data-pass],.passbar #techNav')") &&
      js.includes("b.setAttribute('aria-pressed',String(on))") &&
      js.includes("b.classList.toggle('here',on)"),
      'bottom nav active state and aria-pressed stay synchronised');
@@ -309,9 +309,9 @@ console.log('ui/settings OK', n, 'checks');
      accountPanel.includes('id="extrasAccountSlot"') &&
      accountPanel.includes('كيف يخدم وشروط الاستخدام'),
      'memory/account extras and guide live in their own tabs');
-  ok(html.includes('id="settingsTabBridge"') && html.includes('data-owner-only hidden>الجسر</button>') &&
-     bridgePanel.includes('id="bridgeCard" data-owner-only hidden'),
-     'bridge tab and card remain owner-only');
+  ok(html.includes('id="settingsTabBridge"') && html.includes('data-bridge-only hidden>الجسر</button>') &&
+     bridgePanel.includes('id="bridgeCard" data-bridge-only hidden'),
+     'bridge tab and card only for owner/registered+7/explicit need');
   ok(js.includes('function selectSettingsTab(targetId,focusTab=false)') &&
      js.includes('panel.hidden=!on') && js.includes("panel.setAttribute('inert','')") &&
      js.includes("panel.removeAttribute('inert')") &&
@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28w') && html.includes('madindz.js?v=2026d28u'),
+  ok(html.includes('madindz.css?v=2026d29a') && html.includes('madindz.js?v=2026d29a'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,7 +416,7 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28w') && html.includes('madindz.js?v=2026d28u') &&
+  ok(html.includes('madindz.css?v=2026d29a') && html.includes('madindz.js?v=2026d29a') &&
      html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28v'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
@@ -431,15 +431,14 @@ console.log('ui/settings OK', n, 'checks');
     css.indexOf('#sheetSettings{--set-blue:'));
   const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
   const folded = html.slice(html.indexOf('id="moreIdeas"'), html.indexOf('id="msgs"'));
-  ok(!hero.includes('id="gmailBtn"') && folded.includes('id="gmailBtn"') &&
-     folded.includes('<b class="gmailLabel">الدخول بـ Gmail</b>') &&
+  ok(!html.includes('id="gmailBtn"') && html.includes('id="googleBtn"') &&
+     html.includes('>الدخول بـ Gmail</a>') &&
      !html.includes('koudri'),
      'Gmail entry folded in optional tools with exact label only');
-  ok(folded.includes('data-feature="auth.google"') &&
-     folded.includes('href="/api/auth/google/start"') &&
-     folded.includes('aria-describedby="gmailState"'),
+  ok(html.includes('data-feature="auth.google"') &&
+     html.includes('data-href="/api/auth/google/start"'),
      'Gmail entry uses the official auth start route');
-  ok(folded.includes('بلا كلمة سر هنا — حسابك يبقى ليك'),
+  ok(html.includes('الحساب غير للحفظ والمزامنة'),
      'honest Gmail-live state next to the button');
   ok(!/type="password"/i.test(html), 'no password field anywhere on the site');
   ok(integrated.includes("'auth.google':{state:'live'") &&
@@ -454,7 +453,7 @@ console.log('ui/settings OK', n, 'checks');
      'auth.js activates Gmail only when server config proves it');
   ok(html.includes('id="googleBtn"') &&
      html.includes('data-href="/api/auth/google/start" aria-disabled="true" tabindex="-1">الدخول بـ Gmail</a>') &&
-     (html.match(/data-feature="auth\.google"/g) || []).length === 2,
+     (html.match(/data-feature="auth\.google"/g) || []).length === 1,
      'settings account keeps the same exact Gmail label, one feature state');
   ok(gmailCss.includes('--gmail-blue:#2563EB') &&
      gmailCss.includes('--gmail-green:#059669') &&
@@ -470,7 +469,7 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d28w') &&
+  ok(html.includes('madindz.css?v=2026d29a') &&
      html.includes('integrated.js?v=2026d28p') &&
      html.includes('hybrid.js?v=2026d28v') &&
      html.includes('auth.js?v=2026d28x'),

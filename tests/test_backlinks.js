@@ -5,8 +5,8 @@ for(const p of pages){const s=fs.readFileSync(p,'utf8');for(const u of wings)ok(
  ok(!/rel="nofollow"[^>]*madindz|madindz[^>]*rel="nofollow"/.test(s),p+' clean follow');}
 const sm=fs.readFileSync('sitemap.xml','utf8');for(const u of wings)ok(sm.includes('<loc>'+u+'</loc>'),'sitemap '+u);
 const idx=fs.readFileSync('index.html','utf8');
-ok((idx.match(/class="wingLinks"/g)||[]).length===1,'wing links once main');
+ok((idx.match(/class="wingFoot"/g)||[]).length===1,'wing links once main');
 ok((idx.match(/class="followIcons"/g)||[]).length===1,'follow icons kept once');
-ok(fs.readFileSync('madindz.css','utf8').includes('.wingLinks a{display:inline-flex;align-items:center;min-height:44px'),'tap 44 main');
+ok(fs.readFileSync('madindz.css','utf8').includes('.wingFoot a{display:inline-flex;align-items:center;min-height:44px'),'tap 44 main');
 ok(fs.readFileSync('studio/studio.css','utf8').includes('.wingFoot a{display:inline-flex;align-items:center;min-height:44px'),'tap 44 studio');
 console.log(`backlinks ${n-f}/${n}`);process.exit(f?1:0);

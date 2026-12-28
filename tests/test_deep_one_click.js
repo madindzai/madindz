@@ -1,0 +1,15 @@
+const fs=require('fs');const r=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
+let n=0;const ok=(c,m)=>{n++;if(!c){console.error('FAIL',m);process.exitCode=1}};
+const html=r('index.html'),js=r('madindz.js'),w=r('_worker.js'),css=r('madindz.css');
+ok(html.includes('id="deepBtn"')&&html.includes('>أعمق</span>'),'one simple Darija button');
+ok(html.includes('aria-pressed="false"'),'toggle state');
+ok(js.includes("deep:window.__madindzDeep===true"),'client sends deep');
+ok(js.includes("madindz-deep"),'persisted choice');
+ok(w.includes('body.deep === true'),'server strict boolean');
+ok(w.includes('deep ? TEXT_MODEL'),'strong tier forced');
+ok(w.includes('gen.max_tokens = Math.max(gen.max_tokens, 900)'),'double budget 450->900');
+ok(w.includes('تحقق من كل رقم/اسم/تاريخ'),'verify pass');
+ok(w.includes('chat_deep'),'measured honestly analytics');
+ok(css.includes('#deepBtn[aria-pressed="true"]'),'pressed visible');
+ok(!html.includes('إعدادات متقدمة للجودة'),'no complex settings');
+console.log('deep_one_click',n,'checks');

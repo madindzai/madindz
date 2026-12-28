@@ -9,8 +9,9 @@ const adv=h.slice(h.indexOf('advancedSettings'),h.indexOf('</details>',h.indexOf
 ok(adv.includes('التمرير والدعم المتبادل')&&adv.includes('id="swCarry"'),'carry inside advanced');
 ok(adv.includes('التحسين التلقائي'),'improve inside advanced');
 ok(!adv.includes(' open'),'not open by default');
-ok(/id="settingsTabBridge"[^>]*data-owner-only hidden/.test(h),'bridge tab owner-only hidden');
-ok(/id="bridgeCard" data-owner-only hidden/.test(h),'bridge card owner-only');
+ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(h),'bridge tab hidden until truly needed');
+ok(/id="bridgeCard" data-bridge-only hidden/.test(h),'bridge card hidden until truly needed');
+ok(boot.includes('__madindzSignedIn&&uses()>=7')&&boot.includes('bridgeNeed'),'bridge owner/registered+7/explicit need');
 ok(h.includes('افتح تطبيق')&&h.includes('حرّك ملف'),'bridge features kept not deleted');
 ok(css.includes('.advancedSettings>summary{min-height:44px'),'44px summary');
 console.log(`progressive ${n-f}/${n}`);process.exit(f?1:0);

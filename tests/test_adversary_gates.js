@@ -53,7 +53,7 @@ const seoFiles=['index.html','today.html','studio/index.html'];
 for(const f of seoFiles){
  const s=read(f);
  ok(!/name="keywords"/.test(s),f+' no keyword stuffing');
- ok(!/twitter:(title|description|image)/.test(s),f+' twitter falls back to Open Graph');
+ ok(f!=='index.html'||(/twitter:title/.test(s)&&/twitter:image/.test(s)),f+' twitter explicit on main');
  const meta=(s.match(/<meta name="description" content="([^"]+)"/)||[])[1];
  const og=(s.match(/property="og:description" content="([^"]+)"/)||[])[1];
  ok(meta&&og&&meta!==og,f+' meta and OG descriptions distinct');
