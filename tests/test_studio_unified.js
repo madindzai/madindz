@@ -591,7 +591,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ';const brandIdentity={name:"@fan",show:true};'+
     slice('function cleanBrandName','function loadBrandIdentity')+
     slice('function drawBrandMark','/* Poster eye-catch')+
-    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,drawSelfiePoster};')();
+    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,selfieMaskAlpha,selfieMaskCoverage,drawSelfiePoster};')();
   ok(Object.keys(S.SELFIE_TEAMS).length===7&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
   ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
@@ -599,6 +599,17 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
   const prompt=S.selfiePrompt('crb','galaxy');
   ok(prompt.includes('شباب بلوزداد')&&prompt.includes('عالم خيالي')&&prompt.includes('بلا شعار رسمي')&&prompt.includes('وجه حقيقي بلا تغيير'),'strong internal template for any team');
+  const prompt27=S.selfiePrompt('usma','cinematic');
+  ok(prompt27.includes('إضاءة نيون نظيفة')&&prompt27.includes('ضباب حجمي عصري')&&prompt27.includes('حدة إعلانات 2027')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, volumetric haze, no old cinema terms');
+  const alpha=S.selfieMaskAlpha(new Float32Array([0,.35,.5,.65,1]));
+  ok(alpha[0]===0&&alpha[1]===0&&alpha[2]>100&&alpha[2]<160&&alpha[3]===255&&alpha[4]===255,'mask alpha smoothstep feather .35-.65');
+  ok(Math.abs(S.selfieMaskCoverage(new Uint8ClampedArray([0,255,255,0]))-.5)<.001&&S.selfieMaskCoverage(null)===0,'mask coverage measured, degenerate safe');
+  ok(js.includes('MP_SEG_MODEL_SHA384')&&js.includes('selfie_segmenter/float16/1/selfie_segmenter.tflite')&&js.includes('249,537'),'segmenter model pinned by SHA-384, size documented');
+  ok(js.includes('loadMediaPipeSegmenter')&&js.includes('ImageSegmenter.createFromOptions')&&js.includes('outputConfidenceMasks: true'),'lazy MediaPipe image segmenter wired');
+  ok(js.includes('selfieSegmentPerson')&&js.includes('coverage < .03 || coverage > .92'),'cutout coverage sanity gate, honest fallback');
+  ok(js.includes('عزلنا الخلفية على جهازك')&&js.includes('destination-in'),'honest cutout status, alpha composite on device');
+  ok(js.includes('rim')||js.includes('shadowBlur = 64'),'team rim light hides mask edges');
+  ok(js.includes('Fabric folds + side light'),'jersey fold shading, not flat');
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
   ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
@@ -625,6 +636,23 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ok(texts.includes('@fan'),team+' saved identity capsule on poster');
     ok(!texts.some(t=>t.includes('MADINDZ')),team+' no MADINDZ word in poster');
     ok(fills.includes(S.SELFIE_TEAMS[team].c1),team+' trico colour drawn');
+  }
+  { /* cutout path: person over stadium, rim draws + main draw */
+    const texts=[],images=[];
+    const grad={addColorStop(){}};
+    const ctx={save(){},restore(){},scale(){},translate(){},rotate(){},clip(){},
+      beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},
+      fill(){},stroke(){},fillRect(){},strokeRect(){},rect(){},arc(){},ellipse(){},
+      drawImage(...a){images.push(a);},
+      fillText(t){texts.push(String(t));},strokeText(t){texts.push(String(t));},
+      measureText(t){return{width:String(t).length*20};},
+      createLinearGradient(){return grad;},createRadialGradient(){return grad;}};
+    const cut={width:600,height:800};
+    S.drawSelfiePoster({width:1080,height:1920,getContext:()=>ctx},
+      {naturalWidth:1200,naturalHeight:1600},'national','fire',
+      {x:.4,y:.12,w:.2,h:.15},cut);
+    ok(images.length>=5&&images.every(a=>a[0]===cut),'cutout person drawn with rim light, no full photo frame');
+    ok(!texts.some(t=>t.includes('MADINDZ')),'cutout poster still no MADINDZ word');
   }
   const seg=slice('/*selfie-start*/','/* Keyboard lift:');
   ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(seg),'selfie poster uploads nothing');
