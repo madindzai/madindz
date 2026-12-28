@@ -43,6 +43,20 @@ const MDZ_UI_TEXT = {
   "😲 معلومة تصدمك":["😲 Info qui surprend","😲 Surprising fact"],
   "💼 نصيحة للمشاريع":["💼 Conseil business","💼 Business tip"],
   "🧩 لغز سريع":["🧩 Énigme rapide","🧩 Quick riddle"],
+  "بوستر سالفي":["Poster selfie","Selfie poster"],
+  "🇩🇿 المنتخب الوطني":["🇩🇿 Équipe nationale","🇩🇿 National team"],
+  "مولودية الجزائر":["Mouloudia d’Alger","Mouloudia Algiers"],
+  "اتحاد العاصمة":["USM Alger","USM Algiers"],
+  "شباب بلوزداد":["CR Belouizdad","CR Belouizdad"],
+  "وفاق سطيف":["ES Sétif","ES Setif"],
+  "شبيبة القبائل":["JS Kabylie","JS Kabylie"],
+  "ملحمي ناري 🔥":["Épique de feu 🔥","Epic fire 🔥"],
+  "أسطوري سينمائي ⚡":["Légendaire cinéma ⚡","Legendary cinematic ⚡"],
+  "وسط المدرجات 🏟️":["Au cœur des tribunes 🏟️","In the stands 🏟️"],
+  "عالم خيالي 🌌":["Monde imaginaire 🌌","Fantasy world 🌌"],
+  "📸 بوستر سالفي":["📸 Poster selfie","📸 Selfie poster"],
+  "⬇ نزّل الصورة":["⬇ Télécharger l’image","⬇ Download image"],
+  "شارك الصورة":["Partager l’image","Share image"],
   "ما عرفتش واش تكتب؟ اضغط خطاف جاهز، النص يتملى والمعاينة تبدا وحدها، وبدّل فيه كيما تحب.":["Tu ne sais pas quoi écrire ? Touche un accroche prête, le texte se remplit et l’aperçu démarre, modifie-le comme tu veux.","Not sure what to write? Tap a ready hook, the text fills in and the preview starts, edit it as you like."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
@@ -229,7 +243,9 @@ function publishResult(blob, name, mime, url){
   resultState.blob = blob; resultState.name = name; resultState.mime = mime;
   const dl = $("download");
   dl.href = url; dl.download = name;
-  dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو") : mdzTranslateValue("⬇ نزّل النتيجة");
+  dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو")
+    : mime.startsWith("image/") ? mdzTranslateValue("⬇ نزّل الصورة")
+    : mdzTranslateValue("⬇ نزّل النتيجة");
   $("resultName").textContent = name;
   $("shareBtn").hidden = false;
   $("sharePlatforms").hidden = false;
@@ -237,7 +253,7 @@ function publishResult(blob, name, mime, url){
 }
 function downloadResult(){
   if (!resultState.blob || !resultState.blob.size) {
-    status("التنزيل ما لقاش الفيديو. عاود التنفيذ، والنتيجة تظهر هنا مع زر التنزيل.");
+    status("التنزيل ما لقاش النتيجة. عاود التنفيذ، والنتيجة تظهر هنا مع زر التنزيل.");
     showFix("عاود التنفيذ", () => $("runCmd").click());
     return false;
   }
@@ -279,6 +295,8 @@ function hideResult(){
   });
   $("download").removeAttribute("href");
   resultState.blob = null; $("resultName").textContent = "";
+  const sc = $("selfieCanvas"); if (sc) sc.hidden = true;
+  const sa = $("selfieActions"); if (sa) sa.hidden = true;
   const sh = $("shareBtn"); if (sh) sh.hidden = true;
   const sp = $("sharePlatforms"); if (sp) sp.hidden = true;
 }
@@ -579,21 +597,22 @@ $("download").addEventListener("click", e => {
 async function shareResult(platform){
   if (!resultState.blob) return;
   const f = new File([resultState.blob], resultState.name, {type:resultState.mime});
+  const kind = resultState.mime.startsWith("image/") ? "صورة" : "فيديو";
   try {
     if (navigator.canShare && navigator.canShare({files:[f]})) {
       if (platform)
         status("تفتح قائمة مشاركة جهازك، اختر " + platform + " من تما.");
-      await navigator.share({files:[f], title:"فيديو MADINDZ",
-        text: platform ? "فيديو جاهز لـ " + platform : "فيديو جاهز"});
+      await navigator.share({files:[f], title:kind + " MADINDZ",
+        text: platform ? kind + " جاهز لـ " + platform : kind + " جاهز"});
       status("تشاركت النتيجة. بالتوفيق!");
     } else {
-      status("المشاركة المباشرة ما تخدمش هنا. نزّل الفيديو وشاركو من جهازك" +
+      status("المشاركة المباشرة ما تخدمش هنا. نزّل " + kind + " وشاركو من جهازك" +
         (platform ? " في " + platform : "") + ".");
       downloadResult();
     }
   } catch (e) {
     if (e && e.name !== "AbortError")
-      status("المشاركة ما كملتش. الفيديو باقي عندك، نزّلو وشاركو يدوياً.");
+      status("المشاركة ما كملتش. " + kind + " باقي عندك، نزّلو وشاركو يدوياً.");
   }
 }
 $("shareBtn").onclick = () => shareResult("");
@@ -2885,6 +2904,341 @@ $("reframeGo").onclick = () => {
   if (reframeState.lastFile) runReframe(reframeState.lastFile);
   else $("reframeFile").click();
 };
+
+/* ===== Selfie poster: one button, team colours, quick styles =====
+   Owner order 28 Dec 2026. Honest on-device Canvas composition (no
+   generative AI claim, no upload, no official club logos): the user's
+   real face stays untouched inside a drawn night-stadium poster with
+   backlight, glowing smoke and sparks in the chosen team's colours,
+   a striped trico drawn below the photo, saved identity capsule and
+   the small logo only. Internal strong template for any team:
+   cinematic vertical portrait, packed night stadium, strong team-
+   colour backlight, glowing smoke + sparks, striped/solid trico in
+   team colours with no official crest, real face unchanged, high
+   contrast, small logo in the corner, world-poster quality. */
+/*selfie-start*/
+const SELFIE_TEAMS = {
+  national:  { label: "المنتخب الوطني", c1: "#0a7a44", c2: "#ffffff", glow: "16,185,129", accent: "#d21034" },
+  mouloudia: { label: "مولودية الجزائر", c1: "#0a7a44", c2: "#d21034", glow: "16,185,129", accent: "#d21034" },
+  usma:      { label: "اتحاد العاصمة", c1: "#d21034", c2: "#141414", glow: "226,73,127", accent: "#141414" },
+  crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff" },
+  ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff" },
+  jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44" },
+};
+const SELFIE_STYLES = {
+  fire:      { label: "ملحمي ناري", smoke: "255,110,40", sparks: 110, rays: .5 },
+  cinematic: { label: "أسطوري سينمائي", smoke: "123,77,219", sparks: 55, rays: 1 },
+  stands:    { label: "وسط المدرجات", smoke: "255,255,255", sparks: 40, rays: .35 },
+  galaxy:    { label: "عالم خيالي", smoke: "168,85,247", sparks: 90, rays: .6 },
+};
+function selfieTeam(key){
+  return Object.prototype.hasOwnProperty.call(SELFIE_TEAMS, key)
+    ? SELFIE_TEAMS[key] : SELFIE_TEAMS.national;
+}
+function selfieStyle(key){
+  return Object.prototype.hasOwnProperty.call(SELFIE_STYLES, key)
+    ? SELFIE_STYLES[key] : SELFIE_STYLES.fire;
+}
+function selfiePrompt(teamKey, styleKey){
+  const t = selfieTeam(teamKey), st = selfieStyle(styleKey);
+  return "بورتريه سينمائي عمودي 9:16، ملعب ليلي ممتلئ، إضاءة خلفية قوية" +
+    " بألوان " + t.label + " (" + t.c1 + " و" + t.c2 + ")، دخان متوهج" +
+    " وشرارات، أسلوب " + st.label + "، تريكو مخطط بألوان الفريق بلا" +
+    " شعار رسمي، وجه حقيقي بلا تغيير ملامح، تباين عالٍ، لوجو صغير" +
+    " في الأعلى، جودة بوستر عالمي.";
+}
+function selfieCoverCrop(iw, ih, tw, th, focusY){
+  iw = Math.max(1, iw || 1); ih = Math.max(1, ih || 1);
+  const scale = Math.max(tw / iw, th / ih);
+  const w = tw / scale, h = th / scale;
+  const x = Math.max(0, Math.min(iw - w, (iw - w) / 2));
+  const fy = focusY == null ? .3 : Math.max(0, Math.min(1, focusY));
+  const y = Math.max(0, Math.min(ih - h, ih * fy - h / 2));
+  return { x, y, w, h };
+}
+function selfieRand(seed){
+  let a = seed >>> 0;
+  return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+}
+function drawSelfiePoster(canvas, img, teamKey, styleKey){
+  const x = canvas.getContext("2d");
+  const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
+  const rnd = selfieRand(20261228);
+  x.save(); x.scale(canvas.width / W, canvas.height / H);
+  /* Night sky + team-tinted depth */
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#040818"); sky.addColorStop(.45, "#0a1430");
+  sky.addColorStop(1, "#05070f");
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  if (styleKey === "galaxy") {
+    for (let i = 0; i < 170; i++) {
+      x.globalAlpha = .25 + rnd() * .75; x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(rnd() * W, rnd() * 1150, .8 + rnd() * 2.2, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+    x.save(); x.translate(880, 300); x.rotate(-.35);
+    x.strokeStyle = "rgba(168,85,247,.75)"; x.lineWidth = 10;
+    x.beginPath(); x.ellipse(0, 0, 150, 42, 0, 0, 6.29); x.stroke();
+    x.fillStyle = "#7b4ddb";
+    x.beginPath(); x.arc(0, 0, 62, 0, 6.29); x.fill(); x.restore();
+  }
+  /* Stadium stands: tiered arcs + crowd dots (deterministic, capped) */
+  for (let row = 0; row < 8; row++) {
+    x.strokeStyle = "rgba(148,180,255," + (.10 + row * .02) + ")";
+    x.lineWidth = 26;
+    x.beginPath();
+    x.ellipse(540, 900, 980 - row * 62, 620 - row * 46, 0, Math.PI * 1.08, Math.PI * 1.92);
+    x.stroke();
+  }
+  const crowdN = styleKey === "stands" ? 900 : 520;
+  for (let i = 0; i < crowdN; i++) {
+    const a = Math.PI * (1.08 + rnd() * .84), rr = .55 + rnd() * .45;
+    const cx = 540 + Math.cos(a) * 980 * rr, cy = 900 + Math.sin(a) * 620 * rr;
+    if (cy < 120 || cy > 760) continue;
+    x.globalAlpha = .25 + rnd() * .6;
+    x.fillStyle = i % 5 === 0 ? t.c1 : i % 5 === 1 ? t.c2 : "#cdd8ff";
+    x.fillRect(cx, cy, 5, 5);
+  }
+  x.globalAlpha = 1;
+  if (styleKey === "stands") { /* plain colour flags, no crests */
+    for (const [fx, fy, fc] of [[120,430,t.c1],[180,470,t.c2],[900,430,t.c2],[845,475,t.c1],[500,300,t.c1]]) {
+      x.fillStyle = fc; x.fillRect(fx, fy, 92, 58);
+      x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 4;
+      x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx, fy + 120); x.stroke();
+    }
+  }
+  /* Floodlights + beams */
+  for (const fx of [110, 390, 690, 970]) {
+    const beam = x.createLinearGradient(fx, 210, 540, 980);
+    beam.addColorStop(0, "rgba(255,255,255,.34)"); beam.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = beam;
+    x.beginPath(); x.moveTo(fx - 26, 210); x.lineTo(fx + 26, 210);
+    x.lineTo(540 + (fx - 540) * .35 + 190, 1080);
+    x.lineTo(540 + (fx - 540) * .35 - 190, 1080); x.closePath(); x.fill();
+    const lamp = x.createRadialGradient(fx, 195, 0, fx, 195, 95);
+    lamp.addColorStop(0, "rgba(255,255,255,.95)"); lamp.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = lamp; x.beginPath(); x.arc(fx, 195, 95, 0, 6.29); x.fill();
+    x.fillStyle = "#ffffff";
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++)
+      x.fillRect(fx - 34 + c * 19, 172 + r * 22, 13, 13);
+  }
+  /* Pitch */
+  const pitch = x.createLinearGradient(0, 1520, 0, H);
+  pitch.addColorStop(0, "#0d5c33"); pitch.addColorStop(1, "#052e1a");
+  x.fillStyle = pitch; x.fillRect(0, 1520, W, H - 1520);
+  x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 6;
+  x.beginPath(); x.ellipse(540, 1980, 520, 210, 0, Math.PI, 6.29); x.stroke();
+  x.beginPath(); x.moveTo(0, 1620); x.lineTo(W, 1620); x.stroke();
+  /* Backlight halo in team colours + identity, rays */
+  x.save(); x.globalCompositeOperation = "lighter";
+  for (const [hx, hy, hr, rgb, ha] of [[540, 900, 700, t.glow, .34],
+      [120, 620, 520, "11,94,215", .16], [960, 620, 520, "226,73,127", .16],
+      [540, 1780, 620, st.smoke, .22]]) {
+    const g = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
+    g.addColorStop(0, "rgba(" + rgb + "," + ha + ")");
+    g.addColorStop(1, "rgba(" + rgb + ",0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  x.lineCap = "round";
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6 + .3;
+    x.strokeStyle = i % 2 ? "rgba(255,255,255,.6)" : "rgba(" + t.glow + ",.7)";
+    x.globalAlpha = .10 * st.rays + .04; x.lineWidth = 22;
+    x.beginPath(); x.moveTo(540, 900);
+    x.lineTo(540 + Math.cos(a) * 1020, 900 + Math.sin(a) * 1020); x.stroke();
+  }
+  x.globalAlpha = 1;
+  /* Glowing smoke low + sparks (capped, deterministic) */
+  for (let i = 0; i < 12; i++) {
+    const px = 60 + rnd() * 960, py = 1180 + rnd() * 620, pr = 150 + rnd() * 230;
+    const g = x.createRadialGradient(px, py, 0, px, py, pr);
+    const rgb = i % 2 ? st.smoke : t.glow;
+    g.addColorStop(0, "rgba(" + rgb + ",.20)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, pr, 0, 6.29); x.fill();
+  }
+  for (let i = 0; i < st.sparks; i++) {
+    x.globalAlpha = .35 + rnd() * .65;
+    x.fillStyle = i % 3 ? "#ffb35c" : "#ffffff";
+    x.beginPath(); x.arc(rnd() * W, 500 + rnd() * 1350, 1.4 + rnd() * 3.2, 0, 6.29); x.fill();
+  }
+  x.globalAlpha = 1; x.restore();
+  if (styleKey === "stands") { /* confetti */
+    for (let i = 0; i < 130; i++) {
+      x.save(); x.translate(rnd() * W, rnd() * 1300); x.rotate(rnd() * 3.14);
+      x.globalAlpha = .5 + rnd() * .5;
+      x.fillStyle = [t.c1, t.c2, "#ffffff", "#e2497f"][i % 4];
+      x.fillRect(-7, -3, 14, 6); x.restore();
+    }
+    x.globalAlpha = 1;
+  }
+  /* Team name (words only, no official crest) under the small logo */
+  x.save();
+  x.font = "900 96px system-ui,'Segoe UI',Arial,sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.lineWidth = 14; x.strokeStyle = "rgba(3,8,24,.85)";
+  if (x.strokeText) x.strokeText(t.label, 540, 300);
+  const nameGrad = x.createLinearGradient(240, 0, 840, 0);
+  nameGrad.addColorStop(0, "#ffffff"); nameGrad.addColorStop(.55, t.c2 === "#ffffff" ? "#e8f5ee" : t.c2);
+  nameGrad.addColorStop(1, "#ffffff");
+  x.fillStyle = nameGrad; x.fillText(t.label, 540, 300);
+  x.fillStyle = t.accent; x.fillRect(390, 368, 300, 12);
+  x.restore();
+  /* User photo in an arch mask — face untouched, cover crop only */
+  const px = 150, py = 440, pw = 780, ph = 1080;
+  const arch = () => {
+    x.beginPath();
+    x.moveTo(px, py + ph - 48);
+    x.lineTo(px, py + pw / 2);
+    x.arc(540, py + pw / 2, pw / 2, Math.PI, 0);
+    x.lineTo(px + pw, py + ph - 48);
+    x.quadraticCurveTo(px + pw, py + ph, px + pw - 48, py + ph);
+    x.lineTo(px + 48, py + ph);
+    x.quadraticCurveTo(px, py + ph, px, py + ph - 48);
+    x.closePath();
+  };
+  x.save();
+  x.shadowColor = "rgba(" + t.glow + ",.85)"; x.shadowBlur = 70;
+  arch(); x.fillStyle = "#0a1430"; x.fill();
+  x.restore();
+  x.save(); arch(); x.clip();
+  const iw = img.naturalWidth || img.width || pw, ih = img.naturalHeight || img.height || ph;
+  const crop = selfieCoverCrop(iw, ih, pw, ph, .30);
+  x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+  const shade = x.createLinearGradient(0, py + ph - 520, 0, py + ph);
+  shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.55)");
+  x.fillStyle = shade; x.fillRect(px, py, pw, ph);
+  x.restore();
+  x.save(); arch();
+  const frame = x.createLinearGradient(px, py, px + pw, py + ph);
+  frame.addColorStop(0, t.c1); frame.addColorStop(.5, "#ffffff"); frame.addColorStop(1, t.accent);
+  x.strokeStyle = frame; x.lineWidth = 12; x.stroke(); x.restore();
+  /* Striped trico drawn below the photo (torso + sleeves, V collar) */
+  const jx = 540, jy = 1330, jw = 660, jh = 470;
+  const jersey = () => {
+    x.beginPath();
+    x.moveTo(jx - 150, jy);                 /* left collar */
+    x.lineTo(jx - 330, jy + 70);            /* left shoulder */
+    x.lineTo(jx - 430, jy + 300);           /* left sleeve out */
+    x.lineTo(jx - 300, jy + 360);           /* left sleeve cuff */
+    x.lineTo(jx - 285, jy + jh);
+    x.lineTo(jx + 285, jy + jh);
+    x.lineTo(jx + 300, jy + 360);
+    x.lineTo(jx + 430, jy + 300);
+    x.lineTo(jx + 330, jy + 70);
+    x.lineTo(jx + 150, jy);
+    x.lineTo(jx, jy + 130);                 /* V neck */
+    x.closePath();
+  };
+  x.save();
+  x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 46; x.shadowOffsetY = 18;
+  jersey(); x.fillStyle = t.c1; x.fill();
+  x.restore();
+  x.save(); jersey(); x.clip();
+  const stripeW = 92;
+  for (let sx = jx - 460, i = 0; sx < jx + 460; sx += stripeW, i++) {
+    x.fillStyle = i % 2 ? t.c2 : t.c1;
+    x.fillRect(sx, jy - 10, stripeW, jh + 30);
+  }
+  const fabric = x.createLinearGradient(jx - 430, 0, jx + 430, 0);
+  fabric.addColorStop(0, "rgba(0,0,0,.42)"); fabric.addColorStop(.32, "rgba(255,255,255,.14)");
+  fabric.addColorStop(.55, "rgba(0,0,0,.10)"); fabric.addColorStop(1, "rgba(0,0,0,.45)");
+  x.fillStyle = fabric; x.fillRect(jx - 460, jy - 10, 920, jh + 30);
+  x.fillStyle = "rgba(0,0,0,.55)";
+  x.fillRect(jx - 432, jy + 272, 150, 34);  /* sleeve cuffs */
+  x.fillRect(jx + 282, jy + 272, 150, 34);
+  x.restore();
+  x.save(); jersey();
+  x.strokeStyle = "rgba(255,255,255,.65)"; x.lineWidth = 5; x.stroke();
+  x.beginPath();                            /* collar trim */
+  x.moveTo(jx - 150, jy); x.lineTo(jx, jy + 130); x.lineTo(jx + 150, jy);
+  x.strokeStyle = "rgba(10,10,16,.9)"; x.lineWidth = 26; x.stroke();
+  x.strokeStyle = t.accent; x.lineWidth = 7; x.stroke();
+  x.restore();
+  /* Identity: small logo top, saved account capsule bottom */
+  drawBrandMark(x);
+  drawBrandName(x, "cards");
+  /* Poster frame in identity gradient */
+  const edge = x.createLinearGradient(0, 0, W, H);
+  edge.addColorStop(0, "#0b5ed7"); edge.addColorStop(.55, "#7b4ddb"); edge.addColorStop(1, "#e2497f");
+  x.strokeStyle = edge; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28);
+  x.restore();
+}
+/*selfie-end*/
+const selfieState = { team: "national", style: "fire", img: null };
+function selfieStatus(m){
+  const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
+}
+async function selfiePublish(){
+  const canvas = $("selfieCanvas");
+  const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .92));
+  if (!blob || !blob.size) throw new Error("empty poster");
+  if (outUrl) URL.revokeObjectURL(outUrl);
+  outUrl = URL.createObjectURL(blob);
+  const ov = $("outVideo"); ov.hidden = true; ov.removeAttribute("src");
+  publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl);
+  canvas.hidden = false;
+  $("selfieActions").hidden = false;
+}
+async function selfieRender(){
+  if (!selfieState.img) return;
+  drawSelfiePoster($("selfieCanvas"), selfieState.img,
+    selfieState.team, selfieState.style);
+  await selfiePublish();
+  selfieStatus("جاهز ✓ بوستر " + selfieTeam(selfieState.team).label +
+    " بأسلوب " + selfieStyle(selfieState.style).label +
+    "، مصنوع على جهازك بلا رفع. نزّلو ولا شاركو فوراً.");
+  log("selfie poster " + selfieState.team + "/" + selfieState.style +
+    " prompt: " + selfiePrompt(selfieState.team, selfieState.style));
+}
+function selfiePick(attr, key){
+  document.querySelectorAll("[data-selfie-" + attr + "]").forEach(b => {
+    const on = b.dataset["selfie" + attr[0].toUpperCase() + attr.slice(1)] === key;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+document.querySelectorAll("[data-selfie-team]").forEach(b => b.onclick = () => {
+  selfieState.team = b.dataset.selfieTeam; selfiePick("team", selfieState.team);
+  if (selfieState.img) selfieRender().catch(() => {});
+});
+document.querySelectorAll("[data-selfie-style]").forEach(b => b.onclick = () => {
+  selfieState.style = b.dataset.selfieStyle; selfiePick("style", selfieState.style);
+  if (selfieState.img) selfieRender().catch(() => {});
+});
+$("selfieFile").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) {
+    selfieStatus("هذي ماشي صورة. اختر صورة سالفي من جهازك.");
+    return;
+  }
+  selfieStatus("وصلت الصورة ✓ راني نصنع البوستر على جهازك…");
+  try {
+    let img = null;
+    if (window.createImageBitmap) {
+      try { img = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+      catch (err) { img = await createImageBitmap(file); }
+    } else {
+      img = await new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file), im = new Image();
+        im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+        im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+        im.src = url;
+      });
+    }
+    if (selfieState.img && selfieState.img.close) selfieState.img.close();
+    selfieState.img = img;
+    await selfieRender();
+    $("selfieCanvas").scrollIntoView({ block: "center", behavior: "smooth" });
+  } catch (err) {
+    selfieStatus("ما قدرناش نقراو هذي الصورة في المتصفح. جرّب صورة JPG ولا PNG أخرى، صورتك ما ترفعتش.");
+  }
+});
+$("selfieDownload").onclick = () => downloadResult();
+$("selfieShare").onclick = () => shareResult("");
+document.querySelectorAll("[data-selfie-share]").forEach(b =>
+  b.onclick = () => shareResult(b.dataset.selfieShare));
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */

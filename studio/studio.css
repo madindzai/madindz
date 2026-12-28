@@ -247,3 +247,19 @@ summary{display:flex;align-items:center;min-height:48px}
 .reframeRow .hint{margin:0}
 .hookRow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
 .hookRow button{min-height:48px;font-size:16px;font-weight:700;border-radius:99px;padding:10px 16px}
+
+/* Selfie poster (28 Dec 2026): one button at the top, team + style
+   quick picks, result preview and instant share. Bento card, 48px+. */
+.selfieTeams,.selfieStyles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.selfieTeams button,.selfieStyles button{min-height:48px;font-size:16px;font-weight:700;border-radius:99px;padding:10px 16px}
+.selfieRow{display:grid;gap:8px;margin-top:12px}
+.selfiePick{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:18px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f);cursor:pointer;padding:10px 14px;text-align:center}
+.selfieRow .hint{margin:0}
+#selfieCanvas{display:block;width:min(300px,72vw);aspect-ratio:9/16;height:auto;margin:10px auto;border-radius:20px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.selfieActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.selfieActions button{min-height:52px;font-size:16px;font-weight:800;border-radius:14px}
+#selfieDownload{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);border-color:transparent;color:#fff}
+.selfieShareRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
+.selfieShareRow button{min-height:48px;font-size:15px}
+.selfieShareRow .waShare{background:#25d366;border-color:#25d366;color:#062b16}
+.selfieActions .hint{grid-column:1/-1;text-align:center}

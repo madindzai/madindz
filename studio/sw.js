@@ -6,7 +6,7 @@
    cache-first. Cross-origin engine downloads (FFmpeg/MediaPipe CDN)
    are never intercepted or cached here — the browser HTTP cache owns
    them, and no user media ever passes through this worker. */
-const CACHE = "madindz-studio-a3de1fe889c1";
+const CACHE = "madindz-studio-7f268edd81d0";
 const SHELL = [
   "./",
   "./index.html",

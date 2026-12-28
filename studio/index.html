@@ -41,7 +41,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=63d192e6b9f2" integrity="sha384-dGLtspq9HsI9i3qiVvvW9bzyGfY+9VS7ZozjiiQf7clVeP+5TZJdZweuU5OO1INa" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=a9545d5a0349" integrity="sha384-GHsU+PdVbDnGI+V+PR7X2xJYEd+YqLEBZYFIGUQ0Ld11RUDEaS8QxgrpJJrDZ/Fq" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -81,7 +81,41 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
-<section class="card" id="reframeCard">
+<section class="card" id="selfieCard">
+    <h2 class="step"><span class="badge">📸</span> بوستر سالفي</h2>
+    <p class="hint">زر واحد: صوّر سالفي ولا اختر صورة، خيّر فريقك والأسلوب، وتخرج صورة بوستر عمودية بملعب ليلي وإضاءة خلفية ودخان متوهج. صورتك تبقى على جهازك بلا رفع، وجهك يبقى كيما هو، والألوان برك بلا شعارات رسمية. اسم حسابك المحفوظ يتحط صغيراً إذا كاين.</p>
+    <div class="selfieTeams" role="group" aria-label="خيّر فريقك">
+      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true">🇩🇿 المنتخب الوطني</button>
+      <button type="button" data-selfie-team="mouloudia" aria-pressed="false">مولودية الجزائر</button>
+      <button type="button" data-selfie-team="usma" aria-pressed="false">اتحاد العاصمة</button>
+      <button type="button" data-selfie-team="crb" aria-pressed="false">شباب بلوزداد</button>
+      <button type="button" data-selfie-team="ess" aria-pressed="false">وفاق سطيف</button>
+      <button type="button" data-selfie-team="jsk" aria-pressed="false">شبيبة القبائل</button>
+    </div>
+    <div class="selfieStyles" role="group" aria-label="خيّر الأسلوب">
+      <button type="button" class="selected" data-selfie-style="fire" aria-pressed="true">ملحمي ناري 🔥</button>
+      <button type="button" data-selfie-style="cinematic" aria-pressed="false">أسطوري سينمائي ⚡</button>
+      <button type="button" data-selfie-style="stands" aria-pressed="false">وسط المدرجات 🏟️</button>
+      <button type="button" data-selfie-style="galaxy" aria-pressed="false">عالم خيالي 🌌</button>
+    </div>
+    <div class="selfieRow">
+      <label class="selfiePick">📸 بوستر سالفي<input type="file" id="selfieFile" accept="image/*" capture="user" hidden></label>
+      <p class="hint" id="selfieStatus" role="status" aria-live="polite">اضغط الزر، صوّر، والبوستر يجهز وحدو على جهازك.</p>
+      <canvas id="selfieCanvas" width="1080" height="1920" hidden aria-label="معاينة بوستر السالفي"></canvas>
+      <div class="selfieActions" id="selfieActions" hidden>
+        <button type="button" id="selfieDownload">⬇ نزّل الصورة</button>
+        <button type="button" id="selfieShare">شارك الصورة</button>
+        <div class="selfieShareRow">
+          <button type="button" class="waShare" data-selfie-share="WhatsApp">WhatsApp</button>
+          <button type="button" data-selfie-share="Instagram">Instagram</button>
+          <button type="button" data-selfie-share="Facebook">Facebook</button>
+        </div>
+        <p class="hint">أزرار المنصات تفتح قائمة مشاركة جهازك بالصورة الجاهزة، وانت تختار التطبيق.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="reframeCard">
     <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
     <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه بـMediaPipe على جهازك برك، الفيديو ما يترفعش؛ محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا ما وصلش ولا ما لقاش وجه واضح، يتبع الحركة ولا يقصّ من الوسط ويقولها بصراحة. المدة حتى 60 ثانية برك؛ الحجم وحدو ما يرفضش الفيديو. اسم حسابك المحفوظ يتحط وحدو صغير أسفل الفيديو المقصوص، وبلا اسم يبقى اللوجو الصغير برك في الأعلى.</p>
     <div class="reframeRow">
@@ -173,6 +207,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=a3de1fe889c1" integrity="sha384-HQ5KN2lhxypPO3CFP+VZb6MpWTyijTlDQKqQL71gnXIy/ts0d5afF+xH1OuMkchK" crossorigin="anonymous"></script>
+<script src="studio.js?v=7f268edd81d0" integrity="sha384-oelENSIVdbpK3wTFB7+bsT3hYLkZk2nVA0NmU5rTVnwcYLlx/bH6daHLjzchB7Rf" crossorigin="anonymous"></script>
 </body>
 </html>
