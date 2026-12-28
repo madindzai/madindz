@@ -36,7 +36,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=97f7cf26d652" integrity="sha384-S+if/69MgrsKogTvyVP6+9wb25Wd5aUE5Tg1s0vbPjMIUz+Dydw3/TqklRGlYqPD" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=30b712a3845b" integrity="sha384-dkogkVu1MzyduuNaOX4ymUybX/0dsqvNpcsT3rmlp8bPAY5cVDZZkAoSIO8kObbX" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -78,15 +78,21 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card textCard" id="textCard">
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
-    <p class="hint">بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.</p>
+    <p class="hint">جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة على جهازك ترافق كل مشهد. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.</p>
+    <div class="hookCard" id="hookCard" hidden><small>العنوان الجذاب</small><strong id="hookText"></strong></div>
+    <div class="sceneFields" id="sceneFields" hidden>
+      <label>مشهد 1 <input type="text" id="scene1" maxlength="120"></label>
+      <label>مشهد 2 <input type="text" id="scene2" maxlength="120"></label>
+      <label>مشهد 3 <input type="text" id="scene3" maxlength="120"></label>
+    </div>
     <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: اشرح كيفاش تخدم الطاقة الشمسية / حكمة عن الصبر / إعلان تخفيضات 50%"></textarea>
     <div class="textStyles" role="group" aria-label="أسلوب الفيديو">
       <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
-      <button type="button" data-text-style="manuscript" aria-pressed="false">📜 مخطوطة عتيقة</button>
-      <button type="button" data-text-style="cards" aria-pressed="false">💎 بطاقات عصرية</button>
-      <button type="button" data-text-style="wave" aria-pressed="false">🎙️ موجات وبودكاست</button>
-      <button type="button" data-text-style="info" aria-pressed="false">🔢 إنفوجرافيك</button>
-      <button type="button" data-text-style="explain" aria-pressed="false">🧭 شرح يوصل للهدف</button>
+      <button type="button" data-text-style="manuscript" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="manuscript" aria-hidden="true"></canvas>📜 مخطوطة عتيقة</button>
+      <button type="button" data-text-style="cards" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="cards" aria-hidden="true"></canvas>💎 بطاقات عصرية</button>
+      <button type="button" data-text-style="wave" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="wave" aria-hidden="true"></canvas>🎙️ موجات وبودكاست</button>
+      <button type="button" data-text-style="info" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="info" aria-hidden="true"></canvas>🔢 إنفوجرافيك</button>
+      <button type="button" data-text-style="explain" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="explain" aria-hidden="true"></canvas>🧭 شرح يوصل للهدف</button>
     </div>
     <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
     <p class="hint">المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.</p>
@@ -106,6 +112,12 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <div class="resultActions" id="resultActions">
         <a id="download" class="downloadBtn" download="madindz-text-video.mp4">⬇ نزّل الفيديو</a>
         <button type="button" id="shareBtn" hidden>شارك النتيجة</button>
+        <div class="sharePlatforms" id="sharePlatforms" hidden>
+          <button type="button" data-share-platform="TikTok">TikTok</button>
+          <button type="button" data-share-platform="Reels">Reels</button>
+          <button type="button" class="waShare" data-share-platform="WhatsApp">WhatsApp</button>
+        </div>
+        <p class="hint shareHint">أزرار المنصات تفتح قائمة مشاركة جهازك بالفيديو الجاهز، وانت تختار التطبيق.</p>
       </div>
       <p class="resultName" id="resultName" dir="ltr"></p>
       <video id="outVideo" controls hidden></video>
@@ -117,6 +129,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=1aa76961e161" integrity="sha384-MUN79xg8WlkPH71kXUB58FjODFkC+fZ5Ds6f76N6MGPtIx0xjfev0IacBTKYoJXD" crossorigin="anonymous"></script>
+<script src="studio.js?v=c2be2e2334bc" integrity="sha384-u4xwvi9cgpviHuDxr2cmB/yVS+MOCHWTM4nbxD9DV5wP1j9TSJdon31n2tk8Fopv" crossorigin="anonymous"></script>
 </body>
 </html>

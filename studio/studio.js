@@ -14,7 +14,7 @@ const MDZ_UI_TEXT = {
   "رجوع للمساعد":["Retour à l’assistant","Back to assistant"],
   "افتح في Chrome":["Ouvrir dans Chrome","Open in Chrome"],
   "اكتب جملة برك":["Écris une phrase","Write one sentence"],
-  "بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك.":["Sans photos ni voix : ta phrase devient une vidéo verticale 9:16, scènes dessinées et musique générée, tout sur ton appareil.","No photos, no voice: your sentence becomes a vertical 9:16 video with drawn scenes and generated music, all on your device."],
+  "جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة على جهازك ترافق كل مشهد. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.":["Ta phrase devient une vidéo verticale 9:16, scènes dessinées et musique générée sur ton appareil pour chaque scène. Pour expliquer, écris « explique… » et le chemin te mène au but.","Your sentence becomes a vertical 9:16 video with drawn scenes and music generated on your device for every scene. To explain, write “explain…” and the road leads you to the goal."],
   "✨ آلي":["✨ Auto","✨ Auto"],
   "📜 مخطوطة عتيقة":["📜 Manuscrit ancien","📜 Old manuscript"],
   "💎 بطاقات عصرية":["💎 Cartes modernes","💎 Modern cards"],
@@ -202,6 +202,7 @@ function publishResult(blob, name, mime, url){
   dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو") : mdzTranslateValue("⬇ نزّل النتيجة");
   $("resultName").textContent = name;
   $("shareBtn").hidden = false;
+  $("sharePlatforms").hidden = false;
   $("outCard").hidden = false;
 }
 function downloadResult(){
@@ -249,6 +250,7 @@ function hideResult(){
   $("download").removeAttribute("href");
   resultState.blob = null; $("resultName").textContent = "";
   const sh = $("shareBtn"); if (sh) sh.hidden = true;
+  const sp = $("sharePlatforms"); if (sp) sp.hidden = true;
 }
 /* Probe before edit: duration/dimensions measured from the media itself,
    never guessed from the file name. */
@@ -535,22 +537,32 @@ $("download").addEventListener("click", e => {
   e.preventDefault();
   downloadResult();
 });
-$("shareBtn").onclick = async () => {
+/* Platform buttons open the device share sheet with the ready file;
+   the user picks TikTok/Reels/WhatsApp there — honest, no fake direct
+   posting. Download is the clear fallback when sharing is unavailable. */
+async function shareResult(platform){
   if (!resultState.blob) return;
   const f = new File([resultState.blob], resultState.name, {type:resultState.mime});
   try {
     if (navigator.canShare && navigator.canShare({files:[f]})) {
-      await navigator.share({files:[f], title:"فيديو MADINDZ"});
+      if (platform)
+        status("تفتح قائمة مشاركة جهازك، اختر " + platform + " من تما.");
+      await navigator.share({files:[f], title:"فيديو MADINDZ",
+        text: platform ? "فيديو جاهز لـ " + platform : "فيديو جاهز"});
       status("تشاركت النتيجة. بالتوفيق!");
     } else {
-      status("المشاركة المباشرة ما تخدمش هنا. نزّل النتيجة وشاركها من جهازك.");
+      status("المشاركة المباشرة ما تخدمش هنا. نزّل الفيديو وشاركو من جهازك" +
+        (platform ? " في " + platform : "") + ".");
       downloadResult();
     }
   } catch (e) {
     if (e && e.name !== "AbortError")
-      status("المشاركة ما كملتش. النتيجة باقية عندك، نزّلها وشاركها يدوياً.");
+      status("المشاركة ما كملتش. الفيديو باقي عندك، نزّلو وشاركو يدوياً.");
   }
-};
+}
+$("shareBtn").onclick = () => shareResult("");
+document.querySelectorAll("[data-share-platform]").forEach(b =>
+  b.onclick = () => shareResult(b.dataset.sharePlatform));
 /* ===== Text-only video: one sentence -> 3 drawn scenes + generated
    music, rendered by the same FFmpeg plan compiler. No upload, no
    server, no stock media: Canvas draws, WebAudio composes. ===== */
@@ -611,6 +623,29 @@ function textKeyword(scene){
   const num = words.find(w => /[0-9٠-٩%]/.test(w));
   if (num) return num;
   return words.filter(w => w.length >= 4).sort((x, y) => y.length - x.length)[0] || "";
+}
+/* Structured handoff (assistant -> Studio): hook + 3 scenes, built
+   deterministically from the user's own words — nothing invented.
+   Stored once on the same origin, read once, then erased. */
+const HANDOFF_KEY = "madindz-studio-handoff";
+const HANDOFF_STYLES = ["manuscript", "cards", "wave", "info", "explain"];
+function buildStudioHandoff(prompt){
+  const clean = String(prompt || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!clean) return null;
+  const style = textStyleFromPrompt(clean);
+  const ex = style === "explain" ? textExplainScenes(clean) : null;
+  const scenes = ex ? [ex[0], ex[1], ex[3]] : textScenes(clean);
+  const first = clean.split(/[.!؟?،,؛;:\n]+/).map(x => x.trim()).filter(Boolean)[0] || clean;
+  return { hook: first.slice(0, 90), scenes, style };
+}
+function cleanStudioHandoff(d){
+  if (!d || typeof d !== "object" || !Array.isArray(d.scenes)) return null;
+  const scenes = d.scenes.slice(0, 3)
+    .map(x => String(x || "").replace(/\s+/g, " ").trim().slice(0, 160));
+  if (scenes.length !== 3 || scenes.some(x => !x)) return null;
+  const hook = String(d.hook || scenes[0]).replace(/\s+/g, " ").trim().slice(0, 90);
+  return { hook, scenes,
+    style: HANDOFF_STYLES.includes(d.style) ? d.style : "" };
 }
 /*textgen-end*/
 const textState = { style: "auto" };
@@ -960,14 +995,61 @@ async function textMusicWAV(style, totalDur, sceneDur){
   }
   return new Uint8Array(wav.buffer);
 }
+/* Handoff scenes, once applied, are the source of truth for preview
+   and export (lightly editable in 3 short fields). Editing the main
+   sentence by hand clears them — the newest words win, no stale mix. */
+const handoffState = { hook: "", scenes: null };
+function currentScenes(prompt, style){
+  if (handoffState.scenes) {
+    const edited = [1, 2, 3].map(i => $("scene" + i).value.trim());
+    if (edited.every(Boolean)) return edited;
+  }
+  return style === "explain" ? textExplainScenes(prompt) : textScenes(prompt);
+}
+function applyHandoff(d){
+  const clean = cleanStudioHandoff(d);
+  if (!clean) return false;
+  handoffState.hook = clean.hook;
+  handoffState.scenes = clean.scenes;
+  $("hookText").textContent = clean.hook;
+  $("hookCard").hidden = false;
+  clean.scenes.forEach((sc, i) => { $("scene" + (i + 1)).value = sc; });
+  $("sceneFields").hidden = false;
+  $("textPrompt").value = clean.scenes
+    .map(sc => sc.includes("\n") ? sc.split("\n").slice(1).join(" ") : sc)
+    .join("، ").slice(0, 300);
+  if (clean.style) {
+    textState.style = clean.style;
+    document.querySelectorAll("[data-text-style]").forEach(o => {
+      const on = o.dataset.textStyle === clean.style;
+      o.classList.toggle("selected", on);
+      o.setAttribute("aria-pressed", String(on));
+    });
+  }
+  textPreviewDraw();
+  status(mdzPick("وصل السيناريو ✓ العنوان والمشاهد جاهزين، اضغط «اصنع الفيديو».",
+    "Scénario reçu ✓ titre et scènes prêts, touche « Créer la vidéo ».",
+    "Scenario received ✓ hook and scenes ready, tap “Create video”."));
+  return true;
+}
 function textPreviewDraw(){
   const cv = $("textPreview"); if (!cv) return;
   const prompt = $("textPrompt").value.trim() ||
     "حكمة جزائرية عن الصبر والنجاح";
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
-  drawTextScene(cv, (style === "explain"
-    ? textExplainScenes(prompt) : textScenes(prompt))[0], style, 0);
+  drawTextScene(cv, currentScenes(prompt, style)[0], style, 0);
+}
+/* Style thumbnails: tiny canvases drawn by the same drawTextScene —
+   a real miniature of the result, no external images, drawn once. */
+function drawStyleThumbs(){
+  const sample = { manuscript: "حكمة عن الصبر", cards: "عرضك يبان هنا",
+    wave: "نصيحة تهدّي البال", info: "نقاط واضحة 01",
+    explain: "الهدف 🎯\nتوصل ببساطة" };
+  document.querySelectorAll("[data-thumb]").forEach(cv => {
+    try { drawTextScene(cv, sample[cv.dataset.thumb] || "جملتك هنا",
+      cv.dataset.thumb, 0); } catch (e) {}
+  });
 }
 document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
   textState.style = b.dataset.textStyle;
@@ -978,7 +1060,17 @@ document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
   });
   textPreviewDraw();
 });
-if ($("textPrompt")) $("textPrompt").addEventListener("input", textPreviewDraw);
+if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
+  if (handoffState.scenes) {
+    handoffState.scenes = null; handoffState.hook = "";
+    $("hookCard").hidden = true; $("sceneFields").hidden = true;
+  }
+  textPreviewDraw();
+});
+[1, 2, 3].forEach(i => {
+  const el = $("scene" + i);
+  if (el) el.addEventListener("input", textPreviewDraw);
+});
 /* ===== Pro engine: WebCodecs hardware encode + own MP4 muxer =====
    Frames are drawn and encoded faster than real time (no MediaRecorder,
    no waiting the video duration). No external muxer library: the boxes
@@ -1273,8 +1365,7 @@ async function runTextVideo(forceLite, skipPro){
   }
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
-  const scenes = style === "explain"
-    ? textExplainScenes(prompt) : textScenes(prompt);
+  const scenes = currentScenes(prompt, style);
   const dur = 3.5, td = 0.5;
   const totalDur = dur * scenes.length - td * (scenes.length - 1);
   cancelled = false; hideResult(); showFix(null);
@@ -1311,8 +1402,9 @@ async function runTextVideo(forceLite, skipPro){
             "Vidéo prête ✓ moteur Pro en " + secs + " s · ",
             "Video ready ✓ Pro engine in " + secs + "s · ") +
           check.width + "x" + check.height +
-          (pro.music ? "" : mdzPick(" — بلا موسيقى هذي المرة.",
-            " — sans musique cette fois.", " — no music this time.")) +
+          (pro.music ? "" : mdzPick(" — عاود بخفيف وتزيد الموسيقى المولّدة.",
+            " — réessaie en léger pour ajouter la musique générée.",
+            " — retry light to add the generated music.")) +
           mdzPick(" نزّلو ولا شاركو من فوق المعاينة.",
             " Télécharge ou partage au-dessus de l’aperçu.",
             " Download or share above the preview."));
@@ -1368,7 +1460,7 @@ async function runTextVideo(forceLite, skipPro){
       const compiled = compileTextPlan(mkPlan(quality, withMusic));
       try { await ff.deleteFile("out.mp4"); } catch (e) {}
       log("text attempt " + quality + " style=" + style +
-        " music=" + (withMusic && voiceName ? "generated" : "silent"));
+        " music=" + (withMusic && voiceName ? "generated" : "none"));
       setBar(0);
       status(quality === "lite"
         ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
@@ -1403,9 +1495,9 @@ async function runTextVideo(forceLite, skipPro){
       check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
       mdzPick(" ثوانٍ", " secondes", " seconds") +
       (voiceName && !usedMusic
-        ? mdzPick(" — الموسيقى ما خدمتش، خرج صامتاً.",
-            " — musique non appliquée, vidéo silencieuse.",
-            " — music was not applied, video is silent.") : "") +
+        ? mdzPick(" — عاود بخفيف وتزيد الموسيقى المولّدة.",
+            " — réessaie en léger pour ajouter la musique générée.",
+            " — retry light to add the generated music.") : "") +
       mdzPick(" نزّلو ولا شاركو من فوق المعاينة.",
         " Télécharge ou partage au-dessus de l’aperçu.",
         " Download or share above the preview."));
@@ -1533,14 +1625,27 @@ $("runCmd").onclick = () => runTextVideo(false);
       "Idée reçue ✓ touche « Créer la vidéo ».",
       "Idea received ✓ tap “Create video”."));
   };
-  applyText(preParams.get("text") || "");
+  /* Structured handoff stored once by the assistant (same origin):
+     read it, erase it at once, then apply hook + scenes. */
+  let handed = false;
+  try {
+    const raw = localStorage.getItem(HANDOFF_KEY);
+    if (raw) {
+      localStorage.removeItem(HANDOFF_KEY);
+      handed = applyHandoff(JSON.parse(raw));
+    }
+  } catch (e) { try { localStorage.removeItem(HANDOFF_KEY); } catch (e2) {} }
+  if (!handed) applyText(preParams.get("text") || "");
   const nonce = preParams.get("handoff") || "";
   if (nonce && window.opener) {
     const onText = e => {
       if (e.origin !== "https://madindz.eu.org" || e.source !== window.opener) return;
       const d = e.data;
       if (!d || typeof d !== "object" || d.nonce !== nonce) return;
-      if ((d.type === "mdz-text" || d.type === "mdz-story") &&
+      if (d.type === "mdz-handoff" && d.payload) {
+        window.removeEventListener("message", onText);
+        applyHandoff(d.payload);
+      } else if ((d.type === "mdz-text" || d.type === "mdz-story") &&
           typeof (d.text || d.story) === "string") {
         window.removeEventListener("message", onText);
         applyText(d.text || d.story);
@@ -1552,7 +1657,8 @@ $("runCmd").onclick = () => runTextVideo(false);
       "https://madindz.eu.org");
   }
 }
+drawStyleThumbs();
 textPreviewDraw();
-status(mdzPick("اكتب جملة واضغط اصنع من تحت.",
+if (!handoffState.scenes) status(mdzPick("اكتب جملة واضغط اصنع من تحت.",
   "Écris une phrase, puis crée ci-dessous.",
   "Write a sentence, then create below."));

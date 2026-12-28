@@ -190,3 +190,16 @@ summary{display:flex;align-items:center;min-height:48px}
 #textPrompt{font-size:16px}
 #textPreview{display:block;width:min(250px,62vw);aspect-ratio:9/16;height:auto;margin:14px auto;border-radius:20px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
 @media(max-width:560px){.textStyles{grid-template-columns:repeat(2,1fr)}}
+/* Structured handoff + style thumbnails + platform share (28 Dec 2026). */
+.hookCard{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(135deg,rgba(11,94,215,.18),rgba(123,77,219,.18),rgba(226,73,127,.14))}
+.hookCard small{display:block;color:var(--muted);font-weight:700;margin-bottom:4px}
+.hookCard strong{font-size:20px;line-height:1.5}
+.sceneFields{display:grid;gap:10px;margin:12px 0}
+.sceneFields label{display:grid;gap:6px;font-weight:700}
+.sceneFields input{min-height:48px;font-size:16px}
+.textStyles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px}
+.styleThumb{width:36px;height:64px;border-radius:8px;border:1px solid var(--border);background:#0b1226}
+.sharePlatforms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
+.sharePlatforms button{min-height:48px!important;font-size:15px!important}
+.sharePlatforms .waShare{background:#25d366;border-color:#25d366;color:#062b16}
+.shareHint{grid-column:1/-1;margin:0;text-align:center}
