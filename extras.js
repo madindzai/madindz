@@ -111,6 +111,8 @@ sec.innerHTML=`
  <button type="button" class="srow" id="syncExport" data-feature="transfer"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span><span class="tx"><b>صدّر كلش للنقل</b><span>محادثات + ذكريات + إعدادات، بلا صور لا فيديوهات</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <label class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M4 4h16"/></svg></span><span class="tx"><b>استورد من جهاز آخر</b><span>ملف صدّرتو من MADINDZ</span></span>
   <input type="file" id="syncImport" accept="application/json" aria-label="استورد ملف MADINDZ"></label>
+<p class="setsec settingsExtraTitle" data-settings-extra="account">الاستهلاك والتخزين</p>
+<div class="setcard settingsGroup" data-settings-extra="account"><p class="panel noBorder" id="usageState">حدود مجانية تقريبية: كتابات KV حتى 1,000/يوم، ذكاء حتى 10,000 Neuron/يوم، بناء حتى 500/شهر. الاستهلاك الحقيقي يتشاف في Cloudflare، ما نخترعوش رقم هنا.</p><button type="button" class="srow" id="usageLoad"><span class="tx"><b>قيس تخزين هذا الجهاز</b><span>محلي برك، بلا مسح بياناتك</span></span><span class="chev" aria-hidden="true">‹</span></button></div>
 </div>`;
 /* Settings Drawer order: saved memories live with Memory; work and
    account transfer live with Account, never as a scattered tail. */
@@ -119,6 +121,7 @@ if(memorySlot&&accountSlot){
   sec.querySelectorAll('[data-settings-extra="memory"]').forEach(el=>memorySlot.appendChild(el));
   sec.querySelectorAll('[data-settings-extra="account"]').forEach(el=>accountSlot.appendChild(el));
 }else settings.appendChild(sec);
+const usageBtn=$('usageLoad');if(usageBtn)usageBtn.onclick=async()=>{let bytes=0,keys=0;try{keys=localStorage.length;for(let i=0;i<keys;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}let est='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage!=null)est=' استعمال المتصفح الكلي تقريباً '+Math.round(e.usage/1024)+'KB.'}}catch(e){}const el=$('usageState');if(el)el.textContent='تخزين MADINDZ المحلي: '+keys+' مفتاح، تقريباً '+Math.round(bytes/1024)+'KB.'+est+' حدود مجانية تقريبية: KV 1,000 كتابة/يوم، ذكاء 10,000 Neuron/يوم، بناء 500/شهر — الحقيقي في Cloudflare.'};
 /* memories: mock D1 via /api/memory, honest local fallback */
 const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */
