@@ -569,5 +569,67 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('sec: t, g: totalDur'),'drawFrame passes global seconds for first-second hook');
   ok(!js.includes('fillText("MADINDZ"'),'still no MADINDZ word in frames');
 }
+
+{ /* Selfie poster: one button at top, team colours, quick styles,
+     on-device Canvas composition, instant share, no official crests */
+  ok(html.indexOf('id="selfieCard"')<html.indexOf('id="reframeCard"'),'selfie card at the top');
+  ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*" capture="user"'),'one selfie button opens camera/photo');
+  ok(html.includes('📸 بوستر سالفي'),'selfie button label');
+  ok((html.match(/data-selfie-team=/g)||[]).length===6,'six team quick picks');
+  for(const team of ['المنتخب الوطني','مولودية الجزائر','اتحاد العاصمة','شباب بلوزداد','وفاق سطيف','شبيبة القبائل'])
+    ok(html.includes(team),'team pick '+team);
+  ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
+  for(const st of ['ملحمي ناري 🔥','أسطوري سينمائي ⚡','وسط المدرجات 🏟️','عالم خيالي 🌌'])
+    ok(html.includes(st),'style pick '+st);
+  for(const plat of ['WhatsApp','Instagram','Facebook'])
+    ok(html.includes('data-selfie-share="'+plat+'"'),'selfie share '+plat);
+  ok(html.includes('صورتك تبقى على جهازك بلا رفع')&&html.includes('بلا شعارات رسمية'),'privacy + no official crests said plainly');
+  const S=new Function(slice('/*selfie-start*/','/*selfie-end*/')+
+    ';const brandIdentity={name:"@fan",show:true};'+
+    slice('function cleanBrandName','function loadBrandIdentity')+
+    slice('function drawBrandMark','/* Poster eye-catch')+
+    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,drawSelfiePoster};')();
+  ok(Object.keys(S.SELFIE_TEAMS).length===6&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
+  ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
+  ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
+  ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
+  const prompt=S.selfiePrompt('crb','galaxy');
+  ok(prompt.includes('شباب بلوزداد')&&prompt.includes('عالم خيالي')&&prompt.includes('بلا شعار رسمي')&&prompt.includes('وجه حقيقي بلا تغيير'),'strong internal template for any team');
+  const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
+  ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
+  ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
+  // draw proof with mock ctx: photo drawn, team name, identity, no MADINDZ word
+  for(const [team,style] of [['national','fire'],['usma','cinematic'],['crb','stands'],['jsk','galaxy']]){
+    const texts=[],images=[],fills=[];
+    const grad={addColorStop(){}};
+    const ctx={save(){},restore(){},scale(){},translate(){},rotate(){},clip(){},
+      beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},
+      fill(){fills.push(this.fillStyle);},stroke(){},fillRect(){fills.push(this.fillStyle);},
+      strokeRect(){},rect(){},arc(){},ellipse(){},
+      drawImage(...a){images.push(a);},
+      fillText(t){texts.push(String(t));},strokeText(t){texts.push(String(t));},
+      measureText(t){return{width:String(t).length*20};},
+      createLinearGradient(){return grad;},createRadialGradient(){return grad;}};
+    S.drawSelfiePoster({width:1080,height:1920,getContext:()=>ctx},
+      {naturalWidth:1200,naturalHeight:1600},team,style);
+    ok(images.length===1&&images[0].length===9,team+'/'+style+' user photo drawn once, face untouched crop');
+    ok(texts.includes(S.SELFIE_TEAMS[team].label),team+' name on poster');
+    ok(texts.includes('@fan'),team+' saved identity capsule on poster');
+    ok(!texts.some(t=>t.includes('MADINDZ')),team+' no MADINDZ word in poster');
+    ok(fills.includes(S.SELFIE_TEAMS[team].c1),team+' trico colour drawn');
+  }
+  const seg=slice('/*selfie-start*/','/* Keyboard lift:');
+  ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(seg),'selfie poster uploads nothing');
+  ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
+  ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
+  ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg"'),'poster published to download/share result');
+  ok(js.includes('data-selfie-share')&&js.includes('shareResult(b.dataset.selfieShare)'),'instant platform share wired');
+  ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
+  const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+  ok(css4.includes('.selfiePick{')&&css4.includes('min-height:56px'),'selfie tap target 56px');
+  ok(css4.includes('.selfieTeams button,.selfieStyles button{min-height:48px'),'team/style tap targets 48px');
+  ok(css4.includes('#selfieCanvas{')&&css4.includes('aspect-ratio:9/16'),'poster preview vertical 9:16');
+}
+
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
