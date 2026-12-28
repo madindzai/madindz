@@ -575,7 +575,10 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(html.indexOf('id="selfieCard"')<html.indexOf('id="reframeCard"'),'selfie card at the top');
   ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*" capture="user"'),'one selfie button opens camera/photo');
   ok(html.includes('📸 بوستر سالفي'),'selfie button label');
-  ok((html.match(/data-selfie-team=/g)||[]).length===6,'six team quick picks');
+  ok((html.match(/data-selfie-team=/g)||[]).length===7,'seven team colour icons');
+  ok(html.includes('data-selfie-team="harrach"')&&html.includes('aria-label="اتحاد الحراش"'),'harrach yellow/black icon present');
+  ok(!/>[^<]*(المنتخب الوطني|مولودية الجزائر|اتحاد العاصمة|شباب بلوزداد|وفاق سطيف|شبيبة القبائل|اتحاد الحراش)[^<]*<\/button>/.test(html),'team icons have no visible name text');
+  ok((html.match(/صورة مع فريقك/g)||[]).length===1,'one line explains photo with your team');
   for(const team of ['المنتخب الوطني','مولودية الجزائر','اتحاد العاصمة','شباب بلوزداد','وفاق سطيف','شبيبة القبائل'])
     ok(html.includes(team),'team pick '+team);
   ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
@@ -583,15 +586,16 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ok(html.includes(st),'style pick '+st);
   for(const plat of ['WhatsApp','Instagram','Facebook'])
     ok(html.includes('data-selfie-share="'+plat+'"'),'selfie share '+plat);
-  ok(html.includes('صورتك تبقى على جهازك بلا رفع')&&html.includes('بلا شعارات رسمية'),'privacy + no official crests said plainly');
+  ok(html.includes('على جهازك بلا رفع')&&!html.includes('crest'),'privacy said plainly, colour icons only no crests');
   const S=new Function(slice('/*selfie-start*/','/*selfie-end*/')+
     ';const brandIdentity={name:"@fan",show:true};'+
     slice('function cleanBrandName','function loadBrandIdentity')+
     slice('function drawBrandMark','/* Poster eye-catch')+
     ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,drawSelfiePoster};')();
-  ok(Object.keys(S.SELFIE_TEAMS).length===6&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
+  ok(Object.keys(S.SELFIE_TEAMS).length===7&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
   ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
+  ok(S.selfieTeam('harrach').c1==='#f5c518'&&S.selfieTeam('harrach').c2==='#141414'&&S.selfieTeam('harrach').label==='اتحاد الحراش','harrach yellow/black, name stays on poster');
   ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
   const prompt=S.selfiePrompt('crb','galaxy');
   ok(prompt.includes('شباب بلوزداد')&&prompt.includes('عالم خيالي')&&prompt.includes('بلا شعار رسمي')&&prompt.includes('وجه حقيقي بلا تغيير'),'strong internal template for any team');
@@ -631,7 +635,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css4.includes('.selfiePick{')&&css4.includes('min-height:56px'),'selfie tap target 56px');
-  ok(css4.includes('.selfieTeams button,.selfieStyles button{min-height:48px'),'team/style tap targets 48px');
+  ok(css4.includes('.selfieTeams button{width:48px;height:48px;min-width:44px;min-height:44px'),'team icon tap targets at least 44px');
   ok(css4.includes('#selfieCanvas{')&&css4.includes('aspect-ratio:9/16'),'poster preview vertical 9:16');
 }
 
