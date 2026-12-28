@@ -35,7 +35,7 @@ function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds};')();
+const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY};')();
 assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -153,5 +153,36 @@ ok(Number(info.format.duration)>11,'explainer duration '+info.format.duration);
 // deliberate ffmpeg failure surfaces nonzero (UI turns it into Darija+fix)
 const bad=run(['-i','missing.mp4','-c','copy','bad.mp4'],true);
 ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
+
+// structured handoff: hook + 3 scenes from user's words, read once + erased
+{
+  const h=api.buildStudioHandoff('إعلان تخفيضات 50%، أحذية رياضية جديدة، التوصيل لكل الولايات');
+  ok(h&&h.hook.includes('تخفيضات')&&h.scenes.length===3&&h.scenes.every(x=>x.trim()),'handoff hook+3 scenes '+JSON.stringify(h));
+  ok(h.style==='cards','handoff style detected');
+  const hx=api.buildStudioHandoff('اشرح الطاقة الشمسية: الشمس تعطي ضوء، اللوح يحولو كهرباء، والدار تخدم بلا انقطاع');
+  ok(hx.scenes.length===3&&hx.scenes[2].includes('الهدف'),'explain handoff still reaches goal');
+  ok(api.buildStudioHandoff('  ')===null,'empty idea no handoff');
+  const c=api.cleanStudioHandoff({hook:'عنوان',scenes:['أ','ب','ج'],style:'evil'});
+  ok(c&&c.style===''&&c.scenes.length===3,'handoff style whitelist');
+  ok(api.cleanStudioHandoff({hook:'x',scenes:['أ','ب']})===null,'handoff needs exactly 3 scenes');
+  ok(api.cleanStudioHandoff(null)===null&&api.cleanStudioHandoff({scenes:['أ','','ج']})===null,'handoff rejects junk');
+  const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
+  ok(integrated.includes('أرسل إلى Studio')&&integrated.includes('studioHandoffPayload'),'main button sends to Studio');
+  ok(integrated.includes("localStorage.setItem('madindz-studio-handoff',JSON.stringify(payload))"),'handoff stored once same origin');
+  ok(integrated.includes("'?text='+encodeURIComponent(idea)"),'?text= fallback kept in main');
+  ok(js.includes('localStorage.getItem(HANDOFF_KEY)')&&js.includes('localStorage.removeItem(HANDOFF_KEY)'),'studio reads once and erases');
+  ok(js.indexOf('localStorage.removeItem(HANDOFF_KEY)')<js.indexOf('applyHandoff(JSON.parse(raw))'),'erased before apply');
+  ok(js.includes('applyText(preParams.get("text") || "")'),'studio ?text= still works');
+  ok(html.includes('id="hookCard"')&&html.includes('id="scene1"')&&html.includes('id="scene3"'),'hook + editable scenes in UI');
+  ok(js.includes('const scenes = currentScenes(prompt, style);'),'export uses handoff scenes as-is');
+  ok((html.match(/data-thumb=/g)||[]).length===5&&js.includes('function drawStyleThumbs()'),'5 style thumbnails drawn by canvas');
+  for(const plat of ['TikTok','Reels','WhatsApp'])
+    ok(html.includes('data-share-platform="'+plat+'"'),'share button '+plat);
+  ok(js.includes('navigator.share({files:[f]')&&js.includes('قائمة مشاركة جهازك'),'share opens device sheet honestly');
+}
+// positive sound copy: generated music praised, no negative voice wording
+for(const neg of ['بلا صوت','صامت','بلا موسيقى','ما كانش صوت','no voice','sans voix','no music','sans musique'])
+  ok(!html.includes(neg)&&!js.includes(neg),'no negative sound copy: '+neg);
+ok(html.includes('موسيقى مولّدة على جهازك ترافق كل مشهد'),'positive generated-music copy');
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');

@@ -143,9 +143,9 @@ function canvasMock(record){
  ok(![html,js,integrated,extras,hybrid].some(s=>s.includes('تنظيم وقتي')),
   'no تنظيم وقتي label remains in frontend contexts');
 
- ok(html.includes('madindz.js?v=2026d28a')&&
-    html.includes('integrated.js?v=2026d28a')&&
-    hybrid.includes('extras.js?v=2026d28a'),
+ ok(html.includes('madindz.js?v=2026d28b')&&
+    html.includes('integrated.js?v=2026d28b')&&
+    hybrid.includes('extras.js?v=2026d28b'),
   'cache bump for PR50 fixes');
  console.log('pr50 regressions OK '+n+' checks');
 })();
