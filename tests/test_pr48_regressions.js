@@ -185,7 +185,7 @@ class El{
 
  ok(html.includes('madindz.js?v=2026d28u')&&
     html.includes('integrated.js?v=2026d28p')&&
-    hybrid.includes('extras.js?v=2026d28m'),
+    hybrid.includes('extras.js?v=2026d28v'),
   'cache bump for PR48 fixes');
  console.log('pr48 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -213,7 +213,7 @@ function canvasMock(record){
 
  ok(html.includes('madindz.js?v=2026d28u')&&
     html.includes('integrated.js?v=2026d28p')&&
-    hybrid.includes('extras.js?v=2026d28m'),
+    hybrid.includes('extras.js?v=2026d28v'),
   'cache bump for PR51 fixes');
  console.log('pr51 regressions OK '+n+' checks');
 })();

@@ -164,8 +164,8 @@ ok(css.includes('.turnstileBox{position:static') && !css.includes('.turnstileBox
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d28k') && html.includes('resilience.css?v=2026d28k') &&
-   hybrid.includes('extras.js?v=2026d28m'),
+ok(html.includes('resilience.js?v=2026d28v') && html.includes('resilience.css?v=2026d28k') &&
+   hybrid.includes('extras.js?v=2026d28v'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -417,7 +417,7 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
   ok(html.includes('madindz.css?v=2026d28u') && html.includes('madindz.js?v=2026d28u') &&
-     html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28t'),
+     html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28v'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -472,7 +472,7 @@ console.log('ui/settings OK', n, 'checks');
      'large touch target, disabled honest state, phone full width');
   ok(html.includes('madindz.css?v=2026d28u') &&
      html.includes('integrated.js?v=2026d28p') &&
-     html.includes('hybrid.js?v=2026d28t') &&
+     html.includes('hybrid.js?v=2026d28v') &&
      html.includes('auth.js?v=2026d28m'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');

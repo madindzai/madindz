@@ -1,0 +1,12 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const boot=fs.readFileSync('boot.js','utf8'),res=fs.readFileSync('resilience.js','utf8'),ex=fs.readFileSync('extras.js','utf8'),idx=fs.readFileSync('index.html','utf8');
+ok(boot.includes('cleanupStorage'),'cleanup exists');
+ok(boot.includes('madindz-proactive-audit')&&boot.includes('slice(-30)'),'audit bounded');
+ok(!/removeItem\('madindz-(real-chat|conversations|memories|v7-prefs|lang)/.test(boot),'user data kept');
+ok(boot.includes("k!=='madindz-studio-brand'"),'brand kept');
+ok(res.includes('AbortController')&&res.includes('15000'),'fetch timeout');
+ok(res.includes("!url.includes('/api/chat')"),'chat stream exempt');
+ok(ex.includes('الاستهلاك والتخزين')&&ex.includes('ما نخترعوش رقم'),'honest usage');
+ok(ex.includes('1,000')&&ex.includes('10,000')&&ex.includes('500'),'limits labelled');
+ok(idx.includes('boot.js?v=2026d28v')&&idx.includes('resilience.js?v=2026d28v'),'cache bump');
+console.log(`cleanup_usage ${n-f}/${n}`);process.exit(f?1:0);
