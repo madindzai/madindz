@@ -1,1568 +1,1573 @@
 {
- "generated": "2026-12-28 assistant quality: lexicon/canned templates removed, capabilities facts model-phrased, anti-gibberish buffered gate + strong retry, cache 2026d29m, guard tests/test_assistant_quality.js; 2026-12-28 upload button: attach wiring restored from dead app.js, fileInput change -> pendingFiles chips, poster consent handler gated so it cannot hijack chat image, cache 2026d29l, guard tests/test_upload_button.js; 2026-12-28 full audit all angles: skip link, bridge aria, honeypot aria-hidden, prefers-contrast, CSP local-ws removed, poster h1, 404 descriptions, cache 2026d29l, guard tests/test_full_audit.js; 2026-12-28 autopilot: settings toggle, dynamic DB control autopilot_control, fixed guardrails platform-only, structured plan validate, function planner, fallback off, plan/switch caching, human approval external, cache 2026d29j, guard tests/test_autopilot.js; 2026-12-28 image+capabilities: client shrink 1280 jpeg preview thumbnail, vision read/explain, deterministic capabilities answer, anti-repeat, cache 2026d29i, guard tests/test_image_capabilities.js; 2026-12-28 settings routing: menu settings/tech explicit capture, only open sheet visible (Poster return hidden), cache 2026d29h, guard tests/test_settings_routing.js; 2026-12-28 header overlap: phone icon-only, labels truncate, cache 2026d29g, guard tests/test_header_overlap.js; 2026-12-28 header: logo + هاك نتيجة واجدة / بلا حساب, fr/en, elegant 360, cache 2026d29f, guard tests/test_header_result.js; 2026-12-28 nav3: bottom chat/Studio/Poster+menu(tech/settings), anti-flash sheets, small more-ideas link, cache 2026d29e, guard tests/test_nav3_menu.js; 2026-12-28 contradictions: publish soon honest, plain copy بضغطة وحدة/محادثة جديدة/سجّل صوتك, single-source wings, cache 2026d29c, guard tests/test_contradictions.js; 2026-12-28 bridge elegant: tech assistant atmosphere, approval steps, no emoji, cache 2026d29b, guard tests/test_bridge_elegant.js; 2026-12-28 shortcuts+bridge: one-tap لخّص/بالدارجة/قصّر/مثال/الخطوة الجاية under answers (composer draft transformed, else previous answer), worker shortcut instructions, bridge only owner/registered+7/explicit device request, cache 2026d29a, guard tests/test_shortcuts_bridge.js; 2026-12-28 one-click deep: أعمق toggle composer, strong tier+900 tokens+verify pass, honest chat_deep analytics, cache 2026d28z, guard tests/test_deep_one_click.js; 2026-12-28 nav+copy+seo: bottom5 only, aria-current/title, simple Darija, meta/og/twitter/robots; 2026-12-28 disclosure refine: advanced after registration or 7 uses, owner always, gentle free register; 2026-12-28 progressive disclosure: advanced collapsed, carry/improve inside, bridge owner-only; 2026-12-28 precise points: wipe hidden guard, profile placeholders, https-only, policy direct URLs; 2026-12-28; Cleanup+usage bounded storage, api timeout, honest consumption; 2026-12-28; Master prompt separation: MASTER_CORE/TRUTH_RULES/DIALECT_RULES/FORMAT_CONTRACT, detectLanguage dz/franco/fr/en/fusha + languageLine, cold factual temps + top_p all providers, Markdown parser fences/tables/quote/task/autolink/dir-auto, cache 2026d28u, guard tests/test_master_prompt.js; 2026-12-28; Cloudflare stage1 safe: _routes.json static bypass (js/css/img/mp3/manifest/robots/sitemap), ?v immutable 1y in _headers with detach (no joined Cache-Control) + worker VERSIONED_ASSET, sw.js revalidates, ghost poster/_worker.js+poster/_headers and stale ASSET_FINGERPRINTS deleted, 404.css versioned, guard tests/test_cloudflare_stage1.js; no public/ move yet; 2026-12-28; Advice routing fix: واش ندير/كيفاش/علاش advice stays chat strong, Poster/pipeline only explicit create/design/publish poster/product-image, cache 2026d28t, guard tests/test_advice_routing.js 28 checks; 2026-12-28; Answer quality: difficulty escalation strong tier for advice/decision, reply art essence/example/one-step, chat 450/short 280, golden eval 88/88, skills gates; 2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Design quality responsive: Gmail status unified live (no قريباً), follow icons only real FB/IG/TikTok/YT, safety charter once, wipe note hidden until wipe, calm elegant responsive layer 420/900 safe-area reduced-motion, cache 2026d28r, guard tests/test_design_quality.js 17 checks; 2026-12-28; Wing host routing: tech.madindz.eu.org root serves tech page in place, poster.madindz.eu.org root opens Poster sheet by hostname, only / remapped (deep links/API/auth/sync untouched, no redirect), session+oauth-state cookies Domain=.madindz.eu.org on our hosts for unified login, cache 2026d28r, guard tests/test_host_routing.js 9 checks; 2026-12-28; Dialect strict fix (owner template, still said كويس): SYSTEM compact Algerian identity/central Darija, blacklist Egyptian/Shami/Gulf/Moroccan + replacements, few-shot علاش/واش راك/علاه مقلتليش/kifech, fuzzy spelling + Franco understood answered Arabic letters only, Algerian tech lexicon كونيكسيون..تبيراطا natural + English buttons in parentheses, chat temperature 0.4, server post-filter fixDialect dz/fusha only (quoted/code untouched, explicit other dialect unfiltered) on stream with split-token holdback + vision, prompt typical 1677->1624, guard test_dialect_identity 78 checks; 2026-12-28; Auto sync registered only: /api/sync session-only per-user KV (hashed sub), text/settings/memories only media stripped, conflict 409 merge, client auto pull/push debounce, honest تزامن/ضيف محلي, local-account + link-code duplication deleted, export/import backup, cache 2026d28m, guard tests/test_sync_registered.js 18 checks; 2026-12-28; Account identity: signed-in card shows own name+email+avatar, guest ضيف, logout only signed in, Gmail hidden signed in, local account never overrides/hidden signed in, duplicate guest text removed, settings bottom icon toggles close, guide links clean /terms /privacy, cache 2026d28l, guard tests/test_account_identity.js 11 checks; 2026-12-28; Agent Skills architecture (Addy Osmani method, own implementation): .agents/skills/ 6 SKILL.md + index, runtime workflow gates studio/poster/tech (+121/+137/+126 chars, simple chat unchanged), guard tests/test_agent_skills.js; 2026-12-28; Web-quality stage (Addy Osmani method, measurement-first): clean policy URLs (canonical/og/links/sitemap no longer point at 308-redirecting .html), sitemap +/tech, studio theme-color + defer studio.js, reduced-motion tech/pages CSS, versioned pages.css, guard tests/test_web_quality.js 52 checks; 2026-12-28; Speed fast-reply stage: typical system prompt 1888->1677 chars (dz guide/persona/skill dedupe, SYSTEM identity/bans/anti-hallucination verbatim), simple greeting/thanks/origin skips memory+tools enrichment, rate-limit+Turnstile parallel, memory pause/generations parallel, cache put waitUntil, simple max_tokens 160, guard tests/test_speed_fast_reply.js 33 checks; 2026-12-28; Duplication audit «افحص تكرار»: exact duplicate CSS rules with no intervening override deleted (madindz.css .iconbtn/.iconbtn.labeled later copies, studio.css focus-visible/button:hover later copies), dead helpers wrapMainText/textBlankPNG deleted, guard tests/test_no_duplicates.js, cache 2026d28k; 2026-12-28; Dialect/identity quality: SYSTEM Algerian AI identity + Algerian Darija default (bans Egyptian/Moroccan markers unless visitor clearly writes that dialect/language first), origin answer fixed, anti-hallucination strengthened, Egyptian detection added, Arabic no-evidence defaults dz, guard tests/test_dialect_identity.js 34 checks; 2026-12-28; Tech microphone: /tech mic button in request box, browser speech recognition ar-DZ same as main chat, text for review before نفّذ, never auto-submit, no audio uploaded/stored by us, honest unsupported message, guard test_tech_page 31 checks; 2026-12-28; Tech-draft routing: /tech نفّذ forgets remembered sheet + restoreSheets never reopens Studio/Poster over a developer draft (owner landed in Studio sheet), chat Studio handoff kept, guard tests/test_tech_draft_routing.js, cache 2026d28j; 2026-12-28; Reply-card cleanliness «نضافة»: tone ودي/تسويقي/رسمي + Mustafa voice/speed + memory toggle in Settings only, reply card text + copy/retry/headphones listen icon (aria اسمع بصوت مصطفى), context bar deleted everywhere, guard tests/test_reply_clean.js, cache 2026d28i; 2026-12-28; Reply-card icon contrast: copy/retry ICO svgs themed fill:none stroke:currentColor (owner «نقطتان سوداء» first real reply), opacity .92, hover/active both themes, guard tests/test_icon_contrast.js, cache 2026d28h; 2026-12-28; Tech page identity: tech.html/tech.css/tech.js created (anonymous /tech was 404, no tech.html in repo; bare page seen in owner browser was not served by current code), MADINDZ gradient identity dark/light, clear return to chat, five-icon bottom nav, honest bridge-not-connected limits, execute hands draft to chat only, server bridge gate unchanged fail-closed, guard tests/test_tech_page.js; 2026-12-28; Brand icon fix: blue #2f5cb8 MDZ favicon/apple/studio-og replaced with gradient cloud/lens regenerated from icon-512, favicon.svg redrawn gradient cloud/lens, icon/og refs bumped ?v=2026v everywhere, studio SW cache bumped, guard tests/test_brand_icons.js; 2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
+ "generated": "2026-12-28 fusha-only assistant: Darija banned in replies (UI Darija stays), simple fusha, llama-3.3-70b primary fast greetings only, quality gate detects Darija, semcache v2, cache 2026d29n, guard tests/test_fusha_only.js; 2026-12-28 assistant quality: lexicon/canned templates removed, capabilities facts model-phrased, anti-gibberish buffered gate + strong retry, cache 2026d29m, guard tests/test_assistant_quality.js; 2026-12-28 upload button: attach wiring restored from dead app.js, fileInput change -> pendingFiles chips, poster consent handler gated so it cannot hijack chat image, cache 2026d29l, guard tests/test_upload_button.js; 2026-12-28 full audit all angles: skip link, bridge aria, honeypot aria-hidden, prefers-contrast, CSP local-ws removed, poster h1, 404 descriptions, cache 2026d29l, guard tests/test_full_audit.js; 2026-12-28 autopilot: settings toggle, dynamic DB control autopilot_control, fixed guardrails platform-only, structured plan validate, function planner, fallback off, plan/switch caching, human approval external, cache 2026d29j, guard tests/test_autopilot.js; 2026-12-28 image+capabilities: client shrink 1280 jpeg preview thumbnail, vision read/explain, deterministic capabilities answer, anti-repeat, cache 2026d29i, guard tests/test_image_capabilities.js; 2026-12-28 settings routing: menu settings/tech explicit capture, only open sheet visible (Poster return hidden), cache 2026d29h, guard tests/test_settings_routing.js; 2026-12-28 header overlap: phone icon-only, labels truncate, cache 2026d29g, guard tests/test_header_overlap.js; 2026-12-28 header: logo + هاك نتيجة واجدة / بلا حساب, fr/en, elegant 360, cache 2026d29f, guard tests/test_header_result.js; 2026-12-28 nav3: bottom chat/Studio/Poster+menu(tech/settings), anti-flash sheets, small more-ideas link, cache 2026d29e, guard tests/test_nav3_menu.js; 2026-12-28 contradictions: publish soon honest, plain copy بضغطة وحدة/محادثة جديدة/سجّل صوتك, single-source wings, cache 2026d29c, guard tests/test_contradictions.js; 2026-12-28 bridge elegant: tech assistant atmosphere, approval steps, no emoji, cache 2026d29b, guard tests/test_bridge_elegant.js; 2026-12-28 shortcuts+bridge: one-tap لخّص/بالدارجة/قصّر/مثال/الخطوة الجاية under answers (composer draft transformed, else previous answer), worker shortcut instructions, bridge only owner/registered+7/explicit device request, cache 2026d29a, guard tests/test_shortcuts_bridge.js; 2026-12-28 one-click deep: أعمق toggle composer, strong tier+900 tokens+verify pass, honest chat_deep analytics, cache 2026d28z, guard tests/test_deep_one_click.js; 2026-12-28 nav+copy+seo: bottom5 only, aria-current/title, simple Darija, meta/og/twitter/robots; 2026-12-28 disclosure refine: advanced after registration or 7 uses, owner always, gentle free register; 2026-12-28 progressive disclosure: advanced collapsed, carry/improve inside, bridge owner-only; 2026-12-28 precise points: wipe hidden guard, profile placeholders, https-only, policy direct URLs; 2026-12-28; Cleanup+usage bounded storage, api timeout, honest consumption; 2026-12-28; Master prompt separation: MASTER_CORE/TRUTH_RULES/DIALECT_RULES/FORMAT_CONTRACT, detectLanguage dz/franco/fr/en/fusha + languageLine, cold factual temps + top_p all providers, Markdown parser fences/tables/quote/task/autolink/dir-auto, cache 2026d28u, guard tests/test_master_prompt.js; 2026-12-28; Cloudflare stage1 safe: _routes.json static bypass (js/css/img/mp3/manifest/robots/sitemap), ?v immutable 1y in _headers with detach (no joined Cache-Control) + worker VERSIONED_ASSET, sw.js revalidates, ghost poster/_worker.js+poster/_headers and stale ASSET_FINGERPRINTS deleted, 404.css versioned, guard tests/test_cloudflare_stage1.js; no public/ move yet; 2026-12-28; Advice routing fix: واش ندير/كيفاش/علاش advice stays chat strong, Poster/pipeline only explicit create/design/publish poster/product-image, cache 2026d28t, guard tests/test_advice_routing.js 28 checks; 2026-12-28; Answer quality: difficulty escalation strong tier for advice/decision, reply art essence/example/one-step, chat 450/short 280, golden eval 88/88, skills gates; 2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Design quality responsive: Gmail status unified live (no قريباً), follow icons only real FB/IG/TikTok/YT, safety charter once, wipe note hidden until wipe, calm elegant responsive layer 420/900 safe-area reduced-motion, cache 2026d28r, guard tests/test_design_quality.js 17 checks; 2026-12-28; Wing host routing: tech.madindz.eu.org root serves tech page in place, poster.madindz.eu.org root opens Poster sheet by hostname, only / remapped (deep links/API/auth/sync untouched, no redirect), session+oauth-state cookies Domain=.madindz.eu.org on our hosts for unified login, cache 2026d28r, guard tests/test_host_routing.js 9 checks; 2026-12-28; Dialect strict fix (owner template, still said كويس): SYSTEM compact Algerian identity/central Darija, blacklist Egyptian/Shami/Gulf/Moroccan + replacements, few-shot علاش/واش راك/علاه مقلتليش/kifech, fuzzy spelling + Franco understood answered Arabic letters only, Algerian tech lexicon كونيكسيون..تبيراطا natural + English buttons in parentheses, chat temperature 0.4, server post-filter fixDialect dz/fusha only (quoted/code untouched, explicit other dialect unfiltered) on stream with split-token holdback + vision, prompt typical 1677->1624, guard test_dialect_identity 78 checks; 2026-12-28; Auto sync registered only: /api/sync session-only per-user KV (hashed sub), text/settings/memories only media stripped, conflict 409 merge, client auto pull/push debounce, honest تزامن/ضيف محلي, local-account + link-code duplication deleted, export/import backup, cache 2026d28m, guard tests/test_sync_registered.js 18 checks; 2026-12-28; Account identity: signed-in card shows own name+email+avatar, guest ضيف, logout only signed in, Gmail hidden signed in, local account never overrides/hidden signed in, duplicate guest text removed, settings bottom icon toggles close, guide links clean /terms /privacy, cache 2026d28l, guard tests/test_account_identity.js 11 checks; 2026-12-28; Agent Skills architecture (Addy Osmani method, own implementation): .agents/skills/ 6 SKILL.md + index, runtime workflow gates studio/poster/tech (+121/+137/+126 chars, simple chat unchanged), guard tests/test_agent_skills.js; 2026-12-28; Web-quality stage (Addy Osmani method, measurement-first): clean policy URLs (canonical/og/links/sitemap no longer point at 308-redirecting .html), sitemap +/tech, studio theme-color + defer studio.js, reduced-motion tech/pages CSS, versioned pages.css, guard tests/test_web_quality.js 52 checks; 2026-12-28; Speed fast-reply stage: typical system prompt 1888->1677 chars (dz guide/persona/skill dedupe, SYSTEM identity/bans/anti-hallucination verbatim), simple greeting/thanks/origin skips memory+tools enrichment, rate-limit+Turnstile parallel, memory pause/generations parallel, cache put waitUntil, simple max_tokens 160, guard tests/test_speed_fast_reply.js 33 checks; 2026-12-28; Duplication audit «افحص تكرار»: exact duplicate CSS rules with no intervening override deleted (madindz.css .iconbtn/.iconbtn.labeled later copies, studio.css focus-visible/button:hover later copies), dead helpers wrapMainText/textBlankPNG deleted, guard tests/test_no_duplicates.js, cache 2026d28k; 2026-12-28; Dialect/identity quality: SYSTEM Algerian AI identity + Algerian Darija default (bans Egyptian/Moroccan markers unless visitor clearly writes that dialect/language first), origin answer fixed, anti-hallucination strengthened, Egyptian detection added, Arabic no-evidence defaults dz, guard tests/test_dialect_identity.js 34 checks; 2026-12-28; Tech microphone: /tech mic button in request box, browser speech recognition ar-DZ same as main chat, text for review before نفّذ, never auto-submit, no audio uploaded/stored by us, honest unsupported message, guard test_tech_page 31 checks; 2026-12-28; Tech-draft routing: /tech نفّذ forgets remembered sheet + restoreSheets never reopens Studio/Poster over a developer draft (owner landed in Studio sheet), chat Studio handoff kept, guard tests/test_tech_draft_routing.js, cache 2026d28j; 2026-12-28; Reply-card cleanliness «نضافة»: tone ودي/تسويقي/رسمي + Mustafa voice/speed + memory toggle in Settings only, reply card text + copy/retry/headphones listen icon (aria اسمع بصوت مصطفى), context bar deleted everywhere, guard tests/test_reply_clean.js, cache 2026d28i; 2026-12-28; Reply-card icon contrast: copy/retry ICO svgs themed fill:none stroke:currentColor (owner «نقطتان سوداء» first real reply), opacity .92, hover/active both themes, guard tests/test_icon_contrast.js, cache 2026d28h; 2026-12-28; Tech page identity: tech.html/tech.css/tech.js created (anonymous /tech was 404, no tech.html in repo; bare page seen in owner browser was not served by current code), MADINDZ gradient identity dark/light, clear return to chat, five-icon bottom nav, honest bridge-not-connected limits, execute hands draft to chat only, server bridge gate unchanged fail-closed, guard tests/test_tech_page.js; 2026-12-28; Brand icon fix: blue #2f5cb8 MDZ favicon/apple/studio-og replaced with gradient cloud/lens regenerated from icon-512, favicon.svg redrawn gradient cloud/lens, icon/og refs bumped ?v=2026v everywhere, studio SW cache bumped, guard tests/test_brand_icons.js; 2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
  "source": "2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Tech simplify: Command Center complex lists deleted, simple request/answer, gentle unavailable one line approval, no heavy sorry, tech page mode select removed. Cache 2026d28p. Guard test_tech_simple.",
- "file_count": 312,
- "total_bytes": 3833528,
+ "file_count": 313,
+ "total_bytes": 3841491,
  "files": [
   {
    "path": ".agents/skills/README.md",
-   "md5": "feb0db31a7db20ab7f653c70f24b2d58",
-   "bytes": 1417
+   "bytes": 1417,
+   "md5": "feb0db31a7db20ab7f653c70f24b2d58"
   },
   {
    "path": ".agents/skills/madindz-chat-quality/SKILL.md",
-   "md5": "92b93667cfcc00fb0a4d4fd87dbe50cc",
-   "bytes": 2119
+   "bytes": 2119,
+   "md5": "92b93667cfcc00fb0a4d4fd87dbe50cc"
   },
   {
    "path": ".agents/skills/madindz-poster/SKILL.md",
-   "md5": "aaa4667e46854eacd442cc58548face2",
-   "bytes": 1870
+   "bytes": 1870,
+   "md5": "aaa4667e46854eacd442cc58548face2"
   },
   {
    "path": ".agents/skills/madindz-publish/SKILL.md",
-   "md5": "970a99549ee04aa1e811175a35f945f8",
-   "bytes": 1764
+   "bytes": 1764,
+   "md5": "970a99549ee04aa1e811175a35f945f8"
   },
   {
    "path": ".agents/skills/madindz-speed-quality/SKILL.md",
-   "md5": "3388a3182e5180c840a20683c873bda1",
-   "bytes": 1995
+   "bytes": 1995,
+   "md5": "3388a3182e5180c840a20683c873bda1"
   },
   {
    "path": ".agents/skills/madindz-studio-video/SKILL.md",
-   "md5": "c273a5a72edb32833fa5af4fed90f44b",
-   "bytes": 1961
+   "bytes": 1961,
+   "md5": "c273a5a72edb32833fa5af4fed90f44b"
   },
   {
    "path": ".agents/skills/madindz-tech/SKILL.md",
-   "md5": "13f8293c305209b2db72b04447c69128",
-   "bytes": 1827
+   "bytes": 1827,
+   "md5": "13f8293c305209b2db72b04447c69128"
   },
   {
    "path": ".github/CODEOWNERS",
-   "md5": "12784b58c3dbd3e86b2e976bb8b97d1f",
-   "bytes": 184
+   "bytes": 184,
+   "md5": "12784b58c3dbd3e86b2e976bb8b97d1f"
   },
   {
    "path": ".github/ISSUE_TEMPLATE/bug.yml",
-   "md5": "b8559cc77a6e7114ae2bbe7fd4fcf019",
-   "bytes": 526
+   "bytes": 526,
+   "md5": "b8559cc77a6e7114ae2bbe7fd4fcf019"
   },
   {
    "path": ".github/ISSUE_TEMPLATE/feature.yml",
-   "md5": "b993708740ba386fea532c188b4d26e0",
-   "bytes": 365
+   "bytes": 365,
+   "md5": "b993708740ba386fea532c188b4d26e0"
   },
   {
    "path": ".github/PULL_REQUEST_TEMPLATE.md",
-   "md5": "bb87ddfca19adc8b6770d8a1635bfc8a",
-   "bytes": 1021
+   "bytes": 1021,
+   "md5": "bb87ddfca19adc8b6770d8a1635bfc8a"
   },
   {
    "path": ".github/dependabot.yml",
-   "md5": "dcc5a91dd00cd74d9a5ddcde9b959c9d",
-   "bytes": 112
+   "bytes": 112,
+   "md5": "dcc5a91dd00cd74d9a5ddcde9b959c9d"
   },
   {
    "path": ".github/workflows/tests.yml",
-   "md5": "6737f39489a7a76ee2ae35ffdabd18f4",
-   "bytes": 1526
+   "bytes": 1526,
+   "md5": "6737f39489a7a76ee2ae35ffdabd18f4"
   },
   {
    "path": ".gitignore",
-   "md5": "da1bd626a9dede62c38f5c330e71c902",
-   "bytes": 322
+   "bytes": 322,
+   "md5": "da1bd626a9dede62c38f5c330e71c902"
   },
   {
    "path": "404.css",
-   "md5": "f7281470bf0510f7bee21fbec2b1562b",
-   "bytes": 1066
+   "bytes": 1066,
+   "md5": "f7281470bf0510f7bee21fbec2b1562b"
   },
   {
    "path": "404.html",
-   "md5": "d17360133a13e520e5355c15c1847409",
-   "bytes": 1087
+   "bytes": 1087,
+   "md5": "d17360133a13e520e5355c15c1847409"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
-   "md5": "3b068c8dac4d58a279ea757d898eeba8",
-   "bytes": 517
+   "bytes": 517,
+   "md5": "3b068c8dac4d58a279ea757d898eeba8"
   },
   {
    "path": "CONTEXT.md",
-   "md5": "57b3cff0bc7c575bb9b819fdf352f352",
-   "bytes": 73492
+   "bytes": 73492,
+   "md5": "57b3cff0bc7c575bb9b819fdf352f352"
   },
   {
    "path": "CONTRACTS.md",
-   "md5": "b1c3ad59486ffc1ae74bd34db4529040",
-   "bytes": 4267
+   "bytes": 4267,
+   "md5": "b1c3ad59486ffc1ae74bd34db4529040"
   },
   {
    "path": "CONTRIBUTING.md",
-   "md5": "f4c1bac2a2f5d365eebf5092b490d2ab",
-   "bytes": 1173
+   "bytes": 1173,
+   "md5": "f4c1bac2a2f5d365eebf5092b490d2ab"
   },
   {
    "path": "GOVERNANCE-SECURITY-CHECKLIST.md",
-   "md5": "c9d0aff6b488ab577eeeeb835ff97bcd",
-   "bytes": 6877
+   "bytes": 6877,
+   "md5": "c9d0aff6b488ab577eeeeb835ff97bcd"
   },
   {
    "path": "LICENSE",
-   "md5": "3b83ef96387f14655fc854ddc3c6bd57",
-   "bytes": 11358
+   "bytes": 11358,
+   "md5": "3b83ef96387f14655fc854ddc3c6bd57"
   },
   {
    "path": "NOTICE",
-   "md5": "657fe4adaadbc0f5f79d2aa28140cf26",
-   "bytes": 195
+   "bytes": 195,
+   "md5": "657fe4adaadbc0f5f79d2aa28140cf26"
   },
   {
    "path": "PRD-System-Spec.md",
-   "md5": "682fe6a242e00853cf2b4a451d7e8229",
-   "bytes": 117950
+   "bytes": 117950,
+   "md5": "682fe6a242e00853cf2b4a451d7e8229"
   },
   {
    "path": "README.md",
-   "md5": "477d474b2afed72828d0a639daaab0a3",
-   "bytes": 3957
+   "bytes": 3957,
+   "md5": "477d474b2afed72828d0a639daaab0a3"
   },
   {
    "path": "SECURITY.md",
-   "md5": "eb82ea505f0b74897223fe0b87462730",
-   "bytes": 764
+   "bytes": 764,
+   "md5": "eb82ea505f0b74897223fe0b87462730"
   },
   {
    "path": "SUPPORT.md",
-   "md5": "dc3473cf32c69e1febafd4a498c88de3",
-   "bytes": 321
+   "bytes": 321,
+   "md5": "dc3473cf32c69e1febafd4a498c88de3"
   },
   {
    "path": "TECH-VM-BRIDGE-PLAN.md",
-   "md5": "e0f06e16dd4c531c94b46bcf8bed2751",
-   "bytes": 30497
+   "bytes": 30497,
+   "md5": "e0f06e16dd4c531c94b46bcf8bed2751"
   },
   {
    "path": "WORKFLOW.md",
-   "md5": "04f2fda02914188c61d2c92eea0ffa5a",
-   "bytes": 6848
+   "bytes": 6848,
+   "md5": "04f2fda02914188c61d2c92eea0ffa5a"
   },
   {
    "path": "_headers",
-   "md5": "8733ff40e5dd273aa8fd98bcc91c98ff",
-   "bytes": 2468
+   "bytes": 2468,
+   "md5": "8733ff40e5dd273aa8fd98bcc91c98ff"
   },
   {
    "path": "_routes.json",
-   "md5": "79a7e647818107d99cc155f72791b4b7",
-   "bytes": 238
+   "bytes": 238,
+   "md5": "79a7e647818107d99cc155f72791b4b7"
   },
   {
    "path": "_worker.js",
-   "md5": "2667b53aaff842988439d69a3dbafc52",
-   "bytes": 249606
+   "bytes": 252268,
+   "md5": "89649fd4187c49755d4f6723985b7a71"
   },
   {
    "path": "app.css",
-   "md5": "e356ef1ceb362ed5027786d4d62b6443",
-   "bytes": 63260
+   "bytes": 63260,
+   "md5": "e356ef1ceb362ed5027786d4d62b6443"
   },
   {
    "path": "app.js",
-   "md5": "a295e0cc301808dba545d894f9a4d469",
-   "bytes": 294539
+   "bytes": 294539,
+   "md5": "a295e0cc301808dba545d894f9a4d469"
   },
   {
    "path": "apple-touch-icon.png",
-   "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8",
-   "bytes": 17786
+   "bytes": 17786,
+   "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8"
   },
   {
    "path": "auth.js",
-   "md5": "e7082b6d699397fd003421e6c3106fe8",
-   "bytes": 5803
+   "bytes": 5803,
+   "md5": "e7082b6d699397fd003421e6c3106fe8"
   },
   {
    "path": "boot.js",
-   "md5": "bb1d2ee4c3823fae79afa93b3f5de784",
-   "bytes": 4716
+   "bytes": 4716,
+   "md5": "bb1d2ee4c3823fae79afa93b3f5de784"
   },
   {
    "path": "bridge/MADINDZ-Bridge.spec",
-   "md5": "69fb4d90bb007a4abb8f67d40107b96e",
-   "bytes": 686
+   "bytes": 686,
+   "md5": "69fb4d90bb007a4abb8f67d40107b96e"
   },
   {
    "path": "bridge/PROTOCOL.md",
-   "md5": "06e81049359cdd4b33001c548bc85293",
-   "bytes": 11349
+   "bytes": 11349,
+   "md5": "06e81049359cdd4b33001c548bc85293"
   },
   {
    "path": "bridge/README.md",
-   "md5": "37cc1ac9a5357cbdf21819eb4ad8e999",
-   "bytes": 16647
+   "bytes": 16647,
+   "md5": "37cc1ac9a5357cbdf21819eb4ad8e999"
   },
   {
    "path": "bridge/START-MADINDZ-BRIDGE.bat",
-   "md5": "eb8501fa0df251e710a8fd0ddecebd4e",
-   "bytes": 2194
+   "bytes": 2194,
+   "md5": "eb8501fa0df251e710a8fd0ddecebd4e"
   },
   {
    "path": "bridge/bridge_server.py",
-   "md5": "825d4e1014461dce9e9d3b2372e956ea",
-   "bytes": 742
+   "bytes": 742,
+   "md5": "825d4e1014461dce9e9d3b2372e956ea"
   },
   {
    "path": "bridge/build_exe.bat",
-   "md5": "e8a35ad5461d7e85e2f54668917c2085",
-   "bytes": 288
+   "bytes": 288,
+   "md5": "e8a35ad5461d7e85e2f54668917c2085"
   },
   {
    "path": "bridge/madindz_bridge.py",
-   "md5": "935ca9a1336eac5da36d3fe89aa5d053",
-   "bytes": 183486
+   "bytes": 183486,
+   "md5": "935ca9a1336eac5da36d3fe89aa5d053"
   },
   {
    "path": "bridge/madindz_bridge_tray.pyw",
-   "md5": "376ffe152e4606994ede336aa043af60",
-   "bytes": 386
+   "bytes": 386,
+   "md5": "376ffe152e4606994ede336aa043af60"
   },
   {
    "path": "bridge/requirements.txt",
-   "md5": "c60004f3b4ee0d5bc56861c103e04fe3",
-   "bytes": 144
+   "bytes": 144,
+   "md5": "c60004f3b4ee0d5bc56861c103e04fe3"
   },
   {
    "path": "capsule/PLAN.md",
-   "md5": "8bce01e0821ddf9508ad5fc38642dc13",
-   "bytes": 5128
+   "bytes": 5128,
+   "md5": "8bce01e0821ddf9508ad5fc38642dc13"
   },
   {
    "path": "capsule/SPEC.md",
-   "md5": "3ac689580c3375f93e8eefd4ec8d7e8c",
-   "bytes": 6260
+   "bytes": 6260,
+   "md5": "3ac689580c3375f93e8eefd4ec8d7e8c"
   },
   {
    "path": "capsule/capsule.js",
-   "md5": "083446815d76cd4906adbd0ce1810e90",
-   "bytes": 9840
+   "bytes": 9840,
+   "md5": "083446815d76cd4906adbd0ce1810e90"
   },
   {
    "path": "capsule/examples/agent-mesh.mdz",
-   "md5": "2ed99f176b45587175cf62af1fdd06a4",
-   "bytes": 1818
+   "bytes": 1818,
+   "md5": "2ed99f176b45587175cf62af1fdd06a4"
   },
   {
    "path": "capsule/examples/auto-montage.mdz",
-   "md5": "782549b4ae942d06701f83ebc51d9f3e",
-   "bytes": 2686
+   "bytes": 2686,
+   "md5": "782549b4ae942d06701f83ebc51d9f3e"
   },
   {
    "path": "capsule/examples/auto-shorts.mdz",
-   "md5": "1a666dd15d91b1ad6af28e1dd9f98d89",
-   "bytes": 2161
+   "bytes": 2161,
+   "md5": "1a666dd15d91b1ad6af28e1dd9f98d89"
   },
   {
    "path": "capsule/examples/before-after.mdz",
-   "md5": "47ffbfd91121ff6375285c8ddf752b4b",
-   "bytes": 2141
+   "bytes": 2141,
+   "md5": "47ffbfd91121ff6375285c8ddf752b4b"
   },
   {
    "path": "capsule/examples/cinematic.mdz",
-   "md5": "016db0d7b9171323b0a84d1f3d42590d",
-   "bytes": 2407
+   "bytes": 2407,
+   "md5": "016db0d7b9171323b0a84d1f3d42590d"
   },
   {
    "path": "capsule/examples/commerce-ad.mdz",
-   "md5": "ca8513538ba1b2a089fc76e5a3afab3e",
-   "bytes": 2193
+   "bytes": 2193,
+   "md5": "ca8513538ba1b2a089fc76e5a3afab3e"
   },
   {
    "path": "capsule/examples/lecture-to-short.mdz",
-   "md5": "da8b5ef3a03ced7b8a120eecf1afc54a",
-   "bytes": 2061
+   "bytes": 2061,
+   "md5": "da8b5ef3a03ced7b8a120eecf1afc54a"
   },
   {
    "path": "capsule/examples/lesson-summary.mdz",
-   "md5": "306491284e72f1996303ed83587f2da3",
-   "bytes": 2174
+   "bytes": 2174,
+   "md5": "306491284e72f1996303ed83587f2da3"
   },
   {
    "path": "capsule/examples/multi-captions.mdz",
-   "md5": "8898db70bb5c958ae97a6e88b6e10efc",
-   "bytes": 2175
+   "bytes": 2175,
+   "md5": "8898db70bb5c958ae97a6e88b6e10efc"
   },
   {
    "path": "capsule/examples/organize-downloads.mdz",
-   "md5": "1fda045b8e27132245cccccde40716ed",
-   "bytes": 549
+   "bytes": 549,
+   "md5": "1fda045b8e27132245cccccde40716ed"
   },
   {
    "path": "capsule/examples/research-live.mdz",
-   "md5": "59944bfa1c48a2018d412091d268c929",
-   "bytes": 668
+   "bytes": 668,
+   "md5": "59944bfa1c48a2018d412091d268c929"
   },
   {
    "path": "capsule/examples/story-3-pics.mdz",
-   "md5": "01522a6c566751e12a798a3b831a2223",
-   "bytes": 2153
+   "bytes": 2153,
+   "md5": "01522a6c566751e12a798a3b831a2223"
   },
   {
    "path": "capsule/examples/summarize-private.mdz",
-   "md5": "03b560d4c89729324ab363a3c7678e8c",
-   "bytes": 841
+   "bytes": 841,
+   "md5": "03b560d4c89729324ab363a3c7678e8c"
   },
   {
    "path": "capsule/examples/trim-video.mdz",
-   "md5": "6757da7dd66833c174ce899006a1da93",
-   "bytes": 702
+   "bytes": 702,
+   "md5": "6757da7dd66833c174ce899006a1da93"
   },
   {
    "path": "capsule/examples/voice-rhythm.mdz",
-   "md5": "2c68b1fdbc20e1cfa9a85594d5cdf4fb",
-   "bytes": 2185
+   "bytes": 2185,
+   "md5": "2c68b1fdbc20e1cfa9a85594d5cdf4fb"
   },
   {
    "path": "capsule/madz_capsule.py",
-   "md5": "05f97aeac4b6f04fae91450ab1ff090b",
-   "bytes": 14590
+   "bytes": 14590,
+   "md5": "05f97aeac4b6f04fae91450ab1ff090b"
   },
   {
    "path": "capsule/test_capsule.py",
-   "md5": "9c9e51915ecab01bf7632f157a53744c",
-   "bytes": 5884
+   "bytes": 5884,
+   "md5": "9c9e51915ecab01bf7632f157a53744c"
   },
   {
    "path": "data-deletion.html",
-   "md5": "c97622258a6affced8f21d30a97c35a3",
-   "bytes": 3541
+   "bytes": 3541,
+   "md5": "c97622258a6affced8f21d30a97c35a3"
   },
   {
    "path": "dynamic-voice.js",
-   "md5": "e62b0318ec01d1c42a126cc4ff1d226f",
-   "bytes": 6514
+   "bytes": 6514,
+   "md5": "e62b0318ec01d1c42a126cc4ff1d226f"
   },
   {
    "path": "eval/README.md",
-   "md5": "0aeb0de65897e1db7a9518d2e07cb30d",
-   "bytes": 1393
+   "bytes": 1393,
+   "md5": "0aeb0de65897e1db7a9518d2e07cb30d"
   },
   {
    "path": "eval/baseline.json",
-   "md5": "bdfcff26aee952f1b608bfdc2a892465",
-   "bytes": 177
+   "bytes": 177,
+   "md5": "bdfcff26aee952f1b608bfdc2a892465"
   },
   {
    "path": "eval/cases.json",
-   "md5": "7e88cf602746b2d7cce2906b85108130",
-   "bytes": 12835
+   "bytes": 12835,
+   "md5": "7e88cf602746b2d7cce2906b85108130"
   },
   {
    "path": "eval/run_eval.js",
-   "md5": "96092710a80d2bc5ccd44afffdeb9947",
-   "bytes": 7453
+   "bytes": 7453,
+   "md5": "96092710a80d2bc5ccd44afffdeb9947"
   },
   {
    "path": "extras.js",
-   "md5": "6f26cd5575b55a39114c52d59bef7615",
-   "bytes": 43030
+   "bytes": 43030,
+   "md5": "6f26cd5575b55a39114c52d59bef7615"
   },
   {
    "path": "favicon-16.png",
-   "md5": "5788f5294048734b68c04f3dc282e4cb",
-   "bytes": 781
+   "bytes": 781,
+   "md5": "5788f5294048734b68c04f3dc282e4cb"
   },
   {
    "path": "favicon-32.png",
-   "md5": "f8005630e8a0516eca11c92a30d83325",
-   "bytes": 1848
+   "bytes": 1848,
+   "md5": "f8005630e8a0516eca11c92a30d83325"
   },
   {
    "path": "favicon.ico",
-   "md5": "75c8ad0e3863ba545f0545bf98fa9721",
-   "bytes": 5814
+   "bytes": 5814,
+   "md5": "75c8ad0e3863ba545f0545bf98fa9721"
   },
   {
    "path": "favicon.svg",
-   "md5": "9d7c3614a5dfd8d20ccd11baf689109c",
-   "bytes": 581
+   "bytes": 581,
+   "md5": "9d7c3614a5dfd8d20ccd11baf689109c"
   },
   {
    "path": "hybrid.js",
-   "md5": "1cfef2056aca7163abd86c9705a667ae",
-   "bytes": 2641
+   "bytes": 2641,
+   "md5": "1cfef2056aca7163abd86c9705a667ae"
   },
   {
    "path": "icon-192.png",
-   "md5": "5880d51bab06d849418835dbfa77e63c",
-   "bytes": 8157
+   "bytes": 8157,
+   "md5": "5880d51bab06d849418835dbfa77e63c"
   },
   {
    "path": "icon-512.png",
-   "md5": "3480300df9e8b63e2689df7a58ae0ccf",
-   "bytes": 75152
+   "bytes": 75152,
+   "md5": "3480300df9e8b63e2689df7a58ae0ccf"
   },
   {
    "path": "index.html",
-   "md5": "b847fea164926a57266267939ece1dfd",
-   "bytes": 37335
+   "bytes": 37335,
+   "md5": "ab1a35afbb08a76fd1bcd9479ef6049a"
   },
   {
    "path": "integrated.js",
-   "md5": "d369a65a7f933af77e0caf28e06fce59",
-   "bytes": 153105
+   "bytes": 153105,
+   "md5": "d369a65a7f933af77e0caf28e06fce59"
   },
   {
    "path": "madindz-bridge.zip",
-   "md5": "8cdd9c432d34cbb8e9e11d6ae789d7ab",
-   "bytes": 69530
+   "bytes": 69530,
+   "md5": "8cdd9c432d34cbb8e9e11d6ae789d7ab"
   },
   {
    "path": "madindz-publish-next.md",
-   "md5": "08fa234e2648c76e4c3622dd4d26405d",
-   "bytes": 87094
+   "bytes": 87094,
+   "md5": "08fa234e2648c76e4c3622dd4d26405d"
   },
   {
    "path": "madindz.css",
-   "md5": "475de064b2cdaa24e5ddcf457b3135f9",
-   "bytes": 93130
+   "bytes": 93130,
+   "md5": "475de064b2cdaa24e5ddcf457b3135f9"
   },
   {
    "path": "madindz.js",
-   "md5": "730538650e561c298986c695a64078f7",
-   "bytes": 112948
+   "bytes": 112948,
+   "md5": "730538650e561c298986c695a64078f7"
   },
   {
    "path": "manifest.webmanifest",
-   "md5": "a52f38ed8a4ab6dcb469ef692fd7e9ca",
-   "bytes": 780
+   "bytes": 780,
+   "md5": "a52f38ed8a4ab6dcb469ef692fd7e9ca"
   },
   {
    "path": "maskable-512.png",
-   "md5": "ffb34de1fb2946364764cac002dc35fd",
-   "bytes": 41196
+   "bytes": 41196,
+   "md5": "ffb34de1fb2946364764cac002dc35fd"
   },
   {
    "path": "memory/accounts-status.md",
-   "md5": "3ee6dce8aa7d1667ed2bf041945d2016",
-   "bytes": 2529
+   "bytes": 2529,
+   "md5": "3ee6dce8aa7d1667ed2bf041945d2016"
   },
   {
    "path": "memory/architecture.md",
-   "md5": "5b0febf2841cf882dde978ced2cd1aeb",
-   "bytes": 13453
+   "bytes": 13453,
+   "md5": "5b0febf2841cf882dde978ced2cd1aeb"
   },
   {
    "path": "memory/identity.md",
-   "md5": "21de2f74ac6e044238302c124d029b53",
-   "bytes": 2651
+   "bytes": 2651,
+   "md5": "21de2f74ac6e044238302c124d029b53"
   },
   {
    "path": "memory/roadmap.md",
-   "md5": "84465625e7d7d7b2def40f0bc8b81d0f",
-   "bytes": 10229
+   "bytes": 10229,
+   "md5": "84465625e7d7d7b2def40f0bc8b81d0f"
   },
   {
    "path": "memory/rules.md",
-   "md5": "dc5b780e1ed333ec6e620eecf204abc3",
-   "bytes": 2880
+   "bytes": 2880,
+   "md5": "dc5b780e1ed333ec6e620eecf204abc3"
   },
   {
    "path": "memory/verification.md",
-   "md5": "6a2299b82e1381d15777c2b652bf4063",
-   "bytes": 1858
+   "bytes": 1858,
+   "md5": "6a2299b82e1381d15777c2b652bf4063"
   },
   {
    "path": "og.png",
-   "md5": "be6e855241112e540a4226186dca405b",
-   "bytes": 39981
+   "bytes": 39981,
+   "md5": "be6e855241112e540a4226186dca405b"
   },
   {
    "path": "pages.css",
-   "md5": "f8057c8a6b5102e2d48f4f5646018657",
-   "bytes": 1463
+   "bytes": 1463,
+   "md5": "f8057c8a6b5102e2d48f4f5646018657"
   },
   {
    "path": "poster-image-worker.js",
-   "md5": "fc0f9f3e14682204814f560dc2e9c3a3",
-   "bytes": 10379
+   "bytes": 10379,
+   "md5": "fc0f9f3e14682204814f560dc2e9c3a3"
   },
   {
    "path": "poster-media.js",
-   "md5": "43ee2369dffd33abcc9e50f9a40e9430",
-   "bytes": 33121
+   "bytes": 33121,
+   "md5": "43ee2369dffd33abcc9e50f9a40e9430"
   },
   {
    "path": "poster/index.html",
-   "md5": "4197ae8a79372389ac58a77cf56e84a9",
-   "bytes": 850
+   "bytes": 850,
+   "md5": "4197ae8a79372389ac58a77cf56e84a9"
   },
   {
    "path": "privacy.html",
-   "md5": "31a1cb06ac7c9be1be7ca1c205efb548",
-   "bytes": 4896
+   "bytes": 4896,
+   "md5": "31a1cb06ac7c9be1be7ca1c205efb548"
   },
   {
    "path": "proactive.js",
-   "md5": "7d67d5835464d53ef04b4a922f84a902",
-   "bytes": 27734
+   "bytes": 27734,
+   "md5": "7d67d5835464d53ef04b4a922f84a902"
   },
   {
    "path": "resilience.css",
-   "md5": "27e8c9a66fbad24fec7b1e695774f540",
-   "bytes": 1828
+   "bytes": 1828,
+   "md5": "27e8c9a66fbad24fec7b1e695774f540"
   },
   {
    "path": "resilience.js",
-   "md5": "d31683ae0c08201313dbcbb3c8ae4180",
-   "bytes": 7563
+   "bytes": 7563,
+   "md5": "d31683ae0c08201313dbcbb3c8ae4180"
   },
   {
    "path": "robots.txt",
-   "md5": "212f13ba84c5f5fa7093f30e2da0701f",
-   "bytes": 103
+   "bytes": 103,
+   "md5": "212f13ba84c5f5fa7093f30e2da0701f"
   },
   {
    "path": "scripts/audit-sync.py",
-   "md5": "c71af25ae10115e996e19aad61d2e6b8",
-   "bytes": 4751
+   "bytes": 4751,
+   "md5": "c71af25ae10115e996e19aad61d2e6b8"
   },
   {
    "path": "scripts/check_release.py",
-   "md5": "a8a5a1b5ca08c88290850e1273265c50",
-   "bytes": 5062
+   "bytes": 5062,
+   "md5": "a8a5a1b5ca08c88290850e1273265c50"
   },
   {
    "path": "scripts/check_voice.py",
-   "md5": "1fa1eb4f190b2f2e24b39da9ada1248d",
-   "bytes": 3931
+   "bytes": 3931,
+   "md5": "1fa1eb4f190b2f2e24b39da9ada1248d"
   },
   {
    "path": "scripts/smoke_test.mjs",
-   "md5": "eca8b8785b9ea98fad3f66c0f22bd560",
-   "bytes": 10467
+   "bytes": 10467,
+   "md5": "eca8b8785b9ea98fad3f66c0f22bd560"
   },
   {
    "path": "sitemap.xml",
-   "md5": "e3567179e05e40d47231c06fe4b7a122",
-   "bytes": 1357
+   "bytes": 1357,
+   "md5": "e3567179e05e40d47231c06fe4b7a122"
   },
   {
    "path": "skills.json",
-   "md5": "20983a1b904247df3f0e7b664cae76a5",
-   "bytes": 28772
+   "bytes": 28772,
+   "md5": "20983a1b904247df3f0e7b664cae76a5"
   },
   {
    "path": "skills/README.md",
-   "md5": "9cec23a0e32dd52861601e57767fa85b",
-   "bytes": 22141
+   "bytes": 22141,
+   "md5": "9cec23a0e32dd52861601e57767fa85b"
   },
   {
    "path": "skills/SPEC.md",
-   "md5": "ae41bf72a8393a650188f14ab6aa7688",
-   "bytes": 4190
+   "bytes": 4190,
+   "md5": "ae41bf72a8393a650188f14ab6aa7688"
   },
   {
    "path": "skills/_template.md",
-   "md5": "4b91d7730d5d1fb7f5062f2913b69725",
-   "bytes": 1225
+   "bytes": 1225,
+   "md5": "4b91d7730d5d1fb7f5062f2913b69725"
   },
   {
    "path": "skills/bridge/audit_tail.md",
-   "md5": "e257556885c0b796054d4eb58a399c4a",
-   "bytes": 1839
+   "bytes": 1839,
+   "md5": "e257556885c0b796054d4eb58a399c4a"
   },
   {
    "path": "skills/bridge/browser_click.md",
-   "md5": "015ee5a9625203adf7c1fd989b118532",
-   "bytes": 2005
+   "bytes": 2005,
+   "md5": "015ee5a9625203adf7c1fd989b118532"
   },
   {
    "path": "skills/bridge/browser_fill.md",
-   "md5": "23fa6f2a6da3789b48dd8c5fcd616be4",
-   "bytes": 2051
+   "bytes": 2051,
+   "md5": "23fa6f2a6da3789b48dd8c5fcd616be4"
   },
   {
    "path": "skills/bridge/browser_open.md",
-   "md5": "a94d0f0407a6d28383b5846780f9a391",
-   "bytes": 2114
+   "bytes": 2114,
+   "md5": "a94d0f0407a6d28383b5846780f9a391"
   },
   {
    "path": "skills/bridge/browser_snapshot.md",
-   "md5": "be287dc025b6061b94ccd8e1b37e4384",
-   "bytes": 2030
+   "bytes": 2030,
+   "md5": "be287dc025b6061b94ccd8e1b37e4384"
   },
   {
    "path": "skills/bridge/cleanup_temp_preview.md",
-   "md5": "b0fa1203bc0036f2fcf135d081b8d800",
-   "bytes": 1979
+   "bytes": 1979,
+   "md5": "b0fa1203bc0036f2fcf135d081b8d800"
   },
   {
    "path": "skills/bridge/click.md",
-   "md5": "f0bd62d116697206dbe153f4db094805",
-   "bytes": 1792
+   "bytes": 1792,
+   "md5": "f0bd62d116697206dbe153f4db094805"
   },
   {
    "path": "skills/bridge/delete_file.md",
-   "md5": "dad9a49c7be7882e2e64ff8c40b63725",
-   "bytes": 1880
+   "bytes": 1880,
+   "md5": "dad9a49c7be7882e2e64ff8c40b63725"
   },
   {
    "path": "skills/bridge/disk_report.md",
-   "md5": "22b90bb7eb90f1759cd55af7ea67f8c1",
-   "bytes": 1822
+   "bytes": 1822,
+   "md5": "22b90bb7eb90f1759cd55af7ea67f8c1"
   },
   {
    "path": "skills/bridge/doc_create.md",
-   "md5": "88db04247ea135c10e1bcf0e65123c70",
-   "bytes": 1991
+   "bytes": 1991,
+   "md5": "88db04247ea135c10e1bcf0e65123c70"
   },
   {
    "path": "skills/bridge/doc_edit.md",
-   "md5": "9a1bac62da457ad81f93b1bda912943c",
-   "bytes": 2030
+   "bytes": 2030,
+   "md5": "9a1bac62da457ad81f93b1bda912943c"
   },
   {
    "path": "skills/bridge/dom.md",
-   "md5": "01c682ad7fa294fe3554ede705b9cbe9",
-   "bytes": 1839
+   "bytes": 1839,
+   "md5": "01c682ad7fa294fe3554ede705b9cbe9"
   },
   {
    "path": "skills/bridge/edit_file.md",
-   "md5": "f741004ffd1858b4285b819c3395518f",
-   "bytes": 1838
+   "bytes": 1838,
+   "md5": "f741004ffd1858b4285b819c3395518f"
   },
   {
    "path": "skills/bridge/gui_click.md",
-   "md5": "6289e05acd04ce89dedde6f75a1d8eff",
-   "bytes": 2076
+   "bytes": 2076,
+   "md5": "6289e05acd04ce89dedde6f75a1d8eff"
   },
   {
    "path": "skills/bridge/gui_snapshot.md",
-   "md5": "ac8dd3454a08233d85d81a0efe1107c0",
-   "bytes": 2048
+   "bytes": 2048,
+   "md5": "ac8dd3454a08233d85d81a0efe1107c0"
   },
   {
    "path": "skills/bridge/gui_type.md",
-   "md5": "b6c4abe0116cd9bd941dbaa19f509d21",
-   "bytes": 1922
+   "bytes": 1922,
+   "md5": "b6c4abe0116cd9bd941dbaa19f509d21"
   },
   {
    "path": "skills/bridge/heartbeat.md",
-   "md5": "e05ab305444137343d8e435fd29ec82e",
-   "bytes": 1883
+   "bytes": 1883,
+   "md5": "e05ab305444137343d8e435fd29ec82e"
   },
   {
    "path": "skills/bridge/history_list.md",
-   "md5": "d5b1a5e1c216ce95354a83ef05b79256",
-   "bytes": 2101
+   "bytes": 2101,
+   "md5": "d5b1a5e1c216ce95354a83ef05b79256"
   },
   {
    "path": "skills/bridge/history_snapshot.md",
-   "md5": "487ff8602c369359a6d44a151285c6d4",
-   "bytes": 1971
+   "bytes": 1971,
+   "md5": "487ff8602c369359a6d44a151285c6d4"
   },
   {
    "path": "skills/bridge/history_undo.md",
-   "md5": "a71b44f4f4e109930576c5bcce9e63ca",
-   "bytes": 2566
+   "bytes": 2566,
+   "md5": "a71b44f4f4e109930576c5bcce9e63ca"
   },
   {
    "path": "skills/bridge/key.md",
-   "md5": "d17731b6871687dce2c847ecb82fc25d",
-   "bytes": 1816
+   "bytes": 1816,
+   "md5": "d17731b6871687dce2c847ecb82fc25d"
   },
   {
    "path": "skills/bridge/network_check.md",
-   "md5": "e5bd5483c7f86fb58a3d2225c66fc70c",
-   "bytes": 1821
+   "bytes": 1821,
+   "md5": "e5bd5483c7f86fb58a3d2225c66fc70c"
   },
   {
    "path": "skills/bridge/open_app.md",
-   "md5": "dd5064f73cf2b625ace49be704627e71",
-   "bytes": 1886
+   "bytes": 1886,
+   "md5": "dd5064f73cf2b625ace49be704627e71"
   },
   {
    "path": "skills/bridge/open_url.md",
-   "md5": "28e16d1e713f1aa53624654be96afeb7",
-   "bytes": 1834
+   "bytes": 1834,
+   "md5": "28e16d1e713f1aa53624654be96afeb7"
   },
   {
    "path": "skills/bridge/organize_downloads.md",
-   "md5": "2489ae5795cb52497539ea2fd43844e3",
-   "bytes": 2015
+   "bytes": 2015,
+   "md5": "2489ae5795cb52497539ea2fd43844e3"
   },
   {
    "path": "skills/bridge/project_scaffold.md",
-   "md5": "7f190ba0427eb0265178841f223d3418",
-   "bytes": 2000
+   "bytes": 2000,
+   "md5": "7f190ba0427eb0265178841f223d3418"
   },
   {
    "path": "skills/bridge/read_file.md",
-   "md5": "5da3d99b77789c07b559caa07344905f",
-   "bytes": 1994
+   "bytes": 1994,
+   "md5": "5da3d99b77789c07b559caa07344905f"
   },
   {
    "path": "skills/bridge/remote_status.md",
-   "md5": "d6baaea144145c06be4c32ac477d83a5",
-   "bytes": 3576
+   "bytes": 3576,
+   "md5": "d6baaea144145c06be4c32ac477d83a5"
   },
   {
    "path": "skills/bridge/run_python.md",
-   "md5": "45830831f095ab480b60fc4158055795",
-   "bytes": 1914
+   "bytes": 1914,
+   "md5": "45830831f095ab480b60fc4158055795"
   },
   {
    "path": "skills/bridge/schedule_add.md",
-   "md5": "3841df75b753228115d98872f90791c6",
-   "bytes": 2243
+   "bytes": 2243,
+   "md5": "3841df75b753228115d98872f90791c6"
   },
   {
    "path": "skills/bridge/schedule_cancel.md",
-   "md5": "ee515509b2eae2cd67e07a02c619c171",
-   "bytes": 1808
+   "bytes": 1808,
+   "md5": "ee515509b2eae2cd67e07a02c619c171"
   },
   {
    "path": "skills/bridge/schedule_list.md",
-   "md5": "c96c2aeb513758fa28c957e380ebf9a3",
-   "bytes": 1888
+   "bytes": 1888,
+   "md5": "c96c2aeb513758fa28c957e380ebf9a3"
   },
   {
    "path": "skills/bridge/schedule_log.md",
-   "md5": "e6623e131d1696e89ea452b5ed2ce45c",
-   "bytes": 1851
+   "bytes": 1851,
+   "md5": "e6623e131d1696e89ea452b5ed2ce45c"
   },
   {
    "path": "skills/bridge/screenshot.md",
-   "md5": "dc90047225e2e3c52f554f94e5520aef",
-   "bytes": 1931
+   "bytes": 1931,
+   "md5": "dc90047225e2e3c52f554f94e5520aef"
   },
   {
    "path": "skills/bridge/search_text.md",
-   "md5": "f3d905d4bcefe8f01decec709dcbe5fa",
-   "bytes": 1985
+   "bytes": 1985,
+   "md5": "f3d905d4bcefe8f01decec709dcbe5fa"
   },
   {
    "path": "skills/bridge/shell.md",
-   "md5": "90f7c04ceaffb666e6689e18a04b23a3",
-   "bytes": 1948
+   "bytes": 1948,
+   "md5": "90f7c04ceaffb666e6689e18a04b23a3"
   },
   {
    "path": "skills/bridge/skill_delete.md",
-   "md5": "b18352b6fb7dc21a541e7f8d7363ccfe",
-   "bytes": 1972
+   "bytes": 1972,
+   "md5": "b18352b6fb7dc21a541e7f8d7363ccfe"
   },
   {
    "path": "skills/bridge/skill_list.md",
-   "md5": "bc804d2edbb54b59c4275e8a20204a35",
-   "bytes": 2067
+   "bytes": 2067,
+   "md5": "bc804d2edbb54b59c4275e8a20204a35"
   },
   {
    "path": "skills/bridge/skill_run.md",
-   "md5": "e4b976f8b10b2db270aa3c8e2246e8cd",
-   "bytes": 2171
+   "bytes": 2171,
+   "md5": "e4b976f8b10b2db270aa3c8e2246e8cd"
   },
   {
    "path": "skills/bridge/skill_save.md",
-   "md5": "d7b1fc4b17d57d465b67067d89ee5aa2",
-   "bytes": 2361
+   "bytes": 2361,
+   "md5": "d7b1fc4b17d57d465b67067d89ee5aa2"
   },
   {
    "path": "skills/bridge/system_check.md",
-   "md5": "f41b8a48f86cf2b14cca7fccffad0c29",
-   "bytes": 1839
+   "bytes": 1839,
+   "md5": "f41b8a48f86cf2b14cca7fccffad0c29"
   },
   {
    "path": "skills/bridge/template.md",
-   "md5": "a8dc7341799049bd53c1ba72bfc0d0b0",
-   "bytes": 1918
+   "bytes": 1918,
+   "md5": "a8dc7341799049bd53c1ba72bfc0d0b0"
   },
   {
    "path": "skills/bridge/type.md",
-   "md5": "5103c68d8a785a9058cc0b37a1b1fb6d",
-   "bytes": 1778
+   "bytes": 1778,
+   "md5": "5103c68d8a785a9058cc0b37a1b1fb6d"
   },
   {
    "path": "skills/bridge/video_auto_edit.md",
-   "md5": "2f9c8e2ad722d62c013878a21496bc63",
-   "bytes": 2453
+   "bytes": 2453,
+   "md5": "2f9c8e2ad722d62c013878a21496bc63"
   },
   {
    "path": "skills/bridge/video_install_ffmpeg.md",
-   "md5": "845c6ded6fb5f0a335ab64cf89daf60a",
-   "bytes": 2097
+   "bytes": 2097,
+   "md5": "845c6ded6fb5f0a335ab64cf89daf60a"
   },
   {
    "path": "skills/bridge/video_setup.md",
-   "md5": "2b45483d302c4e9a7bde605dbbdf393f",
-   "bytes": 2092
+   "bytes": 2092,
+   "md5": "2b45483d302c4e9a7bde605dbbdf393f"
   },
   {
    "path": "skills/bridge/video_status.md",
-   "md5": "f9204e8395ab3c7226d77102080fc5e7",
-   "bytes": 2095
+   "bytes": 2095,
+   "md5": "f9204e8395ab3c7226d77102080fc5e7"
   },
   {
    "path": "skills/bridge/video_style_save.md",
-   "md5": "ef55452dd303d6d1fac7ba7bfaa01412",
-   "bytes": 2221
+   "bytes": 2221,
+   "md5": "ef55452dd303d6d1fac7ba7bfaa01412"
   },
   {
    "path": "skills/bridge/voice_command.md",
-   "md5": "579551e68a86b6bc3ee29e53f5f050f4",
-   "bytes": 2983
+   "bytes": 2983,
+   "md5": "579551e68a86b6bc3ee29e53f5f050f4"
   },
   {
    "path": "skills/bridge/workspace_list.md",
-   "md5": "a92636f9acf1bd179e72f5c2a3742d69",
-   "bytes": 1859
+   "bytes": 1859,
+   "md5": "a92636f9acf1bd179e72f5c2a3742d69"
   },
   {
    "path": "skills/bridge/workspace_read.md",
-   "md5": "4ce46a6f88d501119990c72403ee6b44",
-   "bytes": 1823
+   "bytes": 1823,
+   "md5": "4ce46a6f88d501119990c72403ee6b44"
   },
   {
    "path": "skills/bridge/workspace_search.md",
-   "md5": "e72fdfba9a02caf7795644ad443a6935",
-   "bytes": 1859
+   "bytes": 1859,
+   "md5": "e72fdfba9a02caf7795644ad443a6935"
   },
   {
    "path": "skills/bridge/write_file.md",
-   "md5": "b4bf85a44f099ce3ccb90ac08961df3c",
-   "bytes": 1846
+   "bytes": 1846,
+   "md5": "b4bf85a44f099ce3ccb90ac08961df3c"
   },
   {
    "path": "skills/build_index.py",
-   "md5": "be44b59470852c8a0112d531394d31c0",
-   "bytes": 5679
+   "bytes": 5679,
+   "md5": "be44b59470852c8a0112d531394d31c0"
   },
   {
    "path": "skills/generate_skills_json.py",
-   "md5": "c9e988ef1ab60289732539e1f986e923",
-   "bytes": 240
+   "bytes": 240,
+   "md5": "c9e988ef1ab60289732539e1f986e923"
   },
   {
    "path": "skills/index.json",
-   "md5": "21d9dbfbdc420cece70449beebde890b",
-   "bytes": 178631
+   "bytes": 178631,
+   "md5": "21d9dbfbdc420cece70449beebde890b"
   },
   {
    "path": "skills/inspect_skills.py",
-   "md5": "864b25f939e2831eec16a519ba4f6fb7",
-   "bytes": 4281
+   "bytes": 4281,
+   "md5": "864b25f939e2831eec16a519ba4f6fb7"
   },
   {
    "path": "skills/site/admin.md",
-   "md5": "11c1380d5dd8931c63aa90c249d72bae",
-   "bytes": 2179
+   "bytes": 2179,
+   "md5": "11c1380d5dd8931c63aa90c249d72bae"
   },
   {
    "path": "skills/site/bac.md",
-   "md5": "7e2499d5145f5dd39943c24f8dc4c4d2",
-   "bytes": 2367
+   "bytes": 2367,
+   "md5": "7e2499d5145f5dd39943c24f8dc4c4d2"
   },
   {
    "path": "skills/site/bridge.md",
-   "md5": "14d21c30ad0443013cbfb50f7dfff1a0",
-   "bytes": 1838
+   "bytes": 1838,
+   "md5": "14d21c30ad0443013cbfb50f7dfff1a0"
   },
   {
    "path": "skills/site/chat.md",
-   "md5": "72bdd21acdc26c296f2070fa8dbd5724",
-   "bytes": 1881
+   "bytes": 1881,
+   "md5": "72bdd21acdc26c296f2070fa8dbd5724"
   },
   {
    "path": "skills/site/cinematic.md",
-   "md5": "7f5a8f25bed0a412e7362755bef57d33",
-   "bytes": 3774
+   "bytes": 3774,
+   "md5": "7f5a8f25bed0a412e7362755bef57d33"
   },
   {
    "path": "skills/site/code.md",
-   "md5": "71ecbc618cb88f17e634ba845921277f",
-   "bytes": 1927
+   "bytes": 1927,
+   "md5": "71ecbc618cb88f17e634ba845921277f"
   },
   {
    "path": "skills/site/darija.md",
-   "md5": "aedfe36af7a13fdbaa35b6fbe444570a",
-   "bytes": 1540
+   "bytes": 1540,
+   "md5": "aedfe36af7a13fdbaa35b6fbe444570a"
   },
   {
    "path": "skills/site/design.md",
-   "md5": "e397bf6a9ca3c7eed7c496d6b9af1dc1",
-   "bytes": 2360
+   "bytes": 2360,
+   "md5": "e397bf6a9ca3c7eed7c496d6b9af1dc1"
   },
   {
    "path": "skills/site/explain.md",
-   "md5": "f45098648f8909dfabdb760551df4636",
-   "bytes": 1769
+   "bytes": 1769,
+   "md5": "f45098648f8909dfabdb760551df4636"
   },
   {
    "path": "skills/site/findskills.md",
-   "md5": "fe73ef015c7c4df2736c9d4a4522e19e",
-   "bytes": 2593
+   "bytes": 2593,
+   "md5": "fe73ef015c7c4df2736c9d4a4522e19e"
   },
   {
    "path": "skills/site/image.md",
-   "md5": "d872fec6dca083e92ba3329db2de2b13",
-   "bytes": 2172
+   "bytes": 2172,
+   "md5": "d872fec6dca083e92ba3329db2de2b13"
   },
   {
    "path": "skills/site/jobs.md",
-   "md5": "fa171db85b6cfdf1a5f5700bfcb385cb",
-   "bytes": 1975
+   "bytes": 1975,
+   "md5": "fa171db85b6cfdf1a5f5700bfcb385cb"
   },
   {
    "path": "skills/site/maps.md",
-   "md5": "8dffa5f404852afb14c0aacbf27e8628",
-   "bytes": 2572
+   "bytes": 2572,
+   "md5": "8dffa5f404852afb14c0aacbf27e8628"
   },
   {
    "path": "skills/site/medical.md",
-   "md5": "c86f7e5d96cac689d7eb73371d2b6cb9",
-   "bytes": 1953
+   "bytes": 1953,
+   "md5": "c86f7e5d96cac689d7eb73371d2b6cb9"
   },
   {
    "path": "skills/site/memory.md",
-   "md5": "ad42ce9a6bcb10199cfd90a7bc2e8bdb",
-   "bytes": 1586
+   "bytes": 1586,
+   "md5": "ad42ce9a6bcb10199cfd90a7bc2e8bdb"
   },
   {
    "path": "skills/site/mesh.md",
-   "md5": "a19b86b0c0ea6ecbbde8ab1947ceae66",
-   "bytes": 2914
+   "bytes": 2914,
+   "md5": "a19b86b0c0ea6ecbbde8ab1947ceae66"
   },
   {
    "path": "skills/site/orchestrate.md",
-   "md5": "159e01891280274d14d07b30cc0de1b8",
-   "bytes": 1638
+   "bytes": 1638,
+   "md5": "159e01891280274d14d07b30cc0de1b8"
   },
   {
    "path": "skills/site/poster.md",
-   "md5": "6541a43509fec230c08f8b9db4cd13ef",
-   "bytes": 1852
+   "bytes": 1852,
+   "md5": "6541a43509fec230c08f8b9db4cd13ef"
   },
   {
    "path": "skills/site/projectideas.md",
-   "md5": "9a699f586fd114e3ca62517b5d1f639e",
-   "bytes": 2591
+   "bytes": 2591,
+   "md5": "9a699f586fd114e3ca62517b5d1f639e"
   },
   {
    "path": "skills/site/proprompt.md",
-   "md5": "d397e21891c72988768923839cc8dcab",
-   "bytes": 2972
+   "bytes": 2972,
+   "md5": "d397e21891c72988768923839cc8dcab"
   },
   {
    "path": "skills/site/studio.md",
-   "md5": "27d4673ed058985399c1bce5a50cd258",
-   "bytes": 1616
+   "bytes": 1616,
+   "md5": "27d4673ed058985399c1bce5a50cd258"
   },
   {
    "path": "skills/site/summarize.md",
-   "md5": "f32c21e3d6b18c671b1a7da1d5e2f7ea",
-   "bytes": 1764
+   "bytes": 1764,
+   "md5": "f32c21e3d6b18c671b1a7da1d5e2f7ea"
   },
   {
    "path": "skills/site/teacher.md",
-   "md5": "e7dc830320e7506a25c31a85f26c8d3b",
-   "bytes": 1975
+   "bytes": 1975,
+   "md5": "e7dc830320e7506a25c31a85f26c8d3b"
   },
   {
    "path": "skills/site/toolconnect.md",
-   "md5": "c9758501de462eed91dddd4214495219",
-   "bytes": 2464
+   "bytes": 2464,
+   "md5": "c9758501de462eed91dddd4214495219"
   },
   {
    "path": "skills/site/training.md",
-   "md5": "94f0524eefd5a1e236272159935cd49b",
-   "bytes": 1843
+   "bytes": 1843,
+   "md5": "94f0524eefd5a1e236272159935cd49b"
   },
   {
    "path": "skills/site/translate.md",
-   "md5": "e64ad645b59529b42831c7ef32a52970",
-   "bytes": 2025
+   "bytes": 2025,
+   "md5": "e64ad645b59529b42831c7ef32a52970"
   },
   {
    "path": "skills/site/voice.md",
-   "md5": "5d1b27bf124ee94caca388bfadcc585a",
-   "bytes": 1588
+   "bytes": 1588,
+   "md5": "5d1b27bf124ee94caca388bfadcc585a"
   },
   {
    "path": "skills/site/write.md",
-   "md5": "24aa2972b619ef41a1ab3f5e4231927d",
-   "bytes": 1892
+   "bytes": 1892,
+   "md5": "24aa2972b619ef41a1ab3f5e4231927d"
   },
   {
    "path": "studio/404.css",
-   "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6",
-   "bytes": 392
+   "bytes": 392,
+   "md5": "aa3e0cb1fe88fd587a0406c2e983c3a6"
   },
   {
    "path": "studio/404.html",
-   "md5": "be8323bc913be26c67a89f7ff7eda7f8",
-   "bytes": 1042
+   "bytes": 1042,
+   "md5": "be8323bc913be26c67a89f7ff7eda7f8"
   },
   {
    "path": "studio/_headers",
-   "md5": "83b630fa597b6190de0648b3f4ddf710",
-   "bytes": 1350
+   "bytes": 1350,
+   "md5": "83b630fa597b6190de0648b3f4ddf710"
   },
   {
    "path": "studio/_worker.js",
-   "md5": "2e9bbfc3a00d4be2751e06821f37e3ff",
-   "bytes": 2505
+   "bytes": 2505,
+   "md5": "2e9bbfc3a00d4be2751e06821f37e3ff"
   },
   {
    "path": "studio/apple-touch-icon.png",
-   "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8",
-   "bytes": 17786
+   "bytes": 17786,
+   "md5": "42c56c44bb8a6ecd97c0ac9e1b1bfaa8"
   },
   {
    "path": "studio/favicon.ico",
-   "md5": "75c8ad0e3863ba545f0545bf98fa9721",
-   "bytes": 5814
+   "bytes": 5814,
+   "md5": "75c8ad0e3863ba545f0545bf98fa9721"
   },
   {
    "path": "studio/favicon.svg",
-   "md5": "9d7c3614a5dfd8d20ccd11baf689109c",
-   "bytes": 581
+   "bytes": 581,
+   "md5": "9d7c3614a5dfd8d20ccd11baf689109c"
   },
   {
    "path": "studio/icon-192.png",
-   "md5": "5880d51bab06d849418835dbfa77e63c",
-   "bytes": 8157
+   "bytes": 8157,
+   "md5": "5880d51bab06d849418835dbfa77e63c"
   },
   {
    "path": "studio/icon-512.png",
-   "md5": "3480300df9e8b63e2689df7a58ae0ccf",
-   "bytes": 75152
+   "bytes": 75152,
+   "md5": "3480300df9e8b63e2689df7a58ae0ccf"
   },
   {
    "path": "studio/index.html",
-   "md5": "702b0e0efd85dd5f61fbaaa26aae4caa",
-   "bytes": 18228
+   "bytes": 18228,
+   "md5": "702b0e0efd85dd5f61fbaaa26aae4caa"
   },
   {
    "path": "studio/manifest.webmanifest",
-   "md5": "334bf01a10d19d9da929a11fbe60df42",
-   "bytes": 798
+   "bytes": 798,
+   "md5": "334bf01a10d19d9da929a11fbe60df42"
   },
   {
    "path": "studio/maskable-512.png",
-   "md5": "ffb34de1fb2946364764cac002dc35fd",
-   "bytes": 41196
+   "bytes": 41196,
+   "md5": "ffb34de1fb2946364764cac002dc35fd"
   },
   {
    "path": "studio/og.png",
-   "md5": "af79b1dbbe975fc17c28361e4e991288",
-   "bytes": 41614
+   "bytes": 41614,
+   "md5": "af79b1dbbe975fc17c28361e4e991288"
   },
   {
    "path": "studio/robots.txt",
-   "md5": "7de9bf74a2ef6b8fb7476dad28f2820a",
-   "bytes": 68
+   "bytes": 68,
+   "md5": "7de9bf74a2ef6b8fb7476dad28f2820a"
   },
   {
    "path": "studio/studio.css",
-   "md5": "df1468f3942b7cff72ffc7cdff4c8af4",
-   "bytes": 21022
+   "bytes": 21022,
+   "md5": "df1468f3942b7cff72ffc7cdff4c8af4"
   },
   {
    "path": "studio/studio.js",
-   "md5": "b6e17fc4d11d29a4358d8e0653bb1268",
-   "bytes": 193535
+   "bytes": 193535,
+   "md5": "b6e17fc4d11d29a4358d8e0653bb1268"
   },
   {
    "path": "studio/sw.js",
-   "md5": "b7a8a3c25cf1581bb26529b64c83e102",
-   "bytes": 2360
+   "bytes": 2360,
+   "md5": "b7a8a3c25cf1581bb26529b64c83e102"
   },
   {
    "path": "tech.css",
-   "md5": "794b2cb9265d2e05b42266d4ead69af9",
-   "bytes": 6649
+   "bytes": 6649,
+   "md5": "794b2cb9265d2e05b42266d4ead69af9"
   },
   {
    "path": "tech.html",
-   "md5": "de137fb7c206357fe2c268c7f1ad0cd6",
-   "bytes": 5143
+   "bytes": 5143,
+   "md5": "de137fb7c206357fe2c268c7f1ad0cd6"
   },
   {
    "path": "tech.js",
-   "md5": "cf48d498c8186f8485f70b79de258e2e",
-   "bytes": 5568
+   "bytes": 5568,
+   "md5": "cf48d498c8186f8485f70b79de258e2e"
   },
   {
    "path": "terms.html",
-   "md5": "58501f9d2bbd8f2832aa7297b493a156",
-   "bytes": 5546
+   "bytes": 5546,
+   "md5": "58501f9d2bbd8f2832aa7297b493a156"
   },
   {
    "path": "tests/test_account_identity.js",
-   "md5": "afa8f8cb4058f4c5316b375819cd5751",
-   "bytes": 1691
+   "bytes": 1691,
+   "md5": "afa8f8cb4058f4c5316b375819cd5751"
   },
   {
    "path": "tests/test_adaptive.js",
-   "md5": "9fe4df716e633a4d9edd773bb8b78afa",
-   "bytes": 10651
+   "bytes": 10651,
+   "md5": "9fe4df716e633a4d9edd773bb8b78afa"
   },
   {
    "path": "tests/test_adversary_gates.js",
-   "md5": "e639d35206c591613fa2625bddc1c6ad",
-   "bytes": 12532
+   "bytes": 12576,
+   "md5": "2352cae5524825b2154323ce2a9321b2"
   },
   {
    "path": "tests/test_advice_routing.js",
-   "md5": "638a7926ccaf65b2a5b99f8171f1758b",
-   "bytes": 3097
+   "bytes": 3097,
+   "md5": "638a7926ccaf65b2a5b99f8171f1758b"
   },
   {
    "path": "tests/test_agent_safety.py",
-   "md5": "e71baccf1d870163d824ad6a3ccfe763",
-   "bytes": 2763
+   "bytes": 2763,
+   "md5": "e71baccf1d870163d824ad6a3ccfe763"
   },
   {
    "path": "tests/test_agent_skills.js",
-   "md5": "be7e2948b5c65b495e064a8d6370dd4b",
-   "bytes": 2310
+   "bytes": 2310,
+   "md5": "be7e2948b5c65b495e064a8d6370dd4b"
   },
   {
    "path": "tests/test_answer_quality.js",
-   "md5": "61abaca446a936188f329600f737a843",
-   "bytes": 744
+   "bytes": 751,
+   "md5": "51efbd5c6bb4ff85dc2e5f58f9e3cad4"
   },
   {
    "path": "tests/test_assistant_quality.js",
-   "md5": "188d4b1be4aebc4abed5534d3d518354",
-   "bytes": 2501
+   "bytes": 2498,
+   "md5": "e125449f613aa2b10aa9e613268c8b0e"
   },
   {
    "path": "tests/test_auth_poster_webhook.js",
-   "md5": "c3e54103d249d80778b97d677b369a87",
-   "bytes": 11969
+   "bytes": 11969,
+   "md5": "c3e54103d249d80778b97d677b369a87"
   },
   {
    "path": "tests/test_autopilot.js",
-   "md5": "6b6558a533323e3f11570a5e3c1b7972",
-   "bytes": 1808
+   "bytes": 1816,
+   "md5": "35f740c9687a452f7508fa1182f11be6"
   },
   {
    "path": "tests/test_backlinks.js",
-   "md5": "9f3d81202cd8d6468c7cf91b80056ba1",
-   "bytes": 1275
+   "bytes": 1275,
+   "md5": "9f3d81202cd8d6468c7cf91b80056ba1"
   },
   {
    "path": "tests/test_brand_icons.js",
-   "md5": "5504e4a6ce45678d55fe3d5ce2c9fe4e",
-   "bytes": 3168
+   "bytes": 3168,
+   "md5": "5504e4a6ce45678d55fe3d5ce2c9fe4e"
   },
   {
    "path": "tests/test_bridge_elegant.js",
-   "md5": "41f19cadd559b061f4487133029d1420",
-   "bytes": 815
+   "bytes": 815,
+   "md5": "41f19cadd559b061f4487133029d1420"
   },
   {
    "path": "tests/test_cleanup_usage.js",
-   "md5": "05afdb67697944380bffd9851fba69d7",
-   "bytes": 1078
+   "bytes": 1078,
+   "md5": "3bfe1df09949aadc4a8146bc666a3ff9"
   },
   {
    "path": "tests/test_cloudflare_stage1.js",
-   "md5": "6452650be98f1d10fd964fc21a7d3a27",
-   "bytes": 3762
+   "bytes": 3762,
+   "md5": "6452650be98f1d10fd964fc21a7d3a27"
   },
   {
    "path": "tests/test_coherence.js",
-   "md5": "efb39458e8b924a486dacfc7a038f926",
-   "bytes": 8512
+   "bytes": 8512,
+   "md5": "efb39458e8b924a486dacfc7a038f926"
   },
   {
    "path": "tests/test_composer_calm.js",
-   "md5": "d93055007bcb2db1fc1b6a1b3f804681",
-   "bytes": 2613
+   "bytes": 2613,
+   "md5": "d93055007bcb2db1fc1b6a1b3f804681"
   },
   {
    "path": "tests/test_contradictions.js",
-   "md5": "869b6e392c70fb7e66c491278bb55fdd",
-   "bytes": 1348
+   "bytes": 1348,
+   "md5": "869b6e392c70fb7e66c491278bb55fdd"
   },
   {
    "path": "tests/test_deep_one_click.js",
-   "md5": "2c56e11dc2be8bce699b7a8e06b0c535",
-   "bytes": 1070
+   "bytes": 1074,
+   "md5": "516d9beab23bc77fd3d1b41d41ae27eb"
   },
   {
    "path": "tests/test_delete_ux.js",
-   "md5": "46a36bafaebd6afd00df65010fddb6bd",
-   "bytes": 2208
+   "bytes": 2208,
+   "md5": "46a36bafaebd6afd00df65010fddb6bd"
   },
   {
    "path": "tests/test_design_quality.js",
-   "md5": "473b6988e356135a76ed22aecbf0b245",
-   "bytes": 1266
+   "bytes": 1266,
+   "md5": "473b6988e356135a76ed22aecbf0b245"
   },
   {
    "path": "tests/test_dialect_identity.js",
-   "md5": "b050a833958b613c08efb09314db1299",
-   "bytes": 6001
+   "bytes": 6016,
+   "md5": "f7fda9db1bcdd7ad961433b92ed6f25d"
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "md5": "10eb974934fa9514fe02efe649e6849b",
-   "bytes": 7457
+   "bytes": 7516,
+   "md5": "3a1f578e51ce54027de307f25e222adc"
   },
   {
    "path": "tests/test_full_audit.js",
-   "md5": "10ea532f40d6660ec8d7208c3571cc27",
-   "bytes": 1546
+   "bytes": 1546,
+   "md5": "403cf3e6c2f825c7cdf914a21dd4ff74"
+  },
+  {
+   "path": "tests/test_fusha_only.js",
+   "bytes": 5045,
+   "md5": "2e1f045c84f128a25f48b310e3f1b51c"
   },
   {
    "path": "tests/test_gemini_provider.js",
-   "md5": "37cb8043b0735cf36b3179a21cab93f1",
-   "bytes": 4625
+   "bytes": 4625,
+   "md5": "37cb8043b0735cf36b3179a21cab93f1"
   },
   {
    "path": "tests/test_header_overlap.js",
-   "md5": "9a46d9fc3c181b7dc5b5067617094a28",
-   "bytes": 706
+   "bytes": 706,
+   "md5": "43c8e5c92c384bbfbb5344bc5d0a7e37"
   },
   {
    "path": "tests/test_header_result.js",
-   "md5": "d9fd06540650a45dca933e2aa2d9ff6f",
-   "bytes": 1084
+   "bytes": 1084,
+   "md5": "5302cfb559ee78d4f6be3c60bd810ced"
   },
   {
    "path": "tests/test_host_routing.js",
-   "md5": "9efab62a144108f8b46a958d4e730e91",
-   "bytes": 2438
+   "bytes": 2438,
+   "md5": "3aa785f508d8551d66b40a0ca0334180"
   },
   {
    "path": "tests/test_icon_contrast.js",
-   "md5": "74d5ef786422c9af319cc61dfe3095c1",
-   "bytes": 3136
+   "bytes": 3136,
+   "md5": "1646cd15ce8177208c6e24a9b33eaf02"
   },
   {
    "path": "tests/test_identity_privacy_lighthouse.js",
-   "md5": "d3831f62fc238623d44d32dc9d06fc94",
-   "bytes": 847
+   "bytes": 847,
+   "md5": "d3831f62fc238623d44d32dc9d06fc94"
   },
   {
    "path": "tests/test_image_capabilities.js",
-   "md5": "10a316c2da649e975c87d7e63292b90b",
-   "bytes": 771
+   "bytes": 775,
+   "md5": "ecc4f290694e47e1d54c864850c7ddca"
   },
   {
    "path": "tests/test_image_models.js",
-   "md5": "d01f5760709e3fe7afddd31698745a3a",
-   "bytes": 2232
+   "bytes": 2232,
+   "md5": "d01f5760709e3fe7afddd31698745a3a"
   },
   {
    "path": "tests/test_language_switch.js",
-   "md5": "da98eb692440fcae0b7b88feb83f1404",
-   "bytes": 2181
+   "bytes": 2181,
+   "md5": "308dd7003dd7c04d1a52c5b253e5d160"
   },
   {
    "path": "tests/test_loop_engine.js",
-   "md5": "6e5cc6133c1b20f53c062a61be11c939",
-   "bytes": 6982
+   "bytes": 6982,
+   "md5": "6e5cc6133c1b20f53c062a61be11c939"
   },
   {
    "path": "tests/test_master_prompt.js",
-   "md5": "9cd9b8676b78ce02f73cfac8199e95ae",
-   "bytes": 6122
+   "bytes": 6219,
+   "md5": "c391fb46dbe37b759a9671063b1ec0a7"
   },
   {
    "path": "tests/test_mesh_genui.js",
-   "md5": "1396526d7663edc3a3607064e12592e4",
-   "bytes": 3679
+   "bytes": 3679,
+   "md5": "1396526d7663edc3a3607064e12592e4"
   },
   {
    "path": "tests/test_nav3_menu.js",
-   "md5": "920d4ecbf6d2888c9ca422033842b239",
-   "bytes": 1088
+   "bytes": 1088,
+   "md5": "920d4ecbf6d2888c9ca422033842b239"
   },
   {
    "path": "tests/test_nav_copy_seo.js",
-   "md5": "d030854ce96e25634e54750f14200539",
-   "bytes": 1443
+   "bytes": 1443,
+   "md5": "d030854ce96e25634e54750f14200539"
   },
   {
    "path": "tests/test_no_duplicates.js",
-   "md5": "b7028c3c85f8f4b9df265e6f86dac3a6",
-   "bytes": 1642
+   "bytes": 1642,
+   "md5": "b7028c3c85f8f4b9df265e6f86dac3a6"
   },
   {
    "path": "tests/test_pairing_ux.py",
-   "md5": "4471420a9385e0339af556b032db9b8a",
-   "bytes": 3995
+   "bytes": 3995,
+   "md5": "4471420a9385e0339af556b032db9b8a"
   },
   {
    "path": "tests/test_platform_policy.js",
-   "md5": "0f20cd8a518081f3af48c54469cf1a74",
-   "bytes": 5366
+   "bytes": 5366,
+   "md5": "0f20cd8a518081f3af48c54469cf1a74"
   },
   {
    "path": "tests/test_poster_worker_share.js",
-   "md5": "0acd243df2815a16253379953d9e2457",
-   "bytes": 21920
+   "bytes": 21920,
+   "md5": "0acd243df2815a16253379953d9e2457"
   },
   {
    "path": "tests/test_pr38_regressions.js",
-   "md5": "a52498b2b111e07880dfccb40430acdc",
-   "bytes": 8638
+   "bytes": 8638,
+   "md5": "a52498b2b111e07880dfccb40430acdc"
   },
   {
    "path": "tests/test_pr39_regressions.js",
-   "md5": "18093d0a8f94ae708e9facf95c76cbb8",
-   "bytes": 11777
+   "bytes": 11777,
+   "md5": "18093d0a8f94ae708e9facf95c76cbb8"
   },
   {
    "path": "tests/test_pr40_regressions.js",
-   "md5": "353faf57d749d976a669d5b87ff19ee9",
-   "bytes": 8641
+   "bytes": 8641,
+   "md5": "353faf57d749d976a669d5b87ff19ee9"
   },
   {
    "path": "tests/test_pr41_regressions.js",
-   "md5": "86608c57618dc38ebe56af56a328306a",
-   "bytes": 7572
+   "bytes": 7572,
+   "md5": "86608c57618dc38ebe56af56a328306a"
   },
   {
    "path": "tests/test_pr42_regressions.js",
-   "md5": "45ff41a53efd182cfe324d49ad926aa6",
-   "bytes": 10251
+   "bytes": 10251,
+   "md5": "df4d26daa880575655412a0746bfb7f6"
   },
   {
    "path": "tests/test_pr43_regressions.js",
-   "md5": "0bea90f262f9ec150beb3535d4552c0b",
-   "bytes": 9055
+   "bytes": 9055,
+   "md5": "97db6d8282ca5369f4f5ae90c8a63b60"
   },
   {
    "path": "tests/test_pr44_regressions.js",
-   "md5": "60c5b6a19502fb80d2d3330a466015c9",
-   "bytes": 12238
+   "bytes": 12238,
+   "md5": "6a5d6569f833dcc4813cc5348bb6b488"
   },
   {
    "path": "tests/test_pr45_regressions.js",
-   "md5": "50b58e9ff382f64c216732f3daaaeaa5",
-   "bytes": 10034
+   "bytes": 10034,
+   "md5": "4c3c3aac35da3eeada82dd6b29ac9f81"
   },
   {
    "path": "tests/test_pr46_regressions.js",
-   "md5": "58766a7888624a0cc7ffd9f9af5f13f1",
-   "bytes": 11612
+   "bytes": 11612,
+   "md5": "201742ad0887aa4f64ffeb3589bff864"
   },
   {
    "path": "tests/test_pr48_regressions.js",
-   "md5": "f2569490fafb6b2224700f960b5d1b39",
-   "bytes": 10551
+   "bytes": 10551,
+   "md5": "3b98460a20b53c282f3c4e401d5e20dc"
   },
   {
    "path": "tests/test_pr49_regressions.js",
-   "md5": "7e1e2f875f3685a5056d29f22e628056",
-   "bytes": 9619
+   "bytes": 9619,
+   "md5": "9ff4113967cba3b9568ad86607226fba"
   },
   {
    "path": "tests/test_pr50_regressions.js",
-   "md5": "e61d2ef893eda5b80e06816b96942e5d",
-   "bytes": 8993
+   "bytes": 8993,
+   "md5": "df06e039e543811c67746ecfe020e969"
   },
   {
    "path": "tests/test_pr51_regressions.js",
-   "md5": "ed3db8cdea6441faacfe0c744f299864",
-   "bytes": 11792
+   "bytes": 11792,
+   "md5": "f3503aa0f7d136d644170965b60dbbf6"
   },
   {
    "path": "tests/test_pr52_regressions.js",
-   "md5": "f090203c327866c959cfe4e2767fd6f9",
-   "bytes": 8687
+   "bytes": 8687,
+   "md5": "adfadcc47e47d43df32a1b016d53d70c"
   },
   {
    "path": "tests/test_precise_points.js",
-   "md5": "aa3e3aa2b55b19da1261aa90001ace49",
-   "bytes": 1182
+   "bytes": 1182,
+   "md5": "aa3e3aa2b55b19da1261aa90001ace49"
   },
   {
    "path": "tests/test_progressive_disclosure.js",
-   "md5": "1a6cb256e25c06fd219d877c53803e50",
-   "bytes": 1652
+   "bytes": 1652,
+   "md5": "1a6cb256e25c06fd219d877c53803e50"
   },
   {
    "path": "tests/test_prompt_routing_cache.js",
-   "md5": "84f631bfe239dc38dce90a9eced1d3b3",
-   "bytes": 1563
+   "bytes": 1554,
+   "md5": "14df5868890a7470171e42acd0b414f6"
   },
   {
    "path": "tests/test_release_guard.js",
-   "md5": "a1aaf37c911d6e88ea63bb696288f93d",
-   "bytes": 2216
+   "bytes": 2216,
+   "md5": "a1aaf37c911d6e88ea63bb696288f93d"
   },
   {
    "path": "tests/test_reply_clean.js",
-   "md5": "812f0debdfd1898b843d5b3863f215db",
-   "bytes": 3841
+   "bytes": 3841,
+   "md5": "812f0debdfd1898b843d5b3863f215db"
   },
   {
    "path": "tests/test_settings_routing.js",
-   "md5": "52ce9a368a29ceb2678b737542ceb103",
-   "bytes": 758
+   "bytes": 758,
+   "md5": "9155a7a1df116a91c9378f0cdee80cd4"
   },
   {
    "path": "tests/test_shortcuts_bridge.js",
-   "md5": "6eafe2aa41432c269c47d80d7f523251",
-   "bytes": 4778
+   "bytes": 4766,
+   "md5": "b54320f39f20adaee4c39b4763287f15"
   },
   {
    "path": "tests/test_smoke_guard.js",
-   "md5": "f53ea27ab9c1eaaf4ac419ad4dd40f24",
-   "bytes": 1411
+   "bytes": 1411,
+   "md5": "f53ea27ab9c1eaaf4ac419ad4dd40f24"
   },
   {
    "path": "tests/test_speed_fast_reply.js",
-   "md5": "dea40a7777004e3e9939546b66791393",
-   "bytes": 4741
+   "bytes": 4783,
+   "md5": "761abeafcb728abc79db8dbcf5b1ab80"
   },
   {
    "path": "tests/test_state_truth.js",
-   "md5": "bd664cc9e51c53d72014e0e03b91d87b",
-   "bytes": 5695
+   "bytes": 5695,
+   "md5": "0459d05ee8c764c1da695547827ad721"
   },
   {
    "path": "tests/test_structured_eval.js",
-   "md5": "13b89bc2fc1563defef4a90cd5427696",
-   "bytes": 3135
+   "bytes": 3135,
+   "md5": "13b89bc2fc1563defef4a90cd5427696"
   },
   {
    "path": "tests/test_studio_unified.js",
-   "md5": "2a44a13047d3c3ef0e5c462d315badd0",
-   "bytes": 65282
+   "bytes": 65282,
+   "md5": "2a44a13047d3c3ef0e5c462d315badd0"
   },
   {
    "path": "tests/test_sync_registered.js",
-   "md5": "e1916309124f6114bfe833ba40586417",
-   "bytes": 2666
+   "bytes": 2666,
+   "md5": "e1916309124f6114bfe833ba40586417"
   },
   {
    "path": "tests/test_tech_draft_routing.js",
-   "md5": "5c29d2ea528695e15292629da9f81d10",
-   "bytes": 3888
+   "bytes": 3888,
+   "md5": "5c29d2ea528695e15292629da9f81d10"
   },
   {
    "path": "tests/test_tech_page.js",
-   "md5": "9c2af63e142f0489684d5f62cecc5eff",
-   "bytes": 4779
+   "bytes": 4779,
+   "md5": "9c2af63e142f0489684d5f62cecc5eff"
   },
   {
    "path": "tests/test_tech_simple.js",
-   "md5": "e658fe43f52f991304f0cff20e58b928",
-   "bytes": 905
+   "bytes": 905,
+   "md5": "e658fe43f52f991304f0cff20e58b928"
   },
   {
    "path": "tests/test_tech_vm_plan.js",
-   "md5": "b332debe4e01c9b3de770f8ee74f9c4e",
-   "bytes": 1709
+   "bytes": 1709,
+   "md5": "b332debe4e01c9b3de770f8ee74f9c4e"
   },
   {
    "path": "tests/test_turnstile_loop.js",
-   "md5": "5b0ff8d44685de76e44d76118cc563ed",
-   "bytes": 3772
+   "bytes": 3772,
+   "md5": "5b0ff8d44685de76e44d76118cc563ed"
   },
   {
    "path": "tests/test_turnstile_silent.js",
-   "md5": "65cb31c01420da18542c961dbd34b761",
-   "bytes": 11864
+   "bytes": 11864,
+   "md5": "65cb31c01420da18542c961dbd34b761"
   },
   {
    "path": "tests/test_ui_settings.js",
-   "md5": "ad482a8ea1b3b11d0c3705268d6ec2cc",
-   "bytes": 40213
+   "bytes": 40213,
+   "md5": "f8f72b9056c0abc37ccb3fb92931fbdd"
   },
   {
    "path": "tests/test_upload_button.js",
    "bytes": 781,
-   "md5": "10873f181509a37a8c4e0752d2744fef"
+   "md5": "8407798022e6d0541bad0f5e236d0242"
   },
   {
    "path": "tests/test_voice_guard.js",
-   "md5": "fc02fc3a589964ca5cb404ff3b62d835",
-   "bytes": 1597
+   "bytes": 1597,
+   "md5": "fc02fc3a589964ca5cb404ff3b62d835"
   },
   {
    "path": "tests/test_voice_rate.js",
-   "md5": "9145dcae843429465ec6c20ec46487a7",
-   "bytes": 6869
+   "bytes": 6869,
+   "md5": "d3294a3e9362864ebba385e68316d119"
   },
   {
    "path": "tests/test_web_quality.js",
-   "md5": "4e699ec2521c15551b7189dec20ba618",
-   "bytes": 2901
+   "bytes": 2901,
+   "md5": "4e699ec2521c15551b7189dec20ba618"
   },
   {
    "path": "tests/test_workflows.js",
-   "md5": "5438b61a255fd4a7d9c49a367471d56d",
-   "bytes": 2102
+   "bytes": 2102,
+   "md5": "5438b61a255fd4a7d9c49a367471d56d"
   },
   {
    "path": "today.css",
-   "md5": "a8999a9d621f1ff0a7094d3c1f0b6561",
-   "bytes": 3686
+   "bytes": 3686,
+   "md5": "a8999a9d621f1ff0a7094d3c1f0b6561"
   },
   {
    "path": "today.html",
-   "md5": "41f9cc6c51b81d38d525e1182062fc58",
-   "bytes": 5498
+   "bytes": 5498,
+   "md5": "41f9cc6c51b81d38d525e1182062fc58"
   },
   {
    "path": "today.js",
-   "md5": "abe329a90b8922f84b0947ac7a0fbe88",
-   "bytes": 2966
+   "bytes": 2966,
+   "md5": "abe329a90b8922f84b0947ac7a0fbe88"
   },
   {
    "path": "tools/SPEC.md",
-   "md5": "85222ddaca3e0f63467d1acff5445de4",
-   "bytes": 2055
+   "bytes": 2055,
+   "md5": "85222ddaca3e0f63467d1acff5445de4"
   },
   {
    "path": "tools/madindz_cli.py",
-   "md5": "8c7513d6bb377d9245a51074caf5ae2b",
-   "bytes": 2012
+   "bytes": 2012,
+   "md5": "8c7513d6bb377d9245a51074caf5ae2b"
   },
   {
    "path": "tools/madindz_core.py",
-   "md5": "93508795e38112b46c7ed8ff9ba6f8a6",
-   "bytes": 8158
+   "bytes": 8158,
+   "md5": "93508795e38112b46c7ed8ff9ba6f8a6"
   },
   {
    "path": "tools/madindz_mcp.py",
-   "md5": "4ea7bc5acb6de2727e22b16de8828273",
-   "bytes": 3447
+   "bytes": 3447,
+   "md5": "4ea7bc5acb6de2727e22b16de8828273"
   },
   {
    "path": "tools/test_madindz_mcp_cli.py",
-   "md5": "5bb92f6970572895b087e94d022ba3f6",
-   "bytes": 3584
+   "bytes": 3584,
+   "md5": "5bb92f6970572895b087e94d022ba3f6"
   },
   {
    "path": "tools/test_tool_connect.py",
-   "md5": "d7b8011e437864f95f40e2d52fbde1fe",
-   "bytes": 782
+   "bytes": 782,
+   "md5": "d7b8011e437864f95f40e2d52fbde1fe"
   },
   {
    "path": "tools/tool_connect.py",
-   "md5": "910d9305b9c209a71204170682bc57cc",
-   "bytes": 4302
+   "bytes": 4302,
+   "md5": "910d9305b9c209a71204170682bc57cc"
   },
   {
    "path": "voice-madindz.mp3",
-   "md5": "4407fb3729a0f0de86fe262079546258",
-   "bytes": 293037
+   "bytes": 293037,
+   "md5": "4407fb3729a0f0de86fe262079546258"
   },
   {
    "path": "wrangler.toml",
-   "md5": "1279ec4dbd132b9858c5d8575546f417",
-   "bytes": 2340
+   "bytes": 2340,
+   "md5": "1279ec4dbd132b9858c5d8575546f417"
   }
  ]
 }
