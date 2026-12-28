@@ -2420,10 +2420,74 @@ $("voicePlay").onclick = () => {
 voiceUi();
 
 
-/* ===== Smart reframe 16:9 -> 9:16, on device only. Test before
-   promise: FaceDetector when the browser offers it, else simple
-   motion/contrast centre, else an honest centre crop, said plainly.
-   Nothing uploads; the file never leaves the phone. ===== */
+/* ===== Smart reframe 16:9 -> 9:16, on device only. MediaPipe
+   Tasks Vision FaceDetector (Apache-2.0, Copyright The MediaPipe
+   Authors; notice kept here) lazy-loads ONLY when a video is chosen
+   for conversion, pinned + SHA-384 verified like the FFmpeg engine;
+   native FaceDetector next, then motion centre, then an honest
+   centre crop, said plainly. The video never uploads; only the
+   tracking engine/model download once. ===== */
+const MP_VERSION = "0.10.14";
+const MP_BUNDLE = "@mediapipe/tasks-vision@" + MP_VERSION + "/vision_bundle.mjs";
+const MP_WASM = "@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
+const MP_BUNDLE_SHA384 = "pv/a53slpd9r+c7gv5R/Yx+690OjBKfh44t0YEEQi74uhGupAjv0NpiHrzlmhiVn";
+const MP_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const MP_MODEL_SHA384 = "DK7LKyczaWlQp0NJO4TTv5wARoWlAWz57/exd62cy3KJJNpayeiX3cT7q3iANQSy";
+const MP_LOAD_TIMEOUT_MS = 20000;
+let mpFacePromise = null;
+async function mpFetchVerified(url, sha384){
+  const res = await fetch(url, { mode: "cors", credentials: "omit",
+    referrerPolicy: "no-referrer" });
+  if (!res.ok) throw new Error("mp fetch " + res.status);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const digest = await crypto.subtle.digest("SHA-384", bytes);
+  let bin = "";
+  for (const b of new Uint8Array(digest)) bin += String.fromCharCode(b);
+  if (btoa(bin) !== sha384) throw new Error("mp hash mismatch");
+  return bytes;
+}
+async function loadMediaPipeFace(){
+  if (mpFacePromise) return mpFacePromise;
+  mpFacePromise = (async () => {
+    let lastErr = null;
+    for (const source of ENGINE_SOURCES) {
+      if (!source.base.startsWith("https://")) continue;
+      try {
+        const bundle = await mpFetchVerified(engineURL(source, MP_BUNDLE),
+          MP_BUNDLE_SHA384);
+        const blobUrl = URL.createObjectURL(
+          new Blob([bundle], { type: "text/javascript" }));
+        let mod;
+        try { mod = await import(blobUrl); }
+        finally { URL.revokeObjectURL(blobUrl); }
+        const vision = await mod.FilesetResolver.forVisionTasks(
+          engineURL(source, MP_WASM));
+        const model = await mpFetchVerified(MP_MODEL_URL, MP_MODEL_SHA384);
+        for (const delegate of ["GPU", "CPU"]) {
+          try {
+            return await mod.FaceDetector.createFromOptions(vision, {
+              baseOptions: { modelAssetBuffer: model, delegate },
+              runningMode: "VIDEO", minDetectionConfidence: .5 });
+          } catch (e) { lastErr = e; }
+        }
+        throw lastErr || new Error("mp create failed");
+      } catch (e) { lastErr = e; log("mediapipe via " + source.name +
+        " failed: " + (e && e.message || e)); }
+    }
+    throw lastErr || new Error("mediapipe load failed");
+  })();
+  try { return await mpFacePromise; }
+  catch (e) { mpFacePromise = null; throw e; }
+}
+function mpFaceCenter(detector, video, vw){
+  const out = detector.detectForVideo(video, performance.now());
+  const dets = (out && out.detections) || [];
+  if (!dets.length) return null;
+  const b = dets.map(d => d.boundingBox).filter(Boolean)
+    .sort((a, b2) => b2.width * b2.height - a.width * a.height)[0];
+  if (!b) return null;
+  return Math.max(0, Math.min(1, (b.originX + b.width / 2) / vw));
+}
 /*reframe-start*/
 const REFRAME_MAX_SEC = 60; /* duration governs; size alone never rejects (owner defect 28 Dec) */
 function reframeCrop(vw, vh, cx){
@@ -2543,7 +2607,24 @@ async function runReframe(file){
     const chunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const done = new Promise(res => { rec.onstop = res; });
-    /* Subject tracking: face first, motion second, centre last. */
+    /* Subject tracking: MediaPipe face first (lazy, timed, honest
+       fallback), native face second, motion third, centre last. */
+    let mpDetector = null;
+    if (!already) {
+      reframeStatus("راني نجهز تتبع الوجه على جهازك… يتحمّل محرك MediaPipe أول مرة برك، والفيديو ما يترفعش.");
+      try {
+        mpDetector = await Promise.race([loadMediaPipeFace(),
+          new Promise((_, rej) => setTimeout(
+            () => rej(new Error("mp timeout")), MP_LOAD_TIMEOUT_MS))]);
+      } catch (e) {
+        mpDetector = null;
+        log("mediapipe unavailable, honest fallback: " + (e && e.message || e));
+      }
+      if (reframeState.stop) {
+        reframeStatus("أوقفت التحويل قبل ما يبدا. فيديوك الأصلي ما تمسّش.");
+        setBar(0); return;
+      }
+    }
     let detector = null;
     try {
       if ("FaceDetector" in window)
@@ -2568,7 +2649,13 @@ async function runReframe(file){
         if (!already && t - lastProbe >= .25) {
           lastProbe = t;
           let target = null;
-          if (detector) {
+          if (mpDetector) {
+            try {
+              target = mpFaceCenter(mpDetector, v, vw);
+              if (target != null) mode = "mediapipe";
+            } catch (e) { mpDetector = null; }
+          }
+          if (target == null && detector) {
             try {
               const faces = await detector.detect(v);
               if (faces && faces.length) {
@@ -2587,7 +2674,7 @@ async function runReframe(file){
                 gray[i] = (px[i * 4] * 3 + px[i * 4 + 1] * 5 + px[i * 4 + 2] * 2) / 10;
               target = motionCenter(prevGray, gray, probe.width, probe.height);
               prevGray = gray;
-              if (target != null && mode !== "face") mode = "motion";
+              if (target != null && mode !== "face" && mode !== "mediapipe") mode = "motion";
             } catch (e) { target = null; }
           }
           if (target != null) cx = smoothCropX(cx, target, .25);
@@ -2624,8 +2711,9 @@ async function runReframe(file){
     const ov = $("outVideo"); ov.src = outUrl; ov.hidden = false;
     setFlowStep(4); logProgress("تحويل لعمودي", 100);
     const how = already ? "كان عمودياً أصلاً"
+      : mode === "mediapipe" ? "القصّ تبع الوجه بـMediaPipe على جهازك"
       : mode === "face" ? "القصّ تبع الوجه"
-      : mode === "motion" ? "القصّ تبع الحركة (متصفحك ما يعطيش كشف وجه)"
+      : mode === "motion" ? "القصّ تبع الحركة (محرك الوجه ما وصلش ولا ما لقاش وجه واضح)"
       : "ما بانش موضوع واضح، فقصّينا من الوسط";
     reframeStatus("جاهز ✓ " + how + (withAudio
       ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك."));
