@@ -4,5 +4,5 @@ ok(!j.includes("openId==='sheetSettings'&&id===returnSheet"),'no dual sheet');
 ok(j.includes("closest('[data-pass=\"sheetSettings\"]')")&&j.includes("openSheet('sheetSettings')"),'menu settings explicit');
 ok(j.includes("closest('#techNav')")&&j.includes("location.href='/tech'"),'menu tech explicit');
 ok(j.includes("e.stopPropagation();close()"),'menu click cannot fall through to Poster');
-ok(h.includes('madindz.js?v=2026d29m'),'cache');
+ok(h.includes('madindz.js?v=2026d29n'),'cache');
 console.log('settings routing',n+'/'+n);

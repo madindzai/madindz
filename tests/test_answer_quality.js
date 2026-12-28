@@ -1,7 +1,7 @@
 const fs=require('fs');const w=fs.readFileSync(__dirname+'/../_worker.js','utf8');
 let n=0;const ok=(c,m)=>{n++;if(!c){console.error('FAIL',m);process.exitCode=1}};
 ok(w.includes('فن الرد: خلاصة أولاً'),'reply art essence first');
-ok(w.includes('مثال، خطوة وحدة'),'example one step');
+ok(w.includes('مثال، ثم خطوة واحدة'),'example one step');
 ok(w.includes('Quality escalation'),'escalation');
 ok(w.includes('chat:      { max_tokens: 450'),'chat budget 450');
 const cases=JSON.parse(fs.readFileSync(__dirname+'/../eval/cases.json','utf8'));

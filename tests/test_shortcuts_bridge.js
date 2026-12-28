@@ -9,7 +9,7 @@ const html = r('index.html'), js = r('madindz.js'), boot = r('boot.js'),
 for (const [kind, label] of [['summarize','لخّص'],['darija','بالدارجة'],
   ['shorter','قصّر'],['example','مثال'],['next','الخطوة الجاية']]) {
   ok(js.includes(`['${kind}','${label}']`), 'shortcut ' + kind);
-  ok(worker.includes(kind + ':"اختصار'), 'worker instruction ' + kind);
+  ok(worker.includes(kind + ':"'), 'worker instruction ' + kind);
 }
 ok(js.includes("class:'shortcutAct'") && js.includes("'data-shortcut':kind"),
   'shortcut buttons tagged');
@@ -27,9 +27,9 @@ ok(css.includes('.msg .acts.hasShortcuts{flex-wrap:nowrap;overflow-x:auto'),
   'one-row shortcut rail');
 ok(css.includes('.msg .acts button.shortcutAct{min-height:44px'),
   '44px shortcut targets');
-ok(html.includes('madindz.js?v=2026d29m') &&
-   html.includes('madindz.css?v=2026d29m') &&
-   html.includes('boot.js?v=2026d29m'), 'cache bumped');
+ok(html.includes('madindz.js?v=2026d29n') &&
+   html.includes('madindz.css?v=2026d29n') &&
+   html.includes('boot.js?v=2026d29n'), 'cache bumped');
 
 ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(html),
   'bridge tab hidden by default');

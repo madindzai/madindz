@@ -8,7 +8,7 @@ ok(js.includes("madindz-deep"),'persisted choice');
 ok(w.includes('body.deep === true'),'server strict boolean');
 ok(w.includes('deep ? TEXT_MODEL'),'strong tier forced');
 ok(w.includes('gen.max_tokens = Math.max(gen.max_tokens, 900)'),'double budget 450->900');
-ok(w.includes('تحقق من كل رقم/اسم/تاريخ'),'verify pass');
+ok(w.includes('تحقق من كل رقم واسم وتاريخ'),'verify pass');
 ok(w.includes('chat_deep'),'measured honestly analytics');
 ok(css.includes('#deepBtn[aria-pressed="true"]'),'pressed visible');
 ok(!html.includes('إعدادات متقدمة للجودة'),'no complex settings');

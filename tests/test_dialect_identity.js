@@ -12,26 +12,26 @@ ok(!w.includes('مغارب') && !skills.includes('مغارب'), 'no مغاربي
 // SYSTEM: Algerian identity + default Darija + named bans + origin answer.
 const sys = w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Generation budget'));
 ok(sys.includes('مساعد ذكاء اصطناعي جزائري'), 'SYSTEM Algerian AI identity');
-ok(sys.includes('دارجة جزائرية طبيعية'), 'SYSTEM Algerian Darija default');
-for (const word of ['دارجة جزائرية','فصحى واضحة فقط'])
+ok(sys.includes('ممنوع الدارجة في جوابك نهائياً'), 'SYSTEM fusha-only, Darija banned');
+for (const word of ['افهم الدارجة','الفصحى البسيطة فقط'])
   ok(sys.includes(word), 'SYSTEM Algerian marker ' + word);
-for (const bad of ['مصري/شامي/مغربي'])
+for (const bad of ['ممنوع خلط اللهجات'])
   ok(sys.includes(bad), 'SYSTEM bans marker ' + bad);
 ok(sys.includes('ممنوع خلط'), 'no dialect mixing');
-ok(sys.includes('لا تدّعِ إنسان/بلد'), 'never claim person/country origin');
+ok(sys.includes('لا تدّعِ أنك إنسان أو من بلد'), 'never claim person/country origin');
 ok(sys.includes('أنا MADINDZ، مساعد ذكاء اصطناعي جزائري'), 'origin answer fixed');
 
 // Anti-hallucination: unknown stated, one clarifying question, plain correction.
-ok(sys.includes('ما نعرفش/غير مؤكد'), 'unknown stated honestly');
-ok(sys.includes('+سؤال واحد'), 'one clarifying question');
+ok(sys.includes('لا أعرف/غير مؤكد'), 'unknown stated honestly in fusha');
+ok(sys.includes('وسؤال واحد'), 'one clarifying question');
 ok(sys.includes('لا اختراع اسم/تاريخ/سعر/رقم'),
    'never invent names/dates/prices/facts');
-ok(sys.includes('اعترف وصلّح'), 'correct own error plainly');
+ok(sys.includes('فاعترف وصحح'), 'correct own error plainly');
 
 // Personas/skills that ride on SYSTEM carry the same default.
-ok(w.includes('دارجة جزائرية طبيعية افتراضياً'), 'general persona Algerian default');
-ok(w.includes('بالدارجة الجزائرية: ادرس المشكلة'), 'projectideas Algerian Darija');
-ok(w.includes('ما تقولش أنك من المغرب') && w.includes('ما تقولش أنك من مصر'),
+ok(w.includes('الجواب بالفصحى البسيطة فقط'), 'general persona fusha-only');
+ok(w.includes('تُعرض بالفصحى البسيطة: ادرس المشكلة'), 'projectideas fusha');
+ok(w.includes('لا تقل إنك من المغرب') && w.includes('لا تقل إنك من مصر'),
    'ma/eg guides keep Algerian identity');
 
 // Behavioural dialect detection, extracted from the real worker source.
@@ -53,7 +53,7 @@ ok(d('') === null, 'empty -> null');
 // Prompt must ban lists/templates, not contain them.
 ok(!sys.includes('كونيكسيون نافيكاتور') && !sys.includes('علاش؟→والو'),
    'no lexicon list / canned replies in prompt');
-ok(sys.includes('بلا سرد قوائم كلمات') && sys.includes('ماشي على كلمة مفتاحية'),
+ok(sys.includes('لا قوائم كلمات') && sys.includes('لا على كلمة مفتاحية'),
    'context over keyword instruction');
 ok(w.includes('chat:      { max_tokens: 450, temperature: 0.35 }'),
    'chat temperature in 0.3-0.5 band');

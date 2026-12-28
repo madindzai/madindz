@@ -34,14 +34,14 @@ const { SYSTEM, SKILLS, PERSONAS, DIALECT_GUIDE, DIALECT_NAMES, isSimpleChat, ge
 // Prompt budget: typical general/chat/dz system was 1,888 chars before
 // this stage; identity + bans + anti-hallucination stay verbatim.
 const dzLine = '\nلهجة المستخدم: ' + DIALECT_NAMES.dz +
-  '. افهم كلماته المحلية وArabizi إن كتب بها. ' + DIALECT_GUIDE.dz;
+  '. افهم كلماته المحلية وArabizi إن كتب بها، ولا تستعملها في جوابك. ' + DIALECT_GUIDE.dz;
 const typical = SYSTEM.length + 1 + SKILLS.chat.length + 1 +
   PERSONAS.general.prompt.length + 38 + dzLine.length;
 ok(typical <= 1850, 'typical system prompt <=1850 chars, got ' + typical);
 ok(SYSTEM.includes('مساعد ذكاء اصطناعي جزائري'), 'identity intact');
-ok(SYSTEM.includes('ما نعرفش/غير مؤكد'), 'anti-hallucination intact');
-ok(SYSTEM.includes('ممنوع خلط مصري/شامي/مغربي'), 'dialect bans intact in SYSTEM');
-ok(!DIALECT_GUIDE.dz.includes('ممنوع خلط'), 'dz guide no longer duplicates SYSTEM bans');
+ok(SYSTEM.includes('لا أعرف/غير مؤكد'), 'anti-hallucination intact in fusha');
+ok(SYSTEM.includes('ممنوع الدارجة في جوابك نهائياً'), 'darija ban intact in SYSTEM');
+ok(DIALECT_GUIDE.dz.includes('ممنوع الدارجة'), 'dz guide fusha-only');
 
 // Simple chat: greetings/thanks/origin skip enrichment; real questions
 // (memory recall, tools, search) never do.

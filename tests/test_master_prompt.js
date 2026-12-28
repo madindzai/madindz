@@ -21,7 +21,7 @@ vm.runInNewContext(w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Trim hi
 ok(ctx.SYSTEM.length <= 1400, 'master prompt measured <=1400 chars, got ' + ctx.SYSTEM.length);
 ok(ctx.SYSTEM.includes('فرّق معروف/مستنتج/مجهول'), 'truth: known/inferred/unknown split');
 ok(ctx.SYSTEM.includes('لا اختراع اسم/تاريخ/سعر/رقم/رابط/مصدر/اقتباس'), 'truth: no invented facts/links/sources');
-ok(ctx.SYSTEM.includes('Markdown خفيف') && ctx.SYSTEM.includes('بلا HTML'), 'format contract for parser');
+ok(ctx.SYSTEM.includes('Markdown خفيف') && ctx.SYSTEM.includes('دون HTML'), 'format contract for parser');
 ok(!ctx.SYSTEM.includes('<p') && !ctx.SYSTEM.includes('mdHtml'), 'no parser code inside system prompt');
 
 // Auto language detection, exact owner-style cases.
@@ -33,13 +33,13 @@ ok(L('bonjour, comment je peux vendre plus ?') === 'fr', 'french -> fr');
 ok(L('merci beaucoup') === 'fr', 'short french -> fr');
 ok(L('hello, how can I sell more please?') === 'en', 'english -> en');
 ok(L('جاوبني بالفصحى من فضلك') === 'fusha', 'explicit fusha wins');
-ok(L('') === 'dz', 'empty defaults dz');
-ok(ctx.languageLine('franco').includes('بأحرف عربية فقط'), 'franco answered arabic letters');
+ok(L('') === 'fusha', 'empty defaults fusha');
+ok(ctx.languageLine('franco').includes('الفصحى البسيطة فقط') && ctx.languageLine('franco').includes('ممنوع الدارجة'), 'franco understood, answered fusha');
 ok(ctx.languageLine('fr').includes('français'), 'french line');
 ok(ctx.languageLine('en').includes('English'), 'english line');
-ok(w.includes('const userLang = lastUser ? detectLanguage(lastUser.content) : "dz";'),
+ok(w.includes('const userLang = lastUser ? detectLanguage(lastUser.content) : "fusha";'),
   'handleChat wires detectLanguage');
-ok(w.includes('userLang === "dz" || userLang === "franco"'), 'franco replies dialect-filtered');
+ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'), 'arabic/franco replies fusha-filtered');
 
 // Anti-hallucination sampling: cold factual, top_p everywhere.
 ok(ctx.GEN.chat.temperature === 0.35 && ctx.GEN.explain.temperature === 0.25 &&
@@ -82,7 +82,7 @@ ok(md('## عنوان').includes('<h3 class="mdH" dir="auto">عنوان</h3>'), '
 ok(md('~~محذوف~~').includes('<del>محذوف</del>'), 'strikethrough');
 for (const cls of ['.mdPre{', '.mdQuote{', '.mdTable{', '.mdHr{'])
   ok(c.includes(cls), 'css ' + cls);
-ok(html.includes('madindz.js?v=2026d29m') && html.includes('madindz.css?v=2026d29m'),
+ok(html.includes('madindz.js?v=2026d29n') && html.includes('madindz.css?v=2026d29n'),
   'cache bumped u');
 
 console.log('test_master_prompt: ' + n + ' checks passed');

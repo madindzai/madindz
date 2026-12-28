@@ -18,10 +18,10 @@ function grab(name) {
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
 // Static contract
-ok(worker.includes('["workers-fast", "groq", "gemini", "openrouter"'),
+ok(worker.includes('["workers-fast", "workers-70b", "groq", "gemini", "openrouter"'),
    "fast chain complete");
-ok(worker.includes('"workers-70b", "nvidia", "sambanova", "workers-fast"]'),
-   "complex chain ends workers-fast");
+ok(worker.includes('["workers-70b", "openrouter", "gemini", "groq", "nvidia", "sambanova", "workers-fast"]'),
+   "complex chain 70b primary ends workers-fast");
 ok(worker.includes('const FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"') &&
    !worker.includes('"@cf/meta/llama-3.1-8b-instruct-fp8"'),
    "fast model is current catalog, deprecated fp8 gone (410 since 2026-11-20)");
@@ -63,7 +63,7 @@ const st = providerStatus(env);
 ok(st.workers === "active" && st.openrouter === "active" &&
    st.groq === "active" && st.gemini === "active" &&
    st.nvidia === "ready_waiting_secret_or_allow", "status per provider");
-ok(localSafeText().includes("ما طاحتش"), "local safe Darija, no invention");
+ok(localSafeText().includes("لم تتوقف"), "local safe fusha, no invention");
 
 const plan = { tier: "fast",
   chain: ["workers-fast", "groq", "gemini", "openrouter", "nvidia", "sambanova"] };
@@ -109,7 +109,7 @@ const fail = status => ({ ok: false, status, body: null,
 
   // All fail -> local safe stream still answers (UI never falls).
   const txt = await new Response(localSafeStream()).text();
-  ok(txt.includes("ما طاحتش") && txt.includes("[DONE]"),
+  ok(txt.includes("لم تتوقف") && txt.includes("[DONE]"),
      "all-fail local safe stream");
 
   // aiRun: gateway failure -> one direct retry without gateway option;

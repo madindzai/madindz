@@ -8,7 +8,7 @@ assert(w.includes('autopilot_control')&&w.includes('handleAutopilot')&&w.include
 // Fixed guardrails: switch cannot widen powers, external needs human
 assert(w.includes('AUTOPILOT_GUARDRAILS')&&w.includes('Object.freeze'));
 assert(w.includes('"draft_poster"')&&w.includes('approvalRequired')&&w.includes('"publish"')&&w.includes('"secrets"'));
-assert(w.includes('وقف واطلب موافقة الإنسان')&&w.includes('ممنوع النشر/الإرسال/الدفع/المسح'));
+assert(w.includes('توقف واطلب موافقة الإنسان')&&w.includes('ممنوع النشر والإرسال والدفع والحذف'));
 // Structured outputs + function calling planner + validation gate
 assert(w.includes('function autopilotPlan')&&w.includes('function validateAutopilotPlan'));
 assert(w.includes('rejected: true')&&w.includes('maxSteps'));
@@ -19,5 +19,5 @@ assert(w.includes('fallback: off, normal chat continues'));
 assert(w.includes('"applan:"')&&w.includes('"autopilot:" + deviceId')&&w.includes('expirationTtl: 3600'));
 // Languages parity for the new row
 assert(i.includes('Pilote automatique')&&i.includes("'Autopilot','Prepares only"));
-assert(h.includes('2026d29m'));
+assert(h.includes('2026d29n'));
 console.log('autopilot 12/12');

@@ -4,7 +4,7 @@ const w=read('_worker.js'),m=read('madindz.js'),c=read('madindz.css');
 let n=0;const ok=(x,msg)=>{assert(x,msg);n++};
 const sys=w.slice(w.indexOf('const MASTER_CORE'),w.indexOf('// Generation budget'));
 ok(sys.length<1750,'separated master prompt chars '+sys.length);
-ok(!sys.includes('نافيكاتور')&&sys.includes('بلا سرد قوائم كلمات'),'no lexicon list in prompt');
+ok(!sys.includes('نافيكاتور')&&sys.includes('لا قوائم كلمات'),'no lexicon list in prompt');
 ok(w.includes('chat:      { max_tokens: 450'),'chat cap 450');
 ok(w.includes('g.max_tokens = 280'),'short cap 280');
 ok(w.includes('fast ? 3200 : 6500'),'history budget capped');

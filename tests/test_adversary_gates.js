@@ -39,8 +39,8 @@ ok(!/privacy\.html|terms\.html|logo-mark/.test(read('today.html')),'today.html n
 ok(read('data-deletion.html').includes('href="/privacy"')&&read('data-deletion.html').includes('href="/terms"'),'data-deletion policy links');
 console.log('adversary gates total OK',n,'checks');
 
-ok(!/جاوب بالدارجة (المغربية|التونسية)/.test(w),'reply always Algerian Darija');
-ok(w.includes('dialects: ["dz", "fusha"]'),'health dialects honest');
+ok(!/جاوب بالدارجة/.test(w)&&w.includes('ممنوع الدارجة في جوابك نهائياً'),'reply fusha only, Darija banned');
+ok(w.includes('dialects: ["fusha"]'),'health dialects honest fusha-only');
 const mf=JSON.parse(read('manifest.webmanifest'));
 ok(mf.lang==='ar-DZ'&&!/انشر بموافقتك/.test(mf.description),'manifest honest ar-DZ');
 for(const i of mf.icons)ok(fs.existsSync(i.src.split('?')[0].replace(/^\//,'')),'manifest icon exists '+i.src);
