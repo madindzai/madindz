@@ -164,9 +164,9 @@ class El{
     !recipient.includes('الموضوع: الإدارة'),
   'recipient alone is not invented as header subject');
 
- ok(html.includes('madindz.js?v=2026d28e')&&
-    html.includes('integrated.js?v=2026d28e')&&
-    hybrid.includes('extras.js?v=2026d28e'),
+ ok(html.includes('madindz.js?v=2026d28g')&&
+    html.includes('integrated.js?v=2026d28g')&&
+    hybrid.includes('extras.js?v=2026d28g'),
   'cache bump for PR49 fixes');
  console.log('pr49 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -163,8 +163,8 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d28e') && html.includes('resilience.css?v=2026d28e') &&
-   hybrid.includes('extras.js?v=2026d28e'),
+ok(html.includes('resilience.js?v=2026d28g') && html.includes('resilience.css?v=2026d28g') &&
+   hybrid.includes('extras.js?v=2026d28g'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -178,7 +178,7 @@ ok(JSON.stringify(tools)===JSON.stringify(['studio.text-video','poster.publish',
 ok(html.includes('Studio ميزة داخل MADINDZ')&&html.includes('Poster ميزة داخل MADINDZ'),'features inside MADINDZ');
 ok(integrated.includes('function openToolPanel(tool)'),'category opens its tool panel');
 ok(integrated.includes('data-tool-panel=\"studio.text-video\"'),'text-video panel mapped');
-for(const dead of ['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video'])
+for(const dead of ['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video','async function montage','async function editVideo','async function cleanPhoto','async function quoteCard','window.MADINDZStudio=','STUDIO_FORMATS','async function studioJob'])
   ok(!html.includes(dead)&&!integrated.includes(dead),'old studio tool gone: '+dead);
 ok(css.includes('.tile .featureState{align-self:flex-start;width:fit-content'),'beta badge compact');
 ok(integrated.indexOf('id=\"posterCaption\"')<integrated.indexOf('id=\"posterWa\"')&&integrated.indexOf('id=\"posterWa\"')<integrated.indexOf('id=\"posterWhen\"')&&integrated.indexOf('id=\"posterWhen\"')<integrated.indexOf('id=\"posterModeBtn\"'),'poster form order');
@@ -356,7 +356,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28e') && html.includes('madindz.js?v=2026d28e'),
+  ok(html.includes('madindz.css?v=2026d28g') && html.includes('madindz.js?v=2026d28g'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -418,8 +418,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28e') && html.includes('madindz.js?v=2026d28e') &&
-     html.includes('integrated.js?v=2026d28e') && html.includes('hybrid.js?v=2026d28e'),
+  ok(html.includes('madindz.css?v=2026d28g') && html.includes('madindz.js?v=2026d28g') &&
+     html.includes('integrated.js?v=2026d28g') && html.includes('hybrid.js?v=2026d28g'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -472,10 +472,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d28e') &&
-     html.includes('integrated.js?v=2026d28e') &&
-     html.includes('hybrid.js?v=2026d28e') &&
-     html.includes('auth.js?v=2026d28e'),
+  ok(html.includes('madindz.css?v=2026d28g') &&
+     html.includes('integrated.js?v=2026d28g') &&
+     html.includes('hybrid.js?v=2026d28g') &&
+     html.includes('auth.js?v=2026d28g'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
@@ -539,6 +539,6 @@ console.log('ui/settings OK', n, 'checks');
   ok(integrated.includes("sessionStorage.setItem('madindz-scroll'"), 'scroll position saved');
   ok(css.includes('#extrasMemorySlot,#extrasAccountSlot{min-height:52px}') && css.includes('.livePrev{aspect-ratio:4/5}'), 'reserved space, zero layout shift');
   ok(hybrid.includes('requestIdleCallback') && !html.includes('extras.js'), 'heavy parts deferred');
-  ok(html.includes('2026d28e'), 'cache version bumped');
+  ok(html.includes('2026d28g'), 'cache version bumped');
   console.log('ui polish defects OK', n, 'checks');
 }

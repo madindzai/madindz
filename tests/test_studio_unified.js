@@ -481,7 +481,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('"FaceDetector" in window')&&js.includes('motionCenter(prevGray'),'native face then motion fallback');
   // MediaPipe: lazy only on conversion, pinned + hash-verified, timed, honest fallback
   ok(js.includes('loadMediaPipeFace')&&js.includes('@mediapipe/tasks-vision@'),'mediapipe pinned package');
-  ok(js.indexOf('await Promise.race([loadMediaPipeFace()')>js.indexOf('async function runReframe')&&(js.match(/loadMediaPipeFace\(\)/g)||[]).length===2,'mediapipe loads only inside conversion, not first load');
+  ok(js.indexOf('await Promise.race([loadMediaPipeFace()')>js.indexOf('async function runReframe')&&(js.match(/loadMediaPipeFace\(\)/g)||[]).length===3&&js.indexOf('async function selfieDetectFace')>js.indexOf('async function runReframe'),'mediapipe loads only inside conversion/selfie, not first load');
   ok(!html.includes('mediapipe')&&!html.includes('tasks-vision'),'no mediapipe tag in first-load HTML');
   ok(js.includes('MP_BUNDLE_SHA384')&&js.includes('MP_MODEL_SHA384')&&js.includes('mp hash mismatch'),'bundle+model SHA-384 verified');
   ok(js.includes('MP_LOAD_TIMEOUT_MS')&&js.includes('mp timeout'),'mediapipe load timeout');
@@ -588,7 +588,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ';const brandIdentity={name:"@fan",show:true};'+
     slice('function cleanBrandName','function loadBrandIdentity')+
     slice('function drawBrandMark','/* Poster eye-catch')+
-    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,drawSelfiePoster};')();
+    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,drawSelfiePoster};')();
   ok(Object.keys(S.SELFIE_TEAMS).length===6&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
   ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
@@ -598,6 +598,10 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
   ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
+  const fc=S.selfieFaceCrop(3000,4000,908,1164,{x:.4,y:.12,w:.2,h:.15});
+  ok(fc.face&&fc.w<3000*.6&&Math.abs((fc.x+fc.w/2)-1500)<2&&fc.y>=0&&fc.y+fc.h<=4000,'face crop zooms head+shoulders, centred on face');
+  ok(!S.selfieFaceCrop(3000,4000,908,1164,null).face,'no face honest centre crop');
+  ok(js.includes('selfieDetectFace')&&js.includes('loadMediaPipeFace()')&&js.includes('ركزنا على وجهك'),'lazy face detect wired with honest status');
   // draw proof with mock ctx: photo drawn, team name, identity, no MADINDZ word
   for(const [team,style] of [['national','fire'],['usma','cinematic'],['crb','stands'],['jsk','galaxy']]){
     const texts=[],images=[],fills=[];

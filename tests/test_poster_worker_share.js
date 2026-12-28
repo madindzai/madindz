@@ -280,7 +280,7 @@ async function main() {
   ok(workerResult.meta.engine === 'worker' && workerResult.meta.width === 1080 &&
      workerResult.meta.uploaded === false && FakeWorker.instances.at(-1).terminated,
     'worker process success, local, terminated');
-  ok(FakeWorker.instances.at(-1).url === 'poster-image-worker.js?v=2026d28e',
+  ok(FakeWorker.instances.at(-1).url === 'poster-image-worker.js?v=2026d28g',
     'worker same-origin versioned script');
   FakeWorker.mode = 'unsupported';
   const fallbackResult = await media.process('generated', { title: 'زيت زيتون' },
@@ -334,17 +334,6 @@ async function main() {
   });
   ok(enhanced.blob.type === 'image/webp' && bitmap.closed,
     'worker enhance closes source bitmap');
-  bitmap.closed = false;
-  const cleaned = await workerApi.processPosterJob('clean', {
-    file: blob('image/png', 1000), title: 'زيت زيتون'
-  });
-  ok(cleaned.cleaned === true && cleaned.ratio > 0.02 && bitmap.closed,
-    'worker clean removes edge background and closes bitmap');
-  const quote = await workerApi.processPosterJob('quote', {
-    text: 'النتيجة واجدة بلا تعقيد', width: 1080, height: 1920
-  });
-  ok(quote.meta.width === 1080 && quote.meta.height === 1920,
-    'worker quote keeps format with 1080 width cap');
   FakeCanvas.webpUnsupported = true;
   const jpeg = await workerApi.processPosterJob('generated', { title: 'زيت زيتون' });
   ok(jpeg.blob.type === 'image/jpeg', 'worker WebP unsupported falls to JPEG');
@@ -376,15 +365,6 @@ async function main() {
   });
   ok(mainEnhanced.blob.type === 'image/webp' && mainEnhanced.width === 1080,
     'main fallback enhance WebP 1080 wide');
-  const mainClean = await media.mainFallback('clean', {
-    file: blob('image/png', 1000), title: 'زيت زيتون'
-  });
-  ok(mainClean.cleaned === true && mainClean.blob.type === 'image/webp',
-    'main fallback clean works');
-  const mainQuote = await media.mainFallback('quote', {
-    text: 'النتيجة واجدة', width: 1080, height: 1350
-  });
-  ok(mainQuote.blob.type === 'image/webp', 'main fallback quote works');
   delete global.document;
   delete global.createImageBitmap;
 
@@ -476,11 +456,11 @@ async function main() {
   const worker = read('_worker.js');
   ok(!html.includes('poster-media.js') && !html.includes('poster-image-worker.js'),
     'Poster media/worker lazy, not first load');
-  ok(integrated.includes("poster-media.js?v=2026d28e") &&
+  ok(integrated.includes("poster-media.js?v=2026d28g") &&
      integrated.includes("posterProcess('generated'") &&
      integrated.includes("posterProcess('enhance'") &&
-     integrated.includes("posterProcess('clean'") &&
-     integrated.includes("posterProcess('quote'"),
+     !integrated.includes("posterProcess('clean'") &&
+     !integrated.includes("posterProcess('quote'"),
     'integrated routes Poster/Studio images through lazy worker client');
   ok(integrated.includes('id="ocShare"') && integrated.includes('id="ocSharePanel" hidden') &&
      integrated.includes('bindPosterSheet({getContext:posterShareContext})'),
@@ -490,7 +470,7 @@ async function main() {
     'WhatsApp share path no longer stores number or opens directly');
   ok(headers.includes("worker-src 'self'") && worker.includes("worker-src 'self'"),
     'CSP explicitly allows same-origin worker only');
-  ok(html.includes('2026d28e') && read('hybrid.js').includes('2026d28e'),
+  ok(html.includes('2026d28g') && read('hybrid.js').includes('2026d28g'),
     'cache version bumped');
   const manifest = JSON.parse(read('SYNC-MANIFEST.json'));
   for (const file of ['poster-media.js', 'poster-image-worker.js',
