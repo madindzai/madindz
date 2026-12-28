@@ -780,6 +780,55 @@ function analytics(env, event, skill, ms) {
     });
   } catch {}
 }
+/* Honest usage counters (owner 29 Dec): aggregate daily counts in D1 —
+   AI calls by tier, KV writes, and a labelled neuron UPPER-bound estimate
+   (input chars/3 tokens + max_tokens cap, Cloudflare per-token prices /
+   $0.011 per 1k neurons). Never content, never per-user; the real neuron
+   figure stays Cloudflare's. Counting must never break a request. */
+let usageTableReady=false;
+const usagePending={};
+function usageDay(){return new Date().toISOString().slice(0,10)}
+async function flushUsage(env){
+  const kinds=Object.keys(usagePending);
+  if(!env||!env.DB||!kinds.length)return;
+  const batch=kinds.map(k=>[k,usagePending[k]]);
+  for(const k of kinds)delete usagePending[k];
+  try{
+    if(!usageTableReady){await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS usage_daily(day TEXT,kind TEXT,"+
+      "n INTEGER,PRIMARY KEY(day,kind))").run();usageTableReady=true}
+    for(const[kind,n]of batch)
+      await env.DB.prepare("INSERT INTO usage_daily VALUES(?,?,?) "+
+        "ON CONFLICT(day,kind) DO UPDATE SET n=n+excluded.n")
+        .bind(usageDay(),kind,n).run();
+  }catch{for(const[kind,n]of batch)usagePending[kind]=(usagePending[kind]||0)+n}
+}
+function bumpUsage(env,kind,ctx,amount){
+  if(!env||!env.DB)return;
+  usagePending[kind]=(usagePending[kind]||0)+
+    Math.max(1,Math.round(amount||1));
+  if(ctx&&ctx.waitUntil)ctx.waitUntil(flushUsage(env));
+}
+function kvPut(env,key,value,opts){
+  bumpUsage(env,"kv_put",null,1);
+  return env.CACHE.put(key,value,opts);
+}
+const NEURON_COEF={text:[0.026,0.205],fast:[0.004,0.035],
+  vision:[0.004,0.061],embed:[0.001,0],other:[0.01,0.05]};
+function aiKind(model){
+  if(model===TEXT_MODEL)return"text";
+  if(model===FAST_MODEL)return"fast";
+  if(model===VISION_MODEL)return"vision";
+  if(model===EMBED_MODEL)return"embed";
+  return"other";
+}
+function neuronEstimate(model,inputs){
+  const c=NEURON_COEF[aiKind(model)]||NEURON_COEF.other;
+  let chars=0;
+  try{chars=JSON.stringify(inputs&&inputs.messages||inputs&&inputs.prompt||"").length}catch{}
+  const out=Math.min(2000,Number(inputs&&inputs.max_tokens)||450);
+  return Math.max(1,Math.ceil(chars/3*c[0]+out*c[1]));
+}
 async function audit(env, ctx, event, detail) {
   // Minimal privacy audit: event + coarse detail only, never content or IP.
   const job = { type: "audit", event, detail: String(detail || "").slice(0, 80), at: Date.now() };
@@ -817,7 +866,7 @@ async function rateLimit(request, env, bucket, limit) {
   try {
     const cur = parseInt(await env.CACHE.get(key) || "0", 10);
     if (cur >= limit) return false;
-    await env.CACHE.put(key, String(cur + 1), { expirationTtl: 120 });
+    await kvPut(env,key, String(cur + 1), { expirationTtl: 120 });
   } catch { return true; }
   return true;
 }
@@ -944,7 +993,7 @@ async function memoryGeneration(env, ns) {
 async function bumpMemoryGeneration(env, ns) {
   if (!env.CACHE) return;
   try {
-    await env.CACHE.put(MEM_GEN_PREFIX + (await sha256(ns)).slice(0, 32),
+    await kvPut(env,MEM_GEN_PREFIX + (await sha256(ns)).slice(0, 32),
       String(Date.now()) + ":" + Math.random().toString(36).slice(2, 10),
       { expirationTtl: 86400 });
   } catch {}
@@ -1047,7 +1096,7 @@ async function memoryContext(env, deviceId, query, workspace, ctx) {
   } catch { result = ""; }
   if (cacheKey) {
     // Cache write never delays the reply: background when ctx exists.
-    const put = env.CACHE.put(cacheKey, result || "-",
+    const put = kvPut(env,cacheKey, result || "-",
       { expirationTtl: result ? 600 : 120 }).catch(() => {});
     try { if (ctx && ctx.waitUntil) ctx.waitUntil(put); } catch {}
   }
@@ -1197,7 +1246,7 @@ async function cachedJson(env, key, ttl, fn, ctx) {
     if (!value) return stale;
     if (env.CACHE) {
       const staleWindow = Math.min(604800, Math.max(3600, ttl));
-      try { await env.CACHE.put(hashed, JSON.stringify(
+      try { await kvPut(env,hashed, JSON.stringify(
         { __mdz_cache: 1, at: Date.now(), value }),
         { expirationTtl: ttl + staleWindow }); } catch {}
     }
@@ -1810,7 +1859,10 @@ async function aiRun(env, model, inputs, opts = {}) {
   // fell to localSafeText): if the gateway call throws, retry once
   // directly on the AI binding without the gateway option. Direct has
   // no gateway cache, so opt-in caching simply does not apply there.
+  const counted=()=>{bumpUsage(env,"ai_"+aiKind(model),opts.ctx,1);
+    bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs))};
   try {
+    counted();
     return await env.AI.run(model, inputs, {
       gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
     });
@@ -1818,6 +1870,7 @@ async function aiRun(env, model, inputs, opts = {}) {
     const category = aiErrorCategory(e);
     analytics(env, "ai_gateway_fallback", category, 0);
     if (opts.ctx) audit(env, opts.ctx, "ai_gateway_fallback", category);
+    counted();
     return env.AI.run(model, inputs);
   }
 }
@@ -2614,7 +2667,7 @@ async function autopilotEnabled(env, deviceId) {
       "SELECT enabled FROM autopilot_control WHERE device_id=?")
       .bind(deviceId).first();
     const on = Boolean(row && row.enabled);
-    if (env.CACHE) await env.CACHE.put("autopilot:" + deviceId,
+    if (env.CACHE) await kvPut(env,"autopilot:" + deviceId,
       on ? "1" : "0", { expirationTtl: 60 }).catch(() => {});
     return on;
   } catch { return false; } // fallback: off, normal chat continues
@@ -2637,7 +2690,7 @@ async function handleAutopilot(request, env) {
       " ON CONFLICT(device_id) DO UPDATE SET enabled=excluded.enabled," +
       "updated_at=excluded.updated_at")
       .bind(body.deviceId, body.enabled ? 1 : 0, Date.now()).run();
-    if (env.CACHE) await env.CACHE.put("autopilot:" + body.deviceId,
+    if (env.CACHE) await kvPut(env,"autopilot:" + body.deviceId,
       body.enabled ? "1" : "0", { expirationTtl: 60 }).catch(() => {});
     return json({ ok: true, enabled: body.enabled,
       guardrails: AUTOPILOT_GUARDRAILS });
@@ -2653,7 +2706,7 @@ async function autopilotWorkflow(env, ctx, text) {
       const hit = await env.CACHE.get(key, "json").catch(() => null);
       if (hit) return validateAutopilotPlan(hit);
       const plan = autopilotPlan(text);
-      ctx.waitUntil(env.CACHE.put(key, JSON.stringify(plan),
+      ctx.waitUntil(kvPut(env,key, JSON.stringify(plan),
         { expirationTtl: 3600 }).catch(() => {}));
       return plan;
     }
@@ -3038,7 +3091,7 @@ function workflowGate(skill, persona, text) {
         if (cacheStoreKey && !suppress && provider !== "local-safe-fallback" &&
             captured.trim().length > 20 && captured.length < 4000 &&
             !replyQualityBad(captured, replyDialect, { grounded }))
-          ctx.waitUntil(env.CACHE.put(cacheStoreKey, captured,
+          ctx.waitUntil(kvPut(env,cacheStoreKey, captured,
             { expirationTtl: 21600 }).catch(() => {}));
       },
     });
@@ -3092,7 +3145,7 @@ async function handleTts(request, env, ctx) {
       const sid = [...crypto.getRandomValues(new Uint8Array(24))]
         .map(b => b.toString(16).padStart(2, "0")).join("");
       try {
-        await env.CACHE.put("tts:" + sid, "1", { expirationTtl: 600 });
+        await kvPut(env,"tts:" + sid, "1", { expirationTtl: 600 });
         ttsCookie = "mdz_tts=" + sid +
           "; HttpOnly; Secure; SameSite=Strict; Path=/api/tts; Max-Age=600";
       } catch {}
@@ -3352,7 +3405,7 @@ async function handleMemory(request, env, ctx) {
     if (body.action === "pause" || body.action === "resume") {
       if (!env.CACHE) return json({ error: "memory_unavailable" }, 503);
       if (body.action === "pause")
-        await env.CACHE.put(MEM_PAUSE_PREFIX + body.deviceId, "1");
+        await kvPut(env,MEM_PAUSE_PREFIX + body.deviceId, "1");
       else await env.CACHE.delete(MEM_PAUSE_PREFIX + body.deviceId);
       await bumpMemoryGeneration(env, body.deviceId + ":all");
       audit(env, ctx, "memory_" + body.action + "d", "");
@@ -3536,7 +3589,7 @@ async function handleGithub(request, env, url) {
   if (sub === "login") {
     if (request.method !== "GET") return methodNotAllowed("GET");
     const state = b64url(crypto.getRandomValues(new Uint8Array(24)));
-    await env.CACHE.put("gh:state:" + state, "1", { expirationTtl: 600 });
+    await kvPut(env,"gh:state:" + state, "1", { expirationTtl: 600 });
     const u = "https://github.com/login/oauth/authorize?client_id=" +
       encodeURIComponent(env.GITHUB_CLIENT_ID) +
       "&redirect_uri=" + encodeURIComponent(
@@ -3567,7 +3620,7 @@ async function handleGithub(request, env, url) {
     const sid = b64url(crypto.getRandomValues(new Uint8Array(24)))
       .replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 48)
       .padEnd(32, "0");
-    await env.CACHE.put("gh:sess:" + sid, JSON.stringify({
+    await kvPut(env,"gh:sess:" + sid, JSON.stringify({
       login: me.j.login, enc: await ghEncrypt(env, tok.access_token) }),
       { expirationTtl: 30 * 86400 });
     const headers = new Headers({
@@ -3864,14 +3917,14 @@ async function handleSkills(request, env, url) {
     if (!pack) continue;
     const fp = await featureFingerprint(pack);
     if (raw.sha256 && raw.sha256 !== fp) continue; /* tampered pack: skip */
-    await env.CACHE.put("feature:" + pack.id,
+    await kvPut(env,"feature:" + pack.id,
       JSON.stringify({ ...pack, sha256: fp }));
     storedFeatures++;
   }
-  await env.CACHE.put(SKILLS_KV_KEY, JSON.stringify({
+  await kvPut(env,SKILLS_KV_KEY, JSON.stringify({
     skills, repo, delivery, sha, updatedAt: new Date().toISOString() }));
   if (deliveryKey)
-    await env.CACHE.put(deliveryKey, JSON.stringify({ sha,
+    await kvPut(env,deliveryKey, JSON.stringify({ sha,
       stored: skills.length, at: new Date().toISOString() }),
       { expirationTtl: 7 * 86400 });
   return json({ ok: true, stored: skills.length, storedFeatures, repo, sha });
@@ -4315,7 +4368,7 @@ async function handleAuth(request, env, url) {
     const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
     const challenge = b64url(await crypto.subtle.digest("SHA-256",
       new TextEncoder().encode(verifier)));
-    await env.CACHE.put(await oauthStateKey(env, state),
+    await kvPut(env,await oauthStateKey(env, state),
       JSON.stringify({ nonce, verifier, exp: Date.now() + 600000 }),
       { expirationTtl: 600 });
     const u = "https://accounts.google.com/o/oauth2/v2/auth?" +
@@ -4375,7 +4428,7 @@ async function handleAuth(request, env, url) {
     return json({ error: "oauth_identity" }, 502);
   const sid = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const exp = Date.now() + 30 * 86400000;
-  await env.CACHE.put(await sessionKey(env, sid), JSON.stringify({
+  await kvPut(env,await sessionKey(env, sid), JSON.stringify({
     sub: String(info.sub), email, name: String(info.name || "").slice(0, 120),
     picture: String(info.picture || "").slice(0, 500), exp,
     provider: "google", version: 1, createdAt: Date.now() }),
@@ -4469,7 +4522,7 @@ async function handleSync(request, env) {
   if (serverAt > base && serverAt > updatedAt)
     return json({ error: "sync_conflict", updatedAt: serverAt,
       data: syncSanitize(raw.data) }, 409);
-  await env.CACHE.put(key, JSON.stringify({ updatedAt, data }));
+  await kvPut(env,key, JSON.stringify({ updatedAt, data }));
   return json({ ok: true, updatedAt });
 }
 
@@ -4629,7 +4682,7 @@ async function handlePoster(request, env, url) {
   if (existing && sub !== "shop-page" && idem)
     return json({ ok: true, duplicate: true, record: existing,
       published: false });
-  await env.CACHE.put(key, JSON.stringify(record),
+  await kvPut(env,key, JSON.stringify(record),
     { expirationTtl: 180 * 86400 });
   return json({ ok: true, record, published: false,
     hint: "تحفظت داخل MADINDZ — ما تنشر والو برا." }, 201);
@@ -4718,6 +4771,26 @@ async function route(request, env, ctx) {
     if (request.method !== "POST" && request.method !== "DELETE")
       return methodNotAllowed("POST, DELETE");
     return handleMemory(request, env, ctx);
+  }
+  if (url.pathname === "/api/usage") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    const s = await getSession(request, env);
+    if (!s || (s.role !== "owner" && s.role !== "manager"))
+      return json({ error: "owner_only" }, 403);
+    if (!env.DB) return json({ error: "usage_unavailable" }, 503);
+    try {
+      await flushUsage(env);
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS usage_daily" +
+        "(day TEXT,kind TEXT,n INTEGER,PRIMARY KEY(day,kind))").run();
+      const rows = await env.DB.prepare(
+        "SELECT kind,n FROM usage_daily WHERE day=?")
+        .bind(usageDay()).all();
+      const today = {};
+      for (const r of (rows.results || [])) today[r.kind] = r.n;
+      return json({ ok: true, day: usageDay(), today,
+        limits: { neurons_day: 10000, kv_writes_day: 1000 },
+        note: "عدّادات تقريبية، neurons_est سقف تقديري والحقيقي في Cloudflare" });
+    } catch { return json({ error: "usage_unavailable" }, 503); }
   }
   if (url.pathname === "/api/health") {
     if (request.method !== "GET" && request.method !== "HEAD")
