@@ -216,7 +216,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   };
   for(const style of ['manuscript','cards','wave','info','explain']){
     const early=draw(style,.1),mid=draw(style,.55);
-    const actEarly=early.find(x=>x.t==='سلام'),actMid=mid.find(x=>x.t==='كاين');
+    const actEarly=[...early].reverse().find(x=>x.t==='سلام'),actMid=mid.find(x=>x.t==='كاين'); /* poster: hook word first, caption last */
     const actCol=style==='manuscript'?'#b91c1c':'#ffd166';
     ok(actEarly&&actEarly.fill===actCol,style+' first word active coloured early');
     ok(actMid&&actMid.fill===actCol&&actMid.scale>1.1,style+' active word moves + bigger mid-scene');
@@ -542,6 +542,32 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(sw.includes('key.startsWith("madindz-studio-") && key !== CACHE'),'old caches deleted on activate');
   ok(sw.includes('url.origin !== self.location.origin')&&sw.includes('req.method !== "GET"'),'sw never intercepts cross-origin or non-GET');
   ok(js.includes('navigator.serviceWorker.register("sw.js")'),'sw registered guarded');
+}
+
+{ /* Poster eye-catch: backlight + glowing smoke + trico layers, first
+     second hook, captions readable, engines identical, weak-phone cap */
+  const P=new Function(slice('/*poster-start*/','/*poster-end*/')+
+    ';return{posterHook,posterSmokePuffs,POSTER_PARTICLE_CAP,POSTER_SMOKE_CAP};')();
+  ok(P.posterHook(0,0)===1,'first frame hook max');
+  ok(P.posterHook(.5,0)>.8,'first second still strong '+P.posterHook(.5,0));
+  ok(P.posterHook(3,0)===.3&&P.posterHook(0,1)===.35,'hook calms after, later scenes calm');
+  ok(P.posterHook(null,0)===.8,'static poster catches eye');
+  const puffs=P.posterSmokePuffs(.4);
+  ok(puffs.length===P.POSTER_SMOKE_CAP&&P.POSTER_SMOKE_CAP<=10,'smoke capped for weak phones');
+  ok(P.POSTER_PARTICLE_CAP<=28,'particles capped for weak phones');
+  ok(puffs.every(q=>q.a>0&&q.a<=.13&&q.r>=150),'smoke soft, never eats captions');
+  ok(JSON.stringify(P.posterSmokePuffs(.4))===JSON.stringify(puffs),'smoke deterministic: preview=Pro=FFmpeg');
+  ok(js.includes('drawPosterFX(x, style, idx, at, anim ? anim.sec : null'),'poster FX inside unified drawTextScene');
+  const sceneSeg=slice('function drawTextScene','/* Unified renderer');
+  ok(sceneSeg.indexOf('drawPosterFX(x, style')<sceneSeg.indexOf('textDrawWords(x, lines'),'glow/smoke drawn before captions: words stay readable');
+  ok(js.includes('Readability plate behind captions'),'caption readability plate');
+  ok(js.includes('"10,150,90"')&&js.includes('"200,16,46"')&&js.includes('"123,77,219"'),'trico emerald/red + identity halo layers');
+  ok(js.includes('grad.addColorStop(0, "#0b5ed7")')||js.includes('addColorStop(0, "#0b5ed7")'),'identity gradient kept');
+  ok(!/ctx\.filter|\.filter\s*=\s*["']blur/.test(slice('/*poster-start*/','/*poster-end*/')),'no per-frame blur filter');
+  ok(js.includes('posterHook, posterSmokePuffs,')&&js.includes('drawPosterFX, keywordVisuals'),'worker serializes poster FX: FFmpeg frames match');
+  ok(js.includes('const POSTER_PARTICLE_CAP=" + POSTER_PARTICLE_CAP'),'worker gets particle/smoke caps');
+  ok(js.includes('sec: t, g: totalDur'),'drawFrame passes global seconds for first-second hook');
+  ok(!js.includes('fillText("MADINDZ"'),'still no MADINDZ word in frames');
 }
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
