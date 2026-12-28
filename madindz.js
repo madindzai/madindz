@@ -254,10 +254,10 @@ try{localStorage.setItem(CONSENT_KEY,'yes')}catch(e){}
 memoryOn=true;$('swMemory').setAttribute('aria-checked','true');savePrefs();setActs(d,[]);setMsgText(d._txt,'تمام، الذاكرة خدامة.',true);}],['لا',false,()=>{
 try{localStorage.setItem(CONSENT_KEY,'no')}catch(e){}
 memoryOn=false;$('swMemory').setAttribute('aria-checked','false');savePrefs();setActs(d,[]);setMsgText(d._txt,'تمام، بلا حفظ.',true);}]]);}
+async function shrinkImage(f){try{const bmp=await createImageBitmap(f);const s=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){return f.size<=2.2*1024*1024?await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f)}):null}}
 async function readAttachments(files){
 let image=null,extra='';for(const f of files){
-if(!image&&f.type.startsWith('image/')&&f.size<=2.2*1024*1024){
-image=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f)});extra+='\n[صورة مرفقة: '+f.name+' — للتحليل في هذه الرسالة برك، ما تتحفظش في الذاكرة]';}else if(/\.(txt|md|csv)$/i.test(f.name)&&f.size<=512*1024){
+if(!image&&f.type.startsWith('image/')){image=await shrinkImage(f);extra+=image?'\n[صورة مرفقة: '+f.name+' — اقراها واشرح واش فيها وجاوب على الطلب، ما تتحفظش في الذاكرة]':'\n[الصورة ما تقراتش في هذا المتصفح: '+f.name+' — قل ذلك بصراحة]';}else if(/\.(txt|md|csv)$/i.test(f.name)&&f.size<=512*1024){
 try{extra+='\n\n[ملف: '+f.name+']\n'+(await f.text()).slice(0,6000)}catch(e){}
 }else extra+='\n[مرفق بالاسم برك، محتواه ما تقراش هنا: '+f.name+' — قل ذلك بصراحة وما تخترعش محتواه]';}
 return{image,extra};}
@@ -302,7 +302,7 @@ async function ask(q,opts){
 opts=opts||{};q=(q||'').trim();const inputMode=opts.inputMode==='voice'?'voice':'text';const files=opts.files||[];if(!q&&!files.length){toast('✍️ اكتب فكرة في سطر واحد ولا ارفع ملف، ومن بعد ابعث.');inp.focus();return}
 if(busy){toast('⏳ استنى حتى يكمل الرد، ولا وقّفو بزر ⏹.');return}
 if(!q)q='شوف هذا المرفق وقلّي واش فيه';const shown=opts.display||q;lastIdea=shown;if(!opts.shortcut)setAdaptive(adaptiveEffectiveMode(q,files),q);$('hero').style.display='none';$('chips').style.display='none';$('moreIdeas').style.display='none';if(opts.addUser!==false){
-add('me','',shown+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));conversation.push({role:'user',content:shown});persistChat();}
+const meD=add('me','',shown+(files.length?'\n📎 '+files.map(f=>f.name).join(' · '):''));files.filter(f=>f.type.startsWith('image/')).slice(0,1).forEach(f=>{const im=document.createElement('img');im.className='msgImg';im.alt=f.name;im.src=URL.createObjectURL(f);meD.insertBefore(im,meD._txt)});conversation.push({role:'user',content:shown});persistChat();}
 busy=true;document.body.classList.add('speaking');$('send').hidden=true;$('stop').hidden=false;const wait=add('bot','MADINDZ','وصل طلبك…');wait.classList.add('skeleton');wait.setAttribute('aria-busy','true');const t0=performance.now();window.__madindzFirstTokenMs=null;let answer='',stopped=false;abortCtl=new AbortController();const timer=setTimeout(()=>abortCtl.abort(),90000);try{
 const [att,tsToken]=await Promise.all([readAttachments(files),takeTurnstile()]);if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');const history=conversation.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,1200)}));const last=history[history.length-1];last.content=((autoImprove?'[حسّن الفكرة قبل الرد، النبرة: '+tone+']\n':'[النبرة: '+tone+']\n')
 +q+att.extra).slice(0,8000);let res=null;for(let attempt=0;attempt<2;attempt++){

@@ -2328,6 +2328,9 @@ function workflowGate(skill, persona, text) {
     }
   }
 
+  const capQ=/امكانيات|إمكانيات|قدراتك|واش تقدر تدير|وش تقدر تدير|انت واش تدير|أنت واش تدير|واش تدير هنا|شنو تقدر|ماذا تستطيع|que peux-tu|what can you do/i.test(lastUser.content)&&!body.image;
+  if(capQ)return json({reply:"أنا MADINDZ، مساعد بالدارجة الجزائرية. نقدر:\n• نجاوب ونشرح ونكتب بالدارجة ولا الفرنسية ولا الإنجليزية\n• نقرا صورة ترفعها ونشرح واش فيها ولا نستخرج النص منها\n• نعاونك في Poster: منشور ووصف وهاشتاغ لخدمتك (النشر المباشر في فيسبوك/إنستغرام قريباً)\n• Studio: صورة وفيديو قصير من كلامك\n• تقني: نشرح ونجهز خطة إصلاح، والتنفيذ غير بموافقتك\nقولّي واش حاب تدير درك، ونبداو.",model:"local-capabilities",provider:"local",skill:"chat"});
+  system+="\nجاوب على السؤال الحالي فقط؛ ما تعاودش جواب سابق ولا قائمة ما طلبها المستخدم.";
   const model = deep ? TEXT_MODEL : pickModel(skill, lastUser.content);
   const plan = modelPlan(skill, lastUser.content,
     ["dz","franco","tn","ma","eg"].includes(userLang) ? (userLang === "franco" ? "dz" : userLang) : null, grounded);
