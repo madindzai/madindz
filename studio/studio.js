@@ -3086,18 +3086,160 @@ function selfieRand(seed){
   let a = seed >>> 0;
   return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
 }
+function selfieRGB(v){
+  if (Array.isArray(v) && v.length >= 3)
+    return v.slice(0, 3).map(n => Math.max(0, Math.min(255, +n || 0)));
+  const m = String(v || "").match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (m) return [+m[1], +m[2], +m[3]];
+  const h = String(v || "").replace("#", "");
+  if (/^[0-9a-f]{6}$/i.test(h))
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  return [120, 140, 200];
+}
+function selfieSceneLight(teamKey, styleKey, bgStats){
+  /* Measure the scene light on-device: team glow + style smoke for
+     the drawn stadium, blended with sampled pixels when a generated
+     background exists. No image ever leaves the device. */
+  const t = selfieTeam(teamKey), st = selfieStyle(styleKey);
+  const a = selfieRGB(t.glow), b = selfieRGB(st.smoke);
+  let rgb = a.map((v, i) => v * .62 + b[i] * .38);
+  if (bgStats && isFinite(bgStats.r))
+    rgb = rgb.map((v, i) => v * .45 + [bgStats.r, bgStats.g, bgStats.b][i] * .55);
+  const lum = (.2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]) / 255;
+  return { r: rgb[0], g: rgb[1], b: rgb[2],
+    rgb: rgb.map(v => Math.round(v)).join(","),
+    lum, warmth: (rgb[0] - rgb[2]) / 255 };
+}
+function selfieHarmonize(scene, person){
+  /* Gentle colour match only: bounded brightness/contrast/saturation
+     and a whisper of warmth. Geometry and facial features untouched. */
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const target = clamp(scene ? scene.lum : .42, .30, .58);
+  const personLum = person && isFinite(person.lum) ? person.lum : .45;
+  const brightness = clamp(1.03 + (target - personLum) * .20, .94, 1.10);
+  const contrast = clamp(1.07 + Math.abs(target - personLum) * .05, 1.05, 1.12);
+  const saturate = clamp(1.10 + Math.abs(scene ? scene.warmth : 0) * .10, 1.06, 1.16);
+  const sepia = clamp(Math.max(0, scene ? scene.warmth : 0) * .16, 0, .10);
+  const hue = clamp(Math.min(0, scene ? scene.warmth : 0) * 10, -6, 0);
+  const f = n => n.toFixed(3);
+  return { brightness, contrast, saturate, sepia, hue,
+    filter: "brightness(" + f(brightness) + ") contrast(" + f(contrast) +
+      ") saturate(" + f(saturate) + ") sepia(" + f(sepia) +
+      ") hue-rotate(" + f(hue) + "deg)" };
+}
+function selfieSampleStats(src, crop){
+  /* Tiny 24x24 on-device sample for light measurement only. */
+  try {
+    if (typeof document === "undefined" || !src) return null;
+    const c = document.createElement("canvas"); c.width = 24; c.height = 24;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    if (crop) g.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, 24, 24);
+    else g.drawImage(src, 0, 0, 24, 24);
+    const d = g.getImageData(0, 0, 24, 24).data;
+    let r = 0, gg = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 32) continue;
+      r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+    }
+    if (!n) return null;
+    r /= n; gg /= n; b /= n;
+    return { r, g: gg, b,
+      lum: (.2126 * r + .7152 * gg + .0722 * b) / 255 };
+  } catch (e) { return null; }
+}
+function selfieTintedSilhouette(src, crop, pw, ph, rgb){
+  /* Light wrap: the person's own alpha, tinted with scene light and
+     blurred behind them, so edges belong to the stadium. */
+  try {
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = Math.max(2, Math.round(pw / 2));
+    c.height = Math.max(2, Math.round(ph / 2));
+    const g = c.getContext("2d");
+    g.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = "rgba(" + rgb + ",1)"; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  } catch (e) { return null; }
+}
+function drawSelfieDepth(x, W, H, scene){
+  /* Soft background depth: darker edges + scene-colour haze low. */
+  const v = x.createRadialGradient(540, 900, 320, 540, 960, 1180);
+  v.addColorStop(0, "rgba(2,6,20,0)"); v.addColorStop(1, "rgba(2,6,20,.42)");
+  x.fillStyle = v; x.fillRect(0, 0, W, H);
+  const haze = x.createLinearGradient(0, 1180, 0, H);
+  haze.addColorStop(0, "rgba(" + scene.rgb + ",0)");
+  haze.addColorStop(1, "rgba(" + scene.rgb + ",.16)");
+  x.fillStyle = haze; x.fillRect(0, 1180, W, H - 1180);
+}
+function drawSelfieGrade(x, W, H, scene, rnd){
+  /* One 2027 grade over person + background together: split tone,
+     identity wash, vignette and unified fine grain. This is what
+     makes two layers read as one photograph. */
+  x.save();
+  try { x.globalCompositeOperation = "soft-light"; } catch (e) {}
+  const split = x.createLinearGradient(0, 0, 0, H);
+  split.addColorStop(0, "rgba(255,176,102,.55)");
+  split.addColorStop(.52, "rgba(" + scene.rgb + ",.35)");
+  split.addColorStop(1, "rgba(10,80,120,.55)");
+  x.fillStyle = split; x.fillRect(0, 0, W, H);
+  const wash = x.createLinearGradient(0, 0, W, H);
+  wash.addColorStop(0, "rgba(11,94,215,.30)");
+  wash.addColorStop(.55, "rgba(123,77,219,.22)");
+  wash.addColorStop(1, "rgba(226,73,127,.30)");
+  x.fillStyle = wash; x.fillRect(0, 0, W, H);
+  x.restore();
+  const v = x.createRadialGradient(540, 880, 360, 540, 960, 1220);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.30)");
+  x.fillStyle = v; x.fillRect(0, 0, W, H);
+  x.save();
+  for (let i = 0; i < 1100; i++) {
+    x.globalAlpha = .018 + rnd() * .030;
+    x.fillStyle = i % 2 ? "#ffffff" : "#000000";
+    x.fillRect(rnd() * W, rnd() * H, 1.6, 1.6);
+  }
+  x.globalAlpha = 1; x.restore();
+}
+function drawSelfieGeneratedBg(x, bgImg, W, H){
+  /* Generated stadium with real depth: blurred/dimmed base, sharp
+     centre feathered over it. Falls back to a plain cover draw. */
+  const bc = selfieCoverCrop(bgImg.naturalWidth || bgImg.width,
+    bgImg.naturalHeight || bgImg.height, W, H, .42);
+  try {
+    if (typeof document === "undefined") throw new Error("no document");
+    x.save();
+    try { x.filter = "blur(18px) brightness(.76) saturate(1.12)"; } catch (e) {}
+    x.drawImage(bgImg, bc.x, bc.y, bc.w, bc.h, -30, -30, W + 60, H + 60);
+    try { x.filter = "none"; } catch (e) {}
+    x.restore();
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.drawImage(bgImg, bc.x, bc.y, bc.w, bc.h, 0, 0, W, H);
+    g.globalCompositeOperation = "destination-in";
+    const mask = g.createRadialGradient(540, 880, 180, 540, 920, 980);
+    mask.addColorStop(0, "rgba(0,0,0,1)");
+    mask.addColorStop(.72, "rgba(0,0,0,.92)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = mask; g.fillRect(0, 0, W, H);
+    x.drawImage(c, 0, 0, W, H);
+    return true;
+  } catch (e) {
+    x.drawImage(bgImg, bc.x, bc.y, bc.w, bc.h, 0, 0, W, H);
+    return false;
+  }
+}
 function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const rnd = selfieRand(20261228);
   x.save(); x.scale(canvas.width / W, canvas.height / H);
+  const scene = selfieSceneLight(teamKey, styleKey,
+    bgImg ? selfieSampleStats(bgImg, null) : null);
   if (bgImg) {
     /* Optional generated stadium background (server prompt from team/
-       style enums only; user photo never uploaded). Cover + shade so
-       the cutout person and captions stay the hero. */
-    const bc = selfieCoverCrop(bgImg.naturalWidth || bgImg.width,
-      bgImg.naturalHeight || bgImg.height, W, H, .42);
-    x.drawImage(bgImg, bc.x, bc.y, bc.w, bc.h, 0, 0, W, H);
+       style enums only; user photo never uploaded). Blurred depth
+       base + sharp centre, shade so the person stays the hero. */
+    drawSelfieGeneratedBg(x, bgImg, W, H);
     const shade = x.createLinearGradient(0, 0, 0, H);
     shade.addColorStop(0, "rgba(4,8,24,.25)");
     shade.addColorStop(.55, "rgba(4,8,24,0)");
@@ -3202,6 +3344,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.beginPath(); x.arc(rnd() * W, 500 + rnd() * 1350, 1.4 + rnd() * 3.2, 0, 6.29); x.fill();
   }
   x.globalAlpha = 1; x.restore();
+  drawSelfieDepth(x, W, H, scene);
   if (styleKey === "stands") { /* confetti */
     for (let i = 0; i < 130; i++) {
       x.save(); x.translate(rnd() * W, rnd() * 1300); x.rotate(rnd() * 3.14);
@@ -3244,7 +3387,25 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   const iw = src.naturalWidth || src.width || pw,
         ih = src.naturalHeight || src.height || ph;
   const crop = selfieFaceCrop(iw, ih, pw, ph, faceBox);
+  const harmonize = selfieHarmonize(scene, selfieSampleStats(src, crop));
+  /* Ground shadow anchors the person in the stadium depth. */
+  x.save();
+  const ground = x.createRadialGradient(540, 1635, 0, 540, 1635, 470);
+  ground.addColorStop(0, "rgba(0,0,0,.52)");
+  ground.addColorStop(.62, "rgba(0,0,0,.28)");
+  ground.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = ground;
+  x.beginPath(); x.ellipse(540, 1635, 470, 105, 0, 0, 6.29); x.fill();
+  x.restore();
   if (cutout) {
+    const wrap = selfieTintedSilhouette(src, crop, pw, ph, scene.rgb);
+    if (wrap) {
+      x.save(); x.globalAlpha = .58;
+      try { x.filter = "blur(16px)"; } catch (e) {}
+      x.drawImage(wrap, px - 20, py - 14, pw + 40, ph + 28);
+      try { x.filter = "none"; } catch (e) {}
+      x.restore();
+    }
     x.save();
     x.shadowColor = "rgba(" + t.glow + ",.95)"; x.shadowBlur = 64;
     for (let i = 0; i < 3; i++)
@@ -3253,7 +3414,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
     x.restore();
     x.save();
-    try { x.filter = "brightness(1.05) contrast(1.08) saturate(1.12)"; } catch (e) {}
+    try { x.filter = harmonize.filter; } catch (e) {}
     x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
     try { x.filter = "none"; } catch (e) {}
     x.restore();
@@ -3263,7 +3424,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     arch(); x.fillStyle = "#0a1430"; x.fill();
     x.restore();
     x.save(); arch(); x.clip();
-    try { x.filter = "brightness(1.06) contrast(1.10) saturate(1.14)"; } catch (e) {}
+    try { x.filter = harmonize.filter; } catch (e) {}
     x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
     try { x.filter = "none"; } catch (e) {}
     const glass = x.createLinearGradient(px, py, px + pw, py + ph);
@@ -3345,6 +3506,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.strokeStyle = "rgba(10,10,16,.9)"; x.lineWidth = 26; x.stroke();
   x.strokeStyle = t.accent; x.lineWidth = 7; x.stroke();
   x.restore();
+  drawSelfieGrade(x, W, H, scene, rnd);
   /* Identity: small logo top, saved account capsule bottom */
   drawBrandMark(x);
   drawBrandName(x, "cards");
