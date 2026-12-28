@@ -500,5 +500,48 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(css2.includes('.reframePick{')&&css2.includes('min-height:52px'),'reframe tap target 52px');
   ok(css2.includes('linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f)'),'identity gradient on pick');
 }
+
+{ /* Studio secrets: ready hooks, reframe identity, pulse, PWA */
+  // 1) Ready hooks above the writing box, one tap fills + preview starts
+  ok((html.match(/data-hook=/g)||[]).length===4,'four ready hooks');
+  for(const label of ['قصة عبرة','معلومة تصدمك','نصيحة للمشاريع','لغز سريع'])
+    ok(html.includes(label),'hook label '+label);
+  ok(html.indexOf('data-hook="story"')<html.indexOf('id="textPrompt"'),'hooks above writing box');
+  const H=new Function(slice('/*hooks-start*/','/*hooks-end*/')+';return{HOOK_TEXTS,hookText};')();
+  for(const k of ['story','wow','biz','riddle']){
+    const t=H.hookText(k);
+    ok(t.length>60&&t.length<=300,k+' hook text strong and fits box '+t.length);
+    ok(!/\d+\s*%|دراسة|إحصائ/.test(t),k+' hook invents no facts/numbers');
+  }
+  ok(H.hookText('nope')===''&&H.hookText('__proto__')==='','unknown hook key safe');
+  ok(js.includes('promptEl.value = text;')&&js.includes('dispatchEvent(new Event("input"'),'one tap fills text and starts live preview');
+  const css3=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+  ok(css3.includes('.hookRow button{min-height:48px'),'hook tap target 48px');
+  // 2) Reframe + identity: saved name capsule, else small logo only
+  const seg2=slice('async function runReframe','/* Keyboard lift:');
+  ok(seg2.includes('drawBrandMark(ctx);')&&seg2.includes('drawBrandName(ctx, "cards");'),'reframe draws logo + saved identity capsule');
+  ok(seg2.indexOf('ctx.drawImage(v, c.x')<seg2.indexOf('drawBrandName(ctx'),'identity drawn over cropped frame');
+  ok(html.includes('اسم حسابك المحفوظ يتحط وحدو'),'reframe identity said plainly in UI');
+  ok(!js.includes('صُنع عبر')&&!js.includes('fillText("MADINDZ"'),'no MADINDZ word signature in frames (owner rule)');
+  // 3) Audio-reactive pulse still wired in preview + both engines
+  ok(js.includes('function audioPulseEnvelope')&&js.includes('schedulePreviewPulse'),'PCM pulse in preview');
+  ok((js.match(/audioPulseEnvelope\(/g)||[]).length>=4,'PCM pulse feeds preview and both engines');
+  ok(api.pulseScale(1)<=1.035&&api.pulseScale(0)===1,'pulse zoom capped, no shake');
+  // 4) PWA: manifest + versioned SW, offline shell, updates never stick
+  ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'),'manifest linked');
+  const mf=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+  ok(mf.display==='standalone'&&mf.start_url==='./'&&mf.scope==='./','pwa standalone scoped to studio');
+  ok(mf.lang==='ar-DZ'&&mf.dir==='rtl'&&mf.theme_color==='#081426','pwa identity lang/dir/theme');
+  ok(mf.icons.some(i=>i.sizes==='192x192')&&mf.icons.some(i=>i.sizes==='512x512'),'pwa install icons 192+512');
+  for(const i of mf.icons) ok(fs.existsSync(path.join(root,i.src)),'pwa icon exists '+i.src);
+  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  const vMatch=html.match(/studio\.js\?v=([0-9a-f]{12})/);
+  ok(!!vMatch&&sw.includes('madindz-studio-'+vMatch[1]),'sw cache version tied to studio.js hash');
+  ok(sw.includes('cache.addAll(SHELL)')&&sw.includes('"./index.html"')&&sw.includes('"./studio.js"'),'sw precaches shell for offline');
+  ok(sw.includes('Network-first')&&sw.includes('caches.match("./index.html")'),'shell network-first, offline fallback, updates fresh');
+  ok(sw.includes('key.startsWith("madindz-studio-") && key !== CACHE'),'old caches deleted on activate');
+  ok(sw.includes('url.origin !== self.location.origin')&&sw.includes('req.method !== "GET"'),'sw never intercepts cross-origin or non-GET');
+  ok(js.includes('navigator.serviceWorker.register("sw.js")'),'sw registered guarded');
+}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
