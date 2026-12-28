@@ -184,5 +184,17 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
 for(const neg of ['بلا صوت','صامت','بلا موسيقى','ما كانش صوت','no voice','sans voix','no music','sans musique'])
   ok(!html.includes(neg)&&!js.includes(neg),'no negative sound copy: '+neg);
 ok(html.includes('موسيقى مولّدة على جهازك ترافق كل مشهد'),'positive generated-music copy');
+
+// phone defects fix (owner screenshots 28 Dec): keyboard lift, sticky
+// topbar clear of style buttons, smaller 9:16 preview
+{const css=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+ const mainCss=fs.readFileSync(path.join(__dirname,'..','madindz.css'),'utf8');
+ ok(css.includes('scroll-margin-top:118px'),'style buttons scroll clear of sticky topbar');
+ ok(css.includes('#textPreview{width:min(200px,50vw,calc(44vh*9/16))')&&css.includes('max-height:44dvh'),'preview capped 44dvh keeping 9:16');
+ ok(js.includes('kbFields')&&js.includes('visualViewport')&&js.includes('scrollIntoView'),'studio fields lift above keyboard');
+ const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
+ ok(integrated.includes("e.target.id==='studioQuote'")&&integrated.includes('vv.height-vv.offsetTop'),'main sheet lifts above keyboard');
+ ok(mainCss.includes('#studioQuote{scroll-margin-top:16px;scroll-margin-bottom:140px}'),'main field scroll margin above keyboard');
+}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
