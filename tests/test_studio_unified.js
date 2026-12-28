@@ -437,7 +437,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 
 { /* smart reframe 16:9->9:16: crop maths, smoothing, safe fallback */
   const R=new Function(slice('/*reframe-start*/','/*reframe-end*/')+
-    ';return{reframeCrop,smoothCropX,motionCenter,reframeReject,REFRAME_MAX_SEC,REFRAME_MAX_BYTES};')();
+    ';return{reframeCrop,smoothCropX,motionCenter,reframeReject,REFRAME_MAX_SEC};')();
   const c=R.reframeCrop(1920,1080,.5);
   ok(Math.abs(c.w/c.h-9/16)<.01&&c.h===1080,'crop is 9:16 full height '+c.w+'x'+c.h);
   ok(c.x===Math.round((1920-c.w)/2),'centre crop centred');
@@ -464,12 +464,19 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(R.motionCenter(a,a,w,h)===null,'still frame -> null, centre fallback');
   ok(R.motionCenter(null,b,w,h)===null,'no previous frame -> null');
   // honest limits
-  ok(R.reframeReject(R.REFRAME_MAX_BYTES+1,10)==='size','oversize rejected');
+  ok(R.reframeReject(500*1024*1024,10)==='','big-but-short clip not rejected by size');
+  ok(R.reframeReject(15*1024*1024,20)==='','owner case: 15MB short clip passes, no false size rejection');
+  ok(R.reframeReject(500*1024*1024,90)==='duration','big and long rejected by duration only');
   ok(R.reframeReject(1000,R.REFRAME_MAX_SEC+5)==='duration','overlong rejected');
   ok(R.reframeReject(1000,30)==='','normal clip accepted');
   // wiring + honest wording, no upload anywhere in the path
   ok(html.includes('id="reframeFile"')&&html.includes('حوّل فيديو أفقي لعمودي'),'one simple reframe choice');
-  ok(html.includes('حتى 60 ثانية و100MB'),'limits written honestly in UI');
+  ok(html.includes('المدة حتى 60 ثانية')&&html.includes('الحجم وحدو ما يرفضش'),'duration limit honest, size never rejects');
+  ok(html.indexOf('id="reframeCard"')<html.indexOf('id="textCard"'),'reframe card at top before writing card');
+  ok(!js.includes('الحد 100MB'),'no 100MB rejection message');
+  ok(js.includes('وصل الفيديو'),'progress from first moment of selection');
+  ok(js.includes('if (f) runReframe(f);'),'choosing a video auto-starts conversion, no extra button');
+  ok(html.includes('id="reframeGo"')&&html.includes('حوّل الآن'),'one clear retry button when stopped');
   ok(js.includes('"FaceDetector" in window')&&js.includes('motionCenter(prevGray'),'face then motion fallback');
   ok(js.includes('فقصّينا من الوسط'),'centre fallback said plainly');
   ok(js.includes('captureStream(30)')&&js.includes('new MediaRecorder(stream'),'on-device canvas export');
