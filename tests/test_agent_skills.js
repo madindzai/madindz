@@ -27,7 +27,7 @@ ok(idx.includes('tests/test_agent_skills.js'), 'index names this guard');
 // Runtime wiring: gates exist, simple path excluded, gate text bounded.
 const w = read('_worker.js');
 ok(w.includes('WORKFLOW_GATES') && w.includes('function workflowGate'), 'runtime gates wired');
-ok(w.includes('if (!simple && lastUser)'), 'simple chat prompt unchanged');
+ok(w.includes('route.prompt === "full" && !simple && lastUser'), 'simple chat prompt unchanged');
 for (const g of ['بوابة مهارة Studio', 'بوابة مهارة Poster', 'بوابة مهارة تقني'])
   ok(w.includes(g), 'gate line: ' + g);
 const gateLens = [...w.matchAll(/"(بوابة مهارة [^"]+)"/g)].map(m => m[1].length + 1);

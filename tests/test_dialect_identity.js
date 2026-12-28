@@ -76,7 +76,7 @@ ok(fix('كويس', 'eg') === 'كويس' && fix('كويس', null) === 'كويس',
 ok(fix('هذا كويس', 'fusha') === 'هذا جيد', 'fusha replacement');
 ok(fix('مليح بزاف، صحيت', 'dz') === 'مليح بزاف، صحيت', 'clean Darija unchanged');
 ok(d('kifech ndir hada') === 'dz' || d('wach rak') === 'dz', 'Franco understood as dz');
-ok(w.includes('reply = fixDialect(reply, replyDialect)'), 'vision reply filtered');
+ok(w.includes('reply = fixDialect(sanitizeReply(reply, lastUser.content), replyDialect)'), 'vision reply filtered');
 ok(w.includes('emitFiltered') && w.includes('fixed.length - 32'),
    'stream filtered with split-token holdback');
 

@@ -6,7 +6,7 @@ ok(html.includes('aria-pressed="false"'),'toggle state');
 ok(js.includes("deep:window.__madindzDeep===true"),'client sends deep');
 ok(js.includes("madindz-deep"),'persisted choice');
 ok(w.includes('body.deep === true'),'server strict boolean');
-ok(w.includes('deep ? TEXT_MODEL'),'strong tier forced');
+ok(w.includes('deep || route.tier !== "fast" ? TEXT_MODEL'),'strong tier forced');
 ok(w.includes('gen.max_tokens = Math.max(gen.max_tokens, 900)'),'double budget 450->900');
 ok(w.includes('تحقق من كل رقم واسم وتاريخ'),'verify pass');
 ok(w.includes('chat_deep'),'measured honestly analytics');

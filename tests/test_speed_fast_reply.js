@@ -61,7 +61,7 @@ ok(genParams('code', 'سلام', false, false).max_tokens === 800, 'code cap 800
 
 // Wiring: simple skips memory+tools, pause check overlaps tools,
 // guardSend parallel, memory cache put non-blocking.
-ok(w.includes('const [memCtx, toolCtx] = simple ? ["", ""]'), 'simple skips enrichment');
+ok(w.includes('const [memCtx, toolCtx, platformCtx] = simple ? ["", "", ""]'), 'simple skips enrichment');
 ok(w.includes('if (await memoryPaused(env, body.deviceId)) return "";'),
   'pause check inside parallel memory branch');
 ok(!w.includes('!(await memoryPaused(env, body.deviceId))'),

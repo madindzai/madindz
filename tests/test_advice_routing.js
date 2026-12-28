@@ -38,7 +38,7 @@ ok(detect('ديرلي بوستر للعسل') === 'sell', 'proactive explicit po
 const w = read('_worker.js');
 ok(w.includes('واش ندير|واش رايك|نصيحه|انصحني'), 'worker explain advice intent');
 ok(/Quality escalation[\s\S]{0,300}واش ندير/.test(w), 'advice strong-tier escalation');
-const gate = extract(w, 'function workflowGate', 'let system = SYSTEM');
+const gate = extract(w, 'function workflowGate', 'const userLang');
 ok(gate.includes('advice questions'), 'poster gate advice guard');
 ok(!/if \(\/poster\|بوستر\|منشور\|انشر/.test(gate), 'poster gate not bare keyword');
 console.log('test_advice_routing', n, 'checks');

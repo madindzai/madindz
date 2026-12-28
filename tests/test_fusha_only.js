@@ -12,7 +12,7 @@ vm.runInNewContext(
   w.slice(w.indexOf('function wantsFusha'), w.indexOf('function detectDomain')) +
   w.slice(w.indexOf('const COMPLEXITY_THRESHOLD'), w.indexOf('const MASTER_CORE')) +
   w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Trim history')) +
-  w.slice(w.indexOf('const TECH_LEXICON'), w.indexOf('const SECURITY_HEADERS')) +
+  w.slice(w.indexOf('// Backend strategies'), w.indexOf('const SECURITY_HEADERS')) +
   '\nthis.languageLine=languageLine;this.detectLanguage=detectLanguage;' +
   'this.fixDialect=fixDialect;this.replyQualityBad=replyQualityBad;' +
   'this.pickModel=pickModel;this.modelPlan=modelPlan;this.SYSTEM=SYSTEM;', ctx);
@@ -60,13 +60,13 @@ ok(w.includes('darija:"إعادة صياغة:') && w.includes('ممنوع الد
 ok(w.includes('بماذا تريد أن تبدأ؟') && !w.includes('واش حاب يبدا بيه'),
   'capabilities end fusha');
 ok(w.includes('عذراً، تعذر جميع مزودي الذكاء'), 'local safe fusha');
-ok(w.includes('semcache:v2-fusha:'), 'old Darija semantic cache invalidated');
+ok(w.includes('semcache:v3-fusha:'), 'old Darija semantic cache invalidated');
 ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'),
   'arabic/franco/dialects all fusha-filtered');
 ok(!/جاوب بالدارجة|بالدارجة الجزائرية:/.test(w), 'no prompt orders Darija reply');
 
 // UI Darija stays (owner scope: assistant speech only).
 ok(html.includes('واش حاب تدير؟'), 'UI Darija greeting stays');
-ok(html.includes('2026d29n'), 'cache bump n');
+ok(html.includes('2026d29p'), 'cache bump n');
 
 console.log('fusha_only ' + n + '/' + n);
