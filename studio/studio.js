@@ -3003,13 +3003,27 @@ $("reframeGo").onclick = () => {
    real face unchanged, 2027 ad sharpness, small logo. */
 /*selfie-start*/
 const SELFIE_TEAMS = {
-  national:  { label: "المنتخب الوطني", c1: "#0a7a44", c2: "#ffffff", glow: "16,185,129", accent: "#d21034" },
-  mouloudia: { label: "مولودية الجزائر", c1: "#0a7a44", c2: "#d21034", glow: "16,185,129", accent: "#d21034" },
-  usma:      { label: "اتحاد العاصمة", c1: "#d21034", c2: "#141414", glow: "226,73,127", accent: "#141414" },
-  crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff" },
-  ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff" },
-  jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44" },
-  harrach:   { label: "اتحاد الحراش", c1: "#f5c518", c2: "#141414", glow: "245,197,24", accent: "#141414" },
+  /* Real-kit patterns as code data (researched 28 Dec 2026 from
+     public kit references; colours/pattern/collar/sleeves only —
+     no emblems, no copied images). Each team reads differently:
+     national white solid green trim, Mouloudia green/red stripes,
+     USMA red/black stripes, CRB solid red white shoulders, ESS
+     thin black/white stripes, JSK yellow green sleeves+hoop,
+     Harrach wide yellow/black stripes. */
+  national:  { label: "المنتخب الوطني", c1: "#006233", c2: "#ffffff", glow: "16,185,129", accent: "#d21034",
+    kit: { base: "#f6f8f4", pattern: "solid", stripe: "#006233", sleeves: "#f6f8f4", collar: "crew", trim: "#006233", smoke: "16,185,129" } },
+  mouloudia: { label: "مولودية الجزائر", c1: "#0a7a44", c2: "#d21034", glow: "16,185,129", accent: "#d21034",
+    kit: { base: "#0a7a44", pattern: "stripes", stripe: "#d21034", stripeW: .16, sleeves: "#0a7a44", collar: "v", trim: "#d21034", smoke: "16,185,129" } },
+  usma:      { label: "اتحاد العاصمة", c1: "#d21034", c2: "#141414", glow: "226,73,127", accent: "#141414",
+    kit: { base: "#c8102e", pattern: "stripes", stripe: "#141414", stripeW: .20, sleeves: "#141414", collar: "crew", trim: "#141414", smoke: "226,40,60" } },
+  crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff",
+    kit: { base: "#cf102d", pattern: "solid", stripe: "#ffffff", sleeves: "#ffffff", collar: "v", trim: "#ffffff", smoke: "226,40,60" } },
+  ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff",
+    kit: { base: "#f2f2f2", pattern: "stripes", stripe: "#141414", stripeW: .11, sleeves: "#141414", collar: "v", trim: "#141414", smoke: "200,210,230" } },
+  jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44",
+    kit: { base: "#f7c500", pattern: "hoop", stripe: "#0a7a44", sleeves: "#0a7a44", collar: "crew", trim: "#0a7a44", smoke: "245,197,24" } },
+  harrach:   { label: "اتحاد الحراش", c1: "#f5c518", c2: "#141414", glow: "245,197,24", accent: "#141414",
+    kit: { base: "#f7c500", pattern: "stripes", stripe: "#141414", stripeW: .24, sleeves: "#141414", collar: "v", trim: "#141414", smoke: "245,180,24" } },
 };
 const SELFIE_STYLES = {
   fire:      { label: "ملحمي ناري", smoke: "255,110,40", sparks: 110, rays: .5 },
@@ -3064,6 +3078,62 @@ function selfieFaceCrop(iw, ih, tw, th, box){
   const x = Math.max(0, Math.min(iw - w, cx - w / 2));
   const y = Math.max(0, Math.min(ih - h, cy - h * .32));
   return { x, y, w, h, face: true };
+}
+function selfieBodyLayout(faceBox, crop, iw, ih, px, py, pw, ph){
+  /* Integrated lower body geometry from the real face: neck line,
+     shoulder width and collar follow the person, so the trico is a
+     torso (not a flat sticker over the jacket). No face -> honest
+     head-and-shoulders estimate. All values in poster pixels. */
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  let neckY=py+ph*.66, shoulderW=860, collarHalf=150, cx=540;
+  if(faceBox&&faceBox.w>0&&faceBox.h>0&&crop&&crop.w>0){
+    const fw=faceBox.w*iw/crop.w*pw, fh=faceBox.h*ih/crop.h*ph;
+    cx=px+((faceBox.x+faceBox.w/2)*iw-crop.x)/crop.w*pw;
+    const chin=py+((faceBox.y+faceBox.h)*ih-crop.y)/crop.h*ph;
+    neckY=clamp(chin+fh*.30,py+ph*.42,py+ph*.78);
+    shoulderW=clamp(fw*3.15,620,950);
+    collarHalf=clamp(fw*.58,105,195);
+    cx=clamp(cx,430,650);
+  }
+  return { cx, neckY, shoulderY:neckY+96, shoulderW,
+    torsoW:shoulderW*.90, collarHalf, vDepth:158, bottom:1812 };
+}
+function selfiePersonLayer(src,crop,pw,ph,filter,body,px,py){
+  /* Person mask layer with the jacket cut below the neckline: the
+     trico torso replaces it, collar meets the neck with no gap.
+     Returns null without a document (tests) -> direct-draw fallback. */
+  try{
+    if(typeof document==="undefined")return null;
+    const c=document.createElement("canvas");
+    c.width=Math.round(pw);c.height=Math.round(ph);
+    const g=c.getContext("2d");
+    try{g.filter=filter;}catch(e){}
+    g.drawImage(src,crop.x,crop.y,crop.w,crop.h,0,0,pw,ph);
+    try{g.filter="none";}catch(e){}
+    /* Side stadium light on the face: cool scene light from one
+       side, warm fill from the other, centre untouched/sharp. */
+    g.globalCompositeOperation="source-atop";
+    const side=g.createLinearGradient(0,0,pw,0);
+    side.addColorStop(0,"rgba(190,220,255,.20)");
+    side.addColorStop(.38,"rgba(255,255,255,0)");
+    side.addColorStop(.68,"rgba(255,255,255,0)");
+    side.addColorStop(1,"rgba(255,176,102,.16)");
+    g.fillStyle=side;g.fillRect(0,0,pw,ph);
+    const top=g.createLinearGradient(0,0,0,ph*.55);
+    top.addColorStop(0,"rgba(255,255,255,.10)");
+    top.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=top;g.fillRect(0,0,pw,ph*.55);
+    g.globalCompositeOperation="source-over";
+    const lx=body.cx-body.shoulderW/2-px, rx=body.cx+body.shoulderW/2-px;
+    const sy=body.shoulderY-py, ny=body.neckY-py;
+    g.globalCompositeOperation="destination-out";
+    g.beginPath();
+    g.moveTo(lx-30,sy+26);
+    g.quadraticCurveTo(body.cx-px-body.collarHalf,ny+34,body.cx-px,ny+58);
+    g.quadraticCurveTo(body.cx-px+body.collarHalf,ny+34,rx+30,sy+26);
+    g.lineTo(rx+30,ph);g.lineTo(lx-30,ph);g.closePath();g.fill();
+    return c;
+  }catch(e){return null;}
 }
 function selfieMaskAlpha(conf){
   /* Confidence -> soft alpha: smoothstep feather between .35 and
@@ -3172,14 +3242,14 @@ function drawSelfieDepth(x, W, H, scene){
   haze.addColorStop(1, "rgba(" + scene.rgb + ",.16)");
   x.fillStyle = haze; x.fillRect(0, 1180, W, H - 1180);
 }
-function drawSelfieGrade(x, W, H, scene, rnd){
+function drawSelfieGrade(x, W, H, scene, rnd, look){
   /* One 2027 grade over person + background together: split tone,
      identity wash, vignette and unified fine grain. This is what
      makes two layers read as one photograph. */
   x.save();
   try { x.globalCompositeOperation = "soft-light"; } catch (e) {}
   const split = x.createLinearGradient(0, 0, 0, H);
-  split.addColorStop(0, "rgba(255,176,102,.55)");
+  split.addColorStop(0, look === "cartoon" ? "rgba(255,190,120,.75)" : "rgba(255,176,102,.55)");
   split.addColorStop(.52, "rgba(" + scene.rgb + ",.35)");
   split.addColorStop(1, "rgba(10,80,120,.55)");
   x.fillStyle = split; x.fillRect(0, 0, W, H);
@@ -3193,7 +3263,7 @@ function drawSelfieGrade(x, W, H, scene, rnd){
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.30)");
   x.fillStyle = v; x.fillRect(0, 0, W, H);
   x.save();
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < (look === "cartoon" ? 350 : 1100); i++) {
     x.globalAlpha = .018 + rnd() * .030;
     x.fillStyle = i % 2 ? "#ffffff" : "#000000";
     x.fillRect(rnd() * W, rnd() * H, 1.6, 1.6);
@@ -3228,7 +3298,7 @@ function drawSelfieGeneratedBg(x, bgImg, W, H){
     return false;
   }
 }
-function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg){
+function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg, look){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const rnd = selfieRand(20261228);
@@ -3263,59 +3333,100 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.fillStyle = "#7b4ddb";
     x.beginPath(); x.arc(0, 0, 62, 0, 6.29); x.fill(); x.restore();
   }
-  /* Stadium stands: tiered arcs + crowd dots (deterministic, capped) */
-  for (let row = 0; row < 8; row++) {
-    x.strokeStyle = "rgba(148,180,255," + (.10 + row * .02) + ")";
-    x.lineWidth = 26;
+  /* Stadium depth, no cartoon arcs: layered perspective tiers,
+     blurred crowd texture, LED ribbon (colours only), roof shadow,
+     realistic floodlight arrays with soft volumetric beams, glowing
+     haze and a mown pitch. Deterministic and capped for weak phones. */
+  const roof=x.createLinearGradient(0,120,0,430);
+  roof.addColorStop(0,"rgba(2,5,16,.92)");roof.addColorStop(1,"rgba(2,5,16,0)");
+  x.fillStyle=roof;x.fillRect(0,110,W,330);
+  for(let tier=0;tier<4;tier++){
+    const ty=300+tier*118,th=118;
+    const tg=x.createLinearGradient(0,ty,0,ty+th);
+    tg.addColorStop(0,"rgba("+(tier%2?"22,34,72":"16,26,58")+","+(.92-tier*.10)+")");
+    tg.addColorStop(1,"rgba(5,9,24,.96)");
+    x.fillStyle=tg;
     x.beginPath();
-    x.ellipse(540, 900, 980 - row * 62, 620 - row * 46, 0, Math.PI * 1.08, Math.PI * 1.92);
-    x.stroke();
+    x.moveTo(-40-tier*18,ty+th);x.lineTo(70+tier*26,ty);
+    x.lineTo(W-70-tier*26,ty);x.lineTo(W+40+tier*18,ty+th);
+    x.closePath();x.fill();
+    x.fillStyle="rgba(0,0,0,.42)";x.fillRect(0,ty+th-10,W,10);
+    x.fillStyle="rgba(190,214,255,.10)";x.fillRect(0,ty,W,3);
   }
-  const crowdN = styleKey === "stands" ? 900 : 520;
-  for (let i = 0; i < crowdN; i++) {
-    const a = Math.PI * (1.08 + rnd() * .84), rr = .55 + rnd() * .45;
-    const cx = 540 + Math.cos(a) * 980 * rr, cy = 900 + Math.sin(a) * 620 * rr;
-    if (cy < 120 || cy > 760) continue;
-    x.globalAlpha = .25 + rnd() * .6;
-    x.fillStyle = i % 5 === 0 ? t.c1 : i % 5 === 1 ? t.c2 : "#cdd8ff";
-    x.fillRect(cx, cy, 5, 5);
+  const crowdN=styleKey==="stands"?2600:1900;
+  for(let i=0;i<crowdN;i++){
+    const cy=318+Math.pow(rnd(),.82)*438;
+    const spread=(cy-300)/470, cx2=540+(rnd()-.5)*(760+spread*430);
+    if(cx2<8||cx2>W-8)continue;
+    const sz=1.6+rnd()*3.4*(0.55+spread);
+    x.globalAlpha=.10+rnd()*.42;
+    x.fillStyle=i%17===0?t.c1:i%23===0?t.c2:
+      ["#aebadd","#7787b8","#d7deef","#5d6d9e"][i%4];
+    x.fillRect(cx2,cy,sz,sz*1.25);
   }
-  x.globalAlpha = 1;
-  if (styleKey === "stands") { /* plain colour flags, no crests */
-    for (const [fx, fy, fc] of [[120,430,t.c1],[180,470,t.c2],[900,430,t.c2],[845,475,t.c1],[500,300,t.c1]]) {
-      x.fillStyle = fc; x.fillRect(fx, fy, 92, 58);
-      x.strokeStyle = "rgba(255,255,255,.8)"; x.lineWidth = 4;
-      x.beginPath(); x.moveTo(fx, fy); x.lineTo(fx, fy + 120); x.stroke();
+  x.globalAlpha=1;
+  const crowdHaze=x.createLinearGradient(0,300,0,790);
+  crowdHaze.addColorStop(0,"rgba(10,18,44,.08)");
+  crowdHaze.addColorStop(.72,"rgba(10,18,44,.30)");
+  crowdHaze.addColorStop(1,"rgba(4,8,22,.78)");
+  x.fillStyle=crowdHaze;x.fillRect(0,300,W,500);
+  if(styleKey==="stands"){ /* plain colour flags in the crowd, no crests */
+    for(const [fx,fy,fc] of [[118,452,t.c1],[178,492,t.c2],[884,452,t.c2],[828,494,t.c1]]){
+      x.save();x.globalAlpha=.88;x.fillStyle=fc;
+      x.beginPath();x.moveTo(fx,fy);x.quadraticCurveTo(fx+48,fy-14,fx+94,fy+6);
+      x.quadraticCurveTo(fx+48,fy+30,fx,fy+52);x.closePath();x.fill();
+      x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=3;
+      x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy+112);x.stroke();x.restore();
     }
   }
-  /* Floodlights + beams */
-  for (const fx of [110, 390, 690, 970]) {
-    const beam = x.createLinearGradient(fx, 210, 540, 980);
-    beam.addColorStop(0, "rgba(255,255,255,.34)"); beam.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = beam;
-    x.beginPath(); x.moveTo(fx - 26, 210); x.lineTo(fx + 26, 210);
-    x.lineTo(540 + (fx - 540) * .35 + 190, 1080);
-    x.lineTo(540 + (fx - 540) * .35 - 190, 1080); x.closePath(); x.fill();
-    const lamp = x.createRadialGradient(fx, 195, 0, fx, 195, 95);
-    lamp.addColorStop(0, "rgba(255,255,255,.95)"); lamp.addColorStop(1, "rgba(255,255,255,0)");
-    x.fillStyle = lamp; x.beginPath(); x.arc(fx, 195, 95, 0, 6.29); x.fill();
-    x.fillStyle = "#ffffff";
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++)
-      x.fillRect(fx - 34 + c * 19, 172 + r * 22, 13, 13);
+  /* LED ribbon: team gradient only, no words or logos */
+  const led=x.createLinearGradient(0,0,W,0);
+  led.addColorStop(0,t.c1);led.addColorStop(.5,"rgba("+t.glow+",.95)");
+  led.addColorStop(1,t.accent);
+  x.save();x.globalAlpha=.82;x.fillStyle=led;x.fillRect(0,786,W,26);
+  x.globalAlpha=.28;x.fillStyle="#ffffff";x.fillRect(0,786,W,4);x.restore();
+  /* Floodlight arrays: housing + lamp grid + soft beams */
+  for(const fx of [118,386,694,962]){
+    const beam=x.createLinearGradient(fx,238,540,1040);
+    beam.addColorStop(0,"rgba(235,244,255,.20)");
+    beam.addColorStop(1,"rgba(235,244,255,0)");
+    x.fillStyle=beam;x.beginPath();
+    x.moveTo(fx-44,244);x.lineTo(fx+44,244);
+    x.lineTo(540+(fx-540)*.30+250,1120);
+    x.lineTo(540+(fx-540)*.30-250,1120);x.closePath();x.fill();
+    const lamp=x.createRadialGradient(fx,218,0,fx,218,118);
+    lamp.addColorStop(0,"rgba(255,255,255,.72)");
+    lamp.addColorStop(.35,"rgba(210,228,255,.24)");
+    lamp.addColorStop(1,"rgba(210,228,255,0)");
+    x.fillStyle=lamp;x.beginPath();x.arc(fx,218,118,0,6.29);x.fill();
+    x.fillStyle="rgba(8,13,30,.92)";x.fillRect(fx-52,188,104,58);
+    x.strokeStyle="rgba(200,218,255,.45)";x.lineWidth=2;
+    x.strokeRect(fx-52,188,104,58);
+    for(let r=0;r<3;r++)for(let c=0;c<5;c++){
+      x.fillStyle=r===1?"#ffffff":"#dbe9ff";
+      x.beginPath();x.arc(fx-36+c*18,202+r*16,5.2,0,6.29);x.fill();
+    }
   }
-  /* Pitch */
-  const pitch = x.createLinearGradient(0, 1520, 0, H);
-  pitch.addColorStop(0, "#0d5c33"); pitch.addColorStop(1, "#052e1a");
-  x.fillStyle = pitch; x.fillRect(0, 1520, W, H - 1520);
-  x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 6;
-  x.beginPath(); x.ellipse(540, 1980, 520, 210, 0, Math.PI, 6.29); x.stroke();
-  x.beginPath(); x.moveTo(0, 1620); x.lineTo(W, 1620); x.stroke();
+  /* Pitch with mowing stripes in perspective */
+  const pitch=x.createLinearGradient(0,1490,0,H);
+  pitch.addColorStop(0,"#11663a");pitch.addColorStop(1,"#042b18");
+  x.fillStyle=pitch;x.fillRect(0,1490,W,H-1490);
+  for(let i=0;i<8;i++){
+    x.fillStyle=i%2?"rgba(255,255,255,.055)":"rgba(0,0,0,.10)";
+    x.beginPath();
+    x.moveTo(540+(i-4)*92,1490);x.lineTo(540+(i-3)*92,1490);
+    x.lineTo(540+(i-3)*190,H);x.lineTo(540+(i-4)*190,H);
+    x.closePath();x.fill();
+  }
+  x.strokeStyle="rgba(255,255,255,.38)";x.lineWidth=5;
+  x.beginPath();x.moveTo(0,1588);x.lineTo(W,1588);x.stroke();
+  x.beginPath();x.ellipse(540,1995,560,225,0,Math.PI,6.29);x.stroke();
   } /* end drawn stadium */
   /* Backlight halo in team colours + identity, rays */
   x.save(); x.globalCompositeOperation = "lighter";
-  for (const [hx, hy, hr, rgb, ha] of [[540, 900, 700, t.glow, .34],
-      [120, 620, 520, "11,94,215", .16], [960, 620, 520, "226,73,127", .16],
-      [540, 1780, 620, st.smoke, .22]]) {
+  for (const [hx, hy, hr, rgb, ha] of [[540, 900, 700, t.glow, .17],
+      [120, 620, 520, "11,94,215", .08], [960, 620, 520, "226,73,127", .08],
+      [540, 1780, 620, st.smoke, .11]]) {
     const g = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
     g.addColorStop(0, "rgba(" + rgb + "," + ha + ")");
     g.addColorStop(1, "rgba(" + rgb + ",0)");
@@ -3325,25 +3436,54 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   for (let i = 0; i < 12; i++) {
     const a = i * Math.PI / 6 + .3;
     x.strokeStyle = i % 2 ? "rgba(255,255,255,.6)" : "rgba(" + t.glow + ",.7)";
-    x.globalAlpha = .10 * st.rays + .04; x.lineWidth = 22;
+    x.globalAlpha = .05 * st.rays + .02; x.lineWidth = 15;
     x.beginPath(); x.moveTo(540, 900);
     x.lineTo(540 + Math.cos(a) * 1020, 900 + Math.sin(a) * 1020); x.stroke();
   }
   x.globalAlpha = 1;
-  /* Glowing smoke low + sparks (capped, deterministic) */
-  for (let i = 0; i < 12; i++) {
-    const px = 60 + rnd() * 960, py = 1180 + rnd() * 620, pr = 150 + rnd() * 230;
-    const g = x.createRadialGradient(px, py, 0, px, py, pr);
-    const rgb = i % 2 ? st.smoke : t.glow;
-    g.addColorStop(0, "rgba(" + rgb + ",.20)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
-    x.fillStyle = g; x.beginPath(); x.arc(px, py, pr, 0, 6.29); x.fill();
+  /* Glowing smoke columns at the sides + low haze + spark streaks:
+     closest honest on-device approach to a photo stadium, drawn
+     depth only — no photorealism claim. */
+  for(let i=0;i<20;i++){
+    const sideCol=i%2?1:-1;
+    const px2=540+sideCol*(330+rnd()*190), py2=620+rnd()*980;
+    const pr=120+rnd()*240;
+    const g=x.createRadialGradient(px2,py2,0,px2,py2,pr);
+    const rgb=i%3?st.smoke:((t.kit&&t.kit.smoke)||t.glow);
+    g.addColorStop(0,"rgba("+rgb+","+(.10+rnd()*.08)+")");
+    g.addColorStop(.6,"rgba("+rgb+",.05)");
+    g.addColorStop(1,"rgba("+rgb+",0)");
+    x.fillStyle=g;x.beginPath();x.arc(px2,py2,pr,0,6.29);x.fill();
   }
-  for (let i = 0; i < st.sparks; i++) {
-    x.globalAlpha = .35 + rnd() * .65;
-    x.fillStyle = i % 3 ? "#ffb35c" : "#ffffff";
-    x.beginPath(); x.arc(rnd() * W, 500 + rnd() * 1350, 1.4 + rnd() * 3.2, 0, 6.29); x.fill();
+  for(let i=0;i<10;i++){
+    const px2=60+rnd()*960,py2=1250+rnd()*560,pr=170+rnd()*260;
+    const g=x.createRadialGradient(px2,py2,0,px2,py2,pr);
+    const rgb=i%2?st.smoke:t.glow;
+    g.addColorStop(0,"rgba("+rgb+",.12)");g.addColorStop(1,"rgba("+rgb+",0)");
+    x.fillStyle=g;x.beginPath();x.arc(px2,py2,pr,0,6.29);x.fill();
+  }
+  x.lineCap="round";
+  for(let i=0;i<st.sparks;i++){
+    const sx2=rnd()*W,sy2=460+rnd()*1400,len=4+rnd()*16;
+    x.globalAlpha=.30+rnd()*.70;
+    x.strokeStyle=i%3?"#ffb35c":"#ffffff";x.lineWidth=1.2+rnd()*2.2;
+    x.beginPath();x.moveTo(sx2,sy2);
+    x.lineTo(sx2+(rnd()-.5)*10,sy2-len);x.stroke();
+    if(i%4===0){x.fillStyle="#ffd9a0";
+      x.beginPath();x.arc(sx2,sy2,1.6+rnd()*2.6,0,6.29);x.fill();}
   }
   x.globalAlpha = 1; x.restore();
+  /* Foreground blurred crowd heads at the corners: photo depth */
+  x.save();
+  for(const [bx,by,br] of [[40,1760,150],[190,1860,190],[1040,1760,150],
+      [890,1870,200],[-30,1560,110],[1110,1560,110]]){
+    const bg2=x.createRadialGradient(bx,by,0,bx,by,br);
+    bg2.addColorStop(0,"rgba(6,10,26,.62)");
+    bg2.addColorStop(.72,"rgba(6,10,26,.34)");
+    bg2.addColorStop(1,"rgba(6,10,26,0)");
+    x.fillStyle=bg2;x.beginPath();x.arc(bx,by,br,0,6.29);x.fill();
+  }
+  x.restore();
   drawSelfieDepth(x, W, H, scene);
   if (styleKey === "stands") { /* confetti */
     for (let i = 0; i < 130; i++) {
@@ -3388,39 +3528,54 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
         ih = src.naturalHeight || src.height || ph;
   const crop = selfieFaceCrop(iw, ih, pw, ph, faceBox);
   const harmonize = selfieHarmonize(scene, selfieSampleStats(src, crop));
+  /* Optional soft cartoon look (Pixar-like mood, honest): warmer,
+     softer colours and edges on the poster grade only — the real
+     face is never claimed to become a cartoon character. */
+  if (look === "cartoon")
+    harmonize.filter = "brightness(1.07) contrast(.94) saturate(1.24) sepia(.12)";
+  const body = selfieBodyLayout(faceBox, crop, iw, ih, px, py, pw, ph);
   /* Ground shadow anchors the person in the stadium depth. */
   x.save();
-  const ground = x.createRadialGradient(540, 1635, 0, 540, 1635, 470);
-  ground.addColorStop(0, "rgba(0,0,0,.52)");
-  ground.addColorStop(.62, "rgba(0,0,0,.28)");
+  const ground = x.createRadialGradient(540, 1665, 0, 540, 1665, 470);
+  ground.addColorStop(0, "rgba(0,0,0,.46)");
+  ground.addColorStop(.62, "rgba(0,0,0,.24)");
   ground.addColorStop(1, "rgba(0,0,0,0)");
   x.fillStyle = ground;
-  x.beginPath(); x.ellipse(540, 1635, 470, 105, 0, 0, 6.29); x.fill();
+  x.beginPath(); x.ellipse(540, 1665, 470, 100, 0, 0, 6.29); x.fill();
   x.restore();
   if (cutout) {
+    /* Thin rim only (halo halved after owner photo): one soft wrap
+       at half alpha/blur + one rim pass, never a green aura. */
+    const layer = selfiePersonLayer(src, crop, pw, ph,
+      harmonize.filter, body, px, py);
+    const person = layer || src;
+    const drawPerson = () => layer
+      ? x.drawImage(person, px, py, pw, ph)
+      : x.drawImage(person, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
     const wrap = selfieTintedSilhouette(src, crop, pw, ph, scene.rgb);
     if (wrap) {
-      x.save(); x.globalAlpha = .58;
-      try { x.filter = "blur(16px)"; } catch (e) {}
-      x.drawImage(wrap, px - 20, py - 14, pw + 40, ph + 28);
+      x.save(); x.globalAlpha = look === "cartoon" ? .22 : .29;
+      try { x.filter = look === "cartoon" ? "blur(14px)" : "blur(8px)"; } catch (e) {}
+      x.drawImage(wrap, px - 10, py - 7, pw + 20, ph + 14);
       try { x.filter = "none"; } catch (e) {}
       x.restore();
     }
     x.save();
-    x.shadowColor = "rgba(" + t.glow + ",.95)"; x.shadowBlur = 64;
-    for (let i = 0; i < 3; i++)
-      x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
-    x.shadowColor = "rgba(" + st.smoke + ",.8)"; x.shadowBlur = 34;
-    x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+    x.shadowColor = "rgba(" + t.glow + ",.48)"; x.shadowBlur = 32;
+    drawPerson();
+    x.shadowColor = "rgba(" + st.smoke + ",.40)"; x.shadowBlur = 17;
+    drawPerson();
     x.restore();
-    x.save();
-    try { x.filter = harmonize.filter; } catch (e) {}
-    x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
-    try { x.filter = "none"; } catch (e) {}
-    x.restore();
+    if (!layer) {
+      x.save();
+      try { x.filter = harmonize.filter; } catch (e) {}
+      drawPerson();
+      try { x.filter = "none"; } catch (e) {}
+      x.restore();
+    }
   } else {
     x.save();
-    x.shadowColor = "rgba(" + t.glow + ",.85)"; x.shadowBlur = 70;
+    x.shadowColor = "rgba(" + t.glow + ",.43)"; x.shadowBlur = 35;
     arch(); x.fillStyle = "#0a1430"; x.fill();
     x.restore();
     x.save(); arch(); x.clip();
@@ -3428,85 +3583,158 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
     try { x.filter = "none"; } catch (e) {}
     const glass = x.createLinearGradient(px, py, px + pw, py + ph);
-    glass.addColorStop(0, "rgba(255,255,255,.20)");
+    glass.addColorStop(0, "rgba(255,255,255,.14)");
     glass.addColorStop(.38, "rgba(255,255,255,0)");
-    glass.addColorStop(1, "rgba(" + t.glow + ",.16)");
+    glass.addColorStop(1, "rgba(" + t.glow + ",.08)");
     x.fillStyle = glass; x.fillRect(px, py, pw, ph);
+    const faceSide = x.createLinearGradient(px, 0, px + pw, 0);
+    faceSide.addColorStop(0, "rgba(190,220,255,.18)");
+    faceSide.addColorStop(.4, "rgba(255,255,255,0)");
+    faceSide.addColorStop(1, "rgba(255,176,102,.14)");
+    x.fillStyle = faceSide; x.fillRect(px, py, pw, ph);
     const shade = x.createLinearGradient(0, py + ph - 520, 0, py + ph);
-    shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.55)");
+    shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.45)");
     x.fillStyle = shade; x.fillRect(px, py, pw, ph);
     x.restore();
     x.save(); arch();
     const frame = x.createLinearGradient(px, py, px + pw, py + ph);
     frame.addColorStop(0, t.c1); frame.addColorStop(.5, "#ffffff"); frame.addColorStop(1, t.accent);
-    x.strokeStyle = frame; x.lineWidth = 12; x.stroke();
-    x.globalAlpha = .55; x.lineWidth = 3;
+    x.strokeStyle = frame; x.lineWidth = 10; x.stroke();
+    x.globalAlpha = .45; x.lineWidth = 3;
     x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
     x.globalAlpha = 1; x.restore();
   }
-  /* Striped trico drawn below the photo (torso + sleeves, V collar) */
-  const jx = 540, jy = 1330, jw = 660, jh = 470;
+  /* Integrated trico torso: real shoulder width, collar touching
+     the neck, sleeves replacing the jacket, scene-lit folds. The
+     person mask was cut below the neckline, so no red jacket shows
+     under or beside it. No official crest. */
+  const jx = body.cx, jy = body.neckY - 14;
+  const sh = body.shoulderW / 2, tw2 = body.torsoW / 2;
+  const sy = body.shoulderY, by = body.bottom;
   const jersey = () => {
     x.beginPath();
-    x.moveTo(jx - 150, jy);                 /* left collar */
-    x.lineTo(jx - 330, jy + 70);            /* left shoulder */
-    x.lineTo(jx - 430, jy + 300);           /* left sleeve out */
-    x.lineTo(jx - 300, jy + 360);           /* left sleeve cuff */
-    x.lineTo(jx - 285, jy + jh);
-    x.lineTo(jx + 285, jy + jh);
-    x.lineTo(jx + 300, jy + 360);
-    x.lineTo(jx + 430, jy + 300);
-    x.lineTo(jx + 330, jy + 70);
-    x.lineTo(jx + 150, jy);
-    x.lineTo(jx, jy + 130);                 /* V neck */
+    x.moveTo(jx - body.collarHalf, jy + 18);
+    x.quadraticCurveTo(jx - sh * .72, jy + 34, jx - sh, sy);
+    x.lineTo(jx - sh - 96, sy + 238);          /* sleeve out */
+    x.quadraticCurveTo(jx - sh - 104, sy + 292, jx - tw2 - 34, sy + 322);
+    x.lineTo(jx - tw2, by);
+    x.quadraticCurveTo(jx, by + 26, jx + tw2, by);
+    x.lineTo(jx + tw2 + 34, sy + 322);
+    x.quadraticCurveTo(jx + sh + 104, sy + 292, jx + sh + 96, sy + 238);
+    x.lineTo(jx + sh, sy);
+    x.quadraticCurveTo(jx + sh * .72, jy + 34, jx + body.collarHalf, jy + 18);
+    x.lineTo(jx, jy + body.vDepth);            /* V neck to the skin */
     x.closePath();
   };
   x.save();
-  x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 46; x.shadowOffsetY = 18;
+  x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 34; x.shadowOffsetY = 14;
   jersey(); x.fillStyle = t.c1; x.fill();
   x.restore();
   x.save(); jersey(); x.clip();
-  const stripeW = 92;
-  for (let sx = jx - 460, i = 0; sx < jx + 460; sx += stripeW, i++) {
-    x.fillStyle = i % 2 ? t.c2 : t.c1;
-    x.fillRect(sx, jy - 10, stripeW, jh + 30);
+  const kit = t.kit || { base: t.c1, pattern: "stripes", stripe: t.c2,
+    sleeves: t.c1, collar: "v", trim: t.accent };
+  x.fillStyle = kit.base;
+  x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
+  if (kit.pattern === "stripes") {
+    const stripeW = Math.max(52, body.torsoW * (kit.stripeW || .16));
+    for (let sx = jx - stripeW / 2 - stripeW * 6; sx < jx + tw2 + 160; sx += stripeW * 2) {
+      x.fillStyle = kit.stripe;
+      x.fillRect(sx, jy - 10, stripeW, by - jy + 60);
+    }
+  } else if (kit.pattern === "hoop") {
+    x.fillStyle = kit.stripe;
+    x.fillRect(jx - sh - 140, jy + 300, body.shoulderW + 280, 92);
+    x.fillStyle = "rgba(255,255,255,.85)";
+    x.fillRect(jx - sh - 140, jy + 292, body.shoulderW + 280, 8);
+    x.fillRect(jx - sh - 140, jy + 392, body.shoulderW + 280, 8);
+  } else { /* solid: side panels + shoulder trim in team trim colour */
+    x.fillStyle = kit.trim;
+    x.fillRect(jx - tw2 - 6, jy + 120, 26, by - jy);
+    x.fillRect(jx + tw2 - 20, jy + 120, 26, by - jy);
+    x.save(); x.globalAlpha = .9;
+    x.fillRect(jx - sh - 110, sy - 6, 190, 22);
+    x.fillRect(jx + sh - 80, sy - 6, 190, 22);
+    x.restore();
   }
-  const fabric = x.createLinearGradient(jx - 430, 0, jx + 430, 0);
-  fabric.addColorStop(0, "rgba(0,0,0,.42)"); fabric.addColorStop(.32, "rgba(255,255,255,.14)");
-  fabric.addColorStop(.55, "rgba(0,0,0,.10)"); fabric.addColorStop(1, "rgba(0,0,0,.45)");
-  x.fillStyle = fabric; x.fillRect(jx - 460, jy - 10, 920, jh + 30);
-  /* Fabric folds + side light so the trico is not flat */
+  /* Sleeves in their real colour, distinct per team */
+  x.fillStyle = kit.sleeves;
+  x.beginPath();
+  x.moveTo(jx - sh, sy); x.lineTo(jx - sh - 96, sy + 238);
+  x.quadraticCurveTo(jx - sh - 104, sy + 292, jx - tw2 - 34, sy + 322);
+  x.lineTo(jx - tw2 + 58, sy + 250); x.lineTo(jx - sh + 74, sy + 58);
+  x.closePath(); x.fill();
+  x.beginPath();
+  x.moveTo(jx + sh, sy); x.lineTo(jx + sh + 96, sy + 238);
+  x.quadraticCurveTo(jx + sh + 104, sy + 292, jx + tw2 + 34, sy + 322);
+  x.lineTo(jx + tw2 - 58, sy + 250); x.lineTo(jx + sh - 74, sy + 58);
+  x.closePath(); x.fill();
+  /* Scene light on fabric: side falloff + chest light in scene rgb */
+  const fabric = x.createLinearGradient(jx - sh - 110, 0, jx + sh + 110, 0);
+  fabric.addColorStop(0, "rgba(0,0,0,.46)"); fabric.addColorStop(.30, "rgba(255,255,255,.13)");
+  fabric.addColorStop(.55, "rgba(0,0,0,.08)"); fabric.addColorStop(1, "rgba(0,0,0,.48)");
+  x.fillStyle = fabric; x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
+  const sceneWash = x.createRadialGradient(jx, jy + 260, 0, jx, jy + 260, 430);
+  sceneWash.addColorStop(0, "rgba(" + scene.rgb + ",.20)");
+  sceneWash.addColorStop(1, "rgba(" + scene.rgb + ",0)");
+  x.fillStyle = sceneWash; x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
+  /* Fabric folds following the torso, not flat stripes */
   x.lineCap = "round";
-  for (const [fx, fw, fa] of [[-210, 30, .20], [-90, 22, .13],
-      [70, 26, .16], [190, 32, .22]]) {
+  for (const [fx, fw, fa] of [[-.52, 30, .20], [-.24, 22, .13],
+      [.18, 26, .16], [.48, 32, .22]]) {
+    const fxx = jx + fx * body.torsoW;
     x.strokeStyle = "rgba(0,0,0," + fa + ")"; x.lineWidth = fw;
-    x.beginPath(); x.moveTo(jx + fx, jy + 120);
-    x.quadraticCurveTo(jx + fx * 1.12, jy + 300, jx + fx * .92, jy + jh);
+    x.beginPath(); x.moveTo(fxx, jy + 190);
+    x.quadraticCurveTo(fxx * 1.02, (jy + by) / 2, jx + fx * body.torsoW * .92, by);
     x.stroke();
     x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 10;
-    x.beginPath(); x.moveTo(jx + fx + 26, jy + 130);
-    x.quadraticCurveTo(jx + fx * 1.12 + 26, jy + 300, jx + fx * .92 + 26, jy + jh);
+    x.beginPath(); x.moveTo(fxx + 26, jy + 200);
+    x.quadraticCurveTo(fxx * 1.02 + 26, (jy + by) / 2, jx + fx * body.torsoW * .92 + 26, by);
     x.stroke();
   }
-  const chest = x.createRadialGradient(jx, jy + 210, 0, jx, jy + 210, 340);
-  chest.addColorStop(0, "rgba(255,255,255,.20)");
-  chest.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = chest; x.fillRect(jx - 460, jy - 10, 920, jh + 30);
-  const hem = x.createLinearGradient(0, jy + jh - 130, 0, jy + jh);
-  hem.addColorStop(0, "rgba(0,0,0,0)"); hem.addColorStop(1, "rgba(0,0,0,.38)");
-  x.fillStyle = hem; x.fillRect(jx - 460, jy + jh - 130, 920, 140);
-  x.fillStyle = "rgba(0,0,0,.55)";
-  x.fillRect(jx - 432, jy + 272, 150, 34);  /* sleeve cuffs */
-  x.fillRect(jx + 282, jy + 272, 150, 34);
+  /* Fabric weave: fine thread lines + side rim light on the cloth */
+  x.save(); x.globalAlpha = .055; x.strokeStyle = "#000000"; x.lineWidth = 2;
+  for (let wy = jy + 60; wy < by; wy += 9) {
+    x.beginPath(); x.moveTo(jx - sh - 120, wy);
+    x.quadraticCurveTo(jx, wy + 14, jx + sh + 120, wy); x.stroke();
+  }
+  x.globalAlpha = .04; x.strokeStyle = "#ffffff";
+  for (let wx = jx - sh - 100; wx < jx + sh + 100; wx += 9) {
+    x.beginPath(); x.moveTo(wx, jy); x.lineTo(wx + (wx - jx) * .06, by); x.stroke();
+  }
+  x.restore();
+  const clothSide = x.createLinearGradient(jx - sh - 110, 0, jx + sh + 110, 0);
+  clothSide.addColorStop(0, "rgba(210,232,255,.20)");
+  clothSide.addColorStop(.22, "rgba(255,255,255,0)");
+  clothSide.addColorStop(.78, "rgba(0,0,0,0)");
+  clothSide.addColorStop(1, "rgba(255,176,102,.14)");
+  x.fillStyle = clothSide;
+  x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
+  const hem = x.createLinearGradient(0, by - 150, 0, by + 30);
+  hem.addColorStop(0, "rgba(0,0,0,0)"); hem.addColorStop(1, "rgba(0,0,0,.40)");
+  x.fillStyle = hem; x.fillRect(jx - sh - 140, by - 150, body.shoulderW + 280, 190);
+  x.fillStyle = "rgba(0,0,0,.5)";             /* sleeve cuffs */
+  x.save(); x.translate(jx - sh - 58, sy + 282); x.rotate(.42);
+  x.fillRect(-86, -20, 172, 40); x.restore();
+  x.save(); x.translate(jx + sh + 58, sy + 282); x.rotate(-.42);
+  x.fillRect(-86, -20, 172, 40); x.restore();
   x.restore();
   x.save(); jersey();
-  x.strokeStyle = "rgba(255,255,255,.65)"; x.lineWidth = 5; x.stroke();
-  x.beginPath();                            /* collar trim */
-  x.moveTo(jx - 150, jy); x.lineTo(jx, jy + 130); x.lineTo(jx + 150, jy);
-  x.strokeStyle = "rgba(10,10,16,.9)"; x.lineWidth = 26; x.stroke();
-  x.strokeStyle = t.accent; x.lineWidth = 7; x.stroke();
+  x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 4; x.stroke();
+  const kitC = (t.kit && t.kit.collar) || "v";
+  x.beginPath();                               /* collar trim on the neck */
+  if (kitC === "crew") {
+    x.moveTo(jx - body.collarHalf, jy + 14);
+    x.quadraticCurveTo(jx, jy + 96, jx + body.collarHalf, jy + 14);
+  } else {
+    x.moveTo(jx - body.collarHalf, jy + 18);
+    x.lineTo(jx, jy + body.vDepth);
+    x.lineTo(jx + body.collarHalf, jy + 18);
+  }
+  x.strokeStyle = (t.kit && t.kit.trim) || "rgba(10,10,16,.92)";
+  x.lineWidth = 24; x.stroke();
+  x.strokeStyle = t.accent; x.lineWidth = 6; x.stroke();
   x.restore();
-  drawSelfieGrade(x, W, H, scene, rnd);
+  drawSelfieGrade(x, W, H, scene, rnd, look);
   /* Identity: small logo top, saved account capsule bottom */
   drawBrandMark(x);
   drawBrandName(x, "cards");
@@ -3517,7 +3745,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.restore();
 }
 /*selfie-end*/
-const selfieState = { team: "national", style: "fire", img: null, face: undefined, cutout: undefined, bg: null, bgKey: "" };
+const selfieState = { team: "national", style: "fire", look: "real", img: null, face: undefined, cutout: undefined, bg: null, bgKey: "" };
 function selfieStatus(m){
   const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
 }
@@ -3625,7 +3853,7 @@ async function selfieRender(){
     ? selfieState.bg : null;
   drawSelfiePoster($("selfieCanvas"), selfieState.img,
     selfieState.team, selfieState.style, selfieState.face,
-    selfieState.cutout, bg);
+    selfieState.cutout, bg, selfieState.look);
   await selfiePublish();
   selfieStatus((selfieState.cutout
     ? "جاهز ✓ عزلنا الخلفية على جهازك وركزنا على وجهك وكتفيك، بوستر "
@@ -3649,6 +3877,16 @@ document.querySelectorAll("[data-selfie-team]").forEach(b => b.onclick = () => {
   selfieState.team = b.dataset.selfieTeam; selfiePick("team", selfieState.team);
   if (selfieState.img) selfieRender().catch(() => {});
 });
+$("selfieLook").onclick = () => {
+  selfieState.look = selfieState.look === "cartoon" ? "real" : "cartoon";
+  const on = selfieState.look === "cartoon";
+  $("selfieLook").setAttribute("aria-pressed", String(on));
+  $("selfieLook").classList.toggle("selected", on);
+  selfieStatus(on
+    ? "أسلوب كرتوني ناعم على البوستر، وجهك يبقى حقيقي."
+    : "رجعنا للواقعي.");
+  if (selfieState.img) selfieRender().catch(() => {});
+};
 document.querySelectorAll("[data-selfie-style]").forEach(b => b.onclick = () => {
   selfieState.style = b.dataset.selfieStyle; selfiePick("style", selfieState.style);
   if (selfieState.img) selfieRender().catch(() => {});
