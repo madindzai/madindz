@@ -139,7 +139,7 @@ console.log('adversary gates CSP unity OK',n,'checks');
 // Remaining-plan gates: OAuth/sessions/roles/Poster/webhook/voice.
 ok(w.includes('code_challenge_method')&&w.includes('mdz_session')&&w.includes('roleForEmail'),'google oauth pkce + server session + roles');
 ok(!/type="password"/i.test(idx),'no password field');
-ok(fs.existsSync('poster/index.html')&&read('poster/_worker.js').includes('madindz.eu.org/#poster'),'poster wing opens inside MADINDZ');
+ok(fs.existsSync('poster/index.html')&&read('poster/index.html').includes('madindz.eu.org/?poster')&&!fs.existsSync('poster/_worker.js'),'poster wing opens inside MADINDZ, no ghost worker');
 ok(w.includes('webhook_ready')&&w.includes('x-hub-signature-256'),'skills webhook hmac + diagnostic');
 ok(idx.includes('voice-madindz.mp3')&&!ig.includes('speechSynthesis'),'fixed Mustafa voice only');
 console.log('adversary gates remaining-plan OK',n,'checks');

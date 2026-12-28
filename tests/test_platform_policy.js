@@ -51,7 +51,7 @@ ok((worker.match(/rateLimit\(request, env,/g) || []).length >= 10, "rate limits 
 
 // No scraping/impersonation machinery anywhere in shipped code.
 const codeFiles = ["_worker.js", "integrated.js", "app.js", "madindz.js",
-  "poster-media.js", "poster/_worker.js", "studio/studio.js"];
+  "poster-media.js", "studio/studio.js"];
 for (const f of codeFiles) {
   const src = read(f);
   ok(!/puppeteer|playwright|selenium|headless.?chrome|webdriver/i.test(src),

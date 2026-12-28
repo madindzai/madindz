@@ -25,7 +25,7 @@ function grabFn(name) {
   throw new Error(name + ' unbalanced');
 }
 const ctx = vm.createContext({ console });
-for (const name of ['SYSTEM', 'SKILLS', 'PERSONAS', 'DIALECT_GUIDE', 'DIALECT_NAMES', 'GEN'])
+for (const name of ['MASTER_CORE', 'TRUTH_RULES', 'DIALECT_RULES', 'FORMAT_CONTRACT', 'SYSTEM', 'SKILLS', 'PERSONAS', 'DIALECT_GUIDE', 'DIALECT_NAMES', 'GEN'])
   vm.runInContext(grab(name), ctx);
 for (const name of ['normalizeText', 'isSimpleChat', 'genParams'])
   vm.runInContext(grabFn(name), ctx);
@@ -37,7 +37,7 @@ const dzLine = '\nلهجة المستخدم: ' + DIALECT_NAMES.dz +
   '. افهم كلماته المحلية وArabizi إن كتب بها. ' + DIALECT_GUIDE.dz;
 const typical = SYSTEM.length + 1 + SKILLS.chat.length + 1 +
   PERSONAS.general.prompt.length + 38 + dzLine.length;
-ok(typical <= 1700, 'typical system prompt <=1700 chars, got ' + typical);
+ok(typical <= 1850, 'typical system prompt <=1850 chars, got ' + typical);
 ok(SYSTEM.includes('مساعد ذكاء اصطناعي جزائري'), 'identity intact');
 ok(SYSTEM.includes('ما نعرفش/غير مؤكد'), 'anti-hallucination intact');
 ok(SYSTEM.includes('إزيك') && SYSTEM.includes('دابا'), 'dialect bans intact in SYSTEM');

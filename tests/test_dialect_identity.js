@@ -10,7 +10,7 @@ let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 ok(!w.includes('مغارب') && !skills.includes('مغارب'), 'no مغاربي drift wording');
 
 // SYSTEM: Algerian identity + default Darija + named bans + origin answer.
-const sys = w.slice(w.indexOf('const SYSTEM ='), w.indexOf('// Generation budget'));
+const sys = w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Generation budget'));
 ok(sys.includes('مساعد ذكاء اصطناعي جزائري'), 'SYSTEM Algerian AI identity');
 ok(sys.includes('دارجة وسطى مهذبة'), 'SYSTEM Algerian Darija default');
 for (const word of ['واش', 'كفاش', 'مليح', 'خويا'])
@@ -65,7 +65,7 @@ for (const word of ['كونيكسيون','بيسي','بورتابل','مودبا
   'ميزاجور','فليكسي','فورفي','تبيراطا'])
   ok(sys.includes(word), 'tech lexicon ' + word);
 ok(sys.includes('بين قوسين'), 'buttons/settings English in parentheses');
-ok(w.includes('chat:      { max_tokens: 450, temperature: 0.4 }'),
+ok(w.includes('chat:      { max_tokens: 450, temperature: 0.35 }'),
    'chat temperature in 0.3-0.5 band');
 ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
 
