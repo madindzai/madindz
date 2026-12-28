@@ -40,8 +40,8 @@ const typical = SYSTEM.length + 1 + SKILLS.chat.length + 1 +
 ok(typical <= 1850, 'typical system prompt <=1850 chars, got ' + typical);
 ok(SYSTEM.includes('مساعد ذكاء اصطناعي جزائري'), 'identity intact');
 ok(SYSTEM.includes('ما نعرفش/غير مؤكد'), 'anti-hallucination intact');
-ok(SYSTEM.includes('إزيك') && SYSTEM.includes('دابا'), 'dialect bans intact in SYSTEM');
-ok(!DIALECT_GUIDE.dz.includes('إزيك'), 'dz guide no longer duplicates SYSTEM bans');
+ok(SYSTEM.includes('ممنوع خلط مصري/شامي/مغربي'), 'dialect bans intact in SYSTEM');
+ok(!DIALECT_GUIDE.dz.includes('ممنوع خلط'), 'dz guide no longer duplicates SYSTEM bans');
 
 // Simple chat: greetings/thanks/origin skip enrichment; real questions
 // (memory recall, tools, search) never do.

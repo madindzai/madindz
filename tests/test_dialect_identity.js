@@ -12,12 +12,12 @@ ok(!w.includes('مغارب') && !skills.includes('مغارب'), 'no مغاربي
 // SYSTEM: Algerian identity + default Darija + named bans + origin answer.
 const sys = w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Generation budget'));
 ok(sys.includes('مساعد ذكاء اصطناعي جزائري'), 'SYSTEM Algerian AI identity');
-ok(sys.includes('دارجة وسطى مهذبة'), 'SYSTEM Algerian Darija default');
-for (const word of ['واش', 'كفاش', 'مليح', 'خويا'])
+ok(sys.includes('دارجة جزائرية طبيعية'), 'SYSTEM Algerian Darija default');
+for (const word of ['دارجة جزائرية','فصحى واضحة فقط'])
   ok(sys.includes(word), 'SYSTEM Algerian marker ' + word);
-for (const bad of ['إزيك', 'عايز', 'كده', 'أوي', 'دابا', 'بغيت', 'مزيان', 'واخا'])
+for (const bad of ['مصري/شامي/مغربي'])
   ok(sys.includes(bad), 'SYSTEM bans marker ' + bad);
-ok(sys.includes('إلا كتب بها المستخدم بوضوح'), 'follow user dialect only on clear signal');
+ok(sys.includes('ممنوع خلط'), 'no dialect mixing');
 ok(sys.includes('لا تدّعِ إنسان/بلد'), 'never claim person/country origin');
 ok(sys.includes('أنا MADINDZ، مساعد ذكاء اصطناعي جزائري'), 'origin answer fixed');
 
@@ -49,22 +49,12 @@ ok(d('hello, how are you?') === null, 'non-Arabic -> null, follow that language'
 ok(d('') === null, 'empty -> null');
 
 
-// Owner template 28 Dec 2026 (still said «كويس»): blacklist + replacements,
-// few-shot, fuzzy/Franco, tech lexicon — all compact in SYSTEM.
-for (const bad of ['كويس','مرة','هيك','شو','شلونك'])
-  ok(sys.includes(bad), 'SYSTEM bans ' + bad);
-ok(sys.includes('كويس→مليح') && sys.includes('عايز→حاب') && sys.includes('إزاي→كفاش'),
-   'replacements named');
-for (const ex of ['علاش؟→والو','واش راك؟→لاباس','علاه مقلتليش→سمحلي خويا',
-  'kifech ndir→ساهلة'])
-  ok(sys.includes(ex), 'few-shot ' + ex);
-ok(sys.includes('بلا تصحيح') && sys.includes('بأحرف عربية فقط'),
-   'fuzzy spelling + Franco answered in Arabic letters only');
-for (const word of ['كونيكسيون','بيسي','بورتابل','مودباس','تيليشارجي','أنسطالي',
-  'بلونطا','روديماري','أكتياليزي','فيشي','دوسي','سيت','كونط','كابتور ديكرون',
-  'ميزاجور','فليكسي','فورفي','تبيراطا'])
-  ok(sys.includes(word), 'tech lexicon ' + word);
-ok(sys.includes('بين قوسين'), 'buttons/settings English in parentheses');
+// Owner 28 Dec late: lexicon list + canned few-shot caused gibberish echo.
+// Prompt must ban lists/templates, not contain them.
+ok(!sys.includes('كونيكسيون نافيكاتور') && !sys.includes('علاش؟→والو'),
+   'no lexicon list / canned replies in prompt');
+ok(sys.includes('بلا سرد قوائم كلمات') && sys.includes('ماشي على كلمة مفتاحية'),
+   'context over keyword instruction');
 ok(w.includes('chat:      { max_tokens: 450, temperature: 0.35 }'),
    'chat temperature in 0.3-0.5 band');
 ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
