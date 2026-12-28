@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-29 tech SSE answer fix: parse choices delta/response stream clean (chunk/CRLF/multiline), protocol bytes never displayed, empty/malformed/http retries once with fresh Turnstile, cache 2026d29s, guard tests/test_tech_sse.js; 2026-12-29 tech UI quality: elegant simple 360 calm assistant, request answer here, approval locked, owner powers private, nav 3+menu, cache 2026d29r, guard tests/test_tech_ui_quality.js; 2026-12-28 bridge light tools: own light equivalent of Vercel AI SDK tool-loop + Zod structured output + Orama hybrid search, no heavy dependency; reply/bridge_command separate, strict schema validated server+client, UI automation open Poster/Studio/tech + fill draft (never overwrite), external publish/send/pay/delete never executed approval only, hybrid token+trigram platform search, envelope unwrap sanitizer, cache 2026d29q, guard tests/test_bridge_light_tools.js; 2026-12-28 agentic RAG + function calling: platform knowledge retrieval (curated fusha facts + platform Vectorize namespace fallback) + memory Vectorize + live tools, structured AGENT_TOOLS registry, internal read/draft tools execute in parallel, external publish/send/pay/delete/device/schedule blocked for explicit human approval, grounded citation gate ([memory]/[platform]/[source] markers, retry once), grounded/sources/agent headers+analytics, UI grounded chip, fusha-only, cache 2026d29p, guard tests/test_agentic_rag.js; 2026-12-28 backend strategies: dynamic small prompt per intent, hidden think stripped, post sanitizer, intent routing fast/strong (70b primary), sliding window 3 pairs + extractive summary, exact/semantic cache v3 (misplaced story-vision cache block removed, semHash scope fixed), prefix-stable order, workers circuit breaker, route/cache observability headers+analytics, fusha-only, cache 2026d29o, guard tests/test_backend_strategies.js; 2026-12-28 fusha-only assistant: Darija banned in replies (UI Darija stays), simple fusha, llama-3.3-70b primary fast greetings only, quality gate detects Darija, semcache v2, cache 2026d29n, guard tests/test_fusha_only.js; 2026-12-28 assistant quality: lexicon/canned templates removed, capabilities facts model-phrased, anti-gibberish buffered gate + strong retry, cache 2026d29m, guard tests/test_assistant_quality.js; 2026-12-28 upload button: attach wiring restored from dead app.js, fileInput change -> pendingFiles chips, poster consent handler gated so it cannot hijack chat image, cache 2026d29l, guard tests/test_upload_button.js; 2026-12-28 full audit all angles: skip link, bridge aria, honeypot aria-hidden, prefers-contrast, CSP local-ws removed, poster h1, 404 descriptions, cache 2026d29l, guard tests/test_full_audit.js; 2026-12-28 autopilot: settings toggle, dynamic DB control autopilot_control, fixed guardrails platform-only, structured plan validate, function planner, fallback off, plan/switch caching, human approval external, cache 2026d29j, guard tests/test_autopilot.js; 2026-12-28 image+capabilities: client shrink 1280 jpeg preview thumbnail, vision read/explain, deterministic capabilities answer, anti-repeat, cache 2026d29i, guard tests/test_image_capabilities.js; 2026-12-28 settings routing: menu settings/tech explicit capture, only open sheet visible (Poster return hidden), cache 2026d29h, guard tests/test_settings_routing.js; 2026-12-28 header overlap: phone icon-only, labels truncate, cache 2026d29g, guard tests/test_header_overlap.js; 2026-12-28 header: logo + هاك نتيجة واجدة / بلا حساب, fr/en, elegant 360, cache 2026d29f, guard tests/test_header_result.js; 2026-12-28 nav3: bottom chat/Studio/Poster+menu(tech/settings), anti-flash sheets, small more-ideas link, cache 2026d29e, guard tests/test_nav3_menu.js; 2026-12-28 contradictions: publish soon honest, plain copy بضغطة وحدة/محادثة جديدة/سجّل صوتك, single-source wings, cache 2026d29c, guard tests/test_contradictions.js; 2026-12-28 bridge elegant: tech assistant atmosphere, approval steps, no emoji, cache 2026d29b, guard tests/test_bridge_elegant.js; 2026-12-28 shortcuts+bridge: one-tap لخّص/بالدارجة/قصّر/مثال/الخطوة الجاية under answers (composer draft transformed, else previous answer), worker shortcut instructions, bridge only owner/registered+7/explicit device request, cache 2026d29a, guard tests/test_shortcuts_bridge.js; 2026-12-28 one-click deep: أعمق toggle composer, strong tier+900 tokens+verify pass, honest chat_deep analytics, cache 2026d28z, guard tests/test_deep_one_click.js; 2026-12-28 nav+copy+seo: bottom5 only, aria-current/title, simple Darija, meta/og/twitter/robots; 2026-12-28 disclosure refine: advanced after registration or 7 uses, owner always, gentle free register; 2026-12-28 progressive disclosure: advanced collapsed, carry/improve inside, bridge owner-only; 2026-12-28 precise points: wipe hidden guard, profile placeholders, https-only, policy direct URLs; 2026-12-28; Cleanup+usage bounded storage, api timeout, honest consumption; 2026-12-28; Master prompt separation: MASTER_CORE/TRUTH_RULES/DIALECT_RULES/FORMAT_CONTRACT, detectLanguage dz/franco/fr/en/fusha + languageLine, cold factual temps + top_p all providers, Markdown parser fences/tables/quote/task/autolink/dir-auto, cache 2026d28u, guard tests/test_master_prompt.js; 2026-12-28; Cloudflare stage1 safe: _routes.json static bypass (js/css/img/mp3/manifest/robots/sitemap), ?v immutable 1y in _headers with detach (no joined Cache-Control) + worker VERSIONED_ASSET, sw.js revalidates, ghost poster/_worker.js+poster/_headers and stale ASSET_FINGERPRINTS deleted, 404.css versioned, guard tests/test_cloudflare_stage1.js; no public/ move yet; 2026-12-28; Advice routing fix: واش ندير/كيفاش/علاش advice stays chat strong, Poster/pipeline only explicit create/design/publish poster/product-image, cache 2026d28t, guard tests/test_advice_routing.js 28 checks; 2026-12-28; Answer quality: difficulty escalation strong tier for advice/decision, reply art essence/example/one-step, chat 450/short 280, golden eval 88/88, skills gates; 2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Design quality responsive: Gmail status unified live (no قريباً), follow icons only real FB/IG/TikTok/YT, safety charter once, wipe note hidden until wipe, calm elegant responsive layer 420/900 safe-area reduced-motion, cache 2026d28r, guard tests/test_design_quality.js 17 checks; 2026-12-28; Wing host routing: tech.madindz.eu.org root serves tech page in place, poster.madindz.eu.org root opens Poster sheet by hostname, only / remapped (deep links/API/auth/sync untouched, no redirect), session+oauth-state cookies Domain=.madindz.eu.org on our hosts for unified login, cache 2026d28r, guard tests/test_host_routing.js 9 checks; 2026-12-28; Dialect strict fix (owner template, still said كويس): SYSTEM compact Algerian identity/central Darija, blacklist Egyptian/Shami/Gulf/Moroccan + replacements, few-shot علاش/واش راك/علاه مقلتليش/kifech, fuzzy spelling + Franco understood answered Arabic letters only, Algerian tech lexicon كونيكسيون..تبيراطا natural + English buttons in parentheses, chat temperature 0.4, server post-filter fixDialect dz/fusha only (quoted/code untouched, explicit other dialect unfiltered) on stream with split-token holdback + vision, prompt typical 1677->1624, guard test_dialect_identity 78 checks; 2026-12-28; Auto sync registered only: /api/sync session-only per-user KV (hashed sub), text/settings/memories only media stripped, conflict 409 merge, client auto pull/push debounce, honest تزامن/ضيف محلي, local-account + link-code duplication deleted, export/import backup, cache 2026d28m, guard tests/test_sync_registered.js 18 checks; 2026-12-28; Account identity: signed-in card shows own name+email+avatar, guest ضيف, logout only signed in, Gmail hidden signed in, local account never overrides/hidden signed in, duplicate guest text removed, settings bottom icon toggles close, guide links clean /terms /privacy, cache 2026d28l, guard tests/test_account_identity.js 11 checks; 2026-12-28; Agent Skills architecture (Addy Osmani method, own implementation): .agents/skills/ 6 SKILL.md + index, runtime workflow gates studio/poster/tech (+121/+137/+126 chars, simple chat unchanged), guard tests/test_agent_skills.js; 2026-12-28; Web-quality stage (Addy Osmani method, measurement-first): clean policy URLs (canonical/og/links/sitemap no longer point at 308-redirecting .html), sitemap +/tech, studio theme-color + defer studio.js, reduced-motion tech/pages CSS, versioned pages.css, guard tests/test_web_quality.js 52 checks; 2026-12-28; Speed fast-reply stage: typical system prompt 1888->1677 chars (dz guide/persona/skill dedupe, SYSTEM identity/bans/anti-hallucination verbatim), simple greeting/thanks/origin skips memory+tools enrichment, rate-limit+Turnstile parallel, memory pause/generations parallel, cache put waitUntil, simple max_tokens 160, guard tests/test_speed_fast_reply.js 33 checks; 2026-12-28; Duplication audit «افحص تكرار»: exact duplicate CSS rules with no intervening override deleted (madindz.css .iconbtn/.iconbtn.labeled later copies, studio.css focus-visible/button:hover later copies), dead helpers wrapMainText/textBlankPNG deleted, guard tests/test_no_duplicates.js, cache 2026d28k; 2026-12-28; Dialect/identity quality: SYSTEM Algerian AI identity + Algerian Darija default (bans Egyptian/Moroccan markers unless visitor clearly writes that dialect/language first), origin answer fixed, anti-hallucination strengthened, Egyptian detection added, Arabic no-evidence defaults dz, guard tests/test_dialect_identity.js 34 checks; 2026-12-28; Tech microphone: /tech mic button in request box, browser speech recognition ar-DZ same as main chat, text for review before نفّذ, never auto-submit, no audio uploaded/stored by us, honest unsupported message, guard test_tech_page 31 checks; 2026-12-28; Tech-draft routing: /tech نفّذ forgets remembered sheet + restoreSheets never reopens Studio/Poster over a developer draft (owner landed in Studio sheet), chat Studio handoff kept, guard tests/test_tech_draft_routing.js, cache 2026d28j; 2026-12-28; Reply-card cleanliness «نضافة»: tone ودي/تسويقي/رسمي + Mustafa voice/speed + memory toggle in Settings only, reply card text + copy/retry/headphones listen icon (aria اسمع بصوت مصطفى), context bar deleted everywhere, guard tests/test_reply_clean.js, cache 2026d28i; 2026-12-28; Reply-card icon contrast: copy/retry ICO svgs themed fill:none stroke:currentColor (owner «نقطتان سوداء» first real reply), opacity .92, hover/active both themes, guard tests/test_icon_contrast.js, cache 2026d28h; 2026-12-28; Tech page identity: tech.html/tech.css/tech.js created (anonymous /tech was 404, no tech.html in repo; bare page seen in owner browser was not served by current code), MADINDZ gradient identity dark/light, clear return to chat, five-icon bottom nav, honest bridge-not-connected limits, execute hands draft to chat only, server bridge gate unchanged fail-closed, guard tests/test_tech_page.js; 2026-12-28; Brand icon fix: blue #2f5cb8 MDZ favicon/apple/studio-og replaced with gradient cloud/lens regenerated from icon-512, favicon.svg redrawn gradient cloud/lens, icon/og refs bumped ?v=2026v everywhere, studio SW cache bumped, guard tests/test_brand_icons.js; 2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
+ "generated": "2026-12-29 image webp fix: decode fallback, thumbnail, vision answer, no product assumption, cache 2026d29t; 2026-12-29 tech SSE answer fix: parse choices delta/response stream clean (chunk/CRLF/multiline), protocol bytes never displayed, empty/malformed/http retries once with fresh Turnstile, cache 2026d29s, guard tests/test_tech_sse.js; 2026-12-29 tech UI quality: elegant simple 360 calm assistant, request answer here, approval locked, owner powers private, nav 3+menu, cache 2026d29r, guard tests/test_tech_ui_quality.js; 2026-12-28 bridge light tools: own light equivalent of Vercel AI SDK tool-loop + Zod structured output + Orama hybrid search, no heavy dependency; reply/bridge_command separate, strict schema validated server+client, UI automation open Poster/Studio/tech + fill draft (never overwrite), external publish/send/pay/delete never executed approval only, hybrid token+trigram platform search, envelope unwrap sanitizer, cache 2026d29q, guard tests/test_bridge_light_tools.js; 2026-12-28 agentic RAG + function calling: platform knowledge retrieval (curated fusha facts + platform Vectorize namespace fallback) + memory Vectorize + live tools, structured AGENT_TOOLS registry, internal read/draft tools execute in parallel, external publish/send/pay/delete/device/schedule blocked for explicit human approval, grounded citation gate ([memory]/[platform]/[source] markers, retry once), grounded/sources/agent headers+analytics, UI grounded chip, fusha-only, cache 2026d29p, guard tests/test_agentic_rag.js; 2026-12-28 backend strategies: dynamic small prompt per intent, hidden think stripped, post sanitizer, intent routing fast/strong (70b primary), sliding window 3 pairs + extractive summary, exact/semantic cache v3 (misplaced story-vision cache block removed, semHash scope fixed), prefix-stable order, workers circuit breaker, route/cache observability headers+analytics, fusha-only, cache 2026d29o, guard tests/test_backend_strategies.js; 2026-12-28 fusha-only assistant: Darija banned in replies (UI Darija stays), simple fusha, llama-3.3-70b primary fast greetings only, quality gate detects Darija, semcache v2, cache 2026d29n, guard tests/test_fusha_only.js; 2026-12-28 assistant quality: lexicon/canned templates removed, capabilities facts model-phrased, anti-gibberish buffered gate + strong retry, cache 2026d29m, guard tests/test_assistant_quality.js; 2026-12-28 upload button: attach wiring restored from dead app.js, fileInput change -> pendingFiles chips, poster consent handler gated so it cannot hijack chat image, cache 2026d29l, guard tests/test_upload_button.js; 2026-12-28 full audit all angles: skip link, bridge aria, honeypot aria-hidden, prefers-contrast, CSP local-ws removed, poster h1, 404 descriptions, cache 2026d29l, guard tests/test_full_audit.js; 2026-12-28 autopilot: settings toggle, dynamic DB control autopilot_control, fixed guardrails platform-only, structured plan validate, function planner, fallback off, plan/switch caching, human approval external, cache 2026d29j, guard tests/test_autopilot.js; 2026-12-28 image+capabilities: client shrink 1280 jpeg preview thumbnail, vision read/explain, deterministic capabilities answer, anti-repeat, cache 2026d29i, guard tests/test_image_capabilities.js; 2026-12-28 settings routing: menu settings/tech explicit capture, only open sheet visible (Poster return hidden), cache 2026d29h, guard tests/test_settings_routing.js; 2026-12-28 header overlap: phone icon-only, labels truncate, cache 2026d29g, guard tests/test_header_overlap.js; 2026-12-28 header: logo + هاك نتيجة واجدة / بلا حساب, fr/en, elegant 360, cache 2026d29f, guard tests/test_header_result.js; 2026-12-28 nav3: bottom chat/Studio/Poster+menu(tech/settings), anti-flash sheets, small more-ideas link, cache 2026d29e, guard tests/test_nav3_menu.js; 2026-12-28 contradictions: publish soon honest, plain copy بضغطة وحدة/محادثة جديدة/سجّل صوتك, single-source wings, cache 2026d29c, guard tests/test_contradictions.js; 2026-12-28 bridge elegant: tech assistant atmosphere, approval steps, no emoji, cache 2026d29b, guard tests/test_bridge_elegant.js; 2026-12-28 shortcuts+bridge: one-tap لخّص/بالدارجة/قصّر/مثال/الخطوة الجاية under answers (composer draft transformed, else previous answer), worker shortcut instructions, bridge only owner/registered+7/explicit device request, cache 2026d29a, guard tests/test_shortcuts_bridge.js; 2026-12-28 one-click deep: أعمق toggle composer, strong tier+900 tokens+verify pass, honest chat_deep analytics, cache 2026d28z, guard tests/test_deep_one_click.js; 2026-12-28 nav+copy+seo: bottom5 only, aria-current/title, simple Darija, meta/og/twitter/robots; 2026-12-28 disclosure refine: advanced after registration or 7 uses, owner always, gentle free register; 2026-12-28 progressive disclosure: advanced collapsed, carry/improve inside, bridge owner-only; 2026-12-28 precise points: wipe hidden guard, profile placeholders, https-only, policy direct URLs; 2026-12-28; Cleanup+usage bounded storage, api timeout, honest consumption; 2026-12-28; Master prompt separation: MASTER_CORE/TRUTH_RULES/DIALECT_RULES/FORMAT_CONTRACT, detectLanguage dz/franco/fr/en/fusha + languageLine, cold factual temps + top_p all providers, Markdown parser fences/tables/quote/task/autolink/dir-auto, cache 2026d28u, guard tests/test_master_prompt.js; 2026-12-28; Cloudflare stage1 safe: _routes.json static bypass (js/css/img/mp3/manifest/robots/sitemap), ?v immutable 1y in _headers with detach (no joined Cache-Control) + worker VERSIONED_ASSET, sw.js revalidates, ghost poster/_worker.js+poster/_headers and stale ASSET_FINGERPRINTS deleted, 404.css versioned, guard tests/test_cloudflare_stage1.js; no public/ move yet; 2026-12-28; Advice routing fix: واش ندير/كيفاش/علاش advice stays chat strong, Poster/pipeline only explicit create/design/publish poster/product-image, cache 2026d28t, guard tests/test_advice_routing.js 28 checks; 2026-12-28; Answer quality: difficulty escalation strong tier for advice/decision, reply art essence/example/one-step, chat 450/short 280, golden eval 88/88, skills gates; 2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Design quality responsive: Gmail status unified live (no قريباً), follow icons only real FB/IG/TikTok/YT, safety charter once, wipe note hidden until wipe, calm elegant responsive layer 420/900 safe-area reduced-motion, cache 2026d28r, guard tests/test_design_quality.js 17 checks; 2026-12-28; Wing host routing: tech.madindz.eu.org root serves tech page in place, poster.madindz.eu.org root opens Poster sheet by hostname, only / remapped (deep links/API/auth/sync untouched, no redirect), session+oauth-state cookies Domain=.madindz.eu.org on our hosts for unified login, cache 2026d28r, guard tests/test_host_routing.js 9 checks; 2026-12-28; Dialect strict fix (owner template, still said كويس): SYSTEM compact Algerian identity/central Darija, blacklist Egyptian/Shami/Gulf/Moroccan + replacements, few-shot علاش/واش راك/علاه مقلتليش/kifech, fuzzy spelling + Franco understood answered Arabic letters only, Algerian tech lexicon كونيكسيون..تبيراطا natural + English buttons in parentheses, chat temperature 0.4, server post-filter fixDialect dz/fusha only (quoted/code untouched, explicit other dialect unfiltered) on stream with split-token holdback + vision, prompt typical 1677->1624, guard test_dialect_identity 78 checks; 2026-12-28; Auto sync registered only: /api/sync session-only per-user KV (hashed sub), text/settings/memories only media stripped, conflict 409 merge, client auto pull/push debounce, honest تزامن/ضيف محلي, local-account + link-code duplication deleted, export/import backup, cache 2026d28m, guard tests/test_sync_registered.js 18 checks; 2026-12-28; Account identity: signed-in card shows own name+email+avatar, guest ضيف, logout only signed in, Gmail hidden signed in, local account never overrides/hidden signed in, duplicate guest text removed, settings bottom icon toggles close, guide links clean /terms /privacy, cache 2026d28l, guard tests/test_account_identity.js 11 checks; 2026-12-28; Agent Skills architecture (Addy Osmani method, own implementation): .agents/skills/ 6 SKILL.md + index, runtime workflow gates studio/poster/tech (+121/+137/+126 chars, simple chat unchanged), guard tests/test_agent_skills.js; 2026-12-28; Web-quality stage (Addy Osmani method, measurement-first): clean policy URLs (canonical/og/links/sitemap no longer point at 308-redirecting .html), sitemap +/tech, studio theme-color + defer studio.js, reduced-motion tech/pages CSS, versioned pages.css, guard tests/test_web_quality.js 52 checks; 2026-12-28; Speed fast-reply stage: typical system prompt 1888->1677 chars (dz guide/persona/skill dedupe, SYSTEM identity/bans/anti-hallucination verbatim), simple greeting/thanks/origin skips memory+tools enrichment, rate-limit+Turnstile parallel, memory pause/generations parallel, cache put waitUntil, simple max_tokens 160, guard tests/test_speed_fast_reply.js 33 checks; 2026-12-28; Duplication audit «افحص تكرار»: exact duplicate CSS rules with no intervening override deleted (madindz.css .iconbtn/.iconbtn.labeled later copies, studio.css focus-visible/button:hover later copies), dead helpers wrapMainText/textBlankPNG deleted, guard tests/test_no_duplicates.js, cache 2026d28k; 2026-12-28; Dialect/identity quality: SYSTEM Algerian AI identity + Algerian Darija default (bans Egyptian/Moroccan markers unless visitor clearly writes that dialect/language first), origin answer fixed, anti-hallucination strengthened, Egyptian detection added, Arabic no-evidence defaults dz, guard tests/test_dialect_identity.js 34 checks; 2026-12-28; Tech microphone: /tech mic button in request box, browser speech recognition ar-DZ same as main chat, text for review before نفّذ, never auto-submit, no audio uploaded/stored by us, honest unsupported message, guard test_tech_page 31 checks; 2026-12-28; Tech-draft routing: /tech نفّذ forgets remembered sheet + restoreSheets never reopens Studio/Poster over a developer draft (owner landed in Studio sheet), chat Studio handoff kept, guard tests/test_tech_draft_routing.js, cache 2026d28j; 2026-12-28; Reply-card cleanliness «نضافة»: tone ودي/تسويقي/رسمي + Mustafa voice/speed + memory toggle in Settings only, reply card text + copy/retry/headphones listen icon (aria اسمع بصوت مصطفى), context bar deleted everywhere, guard tests/test_reply_clean.js, cache 2026d28i; 2026-12-28; Reply-card icon contrast: copy/retry ICO svgs themed fill:none stroke:currentColor (owner «نقطتان سوداء» first real reply), opacity .92, hover/active both themes, guard tests/test_icon_contrast.js, cache 2026d28h; 2026-12-28; Tech page identity: tech.html/tech.css/tech.js created (anonymous /tech was 404, no tech.html in repo; bare page seen in owner browser was not served by current code), MADINDZ gradient identity dark/light, clear return to chat, five-icon bottom nav, honest bridge-not-connected limits, execute hands draft to chat only, server bridge gate unchanged fail-closed, guard tests/test_tech_page.js; 2026-12-28; Brand icon fix: blue #2f5cb8 MDZ favicon/apple/studio-og replaced with gradient cloud/lens regenerated from icon-512, favicon.svg redrawn gradient cloud/lens, icon/og refs bumped ?v=2026v everywhere, studio SW cache bumped, guard tests/test_brand_icons.js; 2026-12-28; AI reply fix: FAST_MODEL deprecated llama-3.1-8b-instruct-fp8 (410/5028 since 2026-11-20) replaced with current -fp8-fast, aiRun falls back direct without gateway on gateway failure with category-only log, guard in test_fallback_continuity; 2026-12-28; Send-blocked fix: renderPending defined in madindz.js (was only in unloaded app.js, every send threw ReferenceError before clearing input, owner phone), extras export undefined speak replaced with stopSpeak, guard in test_turnstile_silent; 2026-12-28; Safety charter + guardrail Darija: compact 6-point charter in settings guide and under Poster publish area linked privacy/terms/data-deletion, guardrail refusals explain reason in Darija (approval/rate-limit/quota/official-route) client+worker, settings tabs verified one-panel 390px; 2026-12-28; Platform policy in code: privacy.html + terms.html public contract (official APIs only, no scraping/spam/fake engagement/automation impersonation/ban-evasion, approval before publish/reply/send, AI-media label, copyright report route, honest beta, no data sale), linked from settings guide + data-deletion + sitemap; PLATFORM_POLICY frozen constants in _worker.js, external publish fail-closed 501 referencing policy, aiLabel recorded on Poster drafts when aiGenerated; guard tests/test_platform_policy.js; 2026-12-28; Studio selfie owner-photo fix: integrated trico torso from real face/shoulder geometry, person mask cut below neckline so jacket replaced, collar meets neck, halo/rim halved thin edge, rich drawn stadium (perspective tiers, blurred crowd, LED ribbon, floodlight arrays, smoke columns, spark streaks, foreground crowd depth, mown pitch) no cartoon arcs, side face light + fabric weave, honest drawn depth no photorealism claim, no upload no crests; real-kit patterns per team as code data (national white solid, Mouloudia/USMA/ESS/Harrach distinct stripe widths, CRB solid white sleeves, JSK hoop green sleeves, crew/V collars, team smoke atmosphere) no emblems copied; optional soft cartoon look toggle (realistic default, warmer softer grade/edges, face stays real no cartoon-conversion claim); 2026-12-28; Studio selfie stronger on-device composite: measured scene light (team/style or sampled generated bg), bounded colour harmonize no face change, scene-colour light wrap, ground shadow, background depth blur, unified 2027 split-tone grade + grain, photo never uploads; 2026-12-28; Studio tool tabs: selfie/video/reframe one tool at a time, deep-link hash/param, handoff opens video, duplicate CTA/ready/share-hint removed, steps inside video tab, prominent writing box first, stop/listen hidden until started, plain engine words (fast processing/compat/smart tracking) with tech details in log only, theme button kept; 2026-12-28; Studio owner-screenshot fix: sticky topbar brand owns its row on phones, title shrinks/wraps beside MDZ no overlap at 360px, every section hint one short Darija line, honest details stay in status messages; 2026-12-28; Studio optional generated background: button sends team/style enums only to /api/studio-bg, server-built 2027 neon prompt no faces/text/logos, FLUX.1 Schnell on existing AI binding, rate-limit+Turnstile fail-closed, honest soon/quota fallback to drawn poster, user photo never uploads; 2026-12-28; Studio selfie background cutout: lazy MediaPipe selfie segmenter 249,537B Apache-2.0 SHA-384 pinned (chosen over MODNet/RMBG/u2netp by size/licence/weak-phone evidence), soft-feather alpha, person over stadium with team rim light, honest arch-frame fallback, jersey fold shading, 2027 neon prompt; 2026-12-28; Studio team colour icons only, one line photo with your team, USM El Harrach yellow/black added; 2026-12-28; Studio selfie poster: one button camera/photo, six Algerian team colour picks, four quick styles, on-device Canvas night-stadium poster backlight glowing smoke sparks striped trico, real face untouched, saved identity + small logo, instant download/share, no upload no official crests; 2026-12-28; Studio poster eye-catch: backlight halo, glowing smoke, rays, trico layers + identity, first-second hook word, caption plate, capped particles no blur; 2026-12-28; boot cleanup spares /studio/ SW scope and madindz-studio-* caches, main cleanup kept, cache 2026d28f; 2026-12-28; Studio secrets: ready Darija hooks, reframe saved-identity capsule (logo-only without name, no MADINDZ word), PCM pulse kept, PWA manifest+versioned SW offline; 2026-12-28; Studio reframe MediaPipe Tasks Vision lazy pinned SHA-384, honest fallback, 60s only no 100MB; 2026-12-28; UI polish: glass composer, poster no auto-focus, settings/scroll/reserved-space fixes, cache 2026d28e",
  "source": "2026-12-28; Backlinks all places close nothing: clean wing cross-links MADINDZ/Poster/Studio/Tech in main follow area, tech links, studio footer, policy/today footers, poster + 404s, sitemap poster/tech, no nofollow/spam, tap44, cache 2026d28s, guard tests/test_backlinks.js 58 checks; 2026-12-28; Tech simplify: Command Center complex lists deleted, simple request/answer, gentle unavailable one line approval, no heavy sorry, tech page mode select removed. Cache 2026d28p. Guard test_tech_simple.",
- "file_count": 318,
- "total_bytes": 3895576,
+ "file_count": 319,
+ "total_bytes": 3896218,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -407,7 +407,7 @@
   {
    "path": "index.html",
    "bytes": 37335,
-   "md5": "d3fe9b46a1eeddb84d983dfa9745d781"
+   "md5": "e6c3036ce0c987e72e43ef637b7d8df6"
   },
   {
    "path": "integrated.js",
@@ -431,8 +431,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 113846,
-   "md5": "a772894534abbe8fb22d07d6342a6b04"
+   "bytes": 113913,
+   "md5": "af721602a4b3d37851532f445488ba4f"
   },
   {
    "path": "manifest.webmanifest",
@@ -1106,8 +1106,8 @@
   },
   {
    "path": "tests/test_adaptive.js",
-   "bytes": 10651,
-   "md5": "9fe4df716e633a4d9edd773bb8b78afa"
+   "bytes": 10654,
+   "md5": "212a6119ec324a36a8df1951ab976b35"
   },
   {
    "path": "tests/test_adversary_gates.js",
@@ -1132,7 +1132,7 @@
   {
    "path": "tests/test_agentic_rag.js",
    "bytes": 7188,
-   "md5": "11a23a62ca33a5c98c8c2519b644c729"
+   "md5": "d0481c015e516b27c2aea6e2a7451adb"
   },
   {
    "path": "tests/test_answer_quality.js",
@@ -1142,7 +1142,7 @@
   {
    "path": "tests/test_assistant_quality.js",
    "bytes": 2498,
-   "md5": "02fd2e1fe0746c9fe3b860e2c95cc63b"
+   "md5": "f0d1495585f94b3765e9d116f751e267"
   },
   {
    "path": "tests/test_auth_poster_webhook.js",
@@ -1152,12 +1152,12 @@
   {
    "path": "tests/test_autopilot.js",
    "bytes": 1816,
-   "md5": "97fe2eb837be5ea4700178b380c9ade3"
+   "md5": "2c530cba6e0863b39e9596f6371bb4a9"
   },
   {
    "path": "tests/test_backend_strategies.js",
    "bytes": 6021,
-   "md5": "5a2c55e3ff37a68e35936d07802b019d"
+   "md5": "e03cc9896770cc8493cf0b6d4f0c8ba6"
   },
   {
    "path": "tests/test_backlinks.js",
@@ -1177,12 +1177,12 @@
   {
    "path": "tests/test_bridge_light_tools.js",
    "bytes": 6254,
-   "md5": "0971c5a2e8d6a477147a1bbf5a163731"
+   "md5": "01311db3e7bae48c2fb228b71a03cb02"
   },
   {
    "path": "tests/test_cleanup_usage.js",
    "bytes": 1078,
-   "md5": "b92d045ae55414be1b74e2cc1f3385fe"
+   "md5": "41ca71f478fadd8058a2686410a0d533"
   },
   {
    "path": "tests/test_cloudflare_stage1.js",
@@ -1232,12 +1232,12 @@
   {
    "path": "tests/test_full_audit.js",
    "bytes": 1546,
-   "md5": "30cb44d801a871f52729c133819844f0"
+   "md5": "7c22ca5b426a288c077fa3e3d8c78b59"
   },
   {
    "path": "tests/test_fusha_only.js",
    "bytes": 5048,
-   "md5": "4b4b1891f62318dba3d75d5054f488b8"
+   "md5": "4cf6745d3f6fed8d217c7b1c87a857ca"
   },
   {
    "path": "tests/test_gemini_provider.js",
@@ -1247,22 +1247,22 @@
   {
    "path": "tests/test_header_overlap.js",
    "bytes": 706,
-   "md5": "0ebc0697089f0042a5768501412c11ab"
+   "md5": "523405c7b7d545e11d0e237d96e151b7"
   },
   {
    "path": "tests/test_header_result.js",
    "bytes": 1084,
-   "md5": "edb93b93b183be7c3f1b541484096f4a"
+   "md5": "45347869da7358ff2744e2cce7cc5b1c"
   },
   {
    "path": "tests/test_host_routing.js",
    "bytes": 2438,
-   "md5": "b8a77b900e56930b1975130b8912897f"
+   "md5": "69bfdf00c1fa28728d5077c473e48c08"
   },
   {
    "path": "tests/test_icon_contrast.js",
    "bytes": 3136,
-   "md5": "b4079849f071ba6400b224edefcc042e"
+   "md5": "794383ab8be16eb4b0dd6cc8a548030a"
   },
   {
    "path": "tests/test_identity_privacy_lighthouse.js",
@@ -1271,8 +1271,8 @@
   },
   {
    "path": "tests/test_image_capabilities.js",
-   "bytes": 775,
-   "md5": "7f293dd1911789e1b9cf0f04c750debd"
+   "bytes": 801,
+   "md5": "aaff35a887ea5885196a37b5c1351a88"
   },
   {
    "path": "tests/test_image_models.js",
@@ -1280,9 +1280,14 @@
    "md5": "d01f5760709e3fe7afddd31698745a3a"
   },
   {
+   "path": "tests/test_image_webp.js",
+   "md5": "580c89c7ab9e283b9c7354c9c8641bca",
+   "bytes": 546
+  },
+  {
    "path": "tests/test_language_switch.js",
    "bytes": 2181,
-   "md5": "5fe3bc3c875481b854f8f0d476b01433"
+   "md5": "0a73b640a29490015acc55fcada036e4"
   },
   {
    "path": "tests/test_loop_engine.js",
@@ -1292,7 +1297,7 @@
   {
    "path": "tests/test_master_prompt.js",
    "bytes": 6219,
-   "md5": "5aa7b7e780f9704c3eb94fc836e7ed8a"
+   "md5": "471225770ff98646812e8d96ad4de581"
   },
   {
    "path": "tests/test_mesh_genui.js",
@@ -1352,52 +1357,52 @@
   {
    "path": "tests/test_pr42_regressions.js",
    "bytes": 10251,
-   "md5": "bd472972eeb09eb4f6d62a5af950eb35"
+   "md5": "e85fb2ae2505f8d1950f9cbae55aacde"
   },
   {
    "path": "tests/test_pr43_regressions.js",
    "bytes": 9055,
-   "md5": "d88c4e20e42780af877c0cb9b7eb5f47"
+   "md5": "a7521e1d80148bc9363f90e18e2d2a17"
   },
   {
    "path": "tests/test_pr44_regressions.js",
    "bytes": 12238,
-   "md5": "1f392f2212c066885d0829b2088c4ab9"
+   "md5": "f7e8cb6e1402a5d60c0b9252801d1a4d"
   },
   {
    "path": "tests/test_pr45_regressions.js",
    "bytes": 10034,
-   "md5": "6fe750112d7386abbf2e45dc4dee7fbe"
+   "md5": "316d417ee40e8ac185484661be8dbfc9"
   },
   {
    "path": "tests/test_pr46_regressions.js",
    "bytes": 11612,
-   "md5": "faee3ea37c4743dcb7ac3c10a127cebd"
+   "md5": "ea6aa9789712e89fa8b3a2b53e1300a0"
   },
   {
    "path": "tests/test_pr48_regressions.js",
    "bytes": 10551,
-   "md5": "7424db9cac43cd10c78c4416a7dd9015"
+   "md5": "98b25e5210f67bc80a470dd90088725a"
   },
   {
    "path": "tests/test_pr49_regressions.js",
    "bytes": 9619,
-   "md5": "8d6ac7b1305146cc2de8cead8b5203ab"
+   "md5": "daca77c8671b4aa0071190243d45421f"
   },
   {
    "path": "tests/test_pr50_regressions.js",
    "bytes": 8993,
-   "md5": "b3d80a9500597cd9c3710e1f7cbb2998"
+   "md5": "6a29414b113a3fe1d7f85862ab2d66bf"
   },
   {
    "path": "tests/test_pr51_regressions.js",
    "bytes": 11792,
-   "md5": "a41d6056353fce54380fa8fa3e7f6dba"
+   "md5": "c19a026bad24914219ff5892ff26ae60"
   },
   {
    "path": "tests/test_pr52_regressions.js",
    "bytes": 8687,
-   "md5": "82b773f988d9400c788ddf16cf7dc010"
+   "md5": "078b42b94cb6c38c40b4f84093b6f94a"
   },
   {
    "path": "tests/test_precise_points.js",
@@ -1427,12 +1432,12 @@
   {
    "path": "tests/test_settings_routing.js",
    "bytes": 758,
-   "md5": "bc13a837a4455a30d12e35762fcbe2e2"
+   "md5": "3f8161f318b89cd9de1f3e961d2fc5b1"
   },
   {
    "path": "tests/test_shortcuts_bridge.js",
    "bytes": 4766,
-   "md5": "3c88a3c98d30eff5c9043c4835f5234c"
+   "md5": "22f6ecd46addadfacee9e1c32b95de6b"
   },
   {
    "path": "tests/test_smoke_guard.js",
@@ -1447,7 +1452,7 @@
   {
    "path": "tests/test_state_truth.js",
    "bytes": 5695,
-   "md5": "3380700d609a78d1c93f03f0a2c82bd3"
+   "md5": "4e7308cc8f6ab34d11595fefe96155b8"
   },
   {
    "path": "tests/test_structured_eval.js",
@@ -1507,12 +1512,12 @@
   {
    "path": "tests/test_ui_settings.js",
    "bytes": 40213,
-   "md5": "11fcac27eb02a5a00bd11b6a41862cf2"
+   "md5": "33c0473b38c6df98b1a7cda843b1eba1"
   },
   {
    "path": "tests/test_upload_button.js",
    "bytes": 781,
-   "md5": "caf5a1e1239d1eaf8eae292ec3a07fb2"
+   "md5": "54df25d0734bb7f3a9cb9d5a6a64bd44"
   },
   {
    "path": "tests/test_voice_guard.js",
@@ -1522,7 +1527,7 @@
   {
    "path": "tests/test_voice_rate.js",
    "bytes": 6869,
-   "md5": "a54d97919b3d349e8467f26ca8252d2a"
+   "md5": "677d086d3db365dcde69dbf24796bc60"
   },
   {
    "path": "tests/test_web_quality.js",
