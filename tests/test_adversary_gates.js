@@ -150,3 +150,35 @@ for(const f of ['boot.js','madindz.js','integrated.js','hybrid.js','auth.js','re
   ok(!/speechSynthesis|SpeechSynthesisUtterance/.test(read(f)),f+' no generic browser voice');
 ok(w.includes('arabic: "fixed-sample-only"'),'health voice honesty fixed sample only');
 console.log('adversary gates plan-hardening OK',n,'checks');
+
+// Studio PWA survives main-site boot cleanup on the same origin.
+{
+  const vm = require('vm');
+  const deleted = [], unregistered = [];
+  const sandbox = {
+    console, URL, setTimeout: () => 0,
+    document: { getElementById: () => null, createElement: () => ({}) },
+    navigator: { serviceWorker: { getRegistrations: async () => [
+      { scope: 'https://madindz.eu.org/', unregister: async () => unregistered.push('/') },
+      { scope: 'https://madindz.eu.org/studio/', unregister: async () => unregistered.push('/studio/') },
+    ] } },
+  };
+  sandbox.window = sandbox;
+  sandbox.caches = {
+    keys: async () => ['madindz-main-old', 'madindz-studio-abc123', 'other-old'],
+    delete: async k => { deleted.push(k); return true; },
+  };
+  vm.runInNewContext(read('boot.js'), sandbox);
+  ok(read('index.html').includes("k.indexOf('madindz-studio-')!==0") &&
+     read('index.html').includes("pathname.indexOf('/studio/')===0"),
+     'inline watchdog also spares studio cache and scope');
+  setTimeout(() => {
+    ok(deleted.includes('madindz-main-old') && deleted.includes('other-old'),
+       'boot still clears main-site old caches');
+    ok(!deleted.includes('madindz-studio-abc123'),
+       'boot spares madindz-studio-* cache');
+    ok(unregistered.includes('/') && !unregistered.includes('/studio/'),
+       'boot unregisters main scope, spares /studio/ scope');
+    console.log('adversary gates studio-pwa OK', n, 'checks');
+  }, 20);
+}
