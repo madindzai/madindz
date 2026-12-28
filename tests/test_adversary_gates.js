@@ -30,13 +30,13 @@ const sm=read('sitemap.xml');
 for(const u of ['guide.html','faq.html'])
  ok(!sm.includes(u),'sitemap no missing '+u);
 // 28 Dec 2026 policy stage: privacy/terms now exist, sitemap must list them
-for(const u of ['privacy.html','terms.html'])
- ok(sm.includes(u)&&fs.existsSync(u),'sitemap lists existing '+u);
+for(const u of ['privacy','terms']) // clean URLs: .html 308-redirects live
+ ok(sm.includes('https://madindz.eu.org/'+u)&&fs.existsSync(u+'.html'),'sitemap lists existing '+u);
 for(const f of ['today.css','today.js','pages.css'])
  ok(fs.existsSync(f),f+' exists');
 ok(!/privacy\.html|terms\.html|logo-mark/.test(read('today.html')),'today.html no broken refs');
 // 28 Dec 2026: data-deletion links the now-existing policy pages
-ok(read('data-deletion.html').includes('href="/privacy.html"')&&read('data-deletion.html').includes('href="/terms.html"'),'data-deletion policy links');
+ok(read('data-deletion.html').includes('href="/privacy"')&&read('data-deletion.html').includes('href="/terms"'),'data-deletion policy links');
 console.log('adversary gates total OK',n,'checks');
 
 ok(!/جاوب بالدارجة (المغربية|التونسية)/.test(w),'reply always Algerian Darija');

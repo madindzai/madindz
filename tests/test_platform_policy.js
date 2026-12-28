@@ -15,14 +15,14 @@ const privacy = read("privacy.html"), terms = read("terms.html"),
 
 // Public contract pages exist, canonical, cross-linked, in sitemap.
 for (const [name, page] of [["privacy", privacy], ["terms", terms]]) {
-  ok(page.includes(`rel="canonical" href="https://madindz.eu.org/${name}.html"`), name + " canonical");
-  ok(page.includes('href="/privacy.html"') && page.includes('href="/terms.html"')
-    && page.includes('href="/data-deletion.html"'), name + " cross-links");
-  ok(sitemap.includes(`https://madindz.eu.org/${name}.html`), name + " sitemap");
+  ok(page.includes(`rel="canonical" href="https://madindz.eu.org/${name}"`), name + " canonical");
+  ok(page.includes('href="/privacy"') && page.includes('href="/terms"')
+    && page.includes('href="/data-deletion"'), name + " cross-links");
+  ok(sitemap.includes(`https://madindz.eu.org/${name}`), name + " sitemap");
 }
-ok(index.includes('href="/privacy.html"') && index.includes('href="/terms.html"')
-  && index.includes('href="/data-deletion.html"'), "settings guide links policy pages");
-ok(deletion.includes('href="/privacy.html"') && deletion.includes('href="/terms.html"'),
+ok(index.includes('href="/privacy"') && index.includes('href="/terms"')
+  && index.includes('href="/data-deletion"'), "settings guide links policy pages");
+ok(deletion.includes('href="/privacy"') && deletion.includes('href="/terms"'),
   "data-deletion links privacy/terms");
 
 // Policy content: official only, no scraping/spam/fake/impersonation,
