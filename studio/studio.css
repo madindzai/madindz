@@ -285,3 +285,5 @@ summary{display:flex;align-items:center;min-height:48px}
 .toolTabs button{min-height:52px;padding:8px 4px;font-size:15.5px;font-weight:800;border-radius:16px;line-height:1.35}
 .toolTabs button.selected{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(123,77,219,.38)}
 .promptBig{min-height:104px;font-size:18px;line-height:1.7;border:2px solid var(--accent);box-shadow:0 10px 28px rgba(123,77,219,.22)}
+
+.wingFoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 8px}.wingFoot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:999px;text-decoration:none;font-weight:800;background:var(--panel)}.wingFoot a:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
