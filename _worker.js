@@ -463,6 +463,7 @@ async function jsonPublic(request, obj, policy, extraHeaders = {}) {
 const IN_FLIGHT = new Map();
 const BACKPRESSURE_LIMITS = { "/api/chat": 24, "/api/transcribe": 6, "/api/voice": 6,
   "/api/image-gen": 6, "/api/story-vision": 6, "/api/places": 12,
+  "/api/studio-bg": 4,
   "/api/tts": 12, "/api/ingest": 6 };
 function holdSlotUntilBodyDone(res, release) {
   if (!res.body) { release(); return res; }
@@ -2430,6 +2431,67 @@ async function handleImageGen(request, env, ctx) {
     quota ? 429 : 502);
 }
 
+
+/* Studio selfie background (optional layer): server-built prompt from
+   team/style enums ONLY — the user photo never leaves the device, no
+   free text reaches the model. FLUX.1 Schnell on the existing AI
+   binding, free daily Neurons; any failure = honest fallback client-side. */
+const STUDIO_BG_TEAMS = {
+  national: ["emerald green", "white"], mouloudia: ["emerald green", "red"],
+  usma: ["red", "black"], crb: ["red", "white"], ess: ["black", "white"],
+  jsk: ["yellow", "green"], harrach: ["yellow", "black"],
+};
+const STUDIO_BG_STYLES = {
+  fire: "glowing embers and warm volumetric smoke",
+  cinematic: "clean neon light rays and volumetric haze",
+  stands: "packed glowing stands and plain colour flags",
+  galaxy: "starfield sky and purple nebula haze",
+};
+function studioBgPrompt(team, style) {
+  /* English, ordered: main subject > environment > camera angle and
+     lighting > art style. No filler words. */
+  const c = STUDIO_BG_TEAMS[team], st = STUDIO_BG_STYLES[style];
+  return "empty football stadium bowl at night; " + st + ", " + c[0] +
+    " and " + c[1] + " floodlight glow; vertical poster framing, low " +
+    "angle from the pitch, strong backlight halo in the centre, clean " +
+    "2027 neon lighting; modern sports advertising style, no people, " +
+    "no faces, no text, no letters, no logos, no watermark, no crest";
+}
+async function handleStudioBg(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!env.AI) return json({ error: "bg_unavailable",
+    reply: "الخلفية الأقوى قريباً — البوستر المرسوم يخدم درك." }, 503);
+  if (!(await rateLimit(request, env, "studio-bg", 6))) return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (!(await verifyTurnstile(request, env, body.turnstile)))
+    return json({ error: "bg_unavailable",
+      reply: "الخلفية الأقوى قريباً — البوستر المرسوم يخدم درك." }, 503);
+  const team = Object.hasOwn(STUDIO_BG_TEAMS, body.team) ? body.team : null;
+  const style = Object.hasOwn(STUDIO_BG_STYLES, body.style) ? body.style : null;
+  if (!team || !style) return json({ error: "bad_choice" }, 400);
+  const started = Date.now();
+  try {
+    const img = await Promise.race([
+      runImageModel(env, "fast", studioBgPrompt(team, style),
+        { width: 1024, height: 1024 }),
+      new Promise((_, rej) =>
+        setTimeout(() => rej(new Error("bg_timeout")), 45000)),
+    ]);
+    analytics(env, "studio_bg", team + "/" + style, Date.now() - started);
+    audit(env, ctx, "studio_bg", team + "/" + style);
+    return json({ ok: true, image: img.b64, mime: img.mime,
+      ms: Date.now() - started });
+  } catch (e) {
+    const quota = isQuotaError(e);
+    return json({ error: quota ? "quota" : "bg_error",
+      reply: quota
+        ? "حصة الخلفية المجانية اليومية كملت، عاود غدوة — البوستر المرسوم بقى."
+        : "ما قدرناش نولّدو الخلفية درك — البوستر المرسوم بقى." },
+      quota ? 429 : 502);
+  }
+}
+
 async function deleteVectors(env, ids) {
   if (!env.VECTORIZE || !ids.length) return 0;
   let deleted = 0;
@@ -3706,6 +3768,7 @@ async function route(request, env, ctx) {
     "/api/loop-metrics": handleLoopMetrics,
     "/api/places": handlePlaces,
     "/api/image-gen": handleImageGen,
+    "/api/studio-bg": handleStudioBg,
     "/api/story-vision": handleStoryVision,
   };
   if ((url.pathname === "/api/transcribe" || url.pathname === "/api/story-vision" || url.pathname === "/api/feature") && request.method === "OPTIONS")
