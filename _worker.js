@@ -9,7 +9,10 @@
 const TEXT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 // Fast tier for short/simple turns (verified in Workers AI catalog):
 // 8B FP8 decodes several times faster than 70B; complex skills stay on 70B.
-const FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+// @cf/meta/llama-3.1-8b-instruct-fp8 was deprecated 2026-11-20 (410/5028,
+// Cloudflare changelog 2026-11-05); the -fp8-fast variant is the current
+// catalog replacement on the free tier.
+const FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast";
 const VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
 const EMBED_MODEL = "@cf/baai/bge-m3";
 const TTS_MODEL = "@cf/deepgram/aura-2-en";
@@ -1536,15 +1539,36 @@ async function handleLoopMetrics(request, env) {
     (body.success ? "_ok" : "_fail"), String(attempts), duration);
   return json({ ok: true });
 }
+// Coarse failure category for logs/audit: never the error message itself
+// (it can carry request content), never secrets — category only.
+function aiErrorCategory(e) {
+  const m = String((e && (e.message || e.code || e.status)) || e || "");
+  if (/410|5028|deprecat/i.test(m)) return "model_deprecated";
+  if (/429|quota|neuron|rate.?limit/i.test(m)) return "quota";
+  if (/401|403|auth|unauthor|forbidden/i.test(m)) return "auth";
+  if (/timeout|timed out|abort/i.test(m)) return "timeout";
+  if (/gateway/i.test(m)) return "gateway";
+  if (/model|not found|404/i.test(m)) return "model";
+  return "other";
+}
 async function aiRun(env, model, inputs, opts = {}) {
   // AI Gateway in front (rate-limit/analytics); direct fallback. Cache is
   // opt-in (embeddings only): caching chat would replay one user's answer
   // (with their memory/tool context baked in) and stale prayer/weather.
-  // Continuity rule: 429/5xx/timeout switches provider immediately;
-  // never retry the same provider inside one request.
-  return env.AI.run(model, inputs, {
-    gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
-  });
+  // A gateway misconfig must never kill chat (28 Dec 2026: every reply
+  // fell to localSafeText): if the gateway call throws, retry once
+  // directly on the AI binding without the gateway option. Direct has
+  // no gateway cache, so opt-in caching simply does not apply there.
+  try {
+    return await env.AI.run(model, inputs, {
+      gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
+    });
+  } catch (e) {
+    const category = aiErrorCategory(e);
+    analytics(env, "ai_gateway_fallback", category, 0);
+    if (opts.ctx) audit(env, opts.ctx, "ai_gateway_fallback", category);
+    return env.AI.run(model, inputs);
+  }
 }
 
 // Free OpenAI-compatible fallbacks (2026-12-18 research): secret-gated only.
