@@ -196,9 +196,9 @@ class El{
    'invalid saved settings tab falls back safely');
  }
 
- ok(html.includes('madindz.js?v=2026d28c')&&
-    html.includes('integrated.js?v=2026d28c')&&
-    hybrid.includes('extras.js?v=2026d28c'),
+ ok(html.includes('madindz.js?v=2026d28d')&&
+    html.includes('integrated.js?v=2026d28d')&&
+    hybrid.includes('extras.js?v=2026d28d'),
   'cache bump for PR48 fixes');
  console.log('pr48 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

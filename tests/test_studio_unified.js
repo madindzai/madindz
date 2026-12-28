@@ -33,9 +33,10 @@ ok(js.includes('Kinetic typography')&&js.includes('Light particles')&&js.include
 ok(!/textMusicWAV[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing');
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
+  +slice('function compileFramesPlan','async function runTextVideo')
   +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY};')();
+const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY};')();
 assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -167,9 +168,9 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
   ok(api.cleanStudioHandoff({hook:'x',scenes:['أ','ب']})===null,'handoff needs exactly 3 scenes');
   ok(api.cleanStudioHandoff(null)===null&&api.cleanStudioHandoff({scenes:['أ','','ج']})===null,'handoff rejects junk');
   const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
-  ok(integrated.includes('أرسل إلى Studio')&&integrated.includes('studioHandoffPayload'),'main button sends to Studio');
+  ok(integrated.includes('حضّر السيناريو')&&integrated.includes('studioHandoffPayload'),'main button prepares scenario');
   ok(integrated.includes("localStorage.setItem('madindz-studio-handoff',JSON.stringify(payload))"),'handoff stored once same origin');
-  ok(integrated.includes("'?text='+encodeURIComponent(idea)"),'?text= fallback kept in main');
+  ok(integrated.includes("'?autostart=1&text='+encodeURIComponent(idea)"),'?text= fallback kept in main');
   ok(js.includes('localStorage.getItem(HANDOFF_KEY)')&&js.includes('localStorage.removeItem(HANDOFF_KEY)'),'studio reads once and erases');
   ok(js.indexOf('localStorage.removeItem(HANDOFF_KEY)')<js.indexOf('applyHandoff(JSON.parse(raw))'),'erased before apply');
   ok(js.includes('applyText(preParams.get("text") || "")'),'studio ?text= still works');
@@ -245,7 +246,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(api.loadBrandIdentity(store).name===''&&!store.m[api.BRAND_KEY],'identity cleared from device');
   ok(html.includes('id="brandName"')&&html.includes('id="brandShow"')&&html.includes('id="brandClear"'),'identity field+toggle+clear in UI');
   ok(js.includes('loadBrandIdentity(localStorage)')&&js.includes('clearBrandIdentity(localStorage)'),'identity localStorage only');
-  ok(js.includes('الترجمة كلمة بكلمة تظهر بمحرك Pro'),'ffmpeg captions honest note');
+  ok(js.includes('نفس الحركة والترجمة كلمة بكلمة'),'same captions both engines');
 }
 // processing log: real percentage + clear bar, ends on جاهز
 {
@@ -256,6 +257,71 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('logProgress("راني نعالج بمحرك FFmpeg…"'),'ffmpeg progress from real progress event');
   ok(js.includes('log("جاهز.");')&&js.includes('100% · جاهز.'),'log ends ready at 100');
   ok(js.includes('$("logBox"); if (lb) lb.open = true'),'log opens while generating');
+}
+
+// unified renderer + natural motion + warm audio + pipeline (28 Dec)
+{
+  ok(js.includes('function drawFrame(canvas, blend, scenes, style, t'),
+    'one unified drawFrame renderer');
+  ok((js.match(/drawFrame\(canvas, blend/g)||[]).length>=2,
+    'pro and ffmpeg frames share drawFrame');
+  ok(js.includes('drawFrame(cv, previewBlend'),'preview same renderer');
+  ok(js.includes('compileFramesPlan')&&js.includes('"-framerate"')&&
+     js.includes('f%04d.jpg'),'ffmpeg compresses animated frame sequence');
+  ok(!js.includes('textSceneJPEG(scenes[i]'),'ffmpeg no longer still scenes');
+  ok(api.easeOutCubic(0)===0&&api.easeOutCubic(1)===1&&api.easeOutCubic(.5)>.5,
+    'easeOutCubic natural');
+  ok(api.easeOutBack(1)===1&&api.easeOutBack(.7)>1,'easeOutBack overshoot');
+  const kv=api.keywordVisuals('اشرح كيفاش تربح الوقت في خدمتك');
+  ok(JSON.stringify(kv)===JSON.stringify(['clock','list','chart']),
+    'owner example clock->list->chart '+JSON.stringify(kv));
+  ok(api.visualAt('اشرح كيفاش تربح الوقت في خدمتك',.1)==='clock'&&
+     api.visualAt('اشرح كيفاش تربح الوقت في خدمتك',.5)==='list'&&
+     api.visualAt('اشرح كيفاش تربح الوقت في خدمتك',.9)==='chart',
+    'visual units change through scene');
+  ok(api.keywordVisuals('سرعة ومال وسؤال').length===3,'keyword visuals speed money question');
+  ok(js.includes('Ken Burns 1.0 -> 1.12')&&js.includes('parallax layers'),
+    'ken burns + parallax');
+  ok(js.includes('const dur = 3.5, td = 0.3'),'0.3s crossfade');
+  ok(js.includes('شاركها مع لي يحتاجها')&&js.includes('Ending: clear CTA'),
+    'cta ending');
+  ok(js.includes('lp.frequency.value = 800')&&js.includes('ADSR envelope')&&
+     js.includes('soft check click')&&js.includes('whoosh'),
+    'warm audio lowpass adsr whoosh click');
+  ok(js.includes('renderFramesWorker')&&js.includes('OffscreenCanvas')&&
+     js.includes('main thread frames'),'worker frames with honest fallback');
+  const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
+  ok(integrated.includes('بطاقة الاعتماد')&&integrated.includes('تعديل النص')&&
+     integrated.includes('موافق، اصنع الفيديو 🎬'),'approval card edit + approve');
+  ok(integrated.includes('autostart:true')&&integrated.includes('?autostart=1'),
+    'approval autostarts studio');
+  ok(integrated.includes('studioCorrectText'),'local honest correction');
+  ok(js.includes('handoffState.autostart')&&js.includes('runTextVideo(false), 400'),
+    'studio autostart on approval');
+  const h=api.buildStudioHandoff('الدين');
+  ok(h.style==='manuscript','religious topic manuscript style');
+  const c=api.cleanStudioHandoff({hook:'x',scenes:['أ','ب','ج'],style:'cards',autostart:true,cta:'شاركها'});
+  ok(c.autostart===true&&c.cta==='شاركها','handoff autostart+cta cleaned');
+  assert.throws(()=>api.compileFramesPlan({version:2,quality:'lite',fps:99,totalDur:9,audio:{kind:'silence'}})); n++;
+  assert.throws(()=>api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:9,audio:{kind:'generated',input:'../evil.wav'}})); n++;
+}
+// real FFmpeg animated frames: moving sequence compresses, frames differ
+{
+  const fdir=fs.mkdtempSync(path.join(os.tmpdir(),'mdz-frames-'));
+  const frun=args=>{const r=cp.spawnSync('ffmpeg',['-y','-hide_banner','-loglevel','error',...args],{cwd:fdir,encoding:'utf8'});assert.strictEqual(r.status,0,r.stderr);};
+  frun(['-f','lavfi','-i','testsrc2=s=720x1280:r=15:d=3','-q:v','6','-start_number','0','f%04d.jpg']);
+  frun(['-f','lavfi','-i','sine=frequency=330:d=3','-c:a','pcm_s16le','textvoice.wav']);
+  const plan=api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:3,audio:{kind:'generated',input:'textvoice.wav'}});
+  frun(plan.args);
+  const pp=cp.spawnSync('ffprobe',['-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames,width,height','-show_entries','format=duration','-of','json','out.mp4'],{cwd:fdir,encoding:'utf8'});
+  const pi=JSON.parse(pp.stdout);
+  ok(pi.streams[0].width===720&&pi.streams[0].height===1280,'frames video 720x1280');
+  ok(Number(pi.streams[0].nb_read_frames)>=40,'animated frames count '+pi.streams[0].nb_read_frames);
+  ok(Number(pi.format.duration)>2.7,'frames duration '+pi.format.duration);
+  const h1=fs.readFileSync(path.join(fdir,'f0000.jpg'));
+  const h2=fs.readFileSync(path.join(fdir,'f0020.jpg'));
+  ok(!h1.equals(h2),'frames actually move (differ)');
+  fs.rmSync(fdir,{recursive:true,force:true});
 }
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
