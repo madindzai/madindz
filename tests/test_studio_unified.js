@@ -434,5 +434,51 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const css=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css.includes('.splitRow button{min-height:48px'),'split tap target 48px');
 }
+
+{ /* smart reframe 16:9->9:16: crop maths, smoothing, safe fallback */
+  const R=new Function(slice('/*reframe-start*/','/*reframe-end*/')+
+    ';return{reframeCrop,smoothCropX,motionCenter,reframeReject,REFRAME_MAX_SEC,REFRAME_MAX_BYTES};')();
+  const c=R.reframeCrop(1920,1080,.5);
+  ok(Math.abs(c.w/c.h-9/16)<.01&&c.h===1080,'crop is 9:16 full height '+c.w+'x'+c.h);
+  ok(c.x===Math.round((1920-c.w)/2),'centre crop centred');
+  ok(R.reframeCrop(1920,1080,0).x===0,'left subject clamps to left edge');
+  const cr=R.reframeCrop(1920,1080,1);
+  ok(cr.x+cr.w===1920,'right subject clamps to right edge');
+  ok(R.reframeCrop(1920,1080,NaN).x===c.x,'NaN centre falls back to middle');
+  const sq=R.reframeCrop(1080,1080,.5);
+  ok(Math.abs(sq.w/sq.h-9/16)<.01&&sq.x>=0&&sq.x+sq.w<=1080,'square source crops inside');
+  const tall=R.reframeCrop(720,1280,.5);
+  ok(tall.w===720&&tall.h===1280,'already 9:16 stays whole');
+  // smoothing: no jumps, converges, speed capped
+  let x=.1; const trail=[x];
+  for(let i=0;i<40;i++){x=R.smoothCropX(x,.9,.25);trail.push(x);}
+  ok(x>.85,'smoothed path converges to subject '+x.toFixed(3));
+  ok(trail.every((v,i)=>i===0||Math.abs(v-trail[i-1])<=.45*.25+.001),'no jump over speed cap');
+  ok(R.smoothCropX(null,.7,.25)===.7,'first sample taken as-is');
+  ok(R.smoothCropX(.5,.5,.25)===.5,'still subject stays still');
+  // motion centre: moving block found, still frame -> null (honest centre)
+  const w=96,h=54,a=new Uint8Array(w*h).fill(100),b=new Uint8Array(w*h).fill(100);
+  for(let y=20;y<34;y++)for(let xx=70;xx<84;xx++)b[y*w+xx]=220;
+  const mc=R.motionCenter(a,b,w,h);
+  ok(mc>.7&&mc<.9,'motion centre finds moving block '+mc);
+  ok(R.motionCenter(a,a,w,h)===null,'still frame -> null, centre fallback');
+  ok(R.motionCenter(null,b,w,h)===null,'no previous frame -> null');
+  // honest limits
+  ok(R.reframeReject(R.REFRAME_MAX_BYTES+1,10)==='size','oversize rejected');
+  ok(R.reframeReject(1000,R.REFRAME_MAX_SEC+5)==='duration','overlong rejected');
+  ok(R.reframeReject(1000,30)==='','normal clip accepted');
+  // wiring + honest wording, no upload anywhere in the path
+  ok(html.includes('id="reframeFile"')&&html.includes('حوّل فيديو أفقي لعمودي'),'one simple reframe choice');
+  ok(html.includes('حتى 60 ثانية و100MB'),'limits written honestly in UI');
+  ok(js.includes('"FaceDetector" in window')&&js.includes('motionCenter(prevGray'),'face then motion fallback');
+  ok(js.includes('فقصّينا من الوسط'),'centre fallback said plainly');
+  ok(js.includes('captureStream(30)')&&js.includes('new MediaRecorder(stream'),'on-device canvas export');
+  ok(js.includes('reframeCancel')&&js.includes('reframeState.stop'),'real cancel wired');
+  const seg=slice('async function runReframe','/* Keyboard lift:');
+  ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(seg),'reframe uploads nothing');
+  const css2=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+  ok(css2.includes('.reframePick{')&&css2.includes('min-height:52px'),'reframe tap target 52px');
+  ok(css2.includes('linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f)'),'identity gradient on pick');
+}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
