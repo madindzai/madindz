@@ -76,6 +76,17 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
+<section class="card" id="reframeCard">
+    <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
+    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه ولا الحركة على جهازك برك، ما يترفع والو. إذا ما لقاش موضوع واضح، يقصّ من الوسط ويقولها بصراحة. المدة حتى 60 ثانية؛ الحجم وحدو ما يرفضش الفيديو، يتحوّل بالبث على جهازك.</p>
+    <div class="reframeRow">
+      <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
+      <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
+      <button type="button" id="reframeGo" hidden>حوّل الآن</button>
+      <p class="hint" id="reframeStatus" role="status" aria-live="polite">النتيجة تظهر تحت في نفس بلاصة التنزيل والمشاركة.</p>
+    </div>
+  </section>
+
   <section class="card textCard" id="textCard">
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
     <p class="hint">جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة على جهازك ترافق كل مشهد. للشرح اكتب «اشرح…» ويوصلك الطريق للهدف.</p>
@@ -119,15 +130,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
-  <section class="card" id="reframeCard">
-    <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
-    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه ولا الحركة على جهازك برك، ما يترفع والو. إذا ما لقاش موضوع واضح، يقصّ من الوسط ويقولها بصراحة. حدّ التجربة: حتى 60 ثانية و100MB.</p>
-    <div class="reframeRow">
-      <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
-      <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
-      <p class="hint" id="reframeStatus" role="status" aria-live="polite">النتيجة تظهر تحت في نفس بلاصة التنزيل والمشاركة.</p>
-    </div>
-  </section>
 
   <section class="card" id="step3">
     <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
@@ -159,6 +161,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=7eb66ef15301" integrity="sha384-DpO0jfnhARRrh/M4vzcs5KVAiNj5Jj8a5j1Gc34akM8v7HmVcRxCv1aawQdfylJG" crossorigin="anonymous"></script>
+<script src="studio.js?v=7ce112a9ba0d" integrity="sha384-04Q2lHqrB7+tyueR22YlXRGJLNBK/WaAZwcxXHV+94Cx8y5NiIbOVublHA/j4hw+" crossorigin="anonymous"></script>
 </body>
 </html>

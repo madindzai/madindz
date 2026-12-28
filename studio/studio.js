@@ -2425,7 +2425,7 @@ voiceUi();
    motion/contrast centre, else an honest centre crop, said plainly.
    Nothing uploads; the file never leaves the phone. ===== */
 /*reframe-start*/
-const REFRAME_MAX_SEC = 60, REFRAME_MAX_BYTES = 100 * 1024 * 1024;
+const REFRAME_MAX_SEC = 60; /* duration governs; size alone never rejects (owner defect 28 Dec) */
 function reframeCrop(vw, vh, cx){
   /* Largest 9:16 window inside the frame, centred on cx (0..1),
      clamped so it never leaves the picture. */
@@ -2461,12 +2461,13 @@ function motionCenter(prev, cur, w, h){
   return Math.max(0, Math.min(1, (sx / sw) / Math.max(1, w - 1)));
 }
 function reframeReject(size, dur){
-  if (size > REFRAME_MAX_BYTES) return "size";
+  /* Streamed via object URL, never read whole into memory, so a
+     big-but-short clip converts; only duration is the limit. */
   if (dur > REFRAME_MAX_SEC + .5) return "duration";
   return "";
 }
 /*reframe-end*/
-const reframeState = { busy: false, stop: false };
+const reframeState = { busy: false, stop: false, lastFile: null, pct: -1 };
 function reframeStatus(m){
   const el = $("reframeStatus"); if (el) el.textContent = mdzStatusText(m);
   status(m);
@@ -2474,17 +2475,21 @@ function reframeStatus(m){
 async function runReframe(file){
   if (reframeState.busy || running) return;
   if (!file) return;
-  if (reframeReject(file.size, 0) === "size") {
-    reframeStatus("الفيديو كبير بزاف على التحويل في الجهاز (الحد 100MB). قصّ منو مقطع أقصر وعاود.");
-    return;
-  }
+  reframeState.lastFile = file; reframeState.pct = -1;
+  const goBtn = $("reframeGo"); if (goBtn) goBtn.hidden = true;
+  const card = $("reframeCard");
+  if (card) card.scrollIntoView({ block: "center", behavior: "smooth" });
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
     reframeStatus("التحويل ما يخدمش في هذا المتصفح. جرّب Chrome، وخدمة فيديو النص تبقى خدامة عادي.");
     return;
   }
   reframeState.busy = true; reframeState.stop = false;
+  reframeStatus("وصل الفيديو ✓ راني نقرا المدة والأبعاد على جهازك…"
+    + (file.size > 100 * 1024 * 1024
+      ? " ملف كبير، بصح الحجم وحدو ما يرفضش؛ المدة هي الحد." : ""));
+  setBar(2); logProgress("تحويل لعمودي", 2);
   $("reframeCancel").hidden = false; $("runCmd").disabled = true;
-  hideResult(); setFlowStep(2); setBar(0);
+  hideResult(); setFlowStep(2);
   const url = URL.createObjectURL(file);
   const v = document.createElement("video");
   v.src = url; v.muted = true; v.playsInline = true; v.preload = "auto";
@@ -2495,12 +2500,19 @@ async function runReframe(file){
       v.onerror = () => rej(new Error("badfile"));
       setTimeout(() => rej(new Error("badfile")), 15000);
     });
+    if (reframeState.stop) {
+      reframeStatus("أوقفت التحويل قبل ما يبدا. فيديوك الأصلي ما تمسّش.");
+      setBar(0); return;
+    }
     const dur = v.duration, vw = v.videoWidth, vh = v.videoHeight;
     if (!vw || !vh || !isFinite(dur) || dur <= 0) throw new Error("badfile");
     if (reframeReject(file.size, dur) === "duration") {
       reframeStatus("الفيديو أطول من 60 ثانية. قصّ منو مقطع حتى دقيقة وعاود، باش يبقى التحويل خفيف على جهازك.");
+      if (goBtn) goBtn.hidden = false;
       return;
     }
+    reframeStatus("تقرا الفيديو ✓ المدة " + Math.round(dur) + " ثانية، الحجم "
+      + Math.max(1, Math.round(file.size / 1048576)) + "MB. راني نجهز التحويل…");
     const already = vw / vh <= 9 / 16 + .02;
     const outH = Math.min(1920, Math.max(640, vh - vh % 2));
     const outW = Math.round(outH * 9 / 16 / 2) * 2;
@@ -2582,7 +2594,12 @@ async function runReframe(file){
         }
         const c = reframeCrop(vw, vh, cx);
         ctx.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, outW, outH);
-        logProgress("تحويل لعمودي", Math.round(t / dur * 100));
+        const pct = Math.round(t / dur * 100);
+        logProgress("تحويل لعمودي", pct);
+        if (pct !== reframeState.pct && pct % 10 === 0) {
+          reframeState.pct = pct;
+          reframeStatus("راني نحوّل على جهازك… " + pct + "%، خلي الصفحة مفتوحة.");
+        }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -2592,6 +2609,7 @@ async function runReframe(file){
       try { rec.stop(); } catch (e) {}
       await done;
       reframeStatus("أوقفت التحويل. فيديوك الأصلي ما تمسّش، وخدمة النص باقية.");
+      if (goBtn) goBtn.hidden = false;
       setBar(0); return;
     }
     try { rec.stop(); } catch (e) {}
@@ -2611,10 +2629,13 @@ async function runReframe(file){
       : "ما بانش موضوع واضح، فقصّينا من الوسط";
     reframeStatus("جاهز ✓ " + how + (withAudio
       ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك."));
+    const oc = $("outCard");
+    if (oc) oc.scrollIntoView({ block: "center", behavior: "smooth" });
     log("reframe " + vw + "x" + vh + " -> " + outW + "x" + outH +
       " mode=" + mode + " audio=" + withAudio);
   } catch (e) {
     reframeStatus("ما قدرناش نقراو هذا الفيديو في المتصفح. جرّب فيديو MP4 آخر ولا Chrome، وخدمة النص تبقى خدامة.");
+    if (goBtn) goBtn.hidden = false;
     setBar(0);
   } finally {
     reframeState.busy = false;
@@ -2630,6 +2651,10 @@ $("reframeFile").addEventListener("change", e => {
   if (f) runReframe(f);
 });
 $("reframeCancel").onclick = () => { reframeState.stop = true; };
+$("reframeGo").onclick = () => {
+  if (reframeState.lastFile) runReframe(reframeState.lastFile);
+  else $("reframeFile").click();
+};
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */
