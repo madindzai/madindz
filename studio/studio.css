@@ -278,3 +278,10 @@ summary{display:flex;align-items:center;min-height:48px}
  .mark{flex:none}
  .actions{width:100%}
 }
+
+/* Tool tabs (28 Dec 2026): one heavy tool at a time on the phone,
+   no long scroll. Selected tab wears the identity gradient. */
+.toolTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.toolTabs button{min-height:52px;padding:8px 4px;font-size:15.5px;font-weight:800;border-radius:16px;line-height:1.35}
+.toolTabs button.selected{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgba(123,77,219,.38)}
+.promptBig{min-height:104px;font-size:18px;line-height:1.7;border:2px solid var(--accent);box-shadow:0 10px 28px rgba(123,77,219,.22)}

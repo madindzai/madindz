@@ -32,7 +32,7 @@
 var t=(p==="light"||p==="dark")?p:localStorage.getItem("madindz-theme");
 if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Studio MADINDZ", "url": "https://studio.madindz.eu.org/", "description": "فيديو من نص برك: جملة واحدة تولي فيديو عمودي 9:16 بمشاهد مرسومة برمجياً وموسيقى مولّدة، على جهازك بلا رفع.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "fr", "en"], "isAccessibleForFree": true, "featureList": ["فيديو من نص برك", "مخطوطة عتيقة", "بطاقات عصرية", "موجات وبودكاست", "إنفوجرافيك","شرح يوصل للهدف", "موسيقى مولّدة", "محرك Pro سريع", "معالجة محلية في المتصفح"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/", "email": "content@madindz.eu.org"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Studio MADINDZ", "url": "https://studio.madindz.eu.org/", "description": "فيديو من نص برك: جملة واحدة تولي فيديو عمودي 9:16 بمشاهد مرسومة برمجياً وموسيقى مولّدة، على جهازك بلا رفع.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "fr", "en"], "isAccessibleForFree": true, "featureList": ["فيديو من نص برك", "مخطوطة عتيقة", "بطاقات عصرية", "موجات وبودكاست", "إنفوجرافيك","شرح يوصل للهدف", "موسيقى مولّدة", "معالجة سريعة", "معالجة محلية في المتصفح"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/", "email": "content@madindz.eu.org"}}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -41,7 +41,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=0a36e62da96a" integrity="sha384-L88LJZ8FiaZ08LISPuCTAm7Ru6Q8Ot10suoe+FTWzK/sbEhRCA93Ea2lX+MRJaF5" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=4a10ff424168" integrity="sha384-otmPf1QjiWTUCUzVjUvx9X+nb48he/kw/PRENw6sHL4nqxQ6hhQBleY9pRIX/ChN" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -70,7 +70,14 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
   </div>
 
-  <section class="card flowCard" id="videoFlow" aria-label="فيديو من نص">
+
+  <nav class="toolTabs" role="tablist" aria-label="أدوات Studio">
+    <button type="button" role="tab" id="tab-selfie" data-tool-tab="selfie" aria-selected="true" aria-controls="selfieCard" class="selected">📸 صورة مع فريقك</button>
+    <button type="button" role="tab" id="tab-video" data-tool-tab="video" aria-selected="false" aria-controls="textCard">🎬 فيديو من نص</button>
+    <button type="button" role="tab" id="tab-reframe" data-tool-tab="reframe" aria-selected="false" aria-controls="reframeCard">↕️ تحويل فيديو</button>
+  </nav>
+
+  <section class="card flowCard" id="videoFlow" data-tool-panel="video" aria-label="فيديو من نص" hidden>
         <ol class="flowSteps" aria-label="خطوات العمل">
       <li id="flowStep1" class="active"><b>1</b> اكتب</li>
       <li id="flowStep2"><b>2</b> اصنع</li>
@@ -81,7 +88,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
-<section class="card" id="selfieCard">
+<section class="card" id="selfieCard" data-tool-panel="selfie">
     <h2 class="step"><span class="badge">📸</span> بوستر سالفي</h2>
     <p class="hint">صورة مع فريقك: صوّر سالفي، خيّر لون فريقك، والبوستر يجهز وحدو على جهازك بلا رفع.</p>
     <div class="selfieTeams" role="group" aria-label="خيّر فريقك">
@@ -100,7 +107,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" data-selfie-style="galaxy" aria-pressed="false">عالم خيالي 🌌</button>
     </div>
     <div class="selfieRow">
-      <label class="selfiePick">📸 بوستر سالفي<input type="file" id="selfieFile" accept="image/*" capture="user" hidden></label>
+      <label class="selfiePick">📸 صوّر واصنع البوستر<input type="file" id="selfieFile" accept="image/*" capture="user" hidden></label>
       <p class="hint" id="selfieStatus" role="status" aria-live="polite">اضغط الزر، صوّر، والبوستر يجهز وحدو على جهازك.</p>
       <canvas id="selfieCanvas" width="1080" height="1920" hidden aria-label="معاينة بوستر السالفي"></canvas>
       <div class="selfieActions" id="selfieActions" hidden>
@@ -112,12 +119,11 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
           <button type="button" data-selfie-share="Instagram">Instagram</button>
           <button type="button" data-selfie-share="Facebook">Facebook</button>
         </div>
-        <p class="hint">المشاركة تفتح قائمة جهازك، وانت تختار التطبيق.</p>
       </div>
     </div>
   </section>
 
-  <section class="card" id="reframeCard">
+  <section class="card" id="reframeCard" data-tool-panel="reframe" hidden>
     <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
     <p class="hint">فيديو أفقي حتى 60 ثانية يولي عمودي 9:16 بلا رفع، الحجم وحدو ما يرفضش.</p>
     <div class="reframeRow">
@@ -128,7 +134,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
   </section>
 
-  <section class="card textCard" id="textCard">
+  <section class="card textCard" id="textCard" data-tool-panel="video" hidden>
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
     <p class="hint">جملتك تولي فيديو 9:16، موسيقى مولّدة على جهازك ترافق كل مشهد.</p>
     <div class="hookCard" id="hookCard" hidden><small>العنوان الجذاب</small><strong id="hookText"></strong></div>
@@ -137,14 +143,14 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <label>مشهد 2 <input type="text" id="scene2" maxlength="120"></label>
       <label>مشهد 3 <input type="text" id="scene3" maxlength="120"></label>
     </div>
+    <textarea class="promptBig" id="textPrompt" maxlength="300" rows="3" aria-label="جملة الفيديو" placeholder="اكتب جملتك هنا… مثلا: اشرح كيفاش تربح الوقت في خدمتك"></textarea>
     <div class="hookRow" role="group" aria-label="خطاف جاهز">
       <button type="button" data-hook="story" aria-pressed="false">📖 قصة عبرة</button>
       <button type="button" data-hook="wow" aria-pressed="false">😲 معلومة تصدمك</button>
       <button type="button" data-hook="biz" aria-pressed="false">💼 نصيحة للمشاريع</button>
       <button type="button" data-hook="riddle" aria-pressed="false">🧩 لغز سريع</button>
     </div>
-    <p class="hint">ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه كيما تحب.</p>
-    <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: اشرح كيفاش تخدم الطاقة الشمسية / حكمة عن الصبر / إعلان تخفيضات 50%"></textarea>
+    <p class="hint">ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه.</p>
     <div class="textStyles" role="group" aria-label="أسلوب الفيديو">
       <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
       <button type="button" data-text-style="manuscript" aria-pressed="false"><canvas class="styleThumb" width="108" height="192" data-thumb="manuscript" aria-hidden="true"></canvas>📜 مخطوطة عتيقة</button>
@@ -158,19 +164,19 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <p class="hint">البصريات الفوق والنص التحت، اختيارية.</p>
     </div>
     <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
-    <p class="hint">المعاينة تتبدل وانت تكتب، بنفس الحركة والترجمة كلمة بكلمة في كل محرك.</p>
+    <p class="hint">المعاينة تتبدل وانت تكتب.</p>
     <div class="brandRow">
       <label>اسم حسابك (اختياري) <input type="text" id="brandName" maxlength="24" autocomplete="off" placeholder="@حسابك"></label>
       <label class="brandShow"><input type="checkbox" id="brandShow" checked> يظهر في الفيديو</label>
       <button type="button" id="brandClear">امسح الهوية</button>
     </div>
-    <p class="hint">يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.</p>
+    <p class="hint">يتحفظ على جهازك برك.</p>
     <div class="voiceRow">
       <button type="button" id="voiceBtn">🎙️ سجّل صوتك بالدارجة (اختياري)</button>
       <button type="button" id="voiceStop" hidden>⏹ وقّف التسجيل</button>
       <button type="button" id="voicePlay" hidden>▶ اسمع صوتك</button>
       <button type="button" id="voiceClear" hidden>امسح الصوت</button>
-      <p class="hint" id="voiceStatus" role="status" aria-live="polite">بلا تسجيل؟ الفيديو يخرج بالموسيقى المولّدة برك، بلا خطوة زائدة.</p>
+      <p class="hint" id="voiceStatus" role="status" aria-live="polite">بلا تسجيل؟ الموسيقى المولّدة تكفي.</p>
       <audio id="voiceAudio" controls hidden></audio>
     </div>
   </section>
@@ -178,7 +184,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 
-  <section class="card" id="step3">
+  <section class="card" id="step3" data-tool-panel="video" hidden>
     <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
     <p class="hint">اضغط «اصنع الفيديو» والنتيجة تجهز على جهازك.</p>
     <button type="button" class="primary runBig" id="runCmd">اصنع الفيديو</button>
@@ -202,12 +208,12 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
   </section>
 
-  <section class="card logCard">
+  <section class="card logCard" data-tool-panel="video" hidden>
     <details id="logBox"><summary>سجل المعالجة</summary>
-    <div class="logProg"><div class="prog" aria-hidden="true"><i id="logBar"></i></div><strong id="logPct" role="status" aria-live="polite">جاهز.</strong></div>
+    <div class="logProg"><div class="prog" aria-hidden="true"><i id="logBar"></i></div><strong id="logPct" role="status" aria-live="polite">0%</strong></div>
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=7edbbe378cd2" integrity="sha384-0nuZWmTvdWoMtDniRkJjUnhvL0XVNOw+46/dyevilgsvxHB+PdkCOw0l9KbBwBdD" crossorigin="anonymous"></script>
+<script src="studio.js?v=a708796af3ba" integrity="sha384-g6CsM0j1uOwm7TFIMLNRS0cCYLg6qJpyBZQybcceIK0K9N6XbLWcjQKqwnZWbZux" crossorigin="anonymous"></script>
 </body>
 </html>

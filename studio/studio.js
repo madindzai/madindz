@@ -33,7 +33,10 @@ const MDZ_UI_TEXT = {
   "يظهر في الفيديو":["Afficher dans la vidéo","Show in the video"],
   "امسح الهوية":["Effacer l’identité","Clear identity"],
   "يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.":["Enregistré sur ton appareil seulement, affiché en petit en bas de la vidéo.","Saved on your device only, shown small at the bottom of the video."],
-  "الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.":["Le mot actif se colore et grandit légèrement avec le temps de la scène, moteur Pro.","The active word colours and grows slightly with scene time, Pro engine."],
+  "📸 صورة مع فريقك":["📸 Photo avec ton équipe","📸 Photo with your team"],
+  "🎬 فيديو من نص":["🎬 Vidéo depuis un texte","🎬 Video from text"],
+  "↕️ تحويل فيديو":["↕️ Convertir une vidéo","↕️ Convert video"],
+  "📸 صوّر واصنع البوستر":["📸 Photographie et crée le poster","📸 Take a selfie, make the poster"],
   "🪟 شاشة منقسمة":["🪟 Écran partagé","🪟 Split screen"],
   "البصريات الفوق والنص التحت، اختيارية.":["Visuels en haut, texte en bas, optionnel.","Visuals on top, text below, optional."],
   "حوّل فيديو أفقي لعمودي":["Convertir une vidéo horizontale en verticale","Turn a horizontal video vertical"],
@@ -54,10 +57,9 @@ const MDZ_UI_TEXT = {
   "أسطوري سينمائي ⚡":["Légendaire cinéma ⚡","Legendary cinematic ⚡"],
   "وسط المدرجات 🏟️":["Au cœur des tribunes 🏟️","In the stands 🏟️"],
   "عالم خيالي 🌌":["Monde imaginaire 🌌","Fantasy world 🌌"],
-  "📸 بوستر سالفي":["📸 Poster selfie","📸 Selfie poster"],
   "⬇ نزّل الصورة":["⬇ Télécharger l’image","⬇ Download image"],
   "شارك الصورة":["Partager l’image","Share image"],
-  "ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه كيما تحب.":["Tu ne sais pas quoi écrire ? Touche un accroche prête et modifie-le comme tu veux.","Not sure what to write? Tap a ready hook and edit it as you like."],
+  "ما عرفتش واش تكتب؟ اضغط خطاف جاهز وبدّل فيه.":["Tu ne sais pas quoi écrire ? Touche un accroche prête et modifie-le comme tu veux.","Not sure what to write? Tap a ready hook and edit it as you like."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -239,8 +241,12 @@ function logProgress(phase, pct){
   if (running) status(phase + " " + v + "%");
 }
 const resultState = { blob:null, name:"madindz-text-video.mp4", mime:"video/mp4" };
-function publishResult(blob, name, mime, url){
+function publishResult(blob, name, mime, url, hostId){
   resultState.blob = blob; resultState.name = name; resultState.mime = mime;
+  /* The shared result card lives inside the active tool tab, so a
+     reframe/selfie result never hides in the video panel. */
+  const host = $(hostId || "step3"), oc = $("outCard");
+  if (host && oc && oc.parentElement !== host) host.appendChild(oc);
   const dl = $("download");
   dl.href = url; dl.download = name;
   dl.textContent = mime.startsWith("video/") ? mdzTranslateValue("⬇ نزّل الفيديو")
@@ -300,6 +306,37 @@ function hideResult(){
   const sh = $("shareBtn"); if (sh) sh.hidden = true;
   const sp = $("sharePlatforms"); if (sp) sp.hidden = true;
 }
+
+/* Tool tabs: one heavy tool visible at a time (owner UI list 28 Dec
+   2026). Deep link by #selfie/#video/#reframe or ?tool=, existing
+   links keep working; assistant handoff/autostart opens video. */
+const TOOL_TABS = ["selfie", "video", "reframe"];
+let activeTool = "selfie";
+function activateTool(name){
+  if (!TOOL_TABS.includes(name)) name = "selfie";
+  activeTool = name;
+  document.querySelectorAll("[data-tool-panel]").forEach(el => {
+    el.hidden = el.dataset.toolPanel !== name;
+  });
+  document.querySelectorAll("[data-tool-tab]").forEach(b => {
+    const on = b.dataset.toolTab === name;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-selected", String(on));
+  });
+  try {
+    if (location.hash !== "#" + name)
+      history.replaceState(null, "", location.pathname + location.search + "#" + name);
+  } catch (e) {}
+}
+document.querySelectorAll("[data-tool-tab]").forEach(b => {
+  b.onclick = () => activateTool(b.dataset.toolTab);
+});
+window.addEventListener("hashchange", () => {
+  const h = location.hash.replace("#", "");
+  if (TOOL_TABS.includes(h) && h !== activeTool) activateTool(h);
+});
+activateTool((location.hash || "").replace("#", "") ||
+  new URLSearchParams(location.search).get("tool") || "selfie");
 /* Probe before edit: duration/dimensions measured from the media itself,
    never guessed from the file name. */
 function probeBlob(blob){
@@ -525,7 +562,7 @@ async function loadFFmpeg(){
       ff.on("log", ({message}) => { logBuffer.push(message); log(message); });
       ff.on("progress", ({progress}) => {
         const v = Math.max(0, Math.min(100, Math.round(progress * 100)));
-        if (running) logProgress("راني نعالج بمحرك FFmpeg…", v);
+        if (running) logProgress("راني نعالج بوضع التوافق…", v);
         else setBar(v);
       });
       let timer = null;
@@ -1910,8 +1947,8 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     venc.encode(frame, { keyFrame: f % 90 === 0 });
     frame.close();
     if (f % 15 === 0) {
-      logProgress(mdzPick("راني نصنع بمحرك Pro… إطارات",
-        "Moteur Pro… images", "Pro engine… frames"),
+      logProgress(mdzPick("معالجة سريعة… إطارات",
+        "Traitement rapide… images", "Fast processing… frames"),
         Math.round(progressPct(f, frames) * .85));
       while (venc.encodeQueueSize > 8 && !vError)
         await new Promise(r => setTimeout(r, 4));
@@ -2132,9 +2169,10 @@ async function runTextVideo(forceLite, skipPro){
   try {
     if (!skipPro) {
       try {
-        status(mdzPick("راني نصنع بمحرك Pro السريع على جهازك…",
-          "Création avec le moteur Pro rapide sur ton appareil…",
-          "Creating with the fast Pro engine on your device…"));
+        log("engine: pro-webcodecs (معالجة سريعة)");
+        status(mdzPick("راني نصنع بمعالجة سريعة على جهازك…",
+          "Création rapide sur ton appareil…",
+          "Creating with fast processing on your device…"));
         const t0 = performance.now();
         const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
         const pro = await proEncodeTextVideo(scenes, style, dur, td,
@@ -2154,10 +2192,10 @@ async function runTextVideo(forceLite, skipPro){
         $("outVideo").hidden = false;
         $("outVideo").src = outUrl;
         publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
-        setBar(100); setFlowStep(4); log("جاهز.");
-        status(mdzPick("الفيديو جاهز ✓ بمحرك Pro في " + secs + " ثوانٍ · ",
-            "Vidéo prête ✓ moteur Pro en " + secs + " s · ",
-            "Video ready ✓ Pro engine in " + secs + "s · ") +
+        setBar(100); setFlowStep(4);
+        status(mdzPick("الفيديو جاهز ✓ بمعالجة سريعة في " + secs + " ثوانٍ · ",
+            "Vidéo prête ✓ traitement rapide en " + secs + " s · ",
+            "Video ready ✓ fast processing in " + secs + "s · ") +
           check.width + "x" + check.height +
           (pro.music ? "" : mdzPick(" — عاود بخفيف وتزيد الموسيقى المولّدة.",
             " — réessaie en léger pour ajouter la musique générée.",
@@ -2182,7 +2220,8 @@ async function runTextVideo(forceLite, skipPro){
     const music = audioPCM ? pcmToWAV(audioPCM.sr, audioPCM.ch) : null;
     const pulseEnv = audioPCM ? audioPulseEnvelope(audioPCM.ch, audioPCM.sr) : null;
     if (cancelled) throw new Error("cancelled");
-    status("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
+    status("راني نجهّز وضع التوافق… أول مرة يتحمّل ويتخزن في جهازك.");
+    log("engine: ffmpeg-compat (وضع التوافق)");
     ff = await loadFFmpeg();
     if (cancelled) throw new Error("cancelled");
     let voiceName = null;
@@ -2249,7 +2288,7 @@ async function runTextVideo(forceLite, skipPro){
     $("outVideo").hidden = false;
     $("outVideo").src = outUrl;
     publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
-    setBar(100); setFlowStep(4); log("جاهز.");
+    setBar(100); setFlowStep(4);
     status(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
       check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
       mdzPick(" ثوانٍ", " secondes", " seconds") +
@@ -2376,9 +2415,11 @@ $("runCmd").onclick = () => runTextVideo(false);
   let changed = false;
   for (const k of ["story","cmd","captions","caption","subtitle","subtitles","subs","segments","segment","segs","timed","srt","wf","text","handoff","autostart"])
     if (clean.has(k)) { clean.delete(k); changed = true; }
-  if (changed || location.hash)
+  const keepHash = ["#selfie", "#video", "#reframe"].includes(location.hash)
+    ? location.hash : "";
+  if (changed || (location.hash && !keepHash))
     history.replaceState(null, "", location.pathname +
-      (clean.toString() ? "?" + clean.toString() : ""));
+      (clean.toString() ? "?" + clean.toString() : "") + keepHash);
   const applyText = t => {
     if (typeof t !== "string" || !t.trim()) return;
     $("textPrompt").value = t.trim().slice(0, 300);
@@ -2397,6 +2438,8 @@ $("runCmd").onclick = () => runTextVideo(false);
       handed = applyHandoff(JSON.parse(raw));
     }
   } catch (e) { try { localStorage.removeItem(HANDOFF_KEY); } catch (e2) {} }
+  if (handed || (preParams.get("text") || "").trim() ||
+      preParams.get("autostart") === "1") activateTool("video");
   if (!handed) applyText(preParams.get("text") || "");
   if ((handed && handoffState.autostart) ||
       preParams.get("autostart") === "1") {
@@ -2412,11 +2455,11 @@ $("runCmd").onclick = () => runTextVideo(false);
       if (!d || typeof d !== "object" || d.nonce !== nonce) return;
       if (d.type === "mdz-handoff" && d.payload) {
         window.removeEventListener("message", onText);
-        applyHandoff(d.payload);
+        activateTool("video"); applyHandoff(d.payload);
       } else if ((d.type === "mdz-text" || d.type === "mdz-story") &&
           typeof (d.text || d.story) === "string") {
         window.removeEventListener("message", onText);
-        applyText(d.text || d.story);
+        activateTool("video"); applyText(d.text || d.story);
       }
     };
     window.addEventListener("message", onText);
@@ -2803,7 +2846,8 @@ async function runReframe(file){
        fallback), native face second, motion third, centre last. */
     let mpDetector = null;
     if (!already) {
-      reframeStatus("راني نجهز تتبع الوجه على جهازك… يتحمّل محرك MediaPipe أول مرة برك، والفيديو ما يترفعش.");
+      reframeStatus("راني نجهز التتبع الذكي على جهازك… يتحمّل أول مرة برك، والفيديو ما يترفعش.");
+      log("tracking: mediapipe (تتبع ذكي)");
       try {
         mpDetector = await Promise.race([loadMediaPipeFace(),
           new Promise((_, rej) => setTimeout(
@@ -2908,11 +2952,11 @@ async function runReframe(file){
     const ext = type.includes("mp4") ? "mp4" : "webm";
     const name = "madindz-vertical." + ext;
     const outUrl = URL.createObjectURL(blob);
-    publishResult(blob, name, type, outUrl);
+    publishResult(blob, name, type, outUrl, "reframeCard");
     const ov = $("outVideo"); ov.src = outUrl; ov.hidden = false;
     setFlowStep(4); logProgress("تحويل لعمودي", 100);
     const how = already ? "كان عمودياً أصلاً"
-      : mode === "mediapipe" ? "القصّ تبع الوجه بـMediaPipe على جهازك"
+      : mode === "mediapipe" ? "القصّ تبع الوجه بالتتبع الذكي على جهازك"
       : mode === "face" ? "القصّ تبع الوجه"
       : mode === "motion" ? "القصّ تبع الحركة (محرك الوجه ما وصلش ولا ما لقاش وجه واضح)"
       : "ما بانش موضوع واضح، فقصّينا من الوسط";
@@ -3322,7 +3366,7 @@ async function selfiePublish(){
   if (outUrl) URL.revokeObjectURL(outUrl);
   outUrl = URL.createObjectURL(blob);
   const ov = $("outVideo"); ov.hidden = true; ov.removeAttribute("src");
-  publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl);
+  publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard");
   canvas.hidden = false;
   $("selfieActions").hidden = false;
 }
