@@ -117,7 +117,7 @@ function welcome(force){if(welcomed&&!force)return;
   const p=PATHS[b.dataset.proPath];userSay(p.label);
   startPlan(b.dataset.proPath,(inp.value||'').trim()||p.idea)});scroll()}
 
-function detect(q){if(/^(شحال|واش|كيفاه|كيفاش|علاه|علاش|وقتاش|وين|من هو|ما هو)/.test(q.trim()))return null;if(/فيديو|ريلز|reels|مونتاج|ستوديو|studio|صورة.*(نصنع|اصنع|ولد|عدل)|اصنع صورة/i.test(q))return'video';if(/انشر|نشر|بوستر|poster/i.test(q))return'sell';
+function detect(q){if(/واش\s+ندير|كيفاش|كفاش|كيفاه|علاش|علاه|واش رايك|نصيحة|انصحني/i.test(q)&&!/(اصنع|دير|صمم|جهز|انشر|اكتب).{0,30}(بوستر|منشور|إعلان|اعلان|poster)/i.test(q.replace(/واش\s+ندير/g,'')))return null;if(/^(شحال|واش|كيفاه|كيفاش|علاه|علاش|وقتاش|وين|من هو|ما هو)/.test(q.trim()))return null;if(/فيديو|ريلز|reels|مونتاج|ستوديو|studio|صورة.*(نصنع|اصنع|ولد|عدل)|اصنع صورة/i.test(q))return'video';if(/انشر|نشر|بوستر|poster/i.test(q))return'sell';
  if(/موقع|صفحة هبوط|كود|أداة|تطبيق|landing/i.test(q))return'code';
  if(/مقاول|عرض سعر|وثيقة|وثائق|مشروع.*عرض/i.test(q))return'docs';
  if(/نبيع|للبيع|سلعة|منتج|محل|إعلان|منشور/i.test(q))return'sell';return null}

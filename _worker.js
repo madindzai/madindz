@@ -214,7 +214,7 @@ function detectSkillIntent(text) {
   // Fixing code beats explaining it; explaining code alone stays explain.
   if (/(صحح|صلح|اصلح|عندي).{0,30}(كود|خطا|bug|بايثون|جافاسكريبت|python|javascript)|كود|برمج|fonction|\bfunction\b|python|javascript|بايثون|جافاسكريبت|\bbug\b|\bdebug\b/.test(s) &&
       !/^(اشرح|فسر|فهمني)/.test(s.trim())) return "code";
-  if (/اشرح|شرح|فسر|فهمني|معني|كيفاش|علاش|كيف يعمل|\bexplain\b|explique|pourquoi|comment fonctionne/.test(s)) return "explain";
+  if (/اشرح|شرح|فسر|فهمني|معني|كيفاش|كفاش|علاش|علاه|واش ندير|واش رايك|نصيحه|انصحني|كيف يعمل|\bexplain\b|explique|pourquoi|comment fonctionne/.test(s)) return "explain";
   if (/كود|برمج/.test(s)) return "code";
   if (/اكتب|حرر|صياغه|صاوب|مقال|اعلان|منشور|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b/.test(s)) return "write";
   return null;
@@ -2230,7 +2230,9 @@ const WORKFLOW_GATES = {
 function workflowGate(skill, persona, text) {
   const t = normalizeText(text || "");
   if (skill === "cinematic" || /فيديو|ريلز|مونتاج|ستوديو|studio|\bvideo\b|\breels\b|montage/.test(t)) return WORKFLOW_GATES.studio;
-  if (/poster|بوستر|منشور|انشر|نشر|\bpost\b|publier/.test(t)) return WORKFLOW_GATES.poster;
+  // Poster gate only on explicit create/design/publish poster request;
+  // advice questions («واش ندير باش نبيع أكثر») stay plain chat.
+  if (/(اصنع|نصنع|دير|صمم|تصميم|جهز|حضر|انشر|نشر|اكتب|حاب|نحب|بغيت).{0,30}(بوستر|منشور|اعلان|poster|post)|publier/.test(t.replace(/واش ندير/g, ""))) return WORKFLOW_GATES.poster;
   if (persona === "tech" || /تقني|حاسوبي|ويندوز|windows|\bpc\b|bug|بلونطا|كونيكسيون/.test(t)) return WORKFLOW_GATES.tech;
   return "";
 }
