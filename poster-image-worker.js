@@ -229,116 +229,11 @@ async function enhancePhoto(payload) {
     if (bitmap.close) bitmap.close();
   }
 }
-async function cleanPhoto(payload) {
-  const bitmap = await decodeBitmap(payload.file);
-  let source = null;
-  let output = null;
-  try {
-    const analysisScale = Math.min(720 / bitmap.width, 1080 / bitmap.height, 1);
-    const width = Math.max(1, Math.round(bitmap.width * analysisScale));
-    const height = Math.max(1, Math.round(bitmap.height * analysisScale));
-    source = makeCanvas(width, height);
-    source.ctx.drawImage(bitmap, 0, 0, width, height);
-    const image = source.ctx.getImageData(0, 0, width, height);
-    const data = image.data;
-    const corners = [0, (width - 1) * 4, (height - 1) * width * 4, ((height - 1) * width + width - 1) * 4]
-      .map(index => [data[index], data[index + 1], data[index + 2]]);
-    const background = [0, 1, 2].map(channel =>
-      corners.reduce((sum, corner) => sum + corner[channel], 0) / 4);
-    const seen = new Uint8Array(width * height);
-    const stack = [];
-    const push = (x, y) => {
-      if (x < 0 || y < 0 || x >= width || y >= height) return;
-      const index = y * width + x;
-      if (seen[index]) return;
-      const offset = index * 4;
-      const distance = Math.abs(data[offset] - background[0]) +
-        Math.abs(data[offset + 1] - background[1]) +
-        Math.abs(data[offset + 2] - background[2]);
-      if (distance > 110) return;
-      seen[index] = 1;
-      stack.push(index);
-    };
-    for (let x = 0; x < width; x++) { push(x, 0); push(x, height - 1); }
-    for (let y = 0; y < height; y++) { push(0, y); push(width - 1, y); }
-    while (stack.length) {
-      const index = stack.pop();
-      const x = index % width;
-      const y = Math.floor(index / width);
-      push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
-    }
-    let removed = 0;
-    for (let index = 0; index < width * height; index++) {
-      if (seen[index]) {
-        data[index * 4 + 3] = 0;
-        removed++;
-      }
-    }
-    source.ctx.putImageData(image, 0, 0);
-    const ratio = removed / (width * height);
-    const cleaned = ratio > 0.02 && ratio < 0.92;
-
-    output = makeCanvas(1080, 1350);
-    paintGradient(output.ctx, 1080, 1350);
-    try { output.ctx.filter = 'brightness(1.06) contrast(1.06) saturate(1.12)'; } catch (_) {}
-    if (cleaned) {
-      const scale = Math.min(980 / width, 1080 / height);
-      output.ctx.drawImage(source.canvas, (1080 - width * scale) / 2, (1080 - height * scale) / 2, width * scale, height * scale);
-    } else {
-      const scale = Math.max(1080 / bitmap.width, 1150 / bitmap.height);
-      output.ctx.drawImage(bitmap, (1080 - bitmap.width * scale) / 2, 0, bitmap.width * scale, bitmap.height * scale);
-    }
-    try { output.ctx.filter = 'none'; } catch (_) {}
-    drawTitleBar(output.ctx, payload.title);
-    const encoded = await encodeCanvas(output.canvas, payload.maxBytes);
-    output = null;
-    return { ...encoded, cleaned, ratio };
-  } finally {
-    if (source) releaseCanvas(source.canvas);
-    if (output) releaseCanvas(output.canvas);
-    if (bitmap.close) bitmap.close();
-  }
-}
-async function quoteCard(payload) {
-  const width = Math.min(POSTER_MAX_WIDTH, Math.max(1, Math.round(payload.width || 1080)));
-  const height = Math.max(1, Math.round(payload.height || 1350));
-  const quote = String(payload.text || '').trim().slice(0, 220);
-  if (quote.length < 3) throw posterFail('quote-empty', 'اكتب الاقتباس أولاً، جملة وحدة تكفي.');
-  const { canvas, ctx } = makeCanvas(width, height);
-  try {
-    paintGradient(ctx, width, height);
-    ctx.fillStyle = 'rgba(255,255,255,.16)';
-    ctx.textAlign = 'center';
-    ctx.font = '900 ' + Math.round(width * 0.34) + 'px sans-serif';
-    ctx.fillText('”', width / 2, height * 0.34);
-    ctx.fillStyle = '#fff';
-    ctx.font = '800 64px sans-serif';
-    let lines = wrapText(ctx, quote, width - 180).slice(0, 7);
-    let size = 64;
-    while (size > 34 && lines.length * size * 1.45 > height * 0.5) size -= 6;
-    ctx.font = '800 ' + size + 'px sans-serif';
-    lines = wrapText(ctx, quote, width - 180).slice(0, 7);
-    let y = height / 2 - (lines.length - 1) * size * 0.72;
-    for (const line of lines) {
-      ctx.fillText(line, width / 2, y);
-      y += size * 1.45;
-    }
-    ctx.font = '600 34px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,.82)';
-    ctx.fillText('MADINDZ Studio · بطاقة اقتباس على جهازك', width / 2, height - 70);
-    return encodeCanvas(canvas, payload.maxBytes);
-  } catch (error) {
-    releaseCanvas(canvas);
-    throw error;
-  }
-}
 async function processPosterJob(kind, payload) {
   const started = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
   let result;
   if (kind === 'generated') result = await generatedPoster(payload || {});
   else if (kind === 'enhance') result = await enhancePhoto(payload || {});
-  else if (kind === 'clean') result = await cleanPhoto(payload || {});
-  else if (kind === 'quote') result = await quoteCard(payload || {});
   else throw posterFail('unknown-job', 'خدمة الصورة ما تعرفتش.');
   const blob = result.blob;
   if (!blob || !blob.size) throw posterFail('image-empty', 'الصورة خرجت فارغة — عاود.');
@@ -384,8 +279,6 @@ if (typeof module !== 'undefined' && module.exports) {
     processPosterJob,
     generatedPoster,
     enhancePhoto,
-    cleanPhoto,
-    quoteCard,
     encodeCanvas,
     wrapText
   };
