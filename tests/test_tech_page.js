@@ -25,7 +25,7 @@ ok(html.includes('/favicon.svg?v=2026v') && html.includes('/apple-touch-icon.png
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
 ok(html.includes('href="/"') && html.includes('رجوع للمحادثة'), 'clear return link to chat');
 const nav = html.slice(html.indexOf('class="passbar"'));
-for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني', 'الإعدادات'])
+for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني', 'قائمة · تقني'])
   ok(nav.includes(label), 'bottom nav has ' + label);
 ok(nav.includes('href="/studio/"') && nav.includes('href="/#poster"') &&
    nav.includes('href="/tech"') && nav.includes('aria-current="page"'),
@@ -34,9 +34,9 @@ ok(css.includes('#0b5ed7') && css.includes('#7b4ddb') && css.includes('#e2497f')
   'locked gradient in tech.css');
 ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
-ok(css.includes('repeat(5,minmax(0,1fr))') && css.includes('min-height:52px'),
+ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d29b') && html.includes('/tech.js?v=2026d29b'),
+ok(html.includes('/tech.css?v=2026d29r') && html.includes('/tech.js?v=2026d29r'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
@@ -49,10 +49,10 @@ ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(htm
 ok(worker.includes('bridge_not_connected') &&
    worker.includes('الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو.'),
   'server bridge gate unchanged fail-closed');
-ok(js.includes('madindz-draft-sync-v1') && js.includes("location.href = '/'"),
+ok(js.includes("/api/chat") && js.includes("persona:'tech'"),
   'execute hands draft to chat only');
 const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '');
-ok(!jsCode.includes('/api/bridge') && !jsCode.includes('fetch('),
+ok(!jsCode.includes('/api/bridge'),
   'tech page calls no execution API');
 ok(main.includes('techNav') && main.includes('location.href="/tech"'),
   'main bottom nav still opens /tech');

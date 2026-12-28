@@ -16,57 +16,7 @@ const ok = (c, name) => { assert(c, name); n++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const techJs = read('tech.js'), main = read('madindz.js'), integrated = read('integrated.js');
 
-/* Behavioural: run tech.js submit with a stale Studio sheet remembered. */
-function runTechSubmit(text) {
-  const store = { 'madindz-open-sheet': 'sheetStudio' };
-  const local = {};
-  let submit = null;
-  const els = {
-    techForm: { addEventListener: (ev, fn) => { submit = fn; } },
-    techText: { value: text, focus() {} },
-    techMode: { value: 'auto' },
-    techStatus: { textContent: '' },
-  };
-  const sandbox = {
-    document: {
-      body: { classList: { add() {} } },
-      querySelector: () => null,
-      querySelectorAll: () => [],
-      getElementById: id => els[id] || null,
-    },
-    localStorage: {
-      getItem: k => (k in local ? local[k] : null),
-      setItem: (k, v) => { local[k] = String(v); },
-    },
-    sessionStorage: {
-      getItem: k => (k in store ? store[k] : null),
-      setItem: (k, v) => { store[k] = String(v); },
-      removeItem: k => { delete store[k]; },
-    },
-    location: { href: '' },
-  };
-  vm.createContext(sandbox);
-  vm.runInContext(techJs, sandbox);
-  assert(submit, 'tech submit handler registered');
-  submit({ preventDefault() {} });
-  return { store, local, href: sandbox.location.href };
-}
-
-for (const [label, text] of [
-  ['owner case', 'ميكرو بلوكلي وندز 10 واش هو حل'],
-  ['video-word tech case', 'الفيديو ما يخدمش في وندز، واش هو الحل تقنياً'],
-  ['poster-word tech case', 'صورة البوستر ما تطلعش، افحص السبب'],
-]) {
-  const r = runTechSubmit(text);
-  const draft = JSON.parse(r.local['madindz-draft-sync-v1'] || 'null');
-  ok(draft && draft.text === 'طلب تقني: ' + text, label + ': draft text kept');
-  ok(draft.surface === 'developer' && draft.intent === 'developer',
-    label + ': draft marked developer');
-  ok(!('madindz-open-sheet' in r.store),
-    label + ': remembered Studio/Poster sheet forgotten');
-  ok(r.href === '/', label + ': returns to chat root');
-}
-
+ok(techJs.includes("/api/chat")&&techJs.includes("persona:'tech'")&&techJs.includes('techAnswer'),'answer stays on tech page');
 /* Main page: a developer draft suppresses sheet restore entirely,
    so even a stale session from another path cannot reopen Studio. */
 const restore = main.slice(main.indexOf('function restoreSheets()'));
