@@ -2924,6 +2924,7 @@ const SELFIE_TEAMS = {
   crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff" },
   ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff" },
   jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44" },
+  harrach:   { label: "اتحاد الحراش", c1: "#f5c518", c2: "#141414", glow: "245,197,24", accent: "#141414" },
 };
 const SELFIE_STYLES = {
   fire:      { label: "ملحمي ناري", smoke: "255,110,40", sparks: 110, rays: .5 },

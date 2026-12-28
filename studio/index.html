@@ -41,7 +41,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=a9545d5a0349" integrity="sha384-GHsU+PdVbDnGI+V+PR7X2xJYEd+YqLEBZYFIGUQ0Ld11RUDEaS8QxgrpJJrDZ/Fq" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=7aefcc4888f9" integrity="sha384-LKQpWb4lumNz1SMfOqESvammpt1xPwHrG1q/lJ9WurCSoSY3onEX3wJSseZBVvw6" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -83,14 +83,15 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 <section class="card" id="selfieCard">
     <h2 class="step"><span class="badge">📸</span> بوستر سالفي</h2>
-    <p class="hint">زر واحد: صوّر سالفي ولا اختر صورة، خيّر فريقك والأسلوب، وتخرج صورة بوستر عمودية بملعب ليلي وإضاءة خلفية ودخان متوهج. القصّ يركز وحدو على وجهك وكتفيك بكشف وجه على جهازك، صورتك تبقى على جهازك بلا رفع ووجهك يبقى كيما هو، والألوان برك بلا شعارات رسمية. اسم حسابك المحفوظ يتحط صغيراً إذا كاين.</p>
+    <p class="hint">صورة مع فريقك: صوّر سالفي، خيّر لون فريقك، والبوستر يجهز وحدو على جهازك بلا رفع.</p>
     <div class="selfieTeams" role="group" aria-label="خيّر فريقك">
-      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true">🇩🇿 المنتخب الوطني</button>
-      <button type="button" data-selfie-team="mouloudia" aria-pressed="false">مولودية الجزائر</button>
-      <button type="button" data-selfie-team="usma" aria-pressed="false">اتحاد العاصمة</button>
-      <button type="button" data-selfie-team="crb" aria-pressed="false">شباب بلوزداد</button>
-      <button type="button" data-selfie-team="ess" aria-pressed="false">وفاق سطيف</button>
-      <button type="button" data-selfie-team="jsk" aria-pressed="false">شبيبة القبائل</button>
+      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true" aria-label="المنتخب الوطني" title="المنتخب الوطني"><span class="teamIcon" style="--c1:#0a7a44;--c2:#ffffff" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="mouloudia" aria-pressed="false" aria-label="مولودية الجزائر" title="مولودية الجزائر"><span class="teamIcon" style="--c1:#0a7a44;--c2:#d21034" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="usma" aria-pressed="false" aria-label="اتحاد العاصمة" title="اتحاد العاصمة"><span class="teamIcon" style="--c1:#d21034;--c2:#141414" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="crb" aria-pressed="false" aria-label="شباب بلوزداد" title="شباب بلوزداد"><span class="teamIcon" style="--c1:#d21034;--c2:#ffffff" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="ess" aria-pressed="false" aria-label="وفاق سطيف" title="وفاق سطيف"><span class="teamIcon" style="--c1:#141414;--c2:#ffffff" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="jsk" aria-pressed="false" aria-label="شبيبة القبائل" title="شبيبة القبائل"><span class="teamIcon" style="--c1:#f5c518;--c2:#0a7a44" aria-hidden="true"></span></button>
+      <button type="button" data-selfie-team="harrach" aria-pressed="false" aria-label="اتحاد الحراش" title="اتحاد الحراش"><span class="teamIcon" style="--c1:#f5c518;--c2:#141414" aria-hidden="true"></span></button>
     </div>
     <div class="selfieStyles" role="group" aria-label="خيّر الأسلوب">
       <button type="button" class="selected" data-selfie-style="fire" aria-pressed="true">ملحمي ناري 🔥</button>
@@ -207,6 +208,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=5eec5eeaf55c" integrity="sha384-NKU/IGyvLLGYE5BhRDaoatm7W3SXGcsxt+2UJl/gG4jkU2rXlzrArl+K1VdpUGi+" crossorigin="anonymous"></script>
+<script src="studio.js?v=919bcf898900" integrity="sha384-cV5UIyHESZBujr8cdyPOvflnSA6UPRAaGFbhPird27PunuiNMQmAIAtnuJG2TARC" crossorigin="anonymous"></script>
 </body>
 </html>
