@@ -19,6 +19,15 @@ const MDZ_UI_TEXT = {
   "افتح في Chrome":["Ouvrir dans Chrome","Open in Chrome"],
   "انسخ الرابط":["Copier le lien","Copy link"], "كمّل هنا":["Continuer ici","Continue here"],
   "🎬 فيديو من 3 صور":["🎬 Vidéo de 3 photos","🎬 3-photo video"],
+  "✍️ فيديو من نص برك":["✍️ Vidéo depuis un texte","✍️ Video from text only"],
+  "اكتب جملة برك":["Écris une phrase","Write one sentence"],
+  "بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك.":["Sans photos ni voix : ta phrase devient une vidéo verticale 9:16, scènes dessinées et musique générée, tout sur ton appareil.","No photos, no voice: your sentence becomes a vertical 9:16 video with drawn scenes and generated music, all on your device."],
+  "✨ آلي":["✨ Auto","✨ Auto"],
+  "📜 مخطوطة عتيقة":["📜 Manuscrit ancien","📜 Old manuscript"],
+  "💎 بطاقات عصرية":["💎 Cartes modernes","💎 Modern cards"],
+  "🎙️ موجات وبودكاست":["🎙️ Ondes et podcast","🎙️ Waves and podcast"],
+  "🔢 إنفوجرافيك":["🔢 Infographie","🔢 Infographic"],
+  "المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.":["L’aperçu change pendant que tu écris. Touche « Créer la vidéo » ci-dessous.","The preview updates as you type. Tap “Create video” below."],
   "🎞️ عدّل فيديو":["🎞️ Modifier une vidéo","🎞️ Edit a video"],
   "⚡ مونتاج آلي":["⚡ Montage auto","⚡ Auto montage"],
   "المصدر":["Source","Source"], "العمل":["Travail","Work"], "النتيجة":["Résultat","Result"],
@@ -505,7 +514,7 @@ function showFix(label, fn){
   b.onclick = () => { showFix(null); if (fn) fn(); };
 }
 function setVideoMode(mode, keepResult){
-  if (!["story","video","auto"].includes(mode)) mode = "story";
+  if (!["story","text","video","auto"].includes(mode)) mode = "story";
   videoMode = mode;
   document.querySelectorAll("[data-video-mode]").forEach(b => {
     const on = b.dataset.videoMode === mode;
@@ -513,21 +522,26 @@ function setVideoMode(mode, keepResult){
     b.setAttribute("aria-pressed", String(on));
   });
   $("storyCard").hidden = mode !== "story";
-  $("step1").hidden = mode === "story";
-  $("step2").hidden = mode === "story";
+  $("textCard").hidden = mode !== "text";
+  if (mode === "text") textPreviewDraw();
+  $("step1").hidden = mode === "story" || mode === "text";
+  $("step2").hidden = mode === "story" || mode === "text";
   $("step2").classList.toggle("autoOnly", mode === "auto");
   $("autoNote").hidden = mode !== "auto";
   $("step2Title").textContent = mode === "auto" ? mdzPick("ترجمة اختيارية","Sous-titres optionnels","Optional captions") : mdzPick("قول واش تحب","Dis ce que tu veux","Say what you want");
   if (mode === "auto") { $("cmd").value = "مونتاج آلي"; $("captionBox").open = false; }
-  $("flowHint").textContent = mode === "story"
+  $("flowHint").textContent = mode === "text"
+    ? mdzPick("اكتب جملة برك، والباقي علينا.","Écris une phrase, on s’occupe du reste.","Write one sentence, we do the rest.")
+    : mode === "story"
     ? mdzPick("خيّر 3 صور، وبعدها اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
     : mode === "auto"
     ? mdzPick("خير فيديو، والباقي آلي: حذف صمت وقالب 9:16.","Choisis une vidéo; silences et 9:16 sont automatiques.","Choose a video; silence cut and 9:16 are automatic.")
     : mdzPick("خير فيديو، قول واش تحب ولا خير أداة.","Choisis une vidéo, dis ce que tu veux ou prends un outil.","Choose a video, say what you want or pick a tool.");
-  $("runCmd").textContent = mode === "story" && storyState ? mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو") : mdzTranslateValue("نفّذ");
+  $("runCmd").textContent = mode === "text" ? mdzTranslateValue("اصنع الفيديو") : mode === "story" && storyState ? mdzTranslateValue(storyState.kind === "ad" ? "اصنع الإعلان" : "اصنع الفيديو") : mdzTranslateValue("نفّذ");
   if (!keepResult) hideResult();
   showFix(null); setBar(0); setFlowStep(1);
-  status(mode === "story" ? mdzPick("خيّر 3 صور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
+  status(mode === "text" ? mdzPick("اكتب جملة واضغط اصنع من تحت.","Écris une phrase, puis crée ci-dessous.","Write a sentence, then create below.")
+    : mode === "story" ? mdzPick("خيّر 3 صور واضغط اصنع من تحت.","Choisis 3 photos, puis crée ci-dessous.","Choose 3 photos, then create below.")
     : mode === "auto" ? mdzTranslateValue("اختر الفيديو واضغط «نفّذ» من تحت.")
     : mdzTranslateValue("اختر الفيديو أولاً."));
 }
@@ -1393,7 +1407,7 @@ function setRunning(on){
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
   document.querySelectorAll("[data-video-mode]").forEach(b => b.disabled = on);
-  document.querySelectorAll("#storyCard input, #storyCard textarea, #storyCard button, #storyCard select")
+  document.querySelectorAll("#storyCard input, #storyCard textarea, #storyCard button, #storyCard select, #textCard textarea, #textCard button")
     .forEach(b => b.disabled = on);
   $("cmd").disabled = on;
   $("file").disabled = on;
@@ -1861,6 +1875,7 @@ async function run(text){
   }
 }
 $("runCmd").onclick = () => {
+  if (videoMode === "text") { runTextVideo(false); return; }
   const photoCount = [0,1,2].filter(i => $("storyImg"+i).files && $("storyImg"+i).files[0]).length;
   if (photoCount > 0 && (videoMode === "story" || !file)) {
     if (videoMode !== "story") setVideoMode("story", true);
@@ -2231,6 +2246,375 @@ $("storyRec").onclick = async () => {
     status("الميكروفون ترفض ولا ما كانش. اسمح بيه من المتصفح، ولا اختر ملف صوت، ولا كمّل صامتاً.");
   }
 };
+
+/* ===== Text-only video: one sentence -> 3 drawn scenes + generated
+   music, rendered by the same FFmpeg plan compiler. No upload, no
+   server, no stock media: Canvas draws, WebAudio composes. ===== */
+/*textgen-start*/
+function textStyleFromPrompt(prompt){
+  const t = String(prompt || "");
+  if (/نقاط|خطوات|أسباب|فوائد|معلوم|درس|تعلّم|تعلم|إنفوجرافيك/.test(t)) return "info";
+  if (/بودكاست|اقتباس|نصيحة|قال|صوت|موجات/.test(t)) return "wave";
+  if (/حكمة|قصة|تاريخ|صبر|دعاء|شعر|عتيق|مخطوط|نجاح/.test(t)) return "manuscript";
+  return "cards";
+}
+function textScenes(prompt){
+  const clean = String(prompt || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const parts = clean.split(/[.!؟?،,؛;\n]+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length >= 3)
+    return [parts[0], parts.slice(1, -1).join("، "), parts[parts.length - 1]];
+  if (parts.length === 2) {
+    const w = parts[1].split(" ");
+    if (w.length >= 4) {
+      const h = Math.ceil(w.length / 2);
+      return [parts[0], w.slice(0, h).join(" "), w.slice(h).join(" ")];
+    }
+    return [parts[0], parts[1], parts[0]];
+  }
+  const words = clean.split(" ").filter(Boolean);
+  if (words.length >= 3) {
+    const a = Math.ceil(words.length / 3), b = Math.ceil((words.length - a) / 2);
+    return [words.slice(0, a).join(" "), words.slice(a, a + b).join(" "),
+      words.slice(a + b).join(" ") || words[words.length - 1]];
+  }
+  return [clean, clean, clean];
+}
+function textKeyword(scene){
+  const words = String(scene || "").split(/\s+/).filter(Boolean);
+  const num = words.find(w => /[0-9٠-٩%]/.test(w));
+  if (num) return num;
+  return words.filter(w => w.length >= 4).sort((x, y) => y.length - x.length)[0] || "";
+}
+/*textgen-end*/
+const textState = { style: "auto" };
+function textSeedRand(seed){
+  let a = seed >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function textWrap(x, text, maxW){
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = []; let line = [];
+  for (const w of words) {
+    const trial = line.concat(w).join(" ");
+    if (line.length && x.measureText(trial).width > maxW) { lines.push(line); line = [w]; }
+    else line.push(w);
+  }
+  if (line.length) lines.push(line);
+  return lines.length ? lines : [[String(text || "")]];
+}
+function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword){
+  const space = x.measureText(" ").width;
+  let y = cy - (lines.length - 1) * lh / 2;
+  x.textAlign = "right"; x.textBaseline = "middle";
+  for (const line of lines) {
+    const widths = line.map(w => x.measureText(w).width);
+    let px = cx + (widths.reduce((s, w) => s + w, 0) + space * (line.length - 1)) / 2;
+    line.forEach((w, i) => {
+      x.fillStyle = keyword && w === keyword ? hi : base;
+      x.fillText(w, px, y);
+      px -= widths[i] + space;
+    });
+    y += lh;
+  }
+}
+function drawTextScene(canvas, scene, style, idx){
+  const x = canvas.getContext("2d");
+  const k = canvas.width / 1080;
+  x.save(); x.scale(k, k);
+  const W = 1080, H = 1920, rnd = textSeedRand(1234 + idx * 777);
+  const grad = x.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#0b5ed7"); grad.addColorStop(.55, "#7b4ddb");
+  grad.addColorStop(1, "#e2497f");
+  let base = "#ffffff", hi = "#ff7aa8", fontFam = "system-ui,'Segoe UI',Arial,sans-serif";
+  let textY = 960, maxW = 880;
+  if (style === "manuscript") {
+    const bg = x.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#f4e3bc"); bg.addColorStop(1, "#dfc088");
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(122,82,32,.16)";
+    for (let i = 0; i < 900; i++) x.fillRect(rnd() * W, rnd() * H, 2.4, 2.4);
+    x.strokeStyle = "#8a5a2b"; x.lineWidth = 6; x.strokeRect(56, 56, W - 112, H - 112);
+    x.lineWidth = 2; x.strokeRect(84, 84, W - 168, H - 168);
+    x.fillStyle = "#8a5a2b";
+    for (const [cx, cy] of [[56,56],[W-56,56],[56,H-56],[W-56,H-56]]) {
+      x.save(); x.translate(cx, cy); x.rotate(Math.PI / 4);
+      x.fillRect(-17, -17, 34, 34); x.restore();
+    }
+    base = "#3a2410"; hi = "#9a3412";
+    fontFam = "Georgia,'Times New Roman',serif"; maxW = 800;
+  } else if (style === "wave") {
+    x.fillStyle = "#070d24"; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 56; i++) {
+      const bx = 70 + i * (W - 140) / 55;
+      const bh = 90 + Math.abs(Math.sin(i * .55 + idx)) * 330 +
+        Math.abs(Math.sin(i * .13)) * 120;
+      x.fillStyle = grad; x.globalAlpha = .5 + .5 * Math.abs(Math.sin(i * .4));
+      const bw = 9;
+      x.beginPath();
+      if (x.roundRect) x.roundRect(bx - bw / 2, 1280 - bh / 2, bw, bh, 5);
+      else x.rect(bx - bw / 2, 1280 - bh / 2, bw, bh);
+      x.fill();
+    }
+    x.globalAlpha = 1; textY = 700;
+  } else if (style === "info") {
+    x.fillStyle = "#0a1128"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,255,255,.07)"; x.lineWidth = 1;
+    for (let gx = 90; gx < W; gx += 90) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+    for (let gy = 90; gy < H; gy += 90) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+    x.fillStyle = grad; x.textAlign = "center"; x.textBaseline = "middle";
+    x.font = "800 330px " + fontFam;
+    x.fillText("0" + (idx + 1), W / 2, 520);
+    textY = 1180;
+  } else { /* cards */
+    x.fillStyle = "#0b1226"; x.fillRect(0, 0, W, H);
+    const blobs = [[180, 320, "#0b5ed7"], [920, 620, "#7b4ddb"], [240, 1560, "#e2497f"]];
+    for (const [bx, by, col] of blobs) {
+      const rg = x.createRadialGradient(bx, by, 0, bx, by, 520);
+      rg.addColorStop(0, col + "aa"); rg.addColorStop(1, col + "00");
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    }
+    x.fillStyle = "rgba(255,255,255,.09)";
+    x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(90, 560, W - 180, 800, 48);
+    else x.rect(90, 560, W - 180, 800);
+    x.fill(); x.stroke();
+    x.fillStyle = grad; x.fillRect(90, 560, W - 180, 10);
+    maxW = 780;
+  }
+  let px = 88, lines = [];
+  while (px > 40) {
+    x.font = "800 " + px + "px " + fontFam;
+    lines = textWrap(x, scene, maxW);
+    if (lines.length <= 5) break;
+    px -= 8;
+  }
+  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(scene));
+  x.globalAlpha = .75;
+  x.fillStyle = style === "manuscript" ? "#8a5a2b" : "#ffffff";
+  x.font = "700 40px system-ui,Arial,sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText("MADINDZ", W / 2, H - 110);
+  x.globalAlpha = 1;
+  x.restore();
+}
+async function textSceneJPEG(scene, style, idx){
+  const c = document.createElement("canvas"); c.width = 1215; c.height = 2160;
+  drawTextScene(c, scene, style, idx);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+  if (!blob) throw new Error("canvas jpeg");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+/* Music composed mathematically: soft chord pad + pentatonic plucks +
+   a filtered-noise whoosh at each scene change. No audio files. */
+async function textMusicWAV(style, totalDur, sceneDur){
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OC) return null;
+  const sr = 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
+  const master = ctx.createGain(); master.gain.value = .8;
+  master.connect(ctx.destination);
+  const roots = { manuscript: 196, cards: 220, wave: 174.61, info: 261.63 };
+  const root = roots[style] || 220;
+  const chords = [[1, 1.189, 1.498], [0.891, 1.122, 1.335],
+    [1.122, 1.335, 1.682], [0.749, 0.944, 1.122]];
+  for (let s = 0; s * sceneDur < totalDur; s++) {
+    const t0 = s * sceneDur, chord = chords[s % chords.length];
+    for (const ratio of chord) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = root * ratio;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(.05, t0 + .35);
+      g.gain.setValueAtTime(.05, t0 + sceneDur - .4);
+      g.gain.linearRampToValueAtTime(0, t0 + sceneDur);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + sceneDur + .05);
+    }
+    if (s > 0) { /* whoosh */
+      const len = Math.floor(sr * .35), buf = ctx.createBuffer(1, len, sr);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.2;
+      bp.frequency.setValueAtTime(400, t0 - .15);
+      bp.frequency.exponentialRampToValueAtTime(2400, t0 + .2);
+      const g = ctx.createGain(); g.gain.value = .07;
+      src.connect(bp); bp.connect(g); g.connect(master);
+      src.start(t0 - .15);
+    }
+  }
+  const scale = [1, 1.122, 1.26, 1.498, 1.682, 2];
+  for (let t = .25, i = 0; t < totalDur - .3; t += .5, i++) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = root * 2 * scale[(i * 2 + (i % 3)) % scale.length];
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.045, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .45);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + .5);
+  }
+  const rendered = await ctx.startRendering();
+  const ch = rendered.getChannelData(0), n = ch.length;
+  const wav = new DataView(new ArrayBuffer(44 + n * 2));
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); wav.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+  wav.setUint32(16, 16, true); wav.setUint16(20, 1, true);
+  wav.setUint16(22, 1, true); wav.setUint32(24, sr, true);
+  wav.setUint32(28, sr * 2, true); wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true); wstr(36, "data");
+  wav.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(-1, Math.min(1, ch[i]));
+    wav.setInt16(44 + i * 2, v * 32767, true);
+  }
+  return new Uint8Array(wav.buffer);
+}
+function textPreviewDraw(){
+  const cv = $("textPreview"); if (!cv) return;
+  const prompt = $("textPrompt").value.trim() ||
+    "حكمة جزائرية عن الصبر والنجاح";
+  const style = textState.style === "auto"
+    ? textStyleFromPrompt(prompt) : textState.style;
+  drawTextScene(cv, textScenes(prompt)[0], style, 0);
+}
+document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
+  textState.style = b.dataset.textStyle;
+  document.querySelectorAll("[data-text-style]").forEach(o => {
+    const on = o === b;
+    o.classList.toggle("selected", on);
+    o.setAttribute("aria-pressed", String(on));
+  });
+  textPreviewDraw();
+});
+if ($("textPrompt")) $("textPrompt").addEventListener("input", textPreviewDraw);
+async function runTextVideo(forceLite){
+  if (running) return;
+  const prompt = $("textPrompt").value.trim().slice(0, 300);
+  if (!prompt) {
+    storySay(mdzPick("اكتب جملة برك، والباقي علينا.",
+      "Écris une phrase, on s’occupe du reste.",
+      "Write one sentence, we do the rest."));
+    $("textPrompt").focus();
+    $("textCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  const style = textState.style === "auto"
+    ? textStyleFromPrompt(prompt) : textState.style;
+  const scenes = textScenes(prompt);
+  const dur = 3.5, td = 0.5, totalDur = dur * 3 - td * 2;
+  cancelled = false; hideResult(); showFix(null);
+  setFlowStep(3); setRunning(true); setBar(0);
+  const written = [];
+  let ff = null;
+  try {
+    storySay(mdzPick("راني نرسم المشاهد ونولّد الموسيقى على جهازك…",
+      "Je dessine les scènes et compose la musique sur ton appareil…",
+      "Drawing scenes and composing music on your device…"));
+    const imgs = [];
+    for (let i = 0; i < 3; i++) imgs.push(await textSceneJPEG(scenes[i], style, i));
+    const music = await textMusicWAV(style, totalDur + .5, dur).catch(() => null);
+    if (cancelled) throw new Error("cancelled");
+    storySay("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
+    ff = await loadFFmpeg();
+    if (cancelled) throw new Error("cancelled");
+    const imgNames = [], capNames = [];
+    for (let i = 0; i < 3; i++) {
+      const name = "story" + i + ".jpg";
+      await ff.writeFile(name, imgs[i]); written.push(name); imgNames.push(name);
+      const cap = "storycap" + i + ".png";
+      await ff.writeFile(cap, await storyBlankPNG());
+      written.push(cap); capNames.push(cap);
+    }
+    let voiceName = null;
+    if (music) {
+      voiceName = "storyvoice.wav";
+      await ff.writeFile(voiceName, music); written.push(voiceName);
+    }
+    const mkPlan = (quality, withMusic) => ({ version: 1, quality,
+      scenes: imgNames.map((input, i) => ({ input, caption: capNames[i],
+        duration: dur, motion: ["zoom-in", "none", "pan"][i] })),
+      transitions: [{ type: "fade", duration: td },
+                    { type: "slideleft", duration: td }],
+      logo: null, badge: null,
+      audio: (withMusic && voiceName)
+        ? { kind: "user", input: voiceName } : { kind: "silence" } });
+    const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
+    const attempts = forceLite || lowTier
+      ? [["lite", true]] : [["std", true], ["lite", true]];
+    if (voiceName) attempts.push(["lite", false]);
+    let data = null, usedQuality = "", usedMusic = true, lastErr = null;
+    for (const [quality, withMusic] of attempts) {
+      if (cancelled) throw new Error("cancelled");
+      const compiled = compileStoryPlan(mkPlan(quality, withMusic));
+      try { await ff.deleteFile("out.mp4"); } catch (e) {}
+      log("text attempt " + quality + " style=" + style +
+        " music=" + (withMusic && voiceName ? "generated" : "silent"));
+      setBar(0);
+      storySay(quality === "lite"
+        ? "راني نصنع الفيديو بخفيف باش يكمل في جهازك…"
+        : "راني نصنع الفيديو في جهازك…");
+      try {
+        const ret = await ff.exec(compiled.args);
+        if (ret !== 0) throw new Error("ffmpeg exit " + ret);
+        data = await ff.readFile("out.mp4");
+        if (!data || !data.length) throw new Error("empty output");
+        usedQuality = quality; usedMusic = withMusic;
+        break;
+      } catch (e) {
+        lastErr = e; data = null;
+        log("ERROR text attempt " + quality + " " + String(e && e.message || e));
+        if (cancelled) throw e;
+      }
+    }
+    if (!data) throw lastErr || new Error("text failed");
+    const blob = new Blob([data], {type:"video/mp4"});
+    const check = await probeBlob(blob);
+    log("verify text: " + (data.length/1048576).toFixed(2) + "MB, " +
+      check.width + "x" + check.height + ", " +
+      check.duration.toFixed(1) + "s, " + usedQuality + ", " + style);
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(blob);
+    $("outCard").hidden = false;
+    $("outVideo").hidden = false; $("outAudio").hidden = true; $("outImg").hidden = true;
+    $("outVideo").src = outUrl;
+    storyState.outBlob = blob;
+    publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
+    setBar(100); setFlowStep(4);
+    storySay(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
+      check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
+      mdzPick(" ثوانٍ", " secondes", " seconds") +
+      (voiceName && !usedMusic
+        ? mdzPick(" — الموسيقى ما خدمتش، خرج صامتاً.",
+            " — musique non appliquée, vidéo silencieuse.",
+            " — music was not applied, video is silent.") : "") +
+      mdzPick(" نزّلو ولا شاركو من فوق المعاينة.",
+        " Télécharge ou partage au-dessus de l’aperçu.",
+        " Download or share above the preview."));
+    $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(() => $("download").focus({preventScroll:true}), 350);
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    log("ERROR text " + msg);
+    if (cancelled) {
+      storySay("أوقفت. جملتك باقية، اضغط اصنع وقت ما تحب.");
+    } else if (/ffmpeg-engine-load|failed to import/i.test(msg)) {
+      storySay("محرك الفيديو ما تحمّلش من المصدرين. شوف الاتصال وعاود، جملتك باقية.");
+      showFix("عاود تحميل المحرك", () => runTextVideo(false));
+    } else {
+      storySay("ما كملش الفيديو في جهازك. عاود بخفيف، غالباً يكمل.");
+      showFix("عاود بخفيف", () => runTextVideo(true));
+    }
+    setBar(0);
+  } finally {
+    if (ff) for (const name of written.concat(["out.mp4"])) {
+      try { await ff.deleteFile(name); } catch (e) {}
+    }
+    setRunning(false);
+  }
+}
 
 /* JSON-to-FFmpeg compiler: the director emits a scene JSON plan; only this
    allowlist compiler turns it into FFmpeg args. No free text, shell, filter

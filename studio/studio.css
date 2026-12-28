@@ -255,3 +255,50 @@ input[type=text],textarea,select{min-height:52px}
 }
 
 :root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f)}button{background:var(--grad);color:#fff}
+
+/* Studio 2027: identity gradient, calm glass bento, one clear action.
+   Overrides the all-buttons gradient added 27 Dec (hierarchy was lost). */
+:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);--bg:#070d1f;--panel:#0d1730;--panel2:#14224a;--border:#263a6e;--field:#0a142c;--hover:#1a2c5c;--accent:#7b4ddb;--accent2:#4f83e3;--muted:#a9bde0}
+html[data-theme=light]{--bg:#eef1fb;--panel:#ffffff;--panel2:#f1f0fd;--border:#d5d2f2;--field:#f7f8ff;--hover:#e6e4fb;--text:#14112a;--muted:#4c4a72;--accent:#7b4ddb;--accent2:#0b5ed7;--link:#5b34b8}
+body{background:radial-gradient(760px 420px at 88% -8%,rgba(11,94,215,.28),transparent 62%),radial-gradient(640px 380px at 4% 0%,rgba(226,73,127,.16),transparent 60%),var(--bg)}
+body::before{background:none}
+button{background:var(--panel2);color:var(--text)}
+button:hover{background:var(--hover)}
+button.selected,.primary,.runBig,.downloadBtn,.pick,.back,.resultActions #download{background:var(--grad);border-color:transparent;color:#fff}
+button.selected{box-shadow:0 10px 26px rgba(123,77,219,.38)}
+.card{background:linear-gradient(180deg,var(--panel),var(--field));border-radius:24px;box-shadow:0 18px 44px rgba(2,6,20,.34)}
+html[data-theme=light] .card{box-shadow:0 16px 40px rgba(70,50,160,.12)}
+.mark{background:var(--grad);animation:none;box-shadow:0 12px 30px rgba(123,77,219,.42)}
+.topbar{position:sticky;top:8px;z-index:20;padding:10px 12px;border:1px solid var(--border);border-radius:20px;background:var(--panel)}
+.flowModes{background:var(--field);border:1px solid var(--border);border-radius:18px;padding:6px;gap:6px}
+.flowModes button{border-color:transparent;background:transparent;border-radius:13px}
+.flowModes button.selected{background:var(--grad);color:#fff}
+.storySlot{border-radius:20px;transition:border-color .2s,transform .15s}
+.storySlot:hover{border-color:var(--accent);transform:translateY(-2px)}
+.storySlot:focus-within,.storyFile:focus-within{outline:3px solid var(--accent2);outline-offset:3px}
+.storyFile{position:relative;min-height:48px}
+.storyFile input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.drop{border-radius:22px;background:linear-gradient(180deg,var(--field),var(--panel2))}
+.drop:hover,.drop.over{border-color:var(--accent)}
+input[type=text],textarea,select{border-radius:16px}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);outline:3px solid rgba(123,77,219,.28);outline-offset:1px}
+.tools button{border-radius:999px}
+.badge{border-radius:14px}
+.card.active .badge,.flowSteps li.active b{background:var(--grad);border-color:transparent}
+.prog i{background:var(--grad)}
+.runBig{box-shadow:0 16px 38px rgba(226,73,127,.30)}
+summary{display:flex;align-items:center;min-height:48px}
+@media(max-width:560px){
+ .flowModes{grid-template-columns:repeat(3,1fr)}
+ .flowModes button{min-height:52px;font-size:14.5px;padding:8px 4px;line-height:1.45}
+ .topbar{top:6px;padding:8px}
+ .storyTemplates button{flex:1 1 calc(50% - 5px)}
+}
+@media(prefers-reduced-motion:reduce){.storySlot:hover{transform:none}}
+/* Text-only video mode (28 Dec 2026): 4 modes, style picker, preview. */
+.flowModes{grid-template-columns:repeat(2,1fr)}
+.textStyles{grid-template-columns:repeat(3,1fr)}
+.textStyles button{font-size:16px;min-height:52px}
+#textPrompt{font-size:16px}
+#textPreview{display:block;width:min(250px,62vw);aspect-ratio:9/16;height:auto;margin:14px auto;border-radius:20px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+@media(max-width:560px){.flowModes{grid-template-columns:repeat(2,1fr)}.flowModes button{min-height:52px}.textStyles{grid-template-columns:repeat(2,1fr)}}

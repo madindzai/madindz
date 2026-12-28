@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio MADINDZ | قص وتحويل الفيديو على جهازك بالدارجة</title>
 <meta name="description" content="قص، ضغط، تحويل واستخراج صوت للفيديو بأوامر بالدارجة الجزائرية، والمعالجة كاملة على جهازك بلا رفع.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -33,16 +33,16 @@ var t=(p==="light"||p==="dark")?p:localStorage.getItem("madindz-theme");
 if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Studio MADINDZ", "url": "https://studio.madindz.eu.org/", "description": "أدوات ويب محلية لقص الفيديو وتحويله وتنظيف صوته، بأوامر بالدارجة الجزائرية وبلا رفع الملف.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": ["ar-DZ", "fr", "en"], "isAccessibleForFree": true, "featureList": ["قص الفيديو", "حذف الصمت", "دمج مقاطع", "ترجمة مكتوبة على الفيديو", "تنظيف الصوت", "قوالب TikTok وShorts وYouTube", "علامة مائية وعنوان", "فيديو من 3 صور ونص بالدارجة", "سرعة وعكس وفلتر ألوان", "صورة مصغرة وخلفية ضبابية 9:16", "ضغط وتحويل WebM وGIF", "أوامر بالدارجة", "معالجة محلية في المتصفح"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "DZD"}, "publisher": {"@type": "Organization", "name": "MADINDZ", "url": "https://madindz.eu.org/", "email": "content@madindz.eu.org"}}</script>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/studio.css?v=9fdcb7221350" integrity="sha384-UsqhsGTKDLvJii7JLqg3AQzhSvsNWdJrHtfZLQokDNamXQcx4ES75OuwJTFpBYP6" crossorigin="anonymous">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="studio.css?v=c57ae8246dd1" integrity="sha384-O6AqLMID92+XvoZhIgRy2xadTGX34KmJwU35NDjLwPn8LX4+I/DBumlqaLUAEBph" crossorigin="anonymous">
 </head>
 <body>
 <main>
   <header class="topbar">
     <div class="brand"><span class="mark">MDZ</span>
-      <span><h1>أدوات الفيديو</h1><small>الفيديو يبقى في جهازك</small></span>
+      <span><h1>Studio — صور وفيديو</h1><small>على جهازك، بلا رفع وبلا تسجيل</small></span>
     </div>
     <nav class="actions" aria-label="التنقل">
       <label class="langPick"><span aria-hidden="true">🌐</span><select id="langSelect" aria-label="اللغة · Langue · Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
@@ -76,6 +76,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
   <section class="card flowCard" id="videoFlow" aria-label="مسار الفيديو الموحد">
     <div class="flowModes" role="group" aria-label="اختر نوع العمل">
       <button type="button" class="selected" data-video-mode="story" aria-pressed="true">🎬 فيديو من 3 صور</button>
+      <button type="button" data-video-mode="text" aria-pressed="false">✍️ فيديو من نص برك</button>
       <button type="button" data-video-mode="video" aria-pressed="false">🎞️ عدّل فيديو</button>
       <button type="button" data-video-mode="auto" aria-pressed="false">⚡ مونتاج آلي</button>
     </div>
@@ -141,6 +142,22 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </details>
   </section>
 
+
+  <section class="card textCard" id="textCard" hidden>
+    <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
+    <p class="hint">بلا صور وبلا صوت: جملتك تولي فيديو عمودي 9:16 بمشاهد مرسومة وموسيقى مولّدة، كامل على جهازك.</p>
+    <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: حكمة جزائرية عن الصبر والنجاح / إعلان تخفيضات 50% لمتجر أحذية"></textarea>
+    <div class="storyKind textStyles" role="group" aria-label="أسلوب الفيديو">
+      <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
+      <button type="button" data-text-style="manuscript" aria-pressed="false">📜 مخطوطة عتيقة</button>
+      <button type="button" data-text-style="cards" aria-pressed="false">💎 بطاقات عصرية</button>
+      <button type="button" data-text-style="wave" aria-pressed="false">🎙️ موجات وبودكاست</button>
+      <button type="button" data-text-style="info" aria-pressed="false">🔢 إنفوجرافيك</button>
+    </div>
+    <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
+    <p class="hint">المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.</p>
+  </section>
+
   <section class="card active" id="step1" hidden>
     <h2 class="step"><span class="badge">1</span> اختر الفيديو</h2>
     <p class="hint">حتى 8 مقاطع، والخدمة في جهازك.</p>
@@ -188,7 +205,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" data-tool="silence" aria-pressed="false">حذف الصمت</button>
       <button type="button" data-tool="merge" aria-pressed="false">دمج المقاطع</button>
       <button type="button" data-tool="captions" aria-pressed="false" aria-label="ترجمة على الفيديو">ترجمة على الفيديو</button>
-      <button type="button" data-tool="autocap" aria-pressed="false" aria-label="اكتب الترجمة على الفيديو">ترجمة على الفيديو</button>
+      <button type="button" data-tool="autocap" aria-pressed="false" aria-label="فرّغ واحرق الترجمة">فرّغ واحرق الترجمة</button>
       <button type="button" data-tool="lecture" aria-pressed="false" aria-label="محاضرة ومراجعة 9:16">مراجعة <bdi>9:16</bdi></button>
       <button type="button" data-tool="faceless" aria-pressed="false" aria-label="محتوى بلا وجه">بلا وجه</button>
       <button type="button" data-tool="capfr" aria-pressed="false">ترجمة فرنسية</button>
@@ -257,6 +274,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 </main>
 <div id="turnstileBox" aria-hidden="true"></div>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script><script>document.currentScript.previousElementSibling.addEventListener("error",function(){window.__mdzTsFailed=1});</script>
-<script src="/studio.js?v=fee09f65a039" integrity="sha384-kfvs+jnRH3aIBjkM6C9iJeFj0XO8YVTSVYgcMA10pIfmw5VNp93x2shRmkWFD90f" crossorigin="anonymous"></script>
+<script src="studio.js?v=194d549ba7e5" integrity="sha384-+WeZWpylHuqBhfiQpar8D8b754hVCzAkkLIT8uooL+MOlaeMA+3P/KskxvWofrmu" crossorigin="anonymous"></script>
 </body>
 </html>
