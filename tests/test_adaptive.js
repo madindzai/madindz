@@ -74,8 +74,7 @@ ok(!html.includes('resultCards') && !integrated.includes('ocPass') &&
    !integrated.includes('passPoster') && !js.includes('كمّل في Studio') &&
    !js.includes('ابعث لـ Poster'), 'no manual Studio/Poster pass in primary flow');
 ok(js.includes("document.body.dataset.adaptive=adaptiveMode") &&
-   js.includes('تجارة حية') && js.includes('Command Center') &&
-   js.includes('للمالك فقط · غير مربوط') && js.includes('بلا صلاحية تنفيذ'),
+   js.includes('تجارة حية') && !js.includes('Command Center') && js.includes('جاوبني هنا') && js.includes('التنفيذ على جهازك ما زال ما وجدش'),
    'merchant and developer surfaces, bridge fail-closed');
 ok(integrated.includes('async function adaptivePipeline') &&
    integrated.includes('localOnly:true') && integrated.includes('معالجة محلية على جهازك'),

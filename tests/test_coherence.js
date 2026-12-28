@@ -52,7 +52,7 @@ ok(adaptive.adaptiveDetect(phone)==='support','sequence phone user support');
 ok(!adaptive.adaptiveIsPipeline(phone,[]),'phone never generates sale ad');
 ok(!adaptive.adaptiveResultMatches(result,phone,'support','ودي'),
  'olive result cannot mix into phone context');
-ok(adaptive.adaptiveIntentLabel('support')==='دعم تقني'&&adaptive.adaptiveIntentLabel('developer')==='Command Center','support and owner labels separate');
+ok(adaptive.adaptiveIntentLabel('support')==='دعم تقني'&&adaptive.adaptiveIntentLabel('developer')==='تقني','support and owner labels separate');
 
 const day='عاونني في تنظيم النهار';
 ok(adaptive.adaptiveDetect(day)==='organize','sequence day organize/general');

@@ -62,7 +62,7 @@ class El{
  const devIdea='راجع الكود والجسر';
  inp.value=devIdea;A.setAdaptive('developer',devIdea);
  const devHtml=host.innerHTML;
- ok(A.mode==='developer'&&host.innerHTML.includes('Command Center')&&
+ ok(A.mode==='developer'&&host.innerHTML.includes('تقني')&&
   chip.dataset.intent==='developer','Command Center ready before category switch');
  ok(!A.activateCategory('study')&&A.mode==='developer'&&A.idea===devIdea&&
   inp.value===devIdea&&host.innerHTML===devHtml&&chip.dataset.intent==='developer',

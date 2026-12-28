@@ -40,11 +40,9 @@ ok(html.includes('/tech.css?v=2026v3') && html.includes('/tech.js?v=2026v3'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
-ok(html.includes('الجسر المحلي ما هوش مربوط') && html.includes('ما يتنفذ والو'),
+ok(html.includes('التنفيذ على جهازك ما زال ما وجدش'),
   'public limits stated honestly');
-ok(html.includes('موافقتك الصريحة') && html.includes('الأسرار والمال والحذف الكلي والتثبيت'),
-  'approval + never-allowed list clear');
-ok(html.includes('صلاحيات المالك تبقى خاصة'), 'owner powers stay private');
+ok(html.includes('كل فعل بموافقتك'), 'approval one line');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
