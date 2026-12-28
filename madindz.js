@@ -297,7 +297,7 @@ if(!answer.trim())throw new Error('empty');conversation.push({role:'assistant',c
 stopped=e&&e.name==='AbortError';if(stopped){
 setMsgText(wait._txt,(answer?answer+'\n':'')+'⏹ توقف الرد بطلبك.',true);if(answer){conversation.push({role:'assistant',content:answer});persistChat();setActs(wait,botActs(()=>answer,q));renderContextBar(wait);}
 else setActs(wait,[['عاود',true,()=>{wait.remove();ask(q,{addUser:false,files,inputMode})}]]);}else{
-const msg=String(e&&e.message||e);wait.classList.add('err');setMsgText(wait._txt,msg.includes('429')?'وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.'
+const msg=String(e&&e.message||e);wait.classList.add('err');setMsgText(wait._txt,msg.includes('429')?'وصلنا بزاف طلبات في وقت قصير. هاد الحد يحمي حسابك والخدمة المجانية — فكرتك محفوظة هنا، استنى شوية وعاود.'
 :msg.includes('turnstile-not-configured')?'التحقق ما تفعّلش درك. فكرتك محفوظة.'
 :msg.includes('403')?'ما كملش التحقق. فكرتك محفوظة.'
 :'ما وصلناش للذكاء درك (اتصال ولا خادم). عاود، ولا جرّب مثال محلي موسوم.',true);setActs(wait,[['عاود المحاولة',true,()=>{resetTurnstile();wait.remove();ask(q,{addUser:false,files,inputMode})}],['مثال محلي',false,()=>{wait.classList.remove('err');wait.querySelector('.tag').textContent='MADINDZ · مثال محلي';setMsgText(wait._txt,improve(q),true);setActs(wait,botActs(()=>improve(q),q));renderContextBar(wait);}]]);}

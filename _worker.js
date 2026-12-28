@@ -418,7 +418,7 @@ function methodNotAllowed(allow) {
   return json({ error: "method" }, 405, { allow });
 }
 const RATE_LIMIT_MESSAGE =
-  "وصلنا بزاف طلبات في وقت قصير. فكرتك محفوظة هنا، استنى شوية وعاود.";
+  "وصلنا بزاف طلبات في وقت قصير. هاد الحد يحمي حسابك والخدمة المجانية — فكرتك محفوظة هنا، استنى شوية وعاود.";
 function rateLimited() {
   return json({ error: "rate_limited", message: RATE_LIMIT_MESSAGE },
     429, { "retry-after": "60" });
@@ -3636,7 +3636,7 @@ async function handlePoster(request, env, url) {
         "official_api_only_fail_closed")
     return json({ error: "feature_not_connected", published: false,
       policy: PLATFORM_POLICY.externalPublish,
-      hint: "النشر الخارجي ما هوش مربوط درك — المسودة تبقى داخل MADINDZ وما يتنشر والو." }, 501);
+      hint: "النشر الخارجي ما هوش مربوط بالطريق الرسمي درك — المسودة تبقى داخل MADINDZ وما يتنشر والو، باش يبقى حسابك محمي." }, 501);
   if (!env.CACHE || !env.SESSION_SECRET)
     return json({ error: "feature_not_connected", published: false,
       hint: "Poster داخل MADINDZ يحتاج تهيئة الجلسات في الخادم درك." }, 501);
@@ -3689,7 +3689,7 @@ async function handlePoster(request, env, url) {
   if (body.approval !== true && body.consent !== true &&
       body.approvalState !== "approved")
     return json({ error: "approval_required", published: false,
-      hint: "وافق أولاً — بلا موافقة ما يتحفظ والو." }, 400);
+      hint: "وقفنا الحارس: موافقتك شرط قبل أي نشر ولا حفظ — وافق أولاً، بلا موافقة ما يتحفظ وما يتنشر والو." }, 400);
   const idem = String(request.headers.get("idempotency-key") ||
     body.idempotencyKey || body.payloadId || "").slice(0, 120);
   const id = idem
