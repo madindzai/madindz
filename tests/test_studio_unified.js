@@ -591,10 +591,21 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ';const brandIdentity={name:"@fan",show:true};'+
     slice('function cleanBrandName','function loadBrandIdentity')+
     slice('function drawBrandMark','/* Poster eye-catch')+
-    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,selfieMaskAlpha,selfieMaskCoverage,selfieSceneLight,selfieHarmonize,drawSelfiePoster};')();
+    ';return{SELFIE_TEAMS,SELFIE_STYLES,selfieTeam,selfieStyle,selfiePrompt,selfieCoverCrop,selfieFaceCrop,selfieMaskAlpha,selfieMaskCoverage,selfieSceneLight,selfieHarmonize,selfieBodyLayout,drawSelfiePoster};')();
   ok(Object.keys(S.SELFIE_TEAMS).length===7&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
-  ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#0a7a44','jsk yellow, national green');
+  ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#006233','jsk yellow, national flag green');
+  /* real-kit code data: every team distinct pattern/sleeves/collar */
+  const kits=Object.values(S.SELFIE_TEAMS).map(t=>t.kit);
+  ok(kits.every(k=>k&&k.base&&k.pattern&&k.sleeves&&k.collar&&k.smoke),'every team carries real-kit data');
+  ok(S.SELFIE_TEAMS.national.kit.pattern==='solid'&&S.SELFIE_TEAMS.national.kit.base==='#f6f8f4'&&S.SELFIE_TEAMS.national.kit.collar==='crew','national white solid green trim crew');
+  ok(S.SELFIE_TEAMS.mouloudia.kit.pattern==='stripes'&&S.SELFIE_TEAMS.mouloudia.kit.stripe==='#d21034','mouloudia green/red stripes');
+  ok(S.SELFIE_TEAMS.usma.kit.stripe==='#141414'&&S.SELFIE_TEAMS.usma.kit.sleeves==='#141414','usma red/black stripes black sleeves');
+  ok(S.SELFIE_TEAMS.crb.kit.pattern==='solid'&&S.SELFIE_TEAMS.crb.kit.sleeves==='#ffffff','crb solid red white sleeves');
+  ok(S.SELFIE_TEAMS.ess.kit.stripeW<S.SELFIE_TEAMS.harrach.kit.stripeW,'ess thin stripes vs harrach wide stripes');
+  ok(S.SELFIE_TEAMS.jsk.kit.pattern==='hoop'&&S.SELFIE_TEAMS.jsk.kit.sleeves==='#0a7a44','jsk yellow green sleeves hoop');
+  ok(new Set(kits.map(k=>k.pattern+'/'+k.base+'/'+k.sleeves+'/'+k.collar)).size===7,'all seven kits visually distinct, not just colour swap');
+  ok(js.includes('Real-kit patterns as code data')&&js.includes('no emblems, no copied images'),'kit research encoded, no copied logos/images');
   ok(S.selfieTeam('harrach').c1==='#f5c518'&&S.selfieTeam('harrach').c2==='#141414'&&S.selfieTeam('harrach').label==='اتحاد الحراش','harrach yellow/black, name stays on poster');
   ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
   const prompt=S.selfiePrompt('crb','galaxy');
@@ -610,7 +621,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('loadMediaPipeSegmenter')&&js.includes('ImageSegmenter.createFromOptions')&&js.includes('outputConfidenceMasks: true'),'lazy MediaPipe image segmenter wired');
   ok(js.includes('selfieSegmentPerson')&&js.includes('coverage < .03 || coverage > .92'),'cutout coverage sanity gate, honest fallback');
   ok(js.includes('عزلنا الخلفية على جهازك')&&js.includes('destination-in'),'honest cutout status, alpha composite on device');
-  ok(js.includes('rim')||js.includes('shadowBlur = 64'),'team rim light hides mask edges');
+  ok(js.includes('shadowBlur = 32')&&!js.includes('shadowBlur = 64'),'rim light halved, thin edge not green aura');
   /* stronger on-device composite: measured scene light, bounded
      harmonize, light wrap, ground shadow, depth, unified grade */
   const sceneDark=S.selfieSceneLight('usma','cinematic',null);
@@ -622,12 +633,27 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(harmBright.brightness<harmDark.brightness,'bright selfie dimmed toward night scene, dark selfie lifted');
   ok([harmBright,harmDark].every(h=>h.brightness>=.94&&h.brightness<=1.10&&h.contrast<=1.12&&h.saturate<=1.16&&h.sepia<=.10),'harmonize bounded, face features untouched');
   ok(harmBright.filter.includes('brightness(')&&harmBright.filter.includes('hue-rotate('),'harmonize filter built from measured light');
-  ok(js.includes('selfieTintedSilhouette')&&js.includes('blur(16px)'),'light wrap from scene colour on cutout edges');
+  ok(js.includes('selfieTintedSilhouette')&&js.includes('blur(8px)')&&js.includes(': .29'),'light wrap halved alpha/blur on cutout edges');
   ok(js.includes('Ground shadow anchors')&&js.includes('drawSelfieDepth'),'ground shadow + background depth');
   ok(js.includes('drawSelfieGrade')&&js.includes('soft-light')&&js.includes('unified fine grain'),'one 2027 grade + grain over both layers');
   ok(js.includes('drawSelfieGeneratedBg')&&js.includes('blur(18px)'),'generated bg blurred depth base, sharp centre');
   ok(js.includes('selfieSampleStats(src, crop)'),'person light sampled on device only');
-  ok(js.includes('Fabric folds + side light'),'jersey fold shading, not flat');
+  ok(js.includes('Fabric folds following the torso'),'jersey fold shading, not flat');
+  /* owner real-photo defects: integrated torso, halved halo, rich stadium */
+  const body=S.selfieBodyLayout({x:.4,y:.12,w:.2,h:.15},
+    S.selfieFaceCrop(1200,1600,1020,1256,{x:.4,y:.12,w:.2,h:.15}),
+    1200,1600,30,352,1020,1256);
+  ok(body.shoulderW>=620&&body.shoulderW<=950&&body.torsoW<body.shoulderW&&body.collarHalf>=105,'trico torso follows real shoulder width');
+  ok(body.neckY>352&&body.shoulderY>body.neckY&&body.bottom===1812,'collar at neck, torso to poster bottom, no gap');
+  const bodyNoFace=S.selfieBodyLayout(null,null,0,0,30,352,1020,1256);
+  ok(bodyNoFace.shoulderW===860&&bodyNoFace.cx===540,'no-face honest body estimate');
+  ok(js.includes('selfiePersonLayer')&&js.includes('jacket cut below the neckline')&&js.includes('destination-out'),'person mask cut below neckline, jacket replaced by trico');
+  ok(js.includes('Integrated trico torso')&&js.includes('collar touching'),'integrated trico, collar meets neck');
+  ok(!js.includes('tiered arcs')&&!js.includes('ellipse(540, 900'),'no cartoon stadium arcs');
+  ok(js.includes('blurred crowd texture')&&js.includes('LED ribbon')&&js.includes('Floodlight arrays')&&js.includes('mowing stripes'),'rich stadium: crowd depth, LED, floodlights, pitch');
+  ok(js.includes('Glowing smoke columns')&&js.includes('spark streaks')&&js.includes('Foreground blurred crowd'),'smoke columns, sparks, foreground crowd depth');
+  ok(js.includes('Side stadium light on the face')&&js.includes('Fabric weave'),'side face light + fabric weave, no photorealism claim');
+  ok(!js.includes('t.glow, .34')&&js.includes('t.glow, .17'),'backlight halo halved');
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
   ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
@@ -669,7 +695,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     S.drawSelfiePoster({width:1080,height:1920,getContext:()=>ctx},
       {naturalWidth:1200,naturalHeight:1600},'national','fire',
       {x:.4,y:.12,w:.2,h:.15},cut);
-    ok(images.length>=5&&images.every(a=>a[0]===cut),'cutout person drawn with rim light, no full photo frame');
+    ok(images.length>=3&&images.every(a=>a[0]===cut),'cutout person drawn with thin rim, no full photo frame');
     ok(!texts.some(t=>t.includes('MADINDZ')),'cutout poster still no MADINDZ word');
   }
   const seg=slice('/*selfie-start*/','/* Keyboard lift:');
@@ -705,6 +731,9 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
   ok(js.includes('data-selfie-share')&&js.includes('shareResult(b.dataset.selfieShare)'),'instant platform share wired');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
+  ok(html.includes('id="selfieLook"')&&html.includes('🎨 كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
+  ok(js.includes('وجهك يبقى حقيقي')&&js.includes('never claimed to become a cartoon'),'cartoon honest: poster grade only, face stays real');
+  ok(js.includes('contrast(.94) saturate(1.24)')&&js.includes('blur(14px)'),'cartoon softer colours and edges');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css4.includes('.selfiePick{')&&css4.includes('min-height:56px'),'selfie tap target 56px');
   ok(css4.includes('.selfieTeams button{width:48px;height:48px;min-width:44px;min-height:44px'),'team icon tap targets at least 44px');
