@@ -33,7 +33,7 @@ for(const [q,m] of cases) ok(adaptive.adaptiveDetect(q)===m,'intent '+m);
 ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===13,'thirteen light intents, one general interface');
 ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
  'health/legal caution, no separate interfaces');
-ok(adaptive.adaptiveDetect('', [{type:'image/jpeg'}]) === 'merchant', 'raw product photo morphs merchant');
+ok(adaptive.adaptiveDetect('', [{type:'image/webp',name:'x.webp'}]) === 'general', 'image alone not product');
 // PR35 retest natural intents
 ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='support','phone issue is user support not owner command');
 ok(adaptive.adaptiveDetect('نظّم لي نهاري')==='organize','day planning is organize/general not home/admin');

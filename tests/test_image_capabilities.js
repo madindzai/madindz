@@ -5,6 +5,6 @@ assert(w.includes('لا تكرر جواباً سابقاً'));
 assert(m.includes('shrinkImage')&&m.includes('createImageBitmap')&&m.includes("toDataURL('image/jpeg'"));
 assert(!m.includes('f.size<=2.2*1024*1024){\nimage=await'));
 assert(m.includes("im.className='msgImg'")&&c.includes('.msgImg'));
-assert(m.includes('اقراها واشرح واش فيها'));
-assert(h.includes('2026d29q'));
+assert(m.includes('اقرأها واشرحها دون افتراض أنها سلعة'));
+assert(h.includes('2026d29t'));
 console.log('image_capabilities 7/7');
