@@ -116,7 +116,7 @@ ok(ctx.PLATFORM_KNOWLEDGE.every(k => !/واش|علاش|بزاف|درك|خويا/
   ok(css.includes('.groundedChip') &&
      css.indexOf('.groundedChip') < css.indexOf('body.light'),
     'chip CSS before light section');
-  ok(html.includes('2026d29u'), 'cache bump p');
+  ok(html.includes('2026d29v'), 'cache bump p');
 
   console.log('agentic_rag ' + n + '/' + n);
 })().catch(e => { console.error(e); process.exit(1); });

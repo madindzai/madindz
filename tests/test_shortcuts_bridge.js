@@ -18,7 +18,7 @@ ok(js.includes("draft?label+': '+draft:label"),
   'composer draft transformed, else previous answer');
 ok(js.includes('display:label+') && js.includes('shortcut:kind'),
   'short display, strict shortcut kind sent');
-ok(js.includes('const shown=opts.display||q') &&
+ok(js.includes("const shown=opts.display||(autoQ?'':q)") &&
    js.includes("conversation.push({role:'user',content:shown})"),
   'history keeps short label not manual prompt');
 ok(worker.includes('const simple = !deep && !shortcut'),
@@ -27,9 +27,9 @@ ok(css.includes('.msg .acts.hasShortcuts{flex-wrap:nowrap;overflow-x:auto'),
   'one-row shortcut rail');
 ok(css.includes('.msg .acts button.shortcutAct{min-height:44px'),
   '44px shortcut targets');
-ok(html.includes('madindz.js?v=2026d29u') &&
-   html.includes('madindz.css?v=2026d29u') &&
-   html.includes('boot.js?v=2026d29u'), 'cache bumped');
+ok(html.includes('madindz.js?v=2026d29v') &&
+   html.includes('madindz.css?v=2026d29v') &&
+   html.includes('boot.js?v=2026d29v'), 'cache bumped');
 
 ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(html),
   'bridge tab hidden by default');
