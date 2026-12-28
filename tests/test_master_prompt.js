@@ -82,7 +82,7 @@ ok(md('## عنوان').includes('<h3 class="mdH" dir="auto">عنوان</h3>'), '
 ok(md('~~محذوف~~').includes('<del>محذوف</del>'), 'strikethrough');
 for (const cls of ['.mdPre{', '.mdQuote{', '.mdTable{', '.mdHr{'])
   ok(c.includes(cls), 'css ' + cls);
-ok(html.includes('madindz.js?v=2026d29a') && html.includes('madindz.css?v=2026d29a'),
+ok(html.includes('madindz.js?v=2026d29e') && html.includes('madindz.css?v=2026d29e'),
   'cache bumped u');
 
 console.log('test_master_prompt: ' + n + ' checks passed');

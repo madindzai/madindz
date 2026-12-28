@@ -32,12 +32,12 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
 {
   const passbar = html.slice(html.indexOf('<nav class="passbar"'), html.indexOf('</nav>', html.indexOf('<nav class="passbar"')));
   const destinations = [...passbar.matchAll(/data-pass="([^"]+)"/g)].map(m => m[1]);
-  const labels = [...passbar.matchAll(/class="navLbl">([^<]+)</g)].map(m => m[1]);
+  const labels = [...passbar.matchAll(/class="navLbl"[^>]*>([^<]+)</g)].map(m => m[1]);
   ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one static passbar');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
-  ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform','sheetSettings']),
+  ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','تقني','الإعدادات']),
+  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','قائمة']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
@@ -65,7 +65,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!css.includes('.places') && !css.includes('#place') &&
      !css.includes('#sheetSettings .passbar') && !css.includes('position:sticky;top:30px'),
      'old places and in-sheet passbar CSS removed, not contradicted');
-  ok(js.includes("document.querySelectorAll('.passbar [data-pass],.passbar #techNav')") &&
+  ok(js.includes("document.querySelectorAll('.passbar [data-pass],#navMenu [data-pass],#techNav')") &&
      js.includes("b.setAttribute('aria-pressed',String(on))") &&
      js.includes("b.classList.toggle('here',on)"),
      'bottom nav active state and aria-pressed stay synchronised');
@@ -85,7 +85,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
      !integrated.includes('passSub'),
      'language switch translates only the one bottom nav labels');
   ok(html.includes('فيديو من نص برك') &&
-     integrated.includes('فيديو من نص برك على جهازك') &&
+     integrated.includes('فيديو من نص على جهازك') &&
      !html.includes('مونتاج صامت') && !integrated.includes('مونتاج صامت') &&
      !html.includes('بلا صوت') && !integrated.includes('بلا صوت'),
      'Studio is text-video only, never broken-tool wording');
@@ -108,7 +108,7 @@ ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIde
 ok(integrated.includes('اكتب بكلامك، النتيجة هنا.') && integrated.includes('Write in your words, result here.'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
-for (const label of ['جديدة', 'ارفع', 'صوت', 'ابعت', 'وقّف'])
+for (const label of ['محادثة جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
 ok(html.includes('class="navLbl">الإعدادات<'), 'settings label visible in bottom nav');
 ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d29a') && html.includes('madindz.js?v=2026d29a'),
+  ok(html.includes('madindz.css?v=2026d29e') && html.includes('madindz.js?v=2026d29e'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,8 +416,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d29a') && html.includes('madindz.js?v=2026d29a') &&
-     html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28v'),
+  ok(html.includes('madindz.css?v=2026d29e') && html.includes('madindz.js?v=2026d29e') &&
+     html.includes('integrated.js?v=2026d29e') && html.includes('hybrid.js?v=2026d28v'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -469,8 +469,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d29a') &&
-     html.includes('integrated.js?v=2026d28p') &&
+  ok(html.includes('madindz.css?v=2026d29e') &&
+     html.includes('integrated.js?v=2026d29e') &&
      html.includes('hybrid.js?v=2026d28v') &&
      html.includes('auth.js?v=2026d28x'),
      'Gmail assets cache-busted');
@@ -541,4 +541,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('قلب واحد</span> <span'),'brand sub spaced');const nav=h2.slice(h2.indexOf('class="passbar"'));ok((nav.match(/<button/g)||[]).length===5,'bottom nav five small icons');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('قولها بكلامك'),'brand sub spaced');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4,'bottom nav 3+menu');}

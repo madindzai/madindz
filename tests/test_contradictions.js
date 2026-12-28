@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const idx=fs.readFileSync('index.html','utf8'),today=fs.readFileSync('today.html','utf8'),integ=fs.readFileSync('integrated.js','utf8'),poster=fs.readFileSync('poster/index.html','utf8'),worker=fs.readFileSync('_worker.js','utf8');
+ok(today.includes('النشر المباشر قريباً'),'today soon');
+ok(idx.includes('نشر فيسبوك/إنستغرام — قريباً'),'poster card soon visible');
+ok(/data-feature="poster\.fb-ig" disabled/.test(idx),'fb-ig disabled');
+ok(integ.includes("'poster.fb-ig':{state:'soon'"),'registry soon');
+ok(!idx.includes('وان-كليك')&&!integ.includes('وان-كليك'),'no one-click jargon');
+ok(idx.includes('بضغطة وحدة'),'plain one tap');
+ok(!integ.includes('بيتا'),'no beta jargon');
+ok(idx.includes('>محادثة جديدة</span>'),'new chat label');
+ok(idx.includes('>سجّل صوتك</span>'),'mic label');
+ok(poster.includes('url=https://madindz.eu.org/?poster'),'poster single source redirect');
+ok(worker.includes('poster serves the app'),'poster host same app');
+ok(fs.existsSync('studio/index.html')&&idx.includes('sheetStudio'),'studio sheet entry + studio source');
+ok(idx.includes('https://studio.madindz.eu.org/'),'studio wing link');
+console.log('contradictions',n+'/'+n);

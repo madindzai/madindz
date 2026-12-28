@@ -1,0 +1,13 @@
+const fs=require('fs');const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('madindz.css','utf8'),j=fs.readFileSync('madindz.js','utf8');
+let n=0;const ok=(cnd,m)=>{if(!cnd)throw new Error(m);n++};
+const nav=h.match(/<nav class="passbar"[\s\S]*?<\/nav>/)[0];
+ok((nav.match(/<button/g)||[]).length===4,'passbar 3+menu');
+ok(nav.includes('المحادثة')&&nav.includes('Studio')&&nav.includes('Poster')&&nav.includes('قائمة'),'labels');
+ok(!nav.includes('تقني')&&!nav.includes('الإعدادات'),'tech/settings out of bar');
+const menu=h.match(/<div class="navMenu" id="navMenu" hidden[\s\S]*?<\/div>/)[0];
+ok(menu.includes('id="techNav"')&&menu.includes('data-pass="sheetSettings"'),'menu items');
+ok(h.indexOf('.sheet{visibility:hidden}')<h.indexOf('madindz.css'),'anti-flash pre-css');
+ok(c.includes('.moreIdeas>summary')&&c.includes('text-decoration:underline'),'small link');
+ok(!/وان-كليك/.test(h+j+fs.readFileSync('integrated.js','utf8')),'no wan-click');
+ok(j.includes('navMenuBtn')&&j.includes('Escape'),'menu toggle');
+console.log('nav3',n+'/'+n);
