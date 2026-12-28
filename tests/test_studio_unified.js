@@ -598,9 +598,11 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(S.selfieTeam('harrach').c1==='#f5c518'&&S.selfieTeam('harrach').c2==='#141414'&&S.selfieTeam('harrach').label==='اتحاد الحراش','harrach yellow/black, name stays on poster');
   ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
   const prompt=S.selfiePrompt('crb','galaxy');
-  ok(prompt.includes('شباب بلوزداد')&&prompt.includes('عالم خيالي')&&prompt.includes('بلا شعار رسمي')&&prompt.includes('وجه حقيقي بلا تغيير'),'strong internal template for any team');
+  ok(prompt.includes('#d21034')&&prompt.includes('nebula')&&prompt.includes('no crest')&&prompt.includes('real face unchanged'),'strong internal template for any team');
   const prompt27=S.selfiePrompt('usma','cinematic');
-  ok(prompt27.includes('إضاءة نيون نظيفة')&&prompt27.includes('ضباب حجمي عصري')&&prompt27.includes('حدة إعلانات 2027')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, volumetric haze, no old cinema terms');
+  ok(prompt27.includes('clean neon')&&prompt27.includes('volumetric haze')&&prompt27.includes('2027 sports advertising')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, volumetric haze, no old cinema terms');
+  ok(prompt27.indexOf('one football supporter')<prompt27.indexOf('packed night stadium')&&prompt27.indexOf('packed night stadium')<prompt27.indexOf('low angle')&&prompt27.indexOf('low angle')<prompt27.indexOf('2027 sports advertising'),'prompt order: subject > environment > camera/light > style');
+  ok(!/masterpiece|best quality|ultra detailed/i.test(prompt27),'prompt has no filler words');
   const alpha=S.selfieMaskAlpha(new Float32Array([0,.35,.5,.65,1]));
   ok(alpha[0]===0&&alpha[1]===0&&alpha[2]>100&&alpha[2]<160&&alpha[3]===255&&alpha[4]===255,'mask alpha smoothstep feather .35-.65');
   ok(Math.abs(S.selfieMaskCoverage(new Uint8ClampedArray([0,255,255,0]))-.5)<.001&&S.selfieMaskCoverage(null)===0,'mask coverage measured, degenerate safe');
@@ -655,7 +657,33 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ok(!texts.some(t=>t.includes('MADINDZ')),'cutout poster still no MADINDZ word');
   }
   const seg=slice('/*selfie-start*/','/* Keyboard lift:');
-  ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(seg),'selfie poster uploads nothing');
+  ok(!/XMLHttpRequest|sendBeacon/.test(seg),'selfie poster no beacon/xhr upload');
+  /* optional generated background: enums only, photo never leaves device */
+  ok(html.includes('id="selfieBg"')&&html.includes('خلفية أقوى ✨'),'stronger background button');
+  const bgSeg=seg.slice(seg.indexOf('$("selfieBg")'));
+  ok(bgSeg.includes('fetch("/api/studio-bg"'),'bg request to own api only');
+  ok(bgSeg.includes('JSON.stringify({ team: selfieState.team,')&&
+     bgSeg.includes('style: selfieState.style })'),'bg body is team/style enums only');
+  const bgFetch=bgSeg.slice(bgSeg.indexOf('fetch("/api/studio-bg"'),
+    bgSeg.indexOf('const d ='));
+  ok(!/selfieState\.img|FormData|blob|canvas/.test(bgFetch),
+     'bg request carries no user photo');
+  ok(bgSeg.includes('الخلفية الأقوى قريباً')&&bgSeg.includes('صورتك ما ترفعتش'),
+     'honest soon fallback, drawn poster kept');
+  ok(js.includes('bgImg')&&js.includes('end drawn stadium'),
+     'generated bg replaces drawn stadium, cutout composites over it');
+  const worker=fs.readFileSync(path.join(root,'..','_worker.js'),'utf8');
+  ok(worker.includes('"/api/studio-bg": handleStudioBg'),'studio-bg route wired');
+  ok(worker.includes('no people,')&&worker.includes('no faces, no text, no letters, no logos, no watermark, no crest'),
+     'bg prompt forbids faces/text/logos');
+  ok(worker.includes('2027 neon lighting')&&worker.includes('STUDIO_BG_TEAMS')&&
+     !/masterpiece|best quality|ultra detailed/i.test(worker.slice(worker.indexOf('function studioBgPrompt'),worker.indexOf('async function handleStudioBg')))&&
+     worker.includes('harrach: ["yellow", "black"]'),'bg prompt 2027 neon, team enums server-side');
+  ok(worker.includes('rateLimit(request, env, "studio-bg", 6)')&&
+     worker.includes('verifyTurnstile(request, env, body.turnstile)'),
+     'bg rate limit + turnstile fail-closed');
+  ok(worker.includes('runImageModel(env, "fast", studioBgPrompt'),
+     'bg uses existing FLUX schnell fast path');
   ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
   ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
   ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg"'),'poster published to download/share result');
