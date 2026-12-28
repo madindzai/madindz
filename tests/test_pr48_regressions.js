@@ -101,20 +101,20 @@ class El{
    '0.75x note syncs playback duration');
  }
 
- // 4) Wipe: busy/cooldown guard prevents immediate re-arm; the armed
- // countdown cannot toast cancellation after a successful wipe.
+ // 4) Wipe silent (owner 28 Dec «مسح صامت»): one press wipes at once,
+ // no confirm banner/toast; busy/cooldown guard prevents refetch.
  {
-  const els={};['wipeBtn','wipeCount','wipeTitle','wipeDesc','swMemory',
+  const els={};['wipeBtn','wipeTitle','wipeDesc','swMemory',
    'hero','chips','moreIdeas','clearedNote'].forEach(id=>els[id]=new El(id));
   const toasts=[];let handler=null,fetchCalls=0,resolveFetch;
-  const intervals=new Map();let intervalId=0;const timeouts=[];
-  const code=extract(js,'let wipeArm=false','function eyeGreet')+
-   ';return{get wipeArm(){return wipeArm},get wipeBusy(){return wipeBusy},'+
+  const timeouts=[];
+  const code=extract(js,'let wipeBusy=false','function eyeGreet')+
+   ';return{get wipeBusy(){return wipeBusy},'+
    'get wipeDoneUntil(){return wipeDoneUntil}};';
   const W=new Function('on','$','toast','fetch','MADINDZState','msgs','inp',
    'conversation','consentAsked','localStorage','CHAT_KEY','CONSENT_KEY',
    'setAdaptive','clearAdaptiveResume','carry','savePrefs','forgetReturn',
-   'deviceId','setInterval','clearInterval','setTimeout',
+   'deviceId','setTimeout',
    'let lastIdea="x",memoryOn=true,confirmSave=false;'+code)(
    (id,fn)=>{if(id==='wipeBtn')handler=fn;},id=>els[id]||null,
    t=>toasts.push(t),
@@ -122,33 +122,20 @@ class El{
    {clearDraft:async()=>{}},{innerHTML:'x'},{value:'x'},[],false,
    {removeItem(){}},'chat','consent',()=>{},()=>{},()=>{},()=>{},()=>{},
    'device_test_1234567890',
-   (fn,ms)=>{const id=++intervalId;intervals.set(id,fn);return id;},
-   id=>intervals.delete(id),
    (fn,ms)=>{timeouts.push(fn);return timeouts.length;});
-  await handler(); // arm
-  ok(W.wipeArm===true&&els.wipeBtn.classList.contains('armed')&&
-     toasts.at(-1).includes('اضغط مرة أخرى'),
-   'first wipe press arms confirmation');
-  const armedTick=[...intervals.values()][0];
-  const second=handler(); // confirm; fetch stays pending
+  const first=handler(); // single press, fetch pending
   ok(W.wipeBusy===true&&els.wipeBtn.disabled===true&&fetchCalls===1,
-   'confirm starts one busy wipe and disables button');
-  await handler(); // immediate extra click while busy
-  ok(fetchCalls===1&&W.wipeArm===false,
-   'extra click during wipe cannot re-arm or refetch');
-  armedTick(); // stale countdown callback after confirm
-  ok(!toasts.some(t=>t.includes('تلغى المسح')),
-   'stale countdown cannot toast cancellation during wipe');
-  resolveFetch();await second;
+   'one press wipes immediately, no confirmation step');
+  await handler(); // extra click while busy
+  ok(fetchCalls===1,'extra click during wipe cannot refetch');
+  resolveFetch();await first;
   ok(W.wipeBusy===false&&W.wipeDoneUntil>Date.now()&&
      els.wipeBtn.disabled===true&&els.wipeTitle.textContent==='تم مسح الذاكرة'&&
-     toasts.at(-1).includes('تمسحت الذاكرة محليًا وعلى الخادم'),
-   'successful wipe leaves one clear done state');
+     toasts.length===0,
+   'silent wipe: done state in place, zero banner/toast');
   await handler(); // immediate click in cooldown
-  armedTick();
-  ok(fetchCalls===1&&W.wipeArm===false&&
-     !toasts.some(t=>t.includes('تلغى المسح')),
-   'no immediate re-arm or late cancellation toast after success');
+  ok(fetchCalls===1&&toasts.length===0,
+   'no refetch and no banner in cooldown');
  }
 
  // 5) Reload inside Settings > Voice restores Voice tab; invalid saved
@@ -196,8 +183,8 @@ class El{
    'invalid saved settings tab falls back safely');
  }
 
- ok(html.includes('madindz.js?v=2026d28n')&&
-    html.includes('integrated.js?v=2026d28m')&&
+ ok(html.includes('madindz.js?v=2026d28o')&&
+    html.includes('integrated.js?v=2026d28o')&&
     hybrid.includes('extras.js?v=2026d28m'),
   'cache bump for PR48 fixes');
  console.log('pr48 regressions OK '+n+' checks');

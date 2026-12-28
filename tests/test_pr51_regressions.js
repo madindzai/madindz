@@ -211,8 +211,8 @@ function canvasMock(record){
     !integrated.includes("if(q.value!==clean)q.value=clean"),
   'manual sync never rewrites field with trimmed copy');
 
- ok(html.includes('madindz.js?v=2026d28n')&&
-    html.includes('integrated.js?v=2026d28m')&&
+ ok(html.includes('madindz.js?v=2026d28o')&&
+    html.includes('integrated.js?v=2026d28o')&&
     hybrid.includes('extras.js?v=2026d28m'),
   'cache bump for PR51 fixes');
  console.log('pr51 regressions OK '+n+' checks');

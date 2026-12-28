@@ -40,7 +40,8 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','تقني','الإعدادات']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
-     html.indexOf('<nav class="passbar"') < html.indexOf('id="turnstileBox"'),
+     html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
+     html.indexOf('id="turnstileBox"') < html.indexOf('id="turnstileStatus"'),
      'bottom nav lives outside every sheet');
   ok(!html.includes('id="places"') && !html.includes('placeChat') &&
      !html.includes('placeStudio') && !html.includes('placePoster') &&
@@ -159,7 +160,7 @@ ok(js.includes('ضغطة وحدة في صندوق التحقق'), 'interactive s
 ok(js.includes("'إلغاء'"), 'interactive cancel action');
 ok(js.includes('cancelTurnstileWait();'), 'stop cancels turnstile wait');
 ok(css.includes('.turnstileStatus[hidden]{display:none}'), 'empty status truly hidden');
-ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactive box above composer and bottom nav, in viewport');
+ok(css.includes('.turnstileBox{position:static') && !css.includes('.turnstileBox{position:fixed'), 'interactive box in-flow inside composer, covers nothing');
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
@@ -356,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28n') && html.includes('madindz.js?v=2026d28n'),
+  ok(html.includes('madindz.css?v=2026d28o') && html.includes('madindz.js?v=2026d28o'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -417,8 +418,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28n') && html.includes('madindz.js?v=2026d28n') &&
-     html.includes('integrated.js?v=2026d28m') && html.includes('hybrid.js?v=2026d28m'),
+  ok(html.includes('madindz.css?v=2026d28o') && html.includes('madindz.js?v=2026d28o') &&
+     html.includes('integrated.js?v=2026d28o') && html.includes('hybrid.js?v=2026d28m'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -471,8 +472,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d28n') &&
-     html.includes('integrated.js?v=2026d28m') &&
+  ok(html.includes('madindz.css?v=2026d28o') &&
+     html.includes('integrated.js?v=2026d28o') &&
      html.includes('hybrid.js?v=2026d28m') &&
      html.includes('auth.js?v=2026d28m'),
      'Gmail assets cache-busted');

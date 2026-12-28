@@ -35,8 +35,8 @@ ok(src.includes('function prewarmTurnstile(){return tsLoadScript()') &&
    'prewarm loads script only, never executes before send');
 const css = fs.readFileSync(__dirname + '/../madindz.css', 'utf8');
 ok(css.includes('.turnstileBox{') &&
-   css.includes('width:min(340px,calc(100vw - 24px));min-height:65px'),
-   'flexible widget box has explicit width/height, never 0px');
+   css.includes('.turnstileBox{position:static') && css.includes('width:min(340px,100%)') && !css.includes('.turnstileBox{position:fixed'),
+   'widget box in-flow inside composer, never a fixed overlay covering text');
 ok(src.includes('const gen=tsGen;'),
    'cancel/reset generation captured at enqueue, queued calls die too');
 ok(!src.includes('عطّل مانع الإعلانات') && src.includes('ما كملش التحقق. فكرتك محفوظة.'),
