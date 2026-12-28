@@ -186,8 +186,13 @@ ok(cssText.includes("content-visibility:auto") &&
    "off-screen messages skip rendering");
 const headers = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
 ok(headers.includes("/*.js") && headers.includes("/*.css") &&
-   headers.includes("max-age=86400, stale-while-revalidate=604800"),
-   "versioned JS/CSS long cache with SWR");
+   headers.includes("max-age=31536000, immutable") &&
+   headers.includes("! Cache-Control"),
+   "versioned JS/CSS immutable cache with detach");
+const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "_routes.json"), "utf8"));
+ok(routes.exclude.includes("/*.js") && routes.exclude.includes("/*.css") &&
+   !routes.exclude.includes("/*.html"),
+   "static bypasses worker, HTML stays");
 
 const css = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
   .map((m) => m[1].split("?")[0]);
