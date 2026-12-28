@@ -34,6 +34,8 @@ const MDZ_UI_TEXT = {
   "امسح الهوية":["Effacer l’identité","Clear identity"],
   "يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.":["Enregistré sur ton appareil seulement, affiché en petit en bas de la vidéo.","Saved on your device only, shown small at the bottom of the video."],
   "الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.":["Le mot actif se colore et grandit légèrement avec le temps de la scène, moteur Pro.","The active word colours and grows slightly with scene time, Pro engine."],
+  "🪟 شاشة منقسمة":["🪟 Écran partagé","🪟 Split screen"],
+  "البصريات الفوق، النص والترجمة التحت. بلا تفعيل يبقى الفيديو كيما كان.":["Visuels en haut, texte et sous-titres en bas. Sans l’activer, la vidéo reste comme avant.","Visuals on top, text and captions below. Off keeps the video exactly as before."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -745,9 +747,9 @@ function visualAt(text,at){
     Math.floor(Math.max(0,Math.min(.999,at))*kinds.length));
   return kinds[seg];
 }
-function drawKeywordVisual(x,kind,at,style,grad,cx,cy){
+function drawKeywordVisual(x,kind,at,style,grad,cx,cy,pulse){
   if(!kind) return;
-  const segT=(at*3)%1, pop=easeOutBack(Math.min(1,segT*3+.25));
+  const segT=(at*3)%1, pop=easeOutBack(Math.min(1,segT*3+.25))*pulseScale(pulse);
   const ink=style==="manuscript"?"#8a5a2b":"#ffffff";
   x.save(); x.translate(cx,cy); x.scale(pop,pop);
   x.globalAlpha=.92; x.lineCap="round"; x.lineJoin="round";
@@ -891,8 +893,47 @@ function mixVoiceMusicPCM(music, voice, sr, totalSec){
   }
   return out;
 }
+/* Split screen + audio-reactive zoom (28 Dec 2026): pure helpers.
+   The pulse envelope is precomputed ONCE from the same unified PCM
+   that feeds Pro (AAC) and FFmpeg (WAV), so preview and both engines
+   breathe identically. Small cap, smoothed attack/release: no jitter,
+   no shaking. Split is one optional toggle; off = exactly as before. */
+function splitLayout(){
+  return { splitY: 960, visualCy: 560, textY: 1420 };
+}
+function audioPulseEnvelope(ch, sr, hopSec){
+  const hop = hopSec || .05;
+  if (!ch || !ch.length || !(sr > 0)) return { hop, values: new Float32Array(0) };
+  const win = Math.max(1, Math.floor(sr * hop));
+  const n = Math.ceil(ch.length / win), rms = new Float32Array(n);
+  for (let b = 0; b < n; b++) {
+    let sum = 0; const e = Math.min(ch.length, (b + 1) * win);
+    for (let i = b * win; i < e; i++) sum += ch[i] * ch[i];
+    rms[b] = Math.sqrt(sum / Math.max(1, e - b * win));
+  }
+  const sorted = Float32Array.from(rms).sort();
+  const ref = Math.max(sorted[Math.floor(sorted.length * .9)] || 0, 1e-6);
+  const values = new Float32Array(n); let cur = 0;
+  for (let b = 0; b < n; b++) {
+    const target = Math.max(0, Math.min(1, rms[b] / ref));
+    cur += (target - cur) * (target > cur ? .55 : .18); /* smooth, no jitter */
+    values[b] = cur;
+  }
+  return { hop, values };
+}
+function pulseAt(env, t){
+  if (!env || !env.values || !env.values.length || !(env.hop > 0)) return 0;
+  const pos = Math.max(0, t) / env.hop;
+  const i = Math.min(env.values.length - 1, Math.floor(pos));
+  const j = Math.min(env.values.length - 1, i + 1);
+  const f = Math.max(0, Math.min(1, pos - i));
+  return Math.max(0, Math.min(1, env.values[i] * (1 - f) + env.values[j] * f));
+}
+function pulseScale(p){
+  return 1 + .035 * Math.max(0, Math.min(1, p || 0)); /* cap +3.5% */
+}
 /*textgen-end*/
-const textState = { style: "auto" };
+const textState = { style: "auto", split: false };
 const voiceState = { pcm: null, sr: 44100, url: "", recording: false,
   stream: null, recorder: null, chunks: [], timer: null, started: 0 };
 function textSeedRand(seed){
@@ -1014,6 +1055,8 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   grad.addColorStop(1, "#e2497f");
   let base = "#ffffff", hi = "#ff7aa8", fontFam = "system-ui,'Segoe UI',Arial,sans-serif";
   let textY = 960, maxW = 880, sceneText = scene;
+  const split = !!(opts && opts.split), lay = splitLayout();
+  const pulse = anim && anim.pulse || 0;
   if (style === "manuscript") {
     const bg = x.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, "#f4e3bc"); bg.addColorStop(1, "#dfc088");
@@ -1033,13 +1076,14 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     x.fillStyle = "#070d24"; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 56; i++) {
       const bx = 70 + i * (W - 140) / 55;
-      const bh = 90 + Math.abs(Math.sin(i * .55 + idx + at * 9)) * 330 +
-        Math.abs(Math.sin(i * .13 + at * 4)) * 120;
+      const bh = (90 + Math.abs(Math.sin(i * .55 + idx + at * 9)) * 330 +
+        Math.abs(Math.sin(i * .13 + at * 4)) * 120) * (1 + .18 * pulse);
       x.fillStyle = grad; x.globalAlpha = .5 + .5 * Math.abs(Math.sin(i * .4));
       const bw = 9;
       x.beginPath();
-      if (x.roundRect) x.roundRect(bx - bw / 2, 1280 - bh / 2, bw, bh, 5);
-      else x.rect(bx - bw / 2, 1280 - bh / 2, bw, bh);
+      const wcy = split ? 620 : 1280;
+      if (x.roundRect) x.roundRect(bx - bw / 2, wcy - bh / 2, bw, bh, 5);
+      else x.rect(bx - bw / 2, wcy - bh / 2, bw, bh);
       x.fill();
     }
     x.globalAlpha = 1; textY = 700;
@@ -1049,8 +1093,8 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     for (let gx = 90; gx < W; gx += 90) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
     for (let gy = 90; gy < H; gy += 90) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
     x.fillStyle = grad; x.textAlign = "center"; x.textBaseline = "middle";
-    x.font = "800 330px " + fontFam;
-    x.fillText("0" + (idx + 1), W / 2, 520);
+    x.font = "800 " + (split ? 240 : 330) + "px " + fontFam;
+    x.fillText("0" + (idx + 1), W / 2, split ? 380 : 520);
     textY = 1180;
   } else if (style === "explain") {
     /* ONE background for the whole video: same sky, same winding path.
@@ -1156,12 +1200,27 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     });
     x.fillStyle = "rgba(255,255,255,.09)";
     x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2;
+    const cardY = split ? 1040 : 560, cardH = split ? 760 : 800;
     x.beginPath();
-    if (x.roundRect) x.roundRect(90, 560, W - 180, 800, 48);
-    else x.rect(90, 560, W - 180, 800);
+    if (x.roundRect) x.roundRect(90, cardY, W - 180, cardH, 48);
+    else x.rect(90, cardY, W - 180, cardH);
     x.fill(); x.stroke();
-    x.fillStyle = grad; x.fillRect(90, 560, W - 180, 10);
+    x.fillStyle = grad; x.fillRect(90, cardY, W - 180, 10);
     maxW = 780;
+  }
+  if (split) {
+    /* Elegant divider: gradient line + small diamond, no clutter.
+       Upper half = animated visuals, lower = text/captions. */
+    textY = lay.textY;
+    x.save();
+    x.fillStyle = grad; x.globalAlpha = .9;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(90, lay.splitY - 3, W - 180, 6, 3);
+    else x.rect(90, lay.splitY - 3, W - 180, 6);
+    x.fill();
+    x.translate(W / 2, lay.splitY); x.rotate(Math.PI / 4);
+    x.fillRect(-13, -13, 26, 26);
+    x.restore();
   }
   let px = 88, lines = [];
   while (px > 40) {
@@ -1174,7 +1233,8 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     textKeyword(sceneText), anim ? at : null,
     style === "manuscript" ? "#b91c1c" : "#ffd166");
   drawKeywordVisual(x, visualAt(sceneText, anim ? at : .5), anim ? at : .5,
-    style, grad, W / 2, style === "explain" ? 985 : 330);
+    style, grad, W / 2, split ? lay.visualCy : style === "explain" ? 985 : 330,
+    pulse);
   if (anim && idx === (anim.n || 3) - 1 && at > .62) {
     /* Ending: clear CTA + identity, fades in with easing. */
     const cta = (opts && opts.cta) || "شاركها مع لي يحتاجها";
@@ -1222,14 +1282,15 @@ function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
   let idx = 0;
   while (idx < scenes.length - 1 && t >= start(idx + 1)) idx++;
   const local = Math.max(0, Math.min(1, (t - start(idx)) / dur));
+  const pulse = pulseAt(opts && opts.pulse, t);
   drawTextScene(canvas, scenes[idx], style, idx,
-    { t: local, g: totalDur ? t / totalDur : 0, n: scenes.length }, opts);
+    { t: local, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
   const nextAt = idx < scenes.length - 1 ? start(idx + 1) : Infinity;
   if (blend && style !== "explain" && idx < scenes.length - 1 &&
       t >= nextAt - td) { /* 0.3s crossfade into next scene */
     const a = easeOutCubic((t - (nextAt - td)) / td);
     drawTextScene(blend, scenes[idx + 1], style, idx + 1,
-      { t: 0, g: totalDur ? t / totalDur : 0, n: scenes.length }, opts);
+      { t: 0, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
     const bx = canvas.getContext("2d");
     bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
   }
@@ -1377,6 +1438,29 @@ function applyHandoff(d){
     "Scenario received ✓ hook and scenes ready, tap “Create video”."));
   return true;
 }
+function frameOpts(pulseEnv){
+  return { cta: handoffState.cta || "", split: textState.split,
+    pulse: pulseEnv || null };
+}
+/* Preview pulse: same unified PCM, computed once per style/duration/
+   voice (debounced while typing), then the preview breathes exactly
+   like the export. Until it lands the pulse is honestly 0. */
+let previewPulse = { key: "", env: null, timer: 0 };
+function schedulePreviewPulse(style, totalDur, dur){
+  const key = style + "|" + totalDur.toFixed(2) + "|" +
+    (voiceState.pcm ? voiceState.pcm.length : 0);
+  if (previewPulse.key === key) return;
+  previewPulse.key = key;
+  clearTimeout(previewPulse.timer);
+  previewPulse.timer = setTimeout(async () => {
+    try {
+      const a = await textAudioPCM(style, totalDur + .5, dur);
+      if (previewPulse.key !== key) return;
+      previewPulse.env = a ? audioPulseEnvelope(a.ch, a.sr) : null;
+      textPreviewDraw();
+    } catch (e) { /* pulse stays 0, preview unchanged */ }
+  }, 500);
+}
 let previewBlend = null, previewRaf = 0, previewT0 = 0;
 function textPreviewDraw(){
   const cv = $("textPreview"); if (!cv) return;
@@ -1387,6 +1471,7 @@ function textPreviewDraw(){
   const scenes = currentScenes(prompt, style);
   const dur = 3.5, td = 0.3;
   const totalDur = dur * scenes.length - td * (scenes.length - 1);
+  schedulePreviewPulse(style, totalDur, dur);
   if (!previewBlend) { previewBlend = document.createElement("canvas");
     previewBlend.width = cv.width; previewBlend.height = cv.height; }
   /* Live preview = same unified drawFrame, looping, paused when the
@@ -1397,11 +1482,11 @@ function textPreviewDraw(){
     const t = ((now - previewT0) / 1000) % (totalDur + .6);
     drawFrame(cv, previewBlend, scenes, style,
       Math.min(t, totalDur - .01), totalDur, dur, td,
-      { cta: handoffState.cta || "" });
+      frameOpts(previewPulse.env));
     previewRaf = requestAnimationFrame(tick);
   };
   drawFrame(cv, previewBlend, scenes, style, .4, totalDur, dur, td,
-    { cta: handoffState.cta || "" });
+    frameOpts(previewPulse.env));
   previewRaf = requestAnimationFrame(tick);
 }
 /* Style thumbnails: tiny canvases drawn by the same drawTextScene —
@@ -1424,6 +1509,12 @@ document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
   });
   textPreviewDraw();
 });
+if ($("splitBtn")) $("splitBtn").onclick = () => {
+  textState.split = !textState.split;
+  $("splitBtn").classList.toggle("selected", textState.split);
+  $("splitBtn").setAttribute("aria-pressed", String(textState.split));
+  textPreviewDraw();
+};
 if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
   if (handoffState.scenes) {
     handoffState.scenes = null; handoffState.hook = "";
@@ -1645,6 +1736,14 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
   canvas.width = W; canvas.height = H;
   const blend = document.createElement("canvas");
   blend.width = W; blend.height = H;
+  /* Unified PCM first: its pulse envelope drives the frames, then the
+     same PCM is AAC-encoded — preview/Pro/FFmpeg breathe identically. */
+  let music = null, musicVoice = false;
+  try {
+    music = await textAudioPCM(style, totalDur + .5, dur);
+    musicVoice = !!(music && music.voice);
+  } catch (e) { log("pro music render skipped: " + (e && e.message || e)); }
+  const pulseEnv = music ? audioPulseEnvelope(music.ch, music.sr) : null;
   const frames = Math.round(totalDur * FPS);
   const sceneStart = i => i * (dur - td);
   for (let f = 0; f < frames; f++) {
@@ -1652,7 +1751,7 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     if (vError) throw vError;
     const t = f / FPS;
     drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td,
-      { cta: handoffState.cta || "" });
+      frameOpts(pulseEnv));
     const frame = new VideoFrame(canvas, {
       timestamp: Math.round(f * 1000000 / FPS),
       duration: Math.round(1000000 / FPS) });
@@ -1672,12 +1771,10 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
   if (!vSamples.length || !vDesc) throw new Error("webcodecs-empty");
   /* Generated music through WebAudio -> AAC when supported; silent MP4
      is still a win, FFmpeg remains the fallback for everything else. */
-  let audio = null, musicVoice = false;
+  let audio = null;
   try {
     if (!window.AudioEncoder || !window.AudioData)
       throw new Error("webcodecs-audio-missing");
-    const music = await textAudioPCM(style, totalDur + .5, dur);
-    musicVoice = !!music.voice;
     if (!music) throw new Error("music-null");
     const acfg = { codec: "mp4a.40.2", sampleRate: music.sr,
       numberOfChannels: 2, bitrate: 128000 };
@@ -1743,7 +1840,7 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
 /* FFmpeg path: same unified frames, only compression differs.
    Frames render in a Web Worker + OffscreenCanvas when supported;
    any failure falls back to the main thread honestly (log says so). */
-async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps){
+async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps, pulseEnv){
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const blend = document.createElement("canvas");
@@ -1752,7 +1849,7 @@ async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps){
   for (let f = 0; f < total; f++) {
     if (cancelled) throw new Error("cancelled");
     drawFrame(canvas, blend, scenes, style, f / fps, totalDur, dur, td,
-      { cta: handoffState.cta || "" });
+      frameOpts(pulseEnv));
     const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .82));
     if (!blob) throw new Error("frame-blob");
     out.push(new Uint8Array(await blob.arrayBuffer()));
@@ -1764,12 +1861,13 @@ async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps){
   }
   return out;
 }
-async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps){
+async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, pulseEnv){
   if (!window.Worker || !window.OffscreenCanvas)
     throw new Error("worker-unsupported");
   const fns = [easeOutCubic, easeOutBack, keywordVisuals, visualAt,
     drawKeywordVisual, textSeedRand, textWrap, textDrawWords,
-    drawBrandMark, drawBrandName, textKeyword, drawTextScene, drawFrame];
+    drawBrandMark, drawBrandName, textKeyword, splitLayout, pulseAt,
+    pulseScale, drawTextScene, drawFrame];
   const src = "let brandIdentity=" + JSON.stringify(brandIdentity) + ";\n" +
     "const KEYWORD_VISUALS=" + JSON.stringify(KEYWORD_VISUALS.map(
       ([k, re]) => [k, re.source])) + ".map(([k,s])=>[k,new RegExp(s)]);\n" +
@@ -1778,7 +1876,7 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps){
     "const c=new OffscreenCanvas(d.W,d.H),b=new OffscreenCanvas(d.W,d.H);" +
     "const total=Math.round(d.totalDur*d.fps),bufs=[];" +
     "for(let f=0;f<total;f++){" +
-    "drawFrame(c,b,d.scenes,d.style,f/d.fps,d.totalDur,d.dur,d.td,{cta:d.cta});" +
+    "drawFrame(c,b,d.scenes,d.style,f/d.fps,d.totalDur,d.dur,d.td,{cta:d.cta,split:d.split,pulse:d.pulse});" +
     "const blob=await c.convertToBlob({type:'image/jpeg',quality:.82});" +
     "bufs.push(await blob.arrayBuffer());" +
     "if(f%15===0)postMessage({type:'progress',done:f,total});}" +
@@ -1810,21 +1908,23 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps){
       wk.onerror = e => { clearInterval(poll); clearTimeout(timer);
         wk.terminate(); reject(new Error("worker-error")); };
       wk.postMessage({ scenes, style, dur, td, totalDur, W, H, fps,
-        cta: handoffState.cta || "" });
+        cta: handoffState.cta || "", split: textState.split,
+        pulse: pulseEnv ? { hop: pulseEnv.hop,
+          values: Array.from(pulseEnv.values) } : null });
     });
   } finally { URL.revokeObjectURL(url); }
 }
-async function renderFrames(scenes, style, dur, td, totalDur, W, H, fps){
+async function renderFrames(scenes, style, dur, td, totalDur, W, H, fps, pulseEnv){
   try {
     const frames = await renderFramesWorker(scenes, style, dur, td,
-      totalDur, W, H, fps);
+      totalDur, W, H, fps, pulseEnv);
     log("frames rendered in worker (OffscreenCanvas): " + frames.length);
     return frames;
   } catch (e) {
     if (cancelled) throw e;
     log("worker frames unavailable (" + (e && e.message || e) +
       "), main thread frames");
-    return renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps);
+    return renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps, pulseEnv);
   }
 }
 function compileFramesPlan(plan){
@@ -1923,7 +2023,9 @@ async function runTextVideo(forceLite, skipPro){
     status(mdzPick("راني نرسم الإطارات ونولّد الموسيقى على جهازك…",
       "Je dessine les images et compose la musique sur ton appareil…",
       "Drawing frames and composing music on your device…"));
-    const music = await textMusicWAV(style, totalDur + .5, dur).catch(() => null);
+    const audioPCM = await textAudioPCM(style, totalDur + .5, dur).catch(() => null);
+    const music = audioPCM ? pcmToWAV(audioPCM.sr, audioPCM.ch) : null;
+    const pulseEnv = audioPCM ? audioPulseEnvelope(audioPCM.ch, audioPCM.sr) : null;
     if (cancelled) throw new Error("cancelled");
     status("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
     ff = await loadFFmpeg();
@@ -1946,7 +2048,7 @@ async function runTextVideo(forceLite, skipPro){
       let frameNames = [];
       try {
         const frames = await renderFrames(scenes, style, dur, td,
-          totalDur, W, H, fps);
+          totalDur, W, H, fps, pulseEnv);
         for (let i = 0; i < frames.length; i++) {
           const name = "f" + String(i).padStart(4, "0") + ".jpg";
           await ff.writeFile(name, frames[i]);
