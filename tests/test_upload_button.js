@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const m=fs.readFileSync('madindz.js','utf8'),i=fs.readFileSync('integrated.js','utf8'),h=fs.readFileSync('index.html','utf8');
+assert(h.includes('id="attach"')&&h.includes('id="fileInput"'));
+assert(m.includes("attachBtn.onclick=()=>fileInput.click()"),'attach opens picker');
+assert(m.includes("fileInput.addEventListener('change'")&&m.includes('pendingFiles.push(...chosen)'),'chosen files pending');
+assert(m.includes('renderPending();syncComposer()'),'chips + composer sync');
+assert(m.includes("e.target.value=''"),'same file can be reselected');
+assert(i.includes('if(!window.__madindzPosterUpload)return;'),'poster consent handler cannot hijack chat image');
+assert(h.includes('2026d29l'));
+console.log('upload_button 7/7');
