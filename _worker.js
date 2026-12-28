@@ -3689,6 +3689,77 @@ async function handleDashboard(request, env) {
     capabilities: roleCapabilities(s.role), externalPublishing: false });
 }
 
+/* ===== Automatic sync, registered only =====
+   Owner 28 Dec: «حسابي والنقل بين الأجهزة يولي تلقائي مع مسجلين فقط».
+   One KV record per signed-in account (key = hash of Google sub +
+   SESSION_SECRET, never the email). Text/settings/works metadata only:
+   conversations + memories + language. Media data URIs are stripped
+   server-side; guest gets 401, never a sync promise. Conflict:
+   last-write wins by updatedAt; a stale base gets 409 + server copy
+   so the client merges by id instead of overwriting blindly. */
+const SYNC_MAX_BYTES = 900000;
+function syncCleanText(v, max) {
+  return String(v ?? "")
+    .replace(/data:(?:image|video|audio)\/[^\s]+/gi, " ")
+    .replace(/\b(?:sk-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{10,}|github_pat_[A-Za-z0-9_]{10,}|Bearer\s+\S+)/g, " ")
+    .slice(0, max);
+}
+function syncSanitize(data) {
+  const d = data && typeof data === "object" ? data : {};
+  const conversations = (Array.isArray(d.conversations) ? d.conversations : [])
+    .slice(0, 50).map(c => ({
+      id: syncCleanText(c && c.id, 80),
+      title: syncCleanText(c && c.title, 120),
+      pinned: Boolean(c && c.pinned), archived: Boolean(c && c.archived),
+      updated: Number(c && c.updated) || 0,
+      msgs: (Array.isArray(c && c.msgs) ? c.msgs : []).slice(-200)
+        .filter(m => m && (m.role === "user" || m.role === "assistant"))
+        .map(m => ({ role: m.role, content: syncCleanText(m.content, 4000) })),
+    })).filter(c => c.id && c.msgs.length);
+  const memories = (Array.isArray(d.memories) ? d.memories : []).slice(0, 200)
+    .map(m => ({ id: syncCleanText(m && m.id, 80),
+      kind: syncCleanText(m && m.kind, 24) || "note",
+      text: syncCleanText(m && m.text, 300).trim() }))
+    .filter(m => m.id && m.text.length >= 2);
+  const lang = ["ar", "fr", "en"].includes(d.settings && d.settings.lang)
+    ? d.settings.lang : "ar";
+  return { conversations, memories, settings: { lang } };
+}
+async function handleSync(request, env) {
+  if (!env.CACHE || !env.SESSION_SECRET)
+    return json({ error: "sync_not_connected",
+      hint: "المزامنة ما هيش مهيأة في الخادم درك — بياناتك تبقى على جهازك." }, 501);
+  const s = await getSession(request, env);
+  if (!s) return json({ error: "auth_required",
+    hint: "المزامنة التلقائية للمسجلين برك — ادخل بـ Gmail، والضيف يبقى محلي." }, 401);
+  if (!(await rateLimit(request, env, "sync", 60))) return rateLimited();
+  const key = "sync:v1:" +
+    (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 40);
+  if (request.method === "GET") {
+    const raw = await env.CACHE.get(key, "json").catch(() => null);
+    return json({ ok: true, updatedAt: Number(raw && raw.updatedAt) || 0,
+      data: raw && raw.data ? syncSanitize(raw.data) : null });
+  }
+  if (request.method !== "PUT" && request.method !== "POST")
+    return methodNotAllowed("GET, PUT");
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  const { body, error, status } = await readBody(request, 1048576);
+  if (error) return json({ error }, status);
+  const data = syncSanitize(body.data || body);
+  if (JSON.stringify(data).length > SYNC_MAX_BYTES)
+    return json({ error: "sync_too_large",
+      hint: "بيانات المزامنة كبيرة بزاف — النص برك، بلا صور لا فيديوهات." }, 413);
+  const updatedAt = Math.min(Number(body.updatedAt) || Date.now(), Date.now());
+  const base = Number(body.baseUpdatedAt) || 0;
+  const raw = await env.CACHE.get(key, "json").catch(() => null);
+  const serverAt = Number(raw && raw.updatedAt) || 0;
+  if (serverAt > base && serverAt > updatedAt)
+    return json({ error: "sync_conflict", updatedAt: serverAt,
+      data: syncSanitize(raw.data) }, 409);
+  await env.CACHE.put(key, JSON.stringify({ updatedAt, data }));
+  return json({ ok: true, updatedAt });
+}
+
 /* ===== Poster inside MADINDZ =====
    Drafts, scheduled drafts, orders and shop page live inside MADINDZ
    (KV, per signed-in account, approval + idempotency). External
@@ -3899,9 +3970,8 @@ async function route(request, env, ctx) {
     return handleAuth(request, env, url);
   if (url.pathname === "/api/dashboard")
     return handleDashboard(request, env);
-  if (url.pathname === "/api/chats/sync")
-    return json({ error: "auth_required",
-      hint: "مزامنة المحادثات ما هيش مفعلة درك." }, 501);
+  if (url.pathname === "/api/sync" || url.pathname === "/api/chats/sync")
+    return handleSync(request, env);
   if (url.pathname.startsWith("/api/poster/"))
     return handlePoster(request, env, url);
   if (url.pathname.startsWith("/api/bridge/"))
