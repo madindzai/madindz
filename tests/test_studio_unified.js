@@ -471,18 +471,31 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(R.reframeReject(1000,30)==='','normal clip accepted');
   // wiring + honest wording, no upload anywhere in the path
   ok(html.includes('id="reframeFile"')&&html.includes('حوّل فيديو أفقي لعمودي'),'one simple reframe choice');
-  ok(html.includes('المدة حتى 60 ثانية')&&html.includes('الحجم وحدو ما يرفضش'),'duration limit honest, size never rejects');
+  ok(html.includes('المدة حتى 60 ثانية برك')&&html.includes('الحجم وحدو ما يرفضش'),'duration limit honest, size never rejects');
+  ok(!html.includes('100MB'),'no 100MB in UI text');
   ok(html.indexOf('id="reframeCard"')<html.indexOf('id="textCard"'),'reframe card at top before writing card');
   ok(!js.includes('الحد 100MB'),'no 100MB rejection message');
   ok(js.includes('وصل الفيديو'),'progress from first moment of selection');
   ok(js.includes('if (f) runReframe(f);'),'choosing a video auto-starts conversion, no extra button');
   ok(html.includes('id="reframeGo"')&&html.includes('حوّل الآن'),'one clear retry button when stopped');
-  ok(js.includes('"FaceDetector" in window')&&js.includes('motionCenter(prevGray'),'face then motion fallback');
+  ok(js.includes('"FaceDetector" in window')&&js.includes('motionCenter(prevGray'),'native face then motion fallback');
+  // MediaPipe: lazy only on conversion, pinned + hash-verified, timed, honest fallback
+  ok(js.includes('loadMediaPipeFace')&&js.includes('@mediapipe/tasks-vision@'),'mediapipe pinned package');
+  ok(js.indexOf('await Promise.race([loadMediaPipeFace()')>js.indexOf('async function runReframe')&&(js.match(/loadMediaPipeFace\(\)/g)||[]).length===2,'mediapipe loads only inside conversion, not first load');
+  ok(!html.includes('mediapipe')&&!html.includes('tasks-vision'),'no mediapipe tag in first-load HTML');
+  ok(js.includes('MP_BUNDLE_SHA384')&&js.includes('MP_MODEL_SHA384')&&js.includes('mp hash mismatch'),'bundle+model SHA-384 verified');
+  ok(js.includes('MP_LOAD_TIMEOUT_MS')&&js.includes('mp timeout'),'mediapipe load timeout');
+  ok(js.includes('mediapipe unavailable, honest fallback'),'failure falls back honestly');
+  ok(js.includes('detectForVideo')&&js.includes('mode = "mediapipe"'),'mediapipe tracking wired');
+  ok(js.includes('القصّ تبع الوجه بـMediaPipe'),'result says which path served');
+  ok(js.includes('Apache-2.0')&&js.includes('The MediaPipe'),'licence notice kept');
+  const hdr=fs.readFileSync(path.join(root,'_headers'),'utf8');
+  ok(hdr.includes('https://storage.googleapis.com')&&hdr.includes('https://unpkg.com'),'CSP allows pinned engine/model hosts only');
   ok(js.includes('فقصّينا من الوسط'),'centre fallback said plainly');
   ok(js.includes('captureStream(30)')&&js.includes('new MediaRecorder(stream'),'on-device canvas export');
   ok(js.includes('reframeCancel')&&js.includes('reframeState.stop'),'real cancel wired');
   const seg=slice('async function runReframe','/* Keyboard lift:');
-  ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(seg),'reframe uploads nothing');
+  ok(!/XMLHttpRequest|sendBeacon/.test(seg)&&!/method:\s*["']POST/.test(js.slice(js.indexOf('mpFetchVerified'),js.indexOf('/*reframe-start*/'))),'reframe uploads nothing, engine fetch is GET-only');
   const css2=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css2.includes('.reframePick{')&&css2.includes('min-height:52px'),'reframe tap target 52px');
   ok(css2.includes('linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f)'),'identity gradient on pick');
