@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28p'),
+  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28q'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,7 +416,7 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28p') &&
+  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28q') &&
      html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28m'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
