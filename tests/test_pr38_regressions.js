@@ -18,12 +18,12 @@ const olive='عندي زيت زيتون للبيع في سطيف، قرعة لت
   scrollIntoView(){}};
  let savedDraft=null,result=null,mode='merchant';
  const clickFn=new Function('window','document','$','inp','pendingFiles','adaptiveIdea','tone',
-  'toast','adaptiveMode','setAdaptive','setAdaptiveResult','MADINDZState','contextBarHtml',
-  'bindContextControls','syncContextChip','copyText',
+  'toast','adaptiveMode','setAdaptive','setAdaptiveResult','MADINDZState',
+  'syncContextChip','copyText',
   adaptiveCode+';return startAdaptivePipeline;')(
   {}, {contains:()=>true,body:{dataset:{}},querySelectorAll:()=>[]}, ()=>host, {value:olive,focus(){}}, [], olive, 'ودي',
   ()=>{}, 'merchant', (m)=>{mode=m}, r=>{result=r}, {set:()=>{},saveDraft:d=>{savedDraft=d}},
-  ()=>'', ()=>{}, ()=>{}, ()=>{});
+  ()=>{}, ()=>{});
  const btn={disabled:false,textContent:'جهّز النتيجة',setAttribute(){},removeAttribute(){}};
  const out=await clickFn(btn);
  ok(out&&out.fallback&&out.localText.includes('زيت زيتون')&&

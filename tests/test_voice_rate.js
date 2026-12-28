@@ -31,7 +31,7 @@ function makeEnv(storage=new Map()){
   querySelectorAll(sel){
    if(sel==='[data-voice-rate]')return rates;
    if(sel==='[data-voice-duration-note]')return [duration];
-   if(sel==='[data-context-voice]')return [context];
+   if(sel==='[data-listen-voice]')return [context];
    return[];}};
  const localStorage={getItem:k=>storage.get(k)||null,
   setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
@@ -60,7 +60,7 @@ ok(html.includes('id="fixedVoiceSettings" data-fixed-voice')&&
 for(const rate of['0.75','1','1.25','1.5'])
  ok(html.includes(`data-voice-rate="${rate}"`),'speed control offers '+rate+'x');
 ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
-   html.includes('madindz.js?v=2026d28g')&&hybrid.includes('extras.js?v=2026d28g'),
+   html.includes('madindz.js?v=2026d28j')&&hybrid.includes('extras.js?v=2026d28j'),
  'cache bumped for voice-rate change');
 
 // No saved preference: restore applies 1.25x to settings + context players.
@@ -78,8 +78,9 @@ ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
  ok(env.duration.textContent==='المدة الأصلية 0:18، عند 1.25× حوالي 0:15'&&env.api.voiceDurationLabel()==='0:15',
   'displayed duration note explains original and 1.25x');
  env.api.toggleFixedVoice();
- ok(env.context.textContent==='صوت مصطفى · 0:15 · 1.25×',
-  'context button shows synced duration and speed');
+ ok(env.context.getAttribute('aria-label')==='اسمع بصوت مصطفى'&&
+    env.context.getAttribute('aria-pressed')==='false',
+  'reply listen icon is icon-only with honest aria label');
  // Changing speed updates both existing players and persists in prefs.
  env.api.setVoiceRate(.75);
  ok(env.settings.playbackRate===.75&&contextAudio.playbackRate===.75&&

@@ -80,9 +80,9 @@ ok(js.includes("document.body.dataset.adaptive=adaptiveMode") &&
 ok(integrated.includes('async function adaptivePipeline') &&
    integrated.includes('localOnly:true') && integrated.includes('معالجة محلية على جهازك'),
    'invisible local pipeline with truthful badge');
-ok(js.includes('data-context-tone') && js.includes('data-context-voice') &&
-   js.includes('data-context-memory') && js.includes("new Audio('voice-madindz.mp3')"),
-   'contextual tone fixed-voice and memory controls');
+ok(!js.includes('data-context-tone') && !js.includes('data-context-memory') &&
+   js.includes('data-listen-voice') && js.includes("new Audio('voice-madindz.mp3')"),
+   'reply card clean: listen icon only, tone/memory in settings');
 ok(integrated.includes('id="ocSimulation" hidden') &&
    integrated.includes('قبل ما يخرج والو') &&
    integrated.includes('id="ocReview">راجع قبل النشر') &&
