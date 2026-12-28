@@ -35,7 +35,7 @@ function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY};')();
+const api=new Function(pure+muxPure+';return {compileTextPlan,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY};')();
 assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -195,6 +195,67 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
  const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
  ok(integrated.includes("e.target.id==='studioQuote'")&&integrated.includes('vv.height-vv.offsetTop'),'main sheet lifts above keyboard');
  ok(mainCss.includes('#studioQuote{scroll-margin-top:16px;scroll-margin-bottom:140px}'),'main field scroll margin above keyboard');
+}
+// interactive captions: active word coloured + bigger, follows scene time
+{
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const D=new Function(drawCode+';return{drawTextScene,setBrand:(n,sh)=>{brandIdentity.name=n;brandIdentity.show=sh;}};')();
+  const draw=(style,t)=>{
+    const texts=[];let lastScale=1;const grad={addColorStop(){}};
+    const ctx={save(){},restore(){},translate(){},rotate(){},
+      scale(a){lastScale=a;},
+      beginPath(){},moveTo(){},lineTo(){},bezierCurveTo(){},quadraticCurveTo(){},closePath(){},fill(){},stroke(){},
+      fillRect(){},strokeRect(){},rect(){},roundRect(){},setLineDash(){},arc(){},
+      fillText(txt,x,y){texts.push({t:String(txt),x,y,fill:this.fillStyle,scale:lastScale});},
+      measureText(txt){return{width:String(txt).length*30};},
+      createLinearGradient(){return grad;},createRadialGradient(){return grad;}};
+    D.drawTextScene({width:1215,height:2160,getContext:()=>ctx},
+      'سلام واش كاين جديد اليوم',style,0,t==null?null:{t,g:t,n:3});
+    return texts;
+  };
+  for(const style of ['manuscript','cards','wave','info','explain']){
+    const early=draw(style,.1),mid=draw(style,.55);
+    const actEarly=early.find(x=>x.t==='سلام'),actMid=mid.find(x=>x.t==='كاين');
+    const actCol=style==='manuscript'?'#b91c1c':'#ffd166';
+    ok(actEarly&&actEarly.fill===actCol,style+' first word active coloured early');
+    ok(actMid&&actMid.fill===actCol&&actMid.scale>1.1,style+' active word moves + bigger mid-scene');
+    ok(!mid.find(x=>x.t==='سلام')||mid.find(x=>x.t==='سلام').fill!==actCol,style+' previous word no longer active');
+  }
+  // saved identity drawn small at bottom, hide toggle respected
+  D.setBrand('@حسابي',true);
+  const withBrand=draw('cards',.2);
+  ok(withBrand.some(x=>x.t==='@حسابي'&&x.y>1750&&x.y<1880),'brand name small at video bottom');
+  D.setBrand('@حسابي',false);
+  ok(!draw('cards',.2).some(x=>x.t==='@حسابي'),'brand hidden when toggle off');
+  D.setBrand('',true);
+}
+// identity sanitise + device-only save/clear
+{
+  ok(api.cleanBrandName('<script>@a b</script>').indexOf('<')<0,'brand name strips html');
+  ok(api.cleanBrandName('‮@evil‬').indexOf('‮')<0,'brand name strips bidi controls');
+  ok(api.cleanBrandName('x'.repeat(60)).length<=24,'brand name length capped');
+  ok(api.cleanBrandName('@@@')===''&&api.cleanBrandName('  @محل النور  ')==='@محل النور','brand name clean keep arabic');
+  const store={m:{},getItem(k){return this.m[k]||null;},setItem(k,v){this.m[k]=v;},removeItem(k){delete this.m[k];}};
+  const saved=api.saveBrandIdentity(store,'@حسابي<script>',true);
+  ok(saved.name.indexOf('<')<0&&api.loadBrandIdentity(store).name===saved.name,'identity saved sanitised on device');
+  ok(api.loadBrandIdentity(store).show===true,'identity show saved');
+  api.saveBrandIdentity(store,'@حسابي',false);
+  ok(api.loadBrandIdentity(store).show===false,'identity hide saved');
+  api.clearBrandIdentity(store);
+  ok(api.loadBrandIdentity(store).name===''&&!store.m[api.BRAND_KEY],'identity cleared from device');
+  ok(html.includes('id="brandName"')&&html.includes('id="brandShow"')&&html.includes('id="brandClear"'),'identity field+toggle+clear in UI');
+  ok(js.includes('loadBrandIdentity(localStorage)')&&js.includes('clearBrandIdentity(localStorage)'),'identity localStorage only');
+  ok(js.includes('الترجمة كلمة بكلمة تظهر بمحرك Pro'),'ffmpeg captions honest note');
+}
+// processing log: real percentage + clear bar, ends on جاهز
+{
+  ok(api.progressPct(1,4)===25&&api.progressPct(0,0)===0&&api.progressPct(9,4)===100,'progress pct real ratio clamped');
+  ok(html.includes('id="logBar"')&&html.includes('id="logPct"')&&html.includes('>جاهز.</strong>'),'log bar + pct, ready at rest');
+  ok(js.includes('function logProgress(phase, pct)')&&js.includes('log(phase + " " + v + "%")'),'log shows percentage lines');
+  ok(js.includes('progressPct(f, frames)'),'pro progress from real frames');
+  ok(js.includes('logProgress("راني نعالج بمحرك FFmpeg…"'),'ffmpeg progress from real progress event');
+  ok(js.includes('log("جاهز.");')&&js.includes('100% · جاهز.'),'log ends ready at 100');
+  ok(js.includes('$("logBox"); if (lb) lb.open = true'),'log opens while generating');
 }
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
