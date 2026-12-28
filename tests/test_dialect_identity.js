@@ -48,4 +48,46 @@ ok(d('شنو دابا؟ بغيت نعرف') === 'ma', 'clear Moroccan -> ma');
 ok(d('hello, how are you?') === null, 'non-Arabic -> null, follow that language');
 ok(d('') === null, 'empty -> null');
 
+
+// Owner template 28 Dec 2026 (still said «كويس»): blacklist + replacements,
+// few-shot, fuzzy/Franco, tech lexicon — all compact in SYSTEM.
+for (const bad of ['كويس','مرة','هيك','شو','شلونك'])
+  ok(sys.includes(bad), 'SYSTEM bans ' + bad);
+ok(sys.includes('كويس→مليح') && sys.includes('عايز→حاب') && sys.includes('إزاي→كفاش'),
+   'replacements named');
+for (const ex of ['علاش؟→والو','واش راك؟→لاباس الحمد لله','علاه مقلتليش→سمحلي خويا',
+  'kifech ndir hada→ساهلة خلاص'])
+  ok(sys.includes(ex), 'few-shot ' + ex);
+ok(sys.includes('بلا تصحيح') && sys.includes('بالحروف العربية فقط'),
+   'fuzzy spelling + Franco answered in Arabic letters only');
+for (const word of ['كونيكسيون','بيسي','بورتابل','مودباس','تيليشارجي','أنسطالي',
+  'بلونطا','روديماري','أكتياليزي','فيشي','دوسي','سيت','كونط','كابتور ديكرون',
+  'ميزاجور','فليكسي','فورفي','تبيراطا'])
+  ok(sys.includes(word), 'tech lexicon ' + word);
+ok(sys.includes('بالإنجليزية بين قوسين'), 'buttons/settings English in parentheses');
+ok(w.includes('chat:      { max_tokens: 450, temperature: 0.4 }'),
+   'chat temperature in 0.3-0.5 band');
+ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
+
+// Post-filter behaviour, extracted from the real worker source.
+const fslice = w.slice(w.indexOf('const DIALECT_FIXES_DZ'),
+                       w.indexOf('function detectDialect'));
+const fctx = {};
+vm.runInNewContext(fslice + '\nthis.fixDialect = fixDialect;', fctx);
+const fix = fctx.fixDialect;
+ok(fix('كلش كويس درك', 'dz') === 'كلش مليح درك', 'filter كويس->مليح (owner case)');
+ok(fix('عايز نعرف إزاي', 'dz') === 'حاب نعرف كفاش', 'filter عايز/إزاي');
+ok(fix('دابا بغيت مزيان واخا', 'dz') === 'درك حبيت مليح تمام', 'filter Moroccan');
+ok(fix('هيك شو شلونك', 'dz') === 'هكا واش واش راك', 'filter Shami/Gulf');
+ok(fix('قال «كويس» برك', 'dz') === 'قال «كويس» برك', 'quoted speech untouched');
+ok(fix('```كويس``` كويس', 'dz') === '```كويس``` مليح', 'code untouched');
+ok(fix('كويس', 'eg') === 'كويس' && fix('كويس', null) === 'كويس',
+   'explicit Egyptian / non-Arabic never filtered');
+ok(fix('هذا كويس', 'fusha') === 'هذا جيد', 'fusha replacement');
+ok(fix('مليح بزاف، صحيت', 'dz') === 'مليح بزاف، صحيت', 'clean Darija unchanged');
+ok(d('kifech ndir hada') === 'dz' || d('wach rak') === 'dz', 'Franco understood as dz');
+ok(w.includes('reply = fixDialect(reply, replyDialect)'), 'vision reply filtered');
+ok(w.includes('emitFiltered') && w.includes('fixed.length - 32'),
+   'stream filtered with split-token holdback');
+
 console.log('DIALECT_IDENTITY_OK checks=' + n);
