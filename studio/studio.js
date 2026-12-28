@@ -2585,8 +2585,10 @@ const MP_WASM = "@mediapipe/tasks-vision@" + MP_VERSION + "/wasm";
 const MP_BUNDLE_SHA384 = "pv/a53slpd9r+c7gv5R/Yx+690OjBKfh44t0YEEQi74uhGupAjv0NpiHrzlmhiVn";
 const MP_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
 const MP_MODEL_SHA384 = "DK7LKyczaWlQp0NJO4TTv5wARoWlAWz57/exd62cy3KJJNpayeiX3cT7q3iANQSy";
+const MP_SEG_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite";
+const MP_SEG_MODEL_SHA384 = "A2bQ8+iZyQM3KIGVBUf0FyetqxuynyKpjsjCE8uzoJEnj1ghCu6ge2daiRffAiS5";
 const MP_LOAD_TIMEOUT_MS = 20000;
-let mpFacePromise = null;
+let mpFacePromise = null, mpSegPromise = null, mpModulePromise = null;
 async function mpFetchVerified(url, sha384){
   const res = await fetch(url, { mode: "cors", credentials: "omit",
     referrerPolicy: "no-referrer" });
@@ -2598,9 +2600,14 @@ async function mpFetchVerified(url, sha384){
   if (btoa(bin) !== sha384) throw new Error("mp hash mismatch");
   return bytes;
 }
-async function loadMediaPipeFace(){
-  if (mpFacePromise) return mpFacePromise;
-  mpFacePromise = (async () => {
+async function loadMediaPipeModule(){
+  /* One verified bundle + WASM for every MediaPipe task (face +
+     selfie segmentation): no second runtime download. Chosen over
+     MODNet/RMBG/u2netp after comparison 28 Dec 2026: 249,537-byte
+     Apache-2.0 portrait model vs 13-26MB MODNet + ONNX runtime,
+     non-commercial RMBG, saliency u2netp with hole defects. */
+  if (mpModulePromise) return mpModulePromise;
+  mpModulePromise = (async () => {
     let lastErr = null;
     for (const source of ENGINE_SOURCES) {
       if (!source.base.startsWith("https://")) continue;
@@ -2614,22 +2621,55 @@ async function loadMediaPipeFace(){
         finally { URL.revokeObjectURL(blobUrl); }
         const vision = await mod.FilesetResolver.forVisionTasks(
           engineURL(source, MP_WASM));
-        const model = await mpFetchVerified(MP_MODEL_URL, MP_MODEL_SHA384);
-        for (const delegate of ["GPU", "CPU"]) {
-          try {
-            return await mod.FaceDetector.createFromOptions(vision, {
-              baseOptions: { modelAssetBuffer: model, delegate },
-              runningMode: "VIDEO", minDetectionConfidence: .5 });
-          } catch (e) { lastErr = e; }
-        }
-        throw lastErr || new Error("mp create failed");
+        return { mod, vision };
       } catch (e) { lastErr = e; log("mediapipe via " + source.name +
         " failed: " + (e && e.message || e)); }
     }
     throw lastErr || new Error("mediapipe load failed");
   })();
+  try { return await mpModulePromise; }
+  catch (e) { mpModulePromise = null; throw e; }
+}
+async function loadMediaPipeFace(){
+  if (mpFacePromise) return mpFacePromise;
+  mpFacePromise = (async () => {
+    const { mod, vision } = await loadMediaPipeModule();
+    const model = await mpFetchVerified(MP_MODEL_URL, MP_MODEL_SHA384);
+    let lastErr = null;
+    for (const delegate of ["GPU", "CPU"]) {
+      try {
+        return await mod.FaceDetector.createFromOptions(vision, {
+          baseOptions: { modelAssetBuffer: model, delegate },
+          runningMode: "VIDEO", minDetectionConfidence: .5 });
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error("mp face create failed");
+  })();
   try { return await mpFacePromise; }
   catch (e) { mpFacePromise = null; throw e; }
+}
+async function loadMediaPipeSegmenter(){
+  /* Lazy person cutout for the selfie poster only: same verified
+     bundle/WASM as face tracking, plus the 249,537-byte Apache-2.0
+     selfie segmenter model, SHA-384 checked before use. */
+  if (mpSegPromise) return mpSegPromise;
+  mpSegPromise = (async () => {
+    const { mod, vision } = await loadMediaPipeModule();
+    const model = await mpFetchVerified(MP_SEG_MODEL_URL,
+      MP_SEG_MODEL_SHA384);
+    let lastErr = null;
+    for (const delegate of ["GPU", "CPU"]) {
+      try {
+        return await mod.ImageSegmenter.createFromOptions(vision, {
+          baseOptions: { modelAssetBuffer: model, delegate },
+          runningMode: "IMAGE", outputCategoryMask: false,
+          outputConfidenceMasks: true });
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error("mp segmenter create failed");
+  })();
+  try { return await mpSegPromise; }
+  catch (e) { mpSegPromise = null; throw e; }
 }
 function mpFaceCenter(detector, video, vw){
   const out = detector.detectForVideo(video, performance.now());
@@ -2912,10 +2952,10 @@ $("reframeGo").onclick = () => {
    backlight, glowing smoke and sparks in the chosen team's colours,
    a striped trico drawn below the photo, saved identity capsule and
    the small logo only. Internal strong template for any team:
-   cinematic vertical portrait, packed night stadium, strong team-
-   colour backlight, glowing smoke + sparks, striped/solid trico in
-   team colours with no official crest, real face unchanged, high
-   contrast, small logo in the corner, world-poster quality. */
+   2027 sports-ad vertical portrait, packed night stadium, clean
+   neon team-colour backlight, modern volumetric haze + sparks,
+   striped/solid trico in team colours with no official crest,
+   real face unchanged, 2027 ad sharpness, small logo. */
 /*selfie-start*/
 const SELFIE_TEAMS = {
   national:  { label: "المنتخب الوطني", c1: "#0a7a44", c2: "#ffffff", glow: "16,185,129", accent: "#d21034" },
@@ -2942,11 +2982,12 @@ function selfieStyle(key){
 }
 function selfiePrompt(teamKey, styleKey){
   const t = selfieTeam(teamKey), st = selfieStyle(styleKey);
-  return "بورتريه سينمائي عمودي 9:16، ملعب ليلي ممتلئ، إضاءة خلفية قوية" +
-    " بألوان " + t.label + " (" + t.c1 + " و" + t.c2 + ")، دخان متوهج" +
-    " وشرارات، أسلوب " + st.label + "، تريكو مخطط بألوان الفريق بلا" +
-    " شعار رسمي، وجه حقيقي بلا تغيير ملامح، تباين عالٍ، لوجو صغير" +
-    " في الأعلى، جودة بوستر عالمي.";
+  return "بورتريه عمودي 9:16 بإضاءة نيون نظيفة، ملعب ليلي ممتلئ،" +
+    " إضاءة خلفية بألوان " + t.label + " (" + t.c1 + " و" + t.c2 + ")" +
+    "، ضباب حجمي عصري وشرارات، أسلوب " +
+    st.label.replace("سينمائي", "نيون عصري") +
+    "، تريكو مخطط بألوان الفريق بلا شعار رسمي، وجه حقيقي بلا تغيير" +
+    " ملامح، حدة إعلانات 2027، لوجو صغير في الأعلى.";
 }
 function selfieCoverCrop(iw, ih, tw, th, focusY){
   iw = Math.max(1, iw || 1); ih = Math.max(1, ih || 1);
@@ -2973,11 +3014,28 @@ function selfieFaceCrop(iw, ih, tw, th, box){
   const y = Math.max(0, Math.min(ih - h, cy - h * .32));
   return { x, y, w, h, face: true };
 }
+function selfieMaskAlpha(conf){
+  /* Confidence -> soft alpha: smoothstep feather between .35 and
+     .65 hides mask stair-steps on hair/shoulders (smart layer). */
+  const out = new Uint8ClampedArray(conf ? conf.length : 0);
+  for (let i = 0; i < out.length; i++) {
+    let t = ((conf[i] || 0) - .35) / .30;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    out[i] = Math.round(t * t * (3 - 2 * t) * 255);
+  }
+  return out;
+}
+function selfieMaskCoverage(alpha){
+  if (!alpha || !alpha.length) return 0;
+  let n = 0;
+  for (let i = 0; i < alpha.length; i++) if (alpha[i] > 128) n++;
+  return n / alpha.length;
+}
 function selfieRand(seed){
   let a = seed >>> 0;
   return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
 }
-function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
+function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const rnd = selfieRand(20261228);
@@ -3100,8 +3158,12 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
   x.fillStyle = nameGrad; x.fillText(t.label, 540, 300);
   x.fillStyle = t.accent; x.fillRect(390, 368, 300, 12);
   x.restore();
-  /* User photo in an arch mask — face untouched, cover crop only */
-  const px = 86, py = 408, pw = 908, ph = 1164;
+  /* Person on the stadium: segmented cutout directly over the
+     poster (no full-photo frame, curtain gone), team-colour rim
+     light hides mask edges; honest arch-frame fallback when the
+     cutout is unavailable. Face untouched either way. */
+  const px = cutout ? 30 : 86, py = cutout ? 352 : 408;
+  const pw = cutout ? 1020 : 908, ph = cutout ? 1256 : 1164;
   const arch = () => {
     x.beginPath();
     x.moveTo(px, py + ph - 48);
@@ -3113,33 +3175,49 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
     x.quadraticCurveTo(px, py + ph, px, py + ph - 48);
     x.closePath();
   };
-  x.save();
-  x.shadowColor = "rgba(" + t.glow + ",.85)"; x.shadowBlur = 70;
-  arch(); x.fillStyle = "#0a1430"; x.fill();
-  x.restore();
-  x.save(); arch(); x.clip();
-  const iw = img.naturalWidth || img.width || pw, ih = img.naturalHeight || img.height || ph;
+  const src = cutout || img;
+  const iw = src.naturalWidth || src.width || pw,
+        ih = src.naturalHeight || src.height || ph;
   const crop = selfieFaceCrop(iw, ih, pw, ph, faceBox);
-  try { x.filter = "brightness(1.06) contrast(1.10) saturate(1.14)"; } catch (e) {}
-  x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
-  try { x.filter = "none"; } catch (e) {}
-  /* 2027 depth: diagonal glass light + team rim inside the mask */
-  const glass = x.createLinearGradient(px, py, px + pw, py + ph);
-  glass.addColorStop(0, "rgba(255,255,255,.20)");
-  glass.addColorStop(.38, "rgba(255,255,255,0)");
-  glass.addColorStop(1, "rgba(" + t.glow + ",.16)");
-  x.fillStyle = glass; x.fillRect(px, py, pw, ph);
-  const shade = x.createLinearGradient(0, py + ph - 520, 0, py + ph);
-  shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.55)");
-  x.fillStyle = shade; x.fillRect(px, py, pw, ph);
-  x.restore();
-  x.save(); arch();
-  const frame = x.createLinearGradient(px, py, px + pw, py + ph);
-  frame.addColorStop(0, t.c1); frame.addColorStop(.5, "#ffffff"); frame.addColorStop(1, t.accent);
-  x.strokeStyle = frame; x.lineWidth = 12; x.stroke();
-  x.globalAlpha = .55; x.lineWidth = 3;
-  x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
-  x.globalAlpha = 1; x.restore();
+  if (cutout) {
+    x.save();
+    x.shadowColor = "rgba(" + t.glow + ",.95)"; x.shadowBlur = 64;
+    for (let i = 0; i < 3; i++)
+      x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+    x.shadowColor = "rgba(" + st.smoke + ",.8)"; x.shadowBlur = 34;
+    x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+    x.restore();
+    x.save();
+    try { x.filter = "brightness(1.05) contrast(1.08) saturate(1.12)"; } catch (e) {}
+    x.drawImage(src, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+    try { x.filter = "none"; } catch (e) {}
+    x.restore();
+  } else {
+    x.save();
+    x.shadowColor = "rgba(" + t.glow + ",.85)"; x.shadowBlur = 70;
+    arch(); x.fillStyle = "#0a1430"; x.fill();
+    x.restore();
+    x.save(); arch(); x.clip();
+    try { x.filter = "brightness(1.06) contrast(1.10) saturate(1.14)"; } catch (e) {}
+    x.drawImage(img, crop.x, crop.y, crop.w, crop.h, px, py, pw, ph);
+    try { x.filter = "none"; } catch (e) {}
+    const glass = x.createLinearGradient(px, py, px + pw, py + ph);
+    glass.addColorStop(0, "rgba(255,255,255,.20)");
+    glass.addColorStop(.38, "rgba(255,255,255,0)");
+    glass.addColorStop(1, "rgba(" + t.glow + ",.16)");
+    x.fillStyle = glass; x.fillRect(px, py, pw, ph);
+    const shade = x.createLinearGradient(0, py + ph - 520, 0, py + ph);
+    shade.addColorStop(0, "rgba(3,8,24,0)"); shade.addColorStop(1, "rgba(3,8,24,.55)");
+    x.fillStyle = shade; x.fillRect(px, py, pw, ph);
+    x.restore();
+    x.save(); arch();
+    const frame = x.createLinearGradient(px, py, px + pw, py + ph);
+    frame.addColorStop(0, t.c1); frame.addColorStop(.5, "#ffffff"); frame.addColorStop(1, t.accent);
+    x.strokeStyle = frame; x.lineWidth = 12; x.stroke();
+    x.globalAlpha = .55; x.lineWidth = 3;
+    x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
+    x.globalAlpha = 1; x.restore();
+  }
   /* Striped trico drawn below the photo (torso + sleeves, V collar) */
   const jx = 540, jy = 1330, jw = 660, jh = 470;
   const jersey = () => {
@@ -3171,6 +3249,26 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
   fabric.addColorStop(0, "rgba(0,0,0,.42)"); fabric.addColorStop(.32, "rgba(255,255,255,.14)");
   fabric.addColorStop(.55, "rgba(0,0,0,.10)"); fabric.addColorStop(1, "rgba(0,0,0,.45)");
   x.fillStyle = fabric; x.fillRect(jx - 460, jy - 10, 920, jh + 30);
+  /* Fabric folds + side light so the trico is not flat */
+  x.lineCap = "round";
+  for (const [fx, fw, fa] of [[-210, 30, .20], [-90, 22, .13],
+      [70, 26, .16], [190, 32, .22]]) {
+    x.strokeStyle = "rgba(0,0,0," + fa + ")"; x.lineWidth = fw;
+    x.beginPath(); x.moveTo(jx + fx, jy + 120);
+    x.quadraticCurveTo(jx + fx * 1.12, jy + 300, jx + fx * .92, jy + jh);
+    x.stroke();
+    x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 10;
+    x.beginPath(); x.moveTo(jx + fx + 26, jy + 130);
+    x.quadraticCurveTo(jx + fx * 1.12 + 26, jy + 300, jx + fx * .92 + 26, jy + jh);
+    x.stroke();
+  }
+  const chest = x.createRadialGradient(jx, jy + 210, 0, jx, jy + 210, 340);
+  chest.addColorStop(0, "rgba(255,255,255,.20)");
+  chest.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = chest; x.fillRect(jx - 460, jy - 10, 920, jh + 30);
+  const hem = x.createLinearGradient(0, jy + jh - 130, 0, jy + jh);
+  hem.addColorStop(0, "rgba(0,0,0,0)"); hem.addColorStop(1, "rgba(0,0,0,.38)");
+  x.fillStyle = hem; x.fillRect(jx - 460, jy + jh - 130, 920, 140);
   x.fillStyle = "rgba(0,0,0,.55)";
   x.fillRect(jx - 432, jy + 272, 150, 34);  /* sleeve cuffs */
   x.fillRect(jx + 282, jy + 272, 150, 34);
@@ -3192,7 +3290,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox){
   x.restore();
 }
 /*selfie-end*/
-const selfieState = { team: "national", style: "fire", img: null, face: undefined };
+const selfieState = { team: "national", style: "fire", img: null, face: undefined, cutout: undefined };
 function selfieStatus(m){
   const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
 }
@@ -3236,16 +3334,73 @@ async function selfieDetectFace(img){
   } catch (e) { log("selfie face detect fallback: " + (e && e.message || e)); }
   return null;
 }
+async function selfieSegmentPerson(img){
+  /* On-device person cutout, lazy: MediaPipe selfie segmenter
+     (249,537 bytes, Apache-2.0, SHA-384 pinned) on a downscaled
+     copy; soft-feathered alpha; null = honest frame fallback.
+     The photo never uploads; only the engine/model download once. */
+  try {
+    const iw = img.naturalWidth || img.width || 0;
+    const ih = img.naturalHeight || img.height || 0;
+    if (!iw || !ih) return null;
+    const scale = Math.min(1, 768 / Math.max(iw, ih));
+    const w = Math.max(2, Math.round(iw * scale));
+    const h = Math.max(2, Math.round(ih * scale));
+    const work = document.createElement("canvas");
+    work.width = w; work.height = h;
+    work.getContext("2d").drawImage(img, 0, 0, w, h);
+    const segmenter = await Promise.race([loadMediaPipeSegmenter(),
+      new Promise((_, rej) => setTimeout(
+        () => rej(new Error("seg-timeout")), 20000))]);
+    const result = segmenter.segment(work);
+    const masks = (result && result.confidenceMasks) || [];
+    const mask = masks.length >= 2 ? masks[1] : masks[0];
+    if (!mask) return null;
+    const conf = mask.getAsFloat32Array();
+    const mw = mask.width || w, mh = mask.height || h;
+    const alpha = selfieMaskAlpha(conf);
+    const coverage = selfieMaskCoverage(alpha);
+    for (const m of masks) if (m.close) m.close();
+    if (coverage < .03 || coverage > .92) return null;
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = mw; maskCanvas.height = mh;
+    const mctx = maskCanvas.getContext("2d");
+    const data = mctx.createImageData(mw, mh);
+    for (let i = 0; i < alpha.length; i++) {
+      data.data[i * 4 + 3] = alpha[i];
+      data.data[i * 4] = data.data[i * 4 + 1] = data.data[i * 4 + 2] = 255;
+    }
+    mctx.putImageData(data, 0, 0);
+    const out = document.createElement("canvas");
+    out.width = w; out.height = h;
+    const octx = out.getContext("2d");
+    octx.drawImage(work, 0, 0);
+    octx.globalCompositeOperation = "destination-in";
+    octx.imageSmoothingEnabled = true;
+    try { octx.filter = "blur(1.5px)"; } catch (e) {}
+    octx.drawImage(maskCanvas, 0, 0, mw, mh, 0, 0, w, h);
+    try { octx.filter = "none"; } catch (e) {}
+    return out;
+  } catch (e) {
+    log("selfie segment fallback: " + (e && e.message || e));
+    return null;
+  }
+}
 async function selfieRender(){
   if (!selfieState.img) return;
   if (selfieState.face === undefined) {
-    selfieStatus("راني نركز على وجهك على جهازك…");
+    selfieStatus("راني نركز على وجهك ونعزل الخلفية على جهازك…");
     selfieState.face = await selfieDetectFace(selfieState.img);
   }
+  if (selfieState.cutout === undefined)
+    selfieState.cutout = await selfieSegmentPerson(selfieState.img);
   drawSelfiePoster($("selfieCanvas"), selfieState.img,
-    selfieState.team, selfieState.style, selfieState.face);
+    selfieState.team, selfieState.style, selfieState.face,
+    selfieState.cutout);
   await selfiePublish();
-  selfieStatus((selfieState.face
+  selfieStatus((selfieState.cutout
+    ? "جاهز ✓ عزلنا الخلفية على جهازك وركزنا على وجهك وكتفيك، بوستر "
+    : selfieState.face
     ? "جاهز ✓ ركزنا على وجهك وكتفيك، بوستر "
     : "جاهز ✓ ما بانش وجه واضح فقصّينا من الوسط، بوستر ") +
     selfieTeam(selfieState.team).label +
@@ -3293,6 +3448,7 @@ $("selfieFile").addEventListener("change", async e => {
     }
     if (selfieState.img && selfieState.img.close) selfieState.img.close();
     selfieState.img = img; selfieState.face = undefined;
+    selfieState.cutout = undefined;
     await selfieRender();
     $("selfieCanvas").scrollIntoView({ block: "center", behavior: "smooth" });
   } catch (err) {
