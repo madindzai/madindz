@@ -2981,13 +2981,19 @@ function selfieStyle(key){
     ? SELFIE_STYLES[key] : SELFIE_STYLES.fire;
 }
 function selfiePrompt(teamKey, styleKey){
+  /* Internal prompt (owner rule): English, ordered main subject >
+     environment > camera angle and lighting > art style, no filler
+     words. UI stays Darija; this text is never shown as copy. */
   const t = selfieTeam(teamKey), st = selfieStyle(styleKey);
-  return "بورتريه عمودي 9:16 بإضاءة نيون نظيفة، ملعب ليلي ممتلئ،" +
-    " إضاءة خلفية بألوان " + t.label + " (" + t.c1 + " و" + t.c2 + ")" +
-    "، ضباب حجمي عصري وشرارات، أسلوب " +
-    st.label.replace("سينمائي", "نيون عصري") +
-    "، تريكو مخطط بألوان الفريق بلا شعار رسمي، وجه حقيقي بلا تغيير" +
-    " ملامح، حدة إعلانات 2027، لوجو صغير في الأعلى.";
+  const mood = { fire: "glowing embers and warm smoke",
+    cinematic: "clean neon rays and volumetric haze",
+    stands: "packed stands and plain colour flags",
+    galaxy: "starfield sky and purple nebula haze" }[styleKey] || "volumetric haze";
+  return "one football supporter in a striped " + t.c1 + " and " + t.c2 +
+    " jersey with no crest, real face unchanged, head and shoulders; " +
+    "packed night stadium, " + mood + "; vertical 9:16 poster framing, " +
+    "low angle, strong backlight halo in team colours, clean neon " +
+    "lighting; modern 2027 sports advertising style, small logo at top";
 }
 function selfieCoverCrop(iw, ih, tw, th, focusY){
   iw = Math.max(1, iw || 1); ih = Math.max(1, ih || 1);
@@ -3035,11 +3041,24 @@ function selfieRand(seed){
   let a = seed >>> 0;
   return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
 }
-function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout){
+function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const rnd = selfieRand(20261228);
   x.save(); x.scale(canvas.width / W, canvas.height / H);
+  if (bgImg) {
+    /* Optional generated stadium background (server prompt from team/
+       style enums only; user photo never uploaded). Cover + shade so
+       the cutout person and captions stay the hero. */
+    const bc = selfieCoverCrop(bgImg.naturalWidth || bgImg.width,
+      bgImg.naturalHeight || bgImg.height, W, H, .42);
+    x.drawImage(bgImg, bc.x, bc.y, bc.w, bc.h, 0, 0, W, H);
+    const shade = x.createLinearGradient(0, 0, 0, H);
+    shade.addColorStop(0, "rgba(4,8,24,.25)");
+    shade.addColorStop(.55, "rgba(4,8,24,0)");
+    shade.addColorStop(1, "rgba(4,8,24,.55)");
+    x.fillStyle = shade; x.fillRect(0, 0, W, H);
+  } else {
   /* Night sky + team-tinted depth */
   const sky = x.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#040818"); sky.addColorStop(.45, "#0a1430");
@@ -3104,6 +3123,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout){
   x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 6;
   x.beginPath(); x.ellipse(540, 1980, 520, 210, 0, Math.PI, 6.29); x.stroke();
   x.beginPath(); x.moveTo(0, 1620); x.lineTo(W, 1620); x.stroke();
+  } /* end drawn stadium */
   /* Backlight halo in team colours + identity, rays */
   x.save(); x.globalCompositeOperation = "lighter";
   for (const [hx, hy, hr, rgb, ha] of [[540, 900, 700, t.glow, .34],
@@ -3290,7 +3310,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout){
   x.restore();
 }
 /*selfie-end*/
-const selfieState = { team: "national", style: "fire", img: null, face: undefined, cutout: undefined };
+const selfieState = { team: "national", style: "fire", img: null, face: undefined, cutout: undefined, bg: null, bgKey: "" };
 function selfieStatus(m){
   const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
 }
@@ -3394,9 +3414,11 @@ async function selfieRender(){
   }
   if (selfieState.cutout === undefined)
     selfieState.cutout = await selfieSegmentPerson(selfieState.img);
+  const bg = selfieState.bgKey === selfieState.team + "/" + selfieState.style
+    ? selfieState.bg : null;
   drawSelfiePoster($("selfieCanvas"), selfieState.img,
     selfieState.team, selfieState.style, selfieState.face,
-    selfieState.cutout);
+    selfieState.cutout, bg);
   await selfiePublish();
   selfieStatus((selfieState.cutout
     ? "جاهز ✓ عزلنا الخلفية على جهازك وركزنا على وجهك وكتفيك، بوستر "
@@ -3455,6 +3477,42 @@ $("selfieFile").addEventListener("change", async e => {
     selfieStatus("ما قدرناش نقراو هذي الصورة في المتصفح. جرّب صورة JPG ولا PNG أخرى، صورتك ما ترفعتش.");
   }
 });
+$("selfieBg").onclick = async () => {
+  /* Optional stronger background: sends ONLY team/style enums to
+     /api/studio-bg — the selfie itself never leaves this device.
+     Any failure keeps the drawn poster and says so honestly. */
+  if (!selfieState.img) return;
+  const btn = $("selfieBg"); btn.disabled = true;
+  selfieStatus("راني نطلب خلفية ملعب أقوى بألوان فريقك… صورتك تبقى على جهازك.");
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 50000);
+    const r = await fetch("/api/studio-bg", { method: "POST",
+      signal: ctl.signal, headers: { "content-type": "application/json" },
+      body: JSON.stringify({ team: selfieState.team,
+        style: selfieState.style }) });
+    clearTimeout(timer);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok || !d.image) throw new Error(d.reply || "bg");
+    const bytes = Uint8Array.from(atob(d.image), c => c.charCodeAt(0));
+    const blob = new Blob([bytes], { type: d.mime || "image/jpeg" });
+    selfieState.bg = window.createImageBitmap
+      ? await createImageBitmap(blob)
+      : await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob), im = new Image();
+          im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+          im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bg-decode")); };
+          im.src = url;
+        });
+    selfieState.bgKey = selfieState.team + "/" + selfieState.style;
+    await selfieRender();
+    selfieStatus("جاهز ✓ خلفية ملعب مولّدة بألوان فريقك، وانت معزول فوقها — صورتك ما ترفعتش.");
+  } catch (e) {
+    selfieStatus(e && e.message && e.message !== "bg"
+      ? e.message
+      : "الخلفية الأقوى قريباً — البوستر المرسوم بقى كيما هو، وصورتك ما ترفعتش.");
+  } finally { btn.disabled = false; }
+};
 $("selfieDownload").onclick = () => downloadResult();
 $("selfieShare").onclick = () => shareResult("");
 document.querySelectorAll("[data-selfie-share]").forEach(b =>
