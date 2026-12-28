@@ -533,7 +533,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(mf.display==='standalone'&&mf.start_url==='./'&&mf.scope==='./','pwa standalone scoped to studio');
   ok(mf.lang==='ar-DZ'&&mf.dir==='rtl'&&mf.theme_color==='#081426','pwa identity lang/dir/theme');
   ok(mf.icons.some(i=>i.sizes==='192x192')&&mf.icons.some(i=>i.sizes==='512x512'),'pwa install icons 192+512');
-  for(const i of mf.icons) ok(fs.existsSync(path.join(root,i.src)),'pwa icon exists '+i.src);
+  for(const i of mf.icons) ok(fs.existsSync(path.join(root,i.src.split('?')[0])),'pwa icon exists '+i.src);
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   const vMatch=html.match(/studio\.js\?v=([0-9a-f]{12})/);
   ok(!!vMatch&&sw.includes('madindz-studio-'+vMatch[1]),'sw cache version tied to studio.js hash');
