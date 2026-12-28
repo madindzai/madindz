@@ -164,7 +164,7 @@ ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);bac
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
 ok(html.includes('resilience.js?v=2026d28k') && html.includes('resilience.css?v=2026d28k') &&
-   hybrid.includes('extras.js?v=2026d28k'),
+   hybrid.includes('extras.js?v=2026d28l'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -356,7 +356,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28k') && html.includes('madindz.js?v=2026d28k'),
+  ok(html.includes('madindz.css?v=2026d28k') && html.includes('madindz.js?v=2026d28l'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -417,7 +417,7 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28k') && html.includes('madindz.js?v=2026d28k') &&
+  ok(html.includes('madindz.css?v=2026d28k') && html.includes('madindz.js?v=2026d28l') &&
      html.includes('integrated.js?v=2026d28k') && html.includes('hybrid.js?v=2026d28k'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
@@ -474,7 +474,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(html.includes('madindz.css?v=2026d28k') &&
      html.includes('integrated.js?v=2026d28k') &&
      html.includes('hybrid.js?v=2026d28k') &&
-     html.includes('auth.js?v=2026d28k'),
+     html.includes('auth.js?v=2026d28l'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
