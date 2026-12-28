@@ -175,7 +175,7 @@ for (const [name, src] of [['index', html], ['madindz', js], ['integrated', inte
 // Studio/Poster/Bridge are features inside one MADINDZ chat.
 const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
 ok(JSON.stringify(tools)===JSON.stringify(['studio.text-video','poster.publish','poster.schedule','poster.orders','poster.shop-page']),'category order Studio then Poster');
-ok(html.includes('Studio ميزة داخل MADINDZ')&&html.includes('Poster ميزة داخل MADINDZ'),'features inside MADINDZ');
+ok(html.includes('جملة وحدة تولي فيديو على جهازك')&&html.includes('ما يتنشر والو بلا موافقتك'),'features inside MADINDZ');
 ok(integrated.includes('function openToolPanel(tool)'),'category opens its tool panel');
 ok(integrated.includes('data-tool-panel=\"studio.text-video\"'),'text-video panel mapped');
 for(const dead of ['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video','async function montage','async function editVideo','async function cleanPhoto','async function quoteCard','window.MADINDZStudio=','STUDIO_FORMATS','async function studioJob'])
@@ -489,7 +489,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(!chips.includes('<span>') && !first.includes('gmailBtn') &&
      !first.includes('resultCard'),
      'first screen: hero and pills only, no secondary writing');
-  ok(html.includes('<summary>أدوات اختيارية</summary>') &&
+  ok(html.includes('<summary>أفكار أخرى</summary>') &&
      html.indexOf('id="chips"') < html.indexOf('id="adaptiveSurface"') &&
      html.indexOf('id="adaptiveSurface"') < html.indexOf('id="moreIdeas"'),
      'adaptive surface before folded optional tools');
@@ -542,3 +542,6 @@ console.log('ui/settings OK', n, 'checks');
   ok(html.includes('2026d28g'), 'cache version bumped');
   console.log('ui polish defects OK', n, 'checks');
 }
+
+// Main interface audit: no optional-tools wording, short leads, brand spacing.
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('قلب واحد</span> <span'),'brand sub spaced');const nav=h2.slice(h2.indexOf('class="passbar"'));ok((nav.match(/<button/g)||[]).length===5,'bottom nav five small icons');}
