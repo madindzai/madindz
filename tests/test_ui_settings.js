@@ -97,7 +97,7 @@ ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick a
 
 
 // Simple open chat: one conversation, every field, no category wall first.
-ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.') && html.includes('النتيجة هنا · النشر بموافقتك'),'five-second hero: what, where, trust');
+ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.'),'five-second hero: what, where, trust');
 ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes('<details class="moreIdeas" id="moreIdeas" open'),'examples/tools folded by default');
 ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
@@ -163,8 +163,8 @@ ok(css.includes('bottom:calc(176px + env(safe-area-inset-bottom))'), 'interactiv
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(html.includes('resilience.js?v=2026d28d') && html.includes('resilience.css?v=2026d28d') &&
-   hybrid.includes('extras.js?v=2026d28d'),
+ok(html.includes('resilience.js?v=2026d28e') && html.includes('resilience.css?v=2026d28e') &&
+   hybrid.includes('extras.js?v=2026d28e'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -356,7 +356,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28d') && html.includes('madindz.js?v=2026d28d'),
+  ok(html.includes('madindz.css?v=2026d28e') && html.includes('madindz.js?v=2026d28e'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -418,8 +418,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28d') && html.includes('madindz.js?v=2026d28d') &&
-     html.includes('integrated.js?v=2026d28d') && html.includes('hybrid.js?v=2026d28d'),
+  ok(html.includes('madindz.css?v=2026d28e') && html.includes('madindz.js?v=2026d28e') &&
+     html.includes('integrated.js?v=2026d28e') && html.includes('hybrid.js?v=2026d28e'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -472,10 +472,10 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d28d') &&
-     html.includes('integrated.js?v=2026d28d') &&
-     html.includes('hybrid.js?v=2026d28d') &&
-     html.includes('auth.js?v=2026d28d'),
+  ok(html.includes('madindz.css?v=2026d28e') &&
+     html.includes('integrated.js?v=2026d28e') &&
+     html.includes('hybrid.js?v=2026d28e') &&
+     html.includes('auth.js?v=2026d28e'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }
@@ -523,4 +523,22 @@ console.log('ui/settings OK', n, 'checks');
      ig2.includes('Poster ما تفعّلش درك'),
     'poster schedule endpoint + honest not-activated message');
   console.log('ui real-send/poster/oauth honesty OK');
+}
+
+// UI polish 28 Dec: recorded defects stay fixed.
+{
+  ok(css.includes('backdrop-filter:blur(16px) saturate(1.3)'), 'glass composer');
+  ok(css.includes('.composer .btnLbl{display:none}'), 'simple icon buttons on phone');
+  ok(!html.includes('id="heroTrust"'), 'duplicated phrase removed, example stays top');
+  ok(!integrated.includes('focusEl'), 'poster no auto-focus');
+  ok(integrated.includes('posterApproveRow') && css.includes('.posterApproveRow{'), 'checkbox separated');
+  ok(css.includes('#ocWhatsApp:disabled{opacity:.78'), 'disabled WhatsApp readable');
+  ok(css.includes('#swMemory{width:60px'), 'memory switch clear');
+  ok(css.includes('#extrasMemorySlot button'), 'backup buttons not clipped');
+  ok(css.includes('mask-image:linear-gradient(to left,transparent'), 'quick row scroll cue');
+  ok(integrated.includes("sessionStorage.setItem('madindz-scroll'"), 'scroll position saved');
+  ok(css.includes('#extrasMemorySlot,#extrasAccountSlot{min-height:52px}') && css.includes('.livePrev{aspect-ratio:4/5}'), 'reserved space, zero layout shift');
+  ok(hybrid.includes('requestIdleCallback') && !html.includes('extras.js'), 'heavy parts deferred');
+  ok(html.includes('2026d28e'), 'cache version bumped');
+  console.log('ui polish defects OK', n, 'checks');
 }
