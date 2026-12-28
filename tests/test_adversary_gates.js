@@ -23,7 +23,7 @@ console.log('adversary gates OK',n,'checks');
 assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
 
 for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml'])
- ok(!/CloudDZ|clouddz/.test(read(f)),f+' no CloudDZ identity mixing');
+ ok(!/CloudDZ|clouddz/.test(read(f).replace(/clouddzsocial|cloud\.dzsocial/g,'')),f+' no CloudDZ identity mixing (real follow handles excepted)');
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
 ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');

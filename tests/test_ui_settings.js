@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28q'),
+  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28r'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,7 +416,7 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28q') &&
+  ok(html.includes('madindz.css?v=2026d28p') && html.includes('madindz.js?v=2026d28r') &&
      html.includes('integrated.js?v=2026d28p') && html.includes('hybrid.js?v=2026d28m'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
@@ -439,12 +439,12 @@ console.log('ui/settings OK', n, 'checks');
      folded.includes('href="/api/auth/google/start"') &&
      folded.includes('aria-describedby="gmailState"'),
      'Gmail entry uses the official auth start route');
-  ok(folded.includes('قريبًا — بلا كلمة سر هنا.'),
-     'honest OAuth-not-connected state next to the button');
+  ok(folded.includes('بلا كلمة سر هنا — حسابك يبقى ليك'),
+     'honest Gmail-live state next to the button');
   ok(!/type="password"/i.test(html), 'no password field anywhere on the site');
-  ok(integrated.includes("'auth.google':{state:'soon'") &&
-     integrated.includes('دخول Gmail قريباً — OAuth ما هوش مربوط درك'),
-     'feature registry starts fail-closed for Gmail');
+  ok(integrated.includes("'auth.google':{state:'live'") &&
+     integrated.includes('دخول Gmail خدام — بلا كلمة سر هنا'),
+     'feature registry Gmail live, server fail-closed');
   ok(worker.includes('googleConfigured(env)') &&
      worker.includes('auth_not_connected') &&
      worker.includes('accounts.google.com/o/oauth2/v2/auth'),
