@@ -7,7 +7,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const VERSION = '2026d28j';
+  const VERSION = '2026d28k';
   const WORKER_URL = 'poster-image-worker.js?v=' + VERSION;
   const MAX_WIDTH = 1080;
   const MAX_BYTES = 300 * 1024;
@@ -313,20 +313,6 @@
       .forEach(stop => gradient.addColorStop(stop[0], stop[1]));
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
-  }
-  function wrapMainText(ctx, text, maxWidth) {
-    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-    const lines = [];
-    let current = '';
-    for (const word of words) {
-      const next = current ? current + ' ' + word : word;
-      if (current && ctx.measureText(next).width > maxWidth) {
-        lines.push(current);
-        current = word;
-      } else current = next;
-    }
-    if (current) lines.push(current);
-    return lines;
   }
   function fitMainFont(ctx, text, maxWidth, base, weight) {
     let size = base;
