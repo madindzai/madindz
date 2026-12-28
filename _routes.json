@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "include": [
+  "/*"
+ ],
+ "exclude": [
+  "/*.js",
+  "/*.css",
+  "/*.png",
+  "/*.jpg",
+  "/*.jpeg",
+  "/*.webp",
+  "/*.svg",
+  "/*.ico",
+  "/*.mp3",
+  "/*.woff2",
+  "/*.webmanifest",
+  "/robots.txt",
+  "/sitemap.xml"
+ ]
+}

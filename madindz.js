@@ -23,17 +23,52 @@ deviceId=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):
 String(Date.now())+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2));try{localStorage.setItem('madindz-device',deviceId)}catch(e){}}
 const memoryConsent=()=>{try{return localStorage.getItem(CONSENT_KEY)}catch(e){return null}};const effectiveMemory=()=>memoryOn&&memoryConsent()==='yes';function persistChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({
 msgs:conversation.slice(-60),lastIdea,surface:typeof adaptiveMode!=='undefined'?adaptiveMode:'general',savedAt:Date.now()}))}catch(e){}}
+/* Markdown parser (separated from system prompt, owner 28 Dec): the
+   model emits light Markdown, this renders it safely. Everything is
+   escaped first; only http(s) links survive; images become alt text
+   (no external loads); code fences/inline code are never re-parsed;
+   unclosed fence/bold during streaming degrades to plain text. */
 function mdHtml(src){
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const inline=s=>esc(s)
-.replace(/`([^`]+)`/g,'<code>$1</code>')
-.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
-.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');const lines=String(src==null?'':src).split('\n');let html='',list=null;const close=()=>{if(list){html+='</'+list+'>';list=null}};for(const raw of lines){const line=raw.trimEnd();const h=line.match(/^\s{0,3}(#{1,6})\s+(.*)$/);const ul=line.match(/^\s*[-*•]\s+(.*)$/),ol=line.match(/^\s*\d+[.)]\s+(.*)$/);if(h){close();const n=Math.min(4,h[1].length+1);html+='<h'+n+' class="mdH">'+inline(h[2])+'</h'+n+'>';}
-else if(ul){if(list!=='ul'){close();list='ul';html+='<ul class="mdList">'}html+='<li>'+inline(ul[1])+'</li>';}
-else if(ol){if(list!=='ol'){close();list='ol';html+='<ol class="mdList">'}html+='<li>'+inline(ol[1])+'</li>';}
-else if(!line.trim()){close();}
-else{close();html+='<p class="mdP">'+inline(line)+'</p>';}}
-close();return html;}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline=s=>{const parts=String(s).split(/(`[^`\n]+`)/g);return parts.map(part=>{
+if(part.length>1&&part[0]==='`'&&part.endsWith('`'))return '<code>'+esc(part.slice(1,-1))+'</code>';
+let h=esc(part);
+h=h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,'$1');
+h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+h=h.replace(/(^|[\s(])((?:https?:\/\/)[^\s<)]+[^\s<).,،؛!?؟])/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+h=h.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+return h;}).join('');};
+const lines=String(src==null?'':src).split('\n');let html='',list=null,quote=null,para=[];
+const closeList=()=>{if(list){html+='</'+list+'>';list=null}};
+const closeQuote=()=>{if(quote){html+='<blockquote class="mdQuote" dir="auto">'+quote.map(inline).join('<br>')+'</blockquote>';quote=null}};
+const closePara=()=>{if(para.length){html+='<p class="mdP" dir="auto">'+para.map(inline).join('<br>')+'</p>';para=[]}};
+const closeAll=()=>{closePara();closeList();closeQuote()};
+for(let i=0;i<lines.length;i++){const line=lines[i].trimEnd();const t=line.trim();
+const fence=t.match(/^```\s*([\w+-]*)\s*$/);
+if(fence){closeAll();const buf=[];i++;while(i<lines.length&&!/^```\s*$/.test(lines[i].trim())){buf.push(lines[i]);i++}
+html+='<pre class="mdPre" dir="ltr"><code>'+esc(buf.join('\n'))+'</code></pre>';continue;}
+const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+if(t.includes('|')&&i+1<lines.length&&/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i+1])&&lines[i+1].includes('-')){
+closeAll();const head=cells(t);i+=2;let rows='';
+while(i<lines.length&&lines[i].includes('|')&&lines[i].trim()){rows+='<tr>'+cells(lines[i]).map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>';i++}i--;
+html+='<div class="mdTableWrap"><table class="mdTable"><thead><tr>'+head.map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';continue;}
+if(!t){closeAll();continue;}
+const h=t.match(/^(#{1,6})\s+(.*)$/);
+if(h){closeAll();const n=Math.min(4,h[1].length+1);html+='<h'+n+' class="mdH" dir="auto">'+inline(h[2])+'</h'+n+'>';continue;}
+if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)){closeAll();html+='<hr class="mdHr">';continue;}
+const q=t.match(/^>\s?(.*)$/);
+if(q){closePara();closeList();(quote=quote||[]).push(q[1]);continue;}
+const task=line.match(/^(\s*)[-*•]\s+\[( |x|X)\]\s+(.*)$/);
+const ul=line.match(/^(\s*)[-*•]\s+(.*)$/),ol=line.match(/^(\s*)\d+[.)]\s+(.*)$/);
+if(task||ul||ol){closePara();closeQuote();const kind=ol?'ol':'ul';
+if(list!==kind){closeList();list=kind;html+='<'+kind+' class="mdList">'}
+const indent=Math.min(2,Math.floor(((task||ul||ol)[1]||'').length/2));
+const body=task?('<input type="checkbox" disabled'+(task[2].toLowerCase()==='x'?' checked':'')+'> '+inline(task[3])):inline((ul||ol)[2]);
+html+='<li dir="auto"'+(indent?' class="mdNest'+indent+'"':'')+'>'+body+'</li>';continue;}
+closeList();closeQuote();para.push(t);}
+closeAll();return html;}
 function setMsgText(el,text,bot){if(bot)el.innerHTML=mdHtml(text);else el.textContent=text;}
 window.MADINDZMarkdown={html:mdHtml};const PROVIDER_LABEL=/groq|qwen|openrouter|gemini|sambanova|workers-ai|llama|whisper/i;function cleanTag(tag){return !tag||PROVIDER_LABEL.test(tag)?(tag?'MADINDZ':''):tag}
 function cleanBotText(text){return String(text||'').replace(/^\s*MADINDZ\s*[·\-]\s*[^\n]*(?:groq|qwen|openrouter|gemini|sambanova|workers-ai|llama|whisper)[^\n]*\n+/i,'')}

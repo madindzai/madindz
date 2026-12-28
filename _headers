@@ -10,19 +10,51 @@
   X-Frame-Options: DENY
   X-Permitted-Cross-Domain-Policies: none
   Link: <https://challenges.cloudflare.com>; rel="preconnect"
-/og.png
-  Cache-Control: public, max-age=604800, immutable
-/madindz-bridge.zip
-  Cache-Control: public, max-age=86400
 /*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 /*.css
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-/voice-madindz.mp3
-  Cache-Control: public, max-age=604800, immutable
-/favicon.ico
-  Cache-Control: public, max-age=604800, immutable
-/favicon.svg
-  Cache-Control: public, max-age=604800, immutable
-/apple-touch-icon.png
-  Cache-Control: public, max-age=604800, immutable
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpeg
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.mp3
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/robots.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400
+/sitemap.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400
+/madindz-bridge.zip
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/sw.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/studio/sw.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
