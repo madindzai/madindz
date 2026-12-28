@@ -36,7 +36,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=c6815c76bd4c" integrity="sha384-nOzPshCP80r/DPZTgxe4SC/oTTWYK/yMX0Dp3e2mPgxk7veXyqSDPLRfNOzGNUV6" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=303c2ab79064" integrity="sha384-9lNf5rKo0DGwgDvQ8RNiZzgwHQuTTU5cjNSwgCocmruAyUVi3AmI0mkXzLo9Wy7Q" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -103,6 +103,14 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" id="brandClear">امسح الهوية</button>
     </div>
     <p class="hint">يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.</p>
+    <div class="voiceRow">
+      <button type="button" id="voiceBtn">🎙️ سجّل صوتك بالدارجة (اختياري)</button>
+      <button type="button" id="voiceStop" hidden>⏹ وقّف التسجيل</button>
+      <button type="button" id="voicePlay" hidden>▶ اسمع صوتك</button>
+      <button type="button" id="voiceClear" hidden>امسح الصوت</button>
+      <p class="hint" id="voiceStatus" role="status" aria-live="polite">بلا تسجيل؟ الفيديو يخرج بالموسيقى المولّدة برك، بلا خطوة زائدة.</p>
+      <audio id="voiceAudio" controls hidden></audio>
+    </div>
   </section>
 
 
@@ -137,6 +145,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=adc6dc98a48f" integrity="sha384-aGZy5LdJNfJ2e+5DzC0Vl06XOwtjAT8Krbml+zXFP3evBNbPRAb9yUF/n1Kz53jE" crossorigin="anonymous"></script>
+<script src="studio.js?v=581004d16c65" integrity="sha384-Ym1cKnwJuhtukvJthaCGw8GMCh+oP/weoGcWNSblqbrM45Gw3n0eAXpwADFkx2iN" crossorigin="anonymous"></script>
 </body>
 </html>

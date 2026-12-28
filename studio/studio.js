@@ -807,8 +807,94 @@ function drawKeywordVisual(x,kind,at,style,grad,cx,cy){
   }
   x.restore();
 }
+
+/* Optional voice layer (28 Dec 2026): pure PCM helpers, on-device only.
+   Silence trim + light enhance + ducking mix into the SAME unified PCM
+   that feeds Pro (AAC) and FFmpeg (WAV). No voice = music only. */
+const VOICE_MAX_SEC = 30;
+function capVoicePCM(ch, sr, maxSec){
+  const max = Math.floor((maxSec || VOICE_MAX_SEC) * sr);
+  return ch.length > max ? ch.slice(0, max) : ch;
+}
+function trimSilencePCM(ch, sr){
+  if (!ch || !ch.length) return new Float32Array(0);
+  const win = Math.max(1, Math.floor(sr * .02));
+  let peak = 0;
+  for (let i = 0; i < ch.length; i++) peak = Math.max(peak, Math.abs(ch[i]));
+  if (!peak) return new Float32Array(0);
+  const thr = Math.max(.008, peak * .07);
+  const active = [];
+  for (let s = 0; s < ch.length; s += win) {
+    let sum = 0; const e = Math.min(ch.length, s + win);
+    for (let i = s; i < e; i++) sum += ch[i] * ch[i];
+    active.push(Math.sqrt(sum / Math.max(1, e - s)) > thr);
+  }
+  let first = active.indexOf(true), last = active.lastIndexOf(true);
+  if (first < 0) return new Float32Array(0);
+  const pad = Math.floor(sr * .12);
+  const start = Math.max(0, first * win - pad);
+  const end = Math.min(ch.length, (last + 1) * win + pad);
+  /* compress long internal pauses (>0.9s) down to ~0.35s, light touch */
+  const keepGap = Math.floor(sr * .35), maxGap = Math.floor(sr * .9);
+  const out = []; let gapStart = -1;
+  for (let i = start; i < end; i++) {
+    const a = active[Math.floor(i / win)];
+    if (!a && gapStart < 0) gapStart = i;
+    if (a && gapStart >= 0) {
+      const gap = i - gapStart;
+      const from = gap > maxGap ? i - keepGap : gapStart;
+      for (let j = from; j < i; j++) out.push(ch[j]);
+      gapStart = -1;
+    }
+    if (a) out.push(ch[i]);
+  }
+  if (gapStart >= 0) for (let j = gapStart; j < end; j++) out.push(ch[j]);
+  return Float32Array.from(out);
+}
+function enhanceVoicePCM(ch, sr){
+  if (!ch || !ch.length) return new Float32Array(0);
+  const out = new Float32Array(ch.length);
+  const rc = 1 / (2 * Math.PI * 80), dt = 1 / sr, alpha = rc / (rc + dt);
+  let y = 0, prev = 0, peak = 0, sum = 0;
+  for (let i = 0; i < ch.length; i++) {
+    y = alpha * (y + ch[i] - prev); prev = ch[i]; /* gentle highpass */
+    let v = y;
+    const a = Math.abs(v); /* soft compressor above -18dB-ish */
+    if (a > .12) v = Math.sign(v) * (.12 + (a - .12) * .45);
+    out[i] = v; peak = Math.max(peak, Math.abs(v)); sum += v * v;
+  }
+  const rms = Math.sqrt(sum / out.length) || 1;
+  const gain = Math.min(.89 / Math.max(peak, 1e-6), .18 / rms, 16);
+  for (let i = 0; i < out.length; i++)
+    out[i] = Math.max(-.95, Math.min(.95, out[i] * gain));
+  return out;
+}
+function mixVoiceMusicPCM(music, voice, sr, totalSec){
+  const n = Math.floor(totalSec * sr);
+  const out = new Float32Array(n);
+  if (!voice || !voice.length) {
+    for (let i = 0; i < n; i++) out[i] = music && music[i] || 0;
+    return out;
+  }
+  const win = Math.max(1, Math.floor(sr * .03));
+  let duck = 1;
+  for (let i = 0; i < n; i++) {
+    if (i % win === 0) {
+      let sum = 0; const e = Math.min(voice.length, i + win);
+      for (let j = i; j < e; j++) sum += voice[j] * voice[j];
+      const rms = e > i ? Math.sqrt(sum / (e - i)) : 0;
+      const target = rms > .02 ? .22 : 1; /* music dips while speaking */
+      duck += (target - duck) * .55; /* smoothed, no pumping clicks */
+    }
+    const v = (music && music[i] || 0) * duck + (voice[i] || 0);
+    out[i] = Math.max(-.98, Math.min(.98, v));
+  }
+  return out;
+}
 /*textgen-end*/
 const textState = { style: "auto" };
+const voiceState = { pcm: null, sr: 44100, url: "", recording: false,
+  stream: null, recorder: null, chunks: [], timer: null, started: 0 };
 function textSeedRand(seed){
   let a = seed >>> 0;
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -1221,10 +1307,19 @@ async function textMusicRender(style, totalDur, sceneDur){
   const rendered = await ctx.startRendering();
   return { sr, ch: rendered.getChannelData(0) };
 }
-async function textMusicWAV(style, totalDur, sceneDur){
+/* ONE unified PCM for both engines: generated music, ducked under the
+   optional recorded voice when present. No voice = music only. */
+async function textAudioPCM(style, totalDur, sceneDur){
   const music = await textMusicRender(style, totalDur, sceneDur);
   if (!music) return null;
-  const { sr, ch } = music, n = ch.length;
+  const voice = voiceState.pcm && voiceState.pcm.length
+    ? voiceState.pcm : null;
+  if (!voice) return { sr: music.sr, ch: music.ch, voice: false };
+  return { sr: music.sr, voice: true,
+    ch: mixVoiceMusicPCM(music.ch, voice, music.sr, totalDur) };
+}
+function pcmToWAV(sr, ch){
+  const n = ch.length;
   const wav = new DataView(new ArrayBuffer(44 + n * 2));
   const wstr = (off, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(off + i, s.charCodeAt(i)); };
   wstr(0, "RIFF"); wav.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
@@ -1238,6 +1333,10 @@ async function textMusicWAV(style, totalDur, sceneDur){
     wav.setInt16(44 + i * 2, v * 32767, true);
   }
   return new Uint8Array(wav.buffer);
+}
+async function textMusicWAV(style, totalDur, sceneDur){
+  const audio = await textAudioPCM(style, totalDur, sceneDur);
+  return audio ? pcmToWAV(audio.sr, audio.ch) : null;
 }
 /* Handoff scenes, once applied, are the source of truth for preview
    and export (lightly editable in 3 short fields). Editing the main
@@ -1573,11 +1672,12 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
   if (!vSamples.length || !vDesc) throw new Error("webcodecs-empty");
   /* Generated music through WebAudio -> AAC when supported; silent MP4
      is still a win, FFmpeg remains the fallback for everything else. */
-  let audio = null;
+  let audio = null, musicVoice = false;
   try {
     if (!window.AudioEncoder || !window.AudioData)
       throw new Error("webcodecs-audio-missing");
-    const music = await textMusicRender(style, totalDur + .5, dur);
+    const music = await textAudioPCM(style, totalDur + .5, dur);
+    musicVoice = !!music.voice;
     if (!music) throw new Error("music-null");
     const acfg = { codec: "mp4a.40.2", sampleRate: music.sr,
       numberOfChannels: 2, bitrate: 128000 };
@@ -1636,7 +1736,8 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
   const bytes = muxMP4(
     { kind: "video", id: 1, timescale: 90000, width: W, height: H,
       samples: vSamples, description: vDesc }, audio);
-  return { bytes, width: W, height: H, music: !!audio };
+  return { bytes, width: W, height: H, music: !!audio,
+    voice: !!(audio && musicVoice) };
 }
 
 /* FFmpeg path: same unified frames, only compression differs.
@@ -1754,6 +1855,7 @@ function compileFramesPlan(plan){
 }
 async function runTextVideo(forceLite, skipPro){
   if (running) return;
+  if (voiceState.recording) stopVoice();
   const prompt = $("textPrompt").value.trim().slice(0, 300);
   if (!prompt) {
     status(mdzPick("اكتب جملة برك، والباقي علينا.",
@@ -2071,6 +2173,146 @@ textPreviewDraw();
 if (!handoffState.scenes) status(mdzPick("اكتب جملة واضغط اصنع من تحت.",
   "Écris une phrase, puis crée ci-dessous.",
   "Write a sentence, then create below."));
+
+
+/* Optional voice recording: permission only when the button is tapped,
+   voice stays on this device, never uploaded. Failure = honest Darija
+   message and the video continues with generated music only. */
+function voiceStatus(msg){ const el = $("voiceStatus"); if (el) el.textContent = msg; }
+function voiceUi(){
+  const has = !!(voiceState.pcm && voiceState.pcm.length);
+  $("voiceBtn").hidden = voiceState.recording;
+  $("voiceStop").hidden = !voiceState.recording;
+  $("voicePlay").hidden = !has || voiceState.recording;
+  $("voiceClear").hidden = !has || voiceState.recording;
+  $("voiceBtn").textContent = has
+    ? mdzPick("🎙️ عاود سجّل صوتك", "🎙️ Réenregistrer", "🎙️ Re-record voice")
+    : mdzPick("🎙️ سجّل صوتك بالدارجة (اختياري)",
+        "🎙️ Enregistre ta voix (optionnel)",
+        "🎙️ Record your voice (optional)");
+}
+function clearVoice(silent){
+  voiceState.pcm = null;
+  if (voiceState.url) URL.revokeObjectURL(voiceState.url);
+  voiceState.url = "";
+  const a = $("voiceAudio"); if (a) { a.pause(); a.removeAttribute("src"); }
+  voiceUi();
+  if (!silent) voiceStatus(mdzPick(
+    "تمسح الصوت من جهازك. الفيديو يكمل بالموسيقى المولّدة برك.",
+    "Voix effacée de l’appareil. Musique générée seulement.",
+    "Voice erased from this device. Generated music only."));
+}
+async function decodeVoiceBlob(blob){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error("audio-context-missing");
+  const ctx = new AC({ sampleRate: 44100 });
+  try {
+    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const sr = buf.sampleRate, n = buf.length;
+    const mono = new Float32Array(n);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels;
+    }
+    if (sr === 44100) return { sr, ch: mono };
+    const out = new Float32Array(Math.floor(n * 44100 / sr));
+    for (let i = 0; i < out.length; i++) {
+      const x = i * sr / 44100, j = Math.floor(x), f = x - j;
+      out[i] = (mono[j] || 0) * (1 - f) + (mono[j + 1] || 0) * f;
+    }
+    return { sr: 44100, ch: out };
+  } finally { try { ctx.close(); } catch (e) {} }
+}
+async function finishVoice(){
+  const blob = new Blob(voiceState.chunks,
+    { type: voiceState.recorder && voiceState.recorder.mimeType || "audio/webm" });
+  voiceState.chunks = [];
+  try {
+    const dec = await decodeVoiceBlob(blob);
+    const capped = capVoicePCM(dec.ch, dec.sr, VOICE_MAX_SEC);
+    const trimmed = trimSilencePCM(capped, dec.sr);
+    if (trimmed.length < dec.sr * .3) throw new Error("voice-too-quiet");
+    voiceState.pcm = enhanceVoicePCM(trimmed, dec.sr);
+    voiceState.sr = dec.sr;
+    if (voiceState.url) URL.revokeObjectURL(voiceState.url);
+    voiceState.url = URL.createObjectURL(new Blob(
+      [pcmToWAV(dec.sr, voiceState.pcm)], { type: "audio/wav" }));
+    const secs = Math.max(1, Math.round(voiceState.pcm.length / dec.sr));
+    voiceStatus(mdzPick(
+      "صوتك واجد ✓ " + secs + " ثوانٍ، تنقّى الصمت وتحسّن على جهازك. الموسيقى تنقص كي تهدر.",
+      "Voix prête ✓ " + secs + " s, nettoyée sur ton appareil.",
+      "Voice ready ✓ " + secs + "s, cleaned on your device."));
+  } catch (e) {
+    voiceState.pcm = null;
+    voiceStatus(mdzPick(
+      "ما تسمعش صوت واضح، عاود قرّب من الميكرو. الفيديو يكمل بالموسيقى المولّدة.",
+      "Voix pas claire, réessaie près du micro. Musique générée quand même.",
+      "Voice not clear, retry near the mic. Music still works."));
+  }
+  voiceUi();
+}
+async function startVoice(){
+  if (voiceState.recording) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+      !window.MediaRecorder) {
+    voiceStatus(mdzPick(
+      "التسجيل ما يخدمش في هذا المتصفح. الفيديو يكمل بالموسيقى المولّدة، ولا جرّب Chrome.",
+      "Enregistrement indisponible ici. Musique générée quand même.",
+      "Recording unavailable here. Generated music still works."));
+    return;
+  }
+  try {
+    voiceState.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true,
+        autoGainControl: true } });
+  } catch (e) {
+    voiceStatus(mdzPick(
+      "ما عطيتش إذن الميكروفون، معليش. الفيديو يكمل بالموسيقى المولّدة برك.",
+      "Micro refusé, pas grave. Musique générée seulement.",
+      "Mic permission denied, no problem. Generated music only."));
+    return;
+  }
+  voiceState.chunks = [];
+  voiceState.recorder = new MediaRecorder(voiceState.stream);
+  voiceState.recorder.ondataavailable = e => {
+    if (e.data && e.data.size) voiceState.chunks.push(e.data);
+  };
+  voiceState.recorder.onstop = () => {
+    voiceState.recording = false;
+    clearInterval(voiceState.timer);
+    if (voiceState.stream)
+      voiceState.stream.getTracks().forEach(t => t.stop());
+    voiceState.stream = null;
+    finishVoice();
+  };
+  voiceState.recording = true;
+  voiceState.started = Date.now();
+  voiceState.recorder.start(250);
+  voiceUi();
+  const tick = () => {
+    const s = Math.floor((Date.now() - voiceState.started) / 1000);
+    voiceStatus(mdzPick("راني نسجّل… " + s + " / " + VOICE_MAX_SEC +
+      " ثوانٍ. صوتك يبقى في جهازك، ما يترفعش.",
+      "Enregistrement… " + s + " / " + VOICE_MAX_SEC + " s.",
+      "Recording… " + s + " / " + VOICE_MAX_SEC + "s."));
+    if (s >= VOICE_MAX_SEC) stopVoice();
+  };
+  tick();
+  voiceState.timer = setInterval(tick, 500);
+}
+function stopVoice(){
+  if (voiceState.recorder && voiceState.recording)
+    try { voiceState.recorder.stop(); } catch (e) {}
+}
+$("voiceBtn").onclick = startVoice;
+$("voiceStop").onclick = stopVoice;
+$("voiceClear").onclick = () => clearVoice(false);
+$("voicePlay").onclick = () => {
+  const a = $("voiceAudio");
+  if (!a || !voiceState.url) return;
+  a.src = voiceState.url; a.hidden = false; a.play().catch(() => {});
+};
+voiceUi();
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */

@@ -229,3 +229,11 @@ summary{display:flex;align-items:center;min-height:48px}
 .logProg{display:flex;align-items:center;gap:12px;margin-top:12px}
 .logProg .prog{flex:1;margin-top:0}
 .logProg strong{min-width:92px;text-align:center;font-size:16px}
+
+/* Optional voice layer (28 Dec 2026): one row, no extra step. */
+.voiceRow{display:grid;gap:8px;margin-top:12px}
+.voiceRow button{min-height:48px;font-size:16px}
+#voiceBtn{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);color:#fff;border:0}
+#voiceStop{background:#b91c1c;color:#fff;border:0}
+.voiceRow .hint{margin:0}
+#voiceAudio{width:100%}
