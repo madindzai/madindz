@@ -179,9 +179,9 @@ class El{
  ok(N.openId===null&&!session.has('madindz-open-sheet'),
   'closing Poster clears reload restore');
  N.openSheet('sheetPlatform');N.openSheet('sheetSettings');
- ok(N.openId==='sheetSettings'&&sheetEls.sheetPlatform.classList.contains('show')&&
+ ok(N.openId==='sheetSettings'&&!sheetEls.sheetPlatform.classList.contains('show')&&
     session.get('madindz-open-sheet')==='sheetSettings>sheetPlatform',
-  'Settings keeps Poster visible underneath and remembers it as return sheet');
+  'Settings hides Poster underneath and remembers it as return sheet');
  N.closeSheets();
  ok(N.openId==='sheetPlatform'&&!sheetEls.sheetSettings.classList.contains('show')&&
     session.get('madindz-open-sheet')==='sheetPlatform',
@@ -197,7 +197,7 @@ class El{
   'restored Poster refreshes safe draft context after load');
  ok(integrated.trimEnd().endsWith('})();')&&integrated.indexOf('function drawLivePrev')<integrated.lastIndexOf('})();'),
   'live preview stays inside integrated scope with Poster context');
- ok(html.includes('madindz.js?v=2026d29e')&&html.includes('integrated.js?v=2026d29e'),
+ ok(html.includes('madindz.js?v=2026d29h')&&html.includes('integrated.js?v=2026d29h'),
   'cache bump for PR44 fixes');
 
  console.log('pr44 regressions OK',n,'checks');

@@ -1,0 +1,15 @@
+const fs=require('fs');const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('madindz.css','utf8'),j=fs.readFileSync('integrated.js','utf8');
+let n=0;const ok=(cnd,m)=>{if(!cnd)throw new Error(m);n++};
+const head=h.slice(h.indexOf('<header>'),h.indexOf('</header>'));
+ok(head.includes('icon-192.png'),'logo kept');
+ok(head.includes('id="brandTitle">هاك نتيجة واجدة<'),'title');
+ok(head.includes('id="brandSub">بلا حساب<'),'sub under title');
+ok(head.indexOf('brandTitle')<head.indexOf('brandSub'),'order');
+ok(j.includes("brand:'هاك نتيجة واجدة',sub:'بلا حساب'"),'ar dict');
+ok(j.includes("brand:'Voici ton résultat, prêt',sub:'Sans compte'"),'fr dict');
+ok(j.includes('No account needed'),'en dict');
+ok(j.includes("q('#brandTitle')"),'apply title on lang switch');
+ok(c.includes('.brand .sub{display:block!important'),'sub visible 360');
+ok(c.includes('@media(max-width:420px)')&&c.includes('.brand h1{font-size:16.5px}'),'360 elegant');
+ok(h.includes('madindz.css?v=2026d29h'),'cache bump');
+console.log('header_result',n+'/'+n);

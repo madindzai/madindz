@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d29e') && html.includes('madindz.js?v=2026d29e'),
+  ok(html.includes('madindz.css?v=2026d29h') && html.includes('madindz.js?v=2026d29h'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,8 +416,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d29e') && html.includes('madindz.js?v=2026d29e') &&
-     html.includes('integrated.js?v=2026d29e') && html.includes('hybrid.js?v=2026d28v'),
+  ok(html.includes('madindz.css?v=2026d29h') && html.includes('madindz.js?v=2026d29h') &&
+     html.includes('integrated.js?v=2026d29h') && html.includes('hybrid.js?v=2026d28v'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -469,8 +469,8 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d29e') &&
-     html.includes('integrated.js?v=2026d29e') &&
+  ok(html.includes('madindz.css?v=2026d29h') &&
+     html.includes('integrated.js?v=2026d29h') &&
      html.includes('hybrid.js?v=2026d28v') &&
      html.includes('auth.js?v=2026d28x'),
      'Gmail assets cache-busted');
@@ -541,4 +541,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('قولها بكلامك'),'brand sub spaced');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4,'bottom nav 3+menu');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4,'bottom nav 3+menu');}

@@ -74,8 +74,8 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
   poster.scrollTop=321;field.value='زيت زيتون سطيف';env.document.activeElement=field;
   env.api.openSheet('sheetSettings');
   ok(env.api.openId==='sheetSettings'&&active(env,'sheetSettings')&&
-     behind(env,'sheetPlatform')&&env.marks.at(-1)==='sheetSettings',
-   'Poster stays visible behind Settings, inert, while Settings is active');
+     !shown(env,'sheetPlatform')&&env.marks.at(-1)==='sheetSettings',
+   'Poster hidden behind Settings, while Settings is active');
   ok(env.session.get('madindz-open-sheet')==='sheetSettings>sheetPlatform'&&
      ![...env.session.values()].join(' ').includes('زيت'),
    'session stores only sheet ids, no Poster content or secret');
@@ -106,9 +106,9 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
  {
   const env=makeNav();env.api.openSheet('sheetChats');
   env.api.openSheet('sheetSettings');
-  ok(behind(env,'sheetChats')&&
+  ok(!shown(env,'sheetChats')&&
      env.session.get('madindz-open-sheet')==='sheetSettings>sheetChats',
-   'Chats stays behind Settings with return id remembered');
+   'Chats hidden behind Settings with return id remembered');
   env.api.closeSheets();
   ok(env.api.openId==='sheetChats'&&active(env,'sheetChats'),
    'closing Settings returns to Chats');
@@ -130,7 +130,7 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
   const session=new Map([['madindz-open-sheet','sheetSettings>sheetPlatform']]);
   const env=makeNav({session});env.api.restoreSheets();
   ok(env.api.openId==='sheetSettings'&&active(env,'sheetSettings')&&
-     behind(env,'sheetPlatform'),
+     !shown(env,'sheetPlatform'),
    'reload restores Settings over Poster from ids-only session state');
   env.api.closeSheets();
   ok(env.api.openId==='sheetPlatform'&&active(env,'sheetPlatform'),
@@ -169,7 +169,7 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
    el.focusables[0].ownerDocument=env.document;env.els.sheetChats=el;}});
   env.api.restoreSheets();
   await new Promise(r=>setImmediate(r));
-  ok(env.api.openId==='sheetSettings'&&behind(env,'sheetChats'),
+  ok(env.api.openId==='sheetSettings'&&!shown(env,'sheetChats'),
    'lazy Chats loads behind restored Settings');
   env.api.closeSheets();
   ok(env.api.openId==='sheetChats'&&active(env,'sheetChats'),
@@ -214,8 +214,8 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
  ok(js.includes('wipeBusy=true;')&&!js.includes('wipeArm')&&js.includes('forgetReturn();')&&
     js.includes('consentAsked=false;closeSheets(true);consentPrompt();'),
   'memory wipe forgets under-sheet context; consent prompt forces chat');
- ok(html.includes('madindz.js?v=2026d29e')&&
-    html.includes('integrated.js?v=2026d29e')&&
+ ok(html.includes('madindz.js?v=2026d29h')&&
+    html.includes('integrated.js?v=2026d29h')&&
     hybrid.includes('extras.js?v=2026d28v'),
   'cache bump for PR46 sheet-return fixes');
 
