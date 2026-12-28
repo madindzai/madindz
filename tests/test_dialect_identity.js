@@ -90,4 +90,11 @@ ok(w.includes('reply = fixDialect(reply, replyDialect)'), 'vision reply filtered
 ok(w.includes('emitFiltered') && w.includes('fixed.length - 32'),
    'stream filtered with split-token holdback');
 
+
+// Owner leak 28 Dec 12:06 exact sentence must come out Algerian.
+const leak = fix('دي مشكلتك في حاجة معينة أو مشكلة تقنية؟ ودي هتكوني هنا باش أساعدك، هتفضل', 'dz');
+ok(!/(^|\s)دي(\s|$)|هتكون|هتفضل|أساعدك/.test(leak) && leak.includes('نعاونك') && leak.includes('هذي'),
+  'exact Egyptian leak sentence filtered: ' + leak);
+ok(fix('حاجة مليحة', 'dz') === 'حاجة مليحة', 'حاجة kept (Algerian too)');
+
 console.log('DIALECT_IDENTITY_OK checks=' + n);
