@@ -29,6 +29,11 @@ const MDZ_UI_TEXT = {
   "عاود تحميل المحرك":["Recharger le moteur","Reload engine"],
   "تنسخ ✓ الصقو في Chrome":["Copié ✓ colle-le dans Chrome","Copied ✓ paste it in Chrome"],
   "تقدم المعالجة":["Progression du traitement","Processing progress"],
+  "اسم حسابك (اختياري)":["Ton nom de compte (optionnel)","Your account name (optional)"],
+  "يظهر في الفيديو":["Afficher dans la vidéo","Show in the video"],
+  "امسح الهوية":["Effacer l’identité","Clear identity"],
+  "يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.":["Enregistré sur ton appareil seulement, affiché en petit en bas de la vidéo.","Saved on your device only, shown small at the bottom of the video."],
+  "الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.":["Le mot actif se colore et grandit légèrement avec le temps de la scène, moteur Pro.","The active word colours and grows slightly with scene time, Pro engine."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -193,6 +198,21 @@ function status(m){ statusEl.innerHTML = "<small></small>"; statusEl.firstChild.
 function setBar(p){
   const v = Math.max(0, Math.min(100, Math.round(p || 0)));
   bar.style.width = v + "%"; prog.setAttribute("aria-valuenow", String(v));
+  /* Processing log mirrors the same real percentage with its own clear
+     bar, so the page never looks frozen; 100% ends on «جاهز.» */
+  const lb = $("logBar"), lp = $("logPct");
+  if (lb) lb.style.width = v + "%";
+  if (lp) lp.textContent = v >= 100 ? "100% · جاهز." : v + "%";
+}
+let lastLogPhase = "", lastLogPct = -10;
+function logProgress(phase, pct){
+  const v = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  setBar(v);
+  if (phase !== lastLogPhase || v >= lastLogPct + 10 || v === 100) {
+    lastLogPhase = phase; lastLogPct = v;
+    log(phase + " " + v + "%");
+  }
+  if (running) status(phase + " " + v + "%");
 }
 const resultState = { blob:null, name:"madindz-text-video.mp4", mime:"video/mp4" };
 function publishResult(blob, name, mime, url){
@@ -344,6 +364,10 @@ let engineCachedParts = 0, engineTotalParts = 0;
 function engineProgress(pct){
   const v = Math.max(0, Math.min(100, Math.round(pct)));
   setBar(v);
+  if ("تحضير المحرك" !== lastLogPhase || v >= lastLogPct + 10 || v === 100) {
+    lastLogPhase = "تحضير المحرك"; lastLogPct = v;
+    log("تحضير المحرك " + v + "%");
+  }
   status(engineCachedParts > 0
     ? "جاري تحضير المحرك من ذاكرة جهازك " + v + "%… بلا تحميل جديد"
     : "جاري تحضير المحرك " + v + "%… يتحمّل أول مرة ويتخزن في جهازك، خلي الصفحة مفتوحة");
@@ -473,8 +497,8 @@ async function loadFFmpeg(){
       ff.on("log", ({message}) => { logBuffer.push(message); log(message); });
       ff.on("progress", ({progress}) => {
         const v = Math.max(0, Math.min(100, Math.round(progress * 100)));
-        setBar(v);
-        if (running) status("راني نعالج… " + v + "%");
+        if (running) logProgress("راني نعالج بمحرك FFmpeg…", v);
+        else setBar(v);
       });
       let timer = null;
       try {
@@ -517,8 +541,10 @@ function setRunning(on){
   running = on;
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
-  document.querySelectorAll("#textCard textarea, #textCard button")
+  document.querySelectorAll("#textCard textarea, #textCard button, #textCard input")
     .forEach(b => b.disabled = on);
+  if (on) { const lb = $("logBox"); if (lb) lb.open = true;
+    lastLogPhase = ""; lastLogPct = -10; }
 }
 $("cancelBtn").onclick = () => {
   if (!running) return;
@@ -647,6 +673,37 @@ function cleanStudioHandoff(d){
   return { hook, scenes,
     style: HANDOFF_STYLES.includes(d.style) ? d.style : "" };
 }
+/* Saved visual identity: account name only, on this device only.
+   Sanitised hard (length, symbols, bidi controls) — it is drawn on
+   canvas as text, never injected as HTML. Our lens logo stays. */
+const BRAND_KEY = "madindz-studio-brand";
+const brandIdentity = { name: "", show: true };
+function cleanBrandName(v){
+  return String(v || "")
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>"'`\\]/g, "")
+    .replace(/[^\p{L}\p{N} _.\-@]/gu, "")
+    .replace(/\s+/g, " ").trim().slice(0, 24).replace(/^@+$/, "");
+}
+function loadBrandIdentity(storage){
+  try {
+    const d = JSON.parse(storage.getItem(BRAND_KEY) || "null");
+    if (!d || typeof d !== "object") return { name: "", show: true };
+    return { name: cleanBrandName(d.name), show: d.show !== false };
+  } catch (e) { return { name: "", show: true }; }
+}
+function saveBrandIdentity(storage, name, show){
+  const clean = { name: cleanBrandName(name), show: show !== false };
+  try { storage.setItem(BRAND_KEY, JSON.stringify(clean)); } catch (e) {}
+  return clean;
+}
+function clearBrandIdentity(storage){
+  try { storage.removeItem(BRAND_KEY); } catch (e) {}
+  return { name: "", show: true };
+}
+function progressPct(done, total){
+  if (!(total > 0)) return 0;
+  return Math.max(0, Math.min(100, Math.round(done / total * 100)));
+}
 /*textgen-end*/
 const textState = { style: "auto" };
 function textSeedRand(seed){
@@ -667,9 +724,15 @@ function textWrap(x, text, maxW){
   if (line.length) lines.push(line);
   return lines.length ? lines : [[String(text || "")]];
 }
-function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t){
+function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t, act){
   const space = x.measureText(" ").width;
   const total = lines.reduce((n, l) => n + l.length, 0) || 1;
+  /* Interactive captions: the active word follows scene time word by
+     word (RTL order = reading order here), coloured + slightly bigger.
+     Static renders (t null: preview, thumbs, FFmpeg still) keep only
+     the keyword highlight — no fake motion claimed there. */
+  const activeIdx = t == null ? -1
+    : Math.min(total - 1, Math.floor(Math.max(0, Math.min(1, t)) * total));
   let seen = 0;
   let y = cy - (lines.length - 1) * lh / 2;
   x.textAlign = "right"; x.textBaseline = "middle";
@@ -680,17 +743,24 @@ function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t){
       /* Kinetic typography: words land one by one in the first 45% of
          the scene with a soft pop; t>=1 is exactly the static look. */
       const at = total > 1 ? seen / total : 0;
+      const isActive = seen === activeIdx;
       const local = t == null ? 1
         : Math.max(0, Math.min(1, (t - at * .45) / .18));
       seen++;
       if (local > 0) {
-        const pop = 1 + .22 * Math.sin(local * Math.PI) * (1 - local);
+        const pop = (1 + .22 * Math.sin(local * Math.PI) * (1 - local)) *
+          (isActive ? 1.14 : 1);
         x.save();
         x.globalAlpha *= local;
         x.translate(px - widths[i] / 2, y + (1 - local) * 26);
         x.scale(pop, pop);
-        x.fillStyle = keyword && w === keyword ? hi : base;
+        x.fillStyle = isActive ? (act || hi)
+          : keyword && w === keyword ? hi : base;
         x.fillText(w, widths[i] / 2, 0);
+        if (isActive) { /* small underline, same active colour */
+          x.globalAlpha *= .9;
+          x.fillRect(-widths[i] / 2, lh * .34, widths[i], 6);
+        }
         x.restore();
       }
       px -= widths[i] + space;
@@ -722,7 +792,25 @@ function drawBrandMark(x){
   x.beginPath(); x.arc(cx, cy + 3, 4, 0, 6.29); x.fill();
   x.restore();
 }
-function drawTextScene(canvas, scene, style, idx, anim){
+function drawBrandName(x, style){
+  const name = brandIdentity.show ? cleanBrandName(brandIdentity.name) : "";
+  if (!name) return;
+  x.save();
+  x.font = "700 34px system-ui,Arial,sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  const w = Math.min(760, x.measureText(name).width + 56);
+  x.globalAlpha = .82;
+  x.fillStyle = style === "manuscript"
+    ? "rgba(90,58,20,.55)" : "rgba(8,16,38,.55)";
+  x.beginPath();
+  if (x.roundRect) x.roundRect(540 - w / 2, 1786, w, 58, 29);
+  else x.rect(540 - w / 2, 1786, w, 58);
+  x.fill();
+  x.fillStyle = style === "manuscript" ? "#f7e8c8" : "#ffffff";
+  x.fillText(name, 540, 1816);
+  x.restore();
+}
+function drawTextScene(canvas, scene, style, idx, anim, opts){
   const x = canvas.getContext("2d");
   const k = canvas.width / 1080;
   const at = anim ? Math.max(0, Math.min(1, anim.t)) : 1;
@@ -892,8 +980,11 @@ function drawTextScene(canvas, scene, style, idx, anim){
     if (lines.length <= 5) break;
     px -= 8;
   }
-  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi, textKeyword(sceneText), anim ? at : null);
+  textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi,
+    textKeyword(sceneText), anim ? at : null,
+    style === "manuscript" ? "#b91c1c" : "#ffd166");
   drawBrandMark(x);
+  if (!opts || !opts.noBrand) drawBrandName(x, style);
   if (anim) {
     /* Light particles drifting up + smart top progress (scene ticks). */
     const prnd = textSeedRand(9871 + idx * 131);
@@ -1048,7 +1139,7 @@ function drawStyleThumbs(){
     explain: "الهدف 🎯\nتوصل ببساطة" };
   document.querySelectorAll("[data-thumb]").forEach(cv => {
     try { drawTextScene(cv, sample[cv.dataset.thumb] || "جملتك هنا",
-      cv.dataset.thumb, 0); } catch (e) {}
+      cv.dataset.thumb, 0, null, { noBrand: true }); } catch (e) {}
   });
 }
 document.querySelectorAll("[data-text-style]").forEach(b => b.onclick = () => {
@@ -1071,6 +1162,32 @@ if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
   const el = $("scene" + i);
   if (el) el.addEventListener("input", textPreviewDraw);
 });
+/* Saved identity wiring: device-only, sanitised on every keystroke. */
+{
+  const saved = loadBrandIdentity(localStorage);
+  brandIdentity.name = saved.name; brandIdentity.show = saved.show;
+  const nameEl = $("brandName"), showEl = $("brandShow");
+  if (nameEl) nameEl.value = saved.name;
+  if (showEl) showEl.checked = saved.show;
+  const syncBrand = () => {
+    const clean = saveBrandIdentity(localStorage,
+      nameEl ? nameEl.value : "", showEl ? showEl.checked : true);
+    brandIdentity.name = clean.name; brandIdentity.show = clean.show;
+    textPreviewDraw();
+  };
+  if (nameEl) nameEl.addEventListener("input", syncBrand);
+  if (showEl) showEl.addEventListener("change", syncBrand);
+  const clearEl = $("brandClear");
+  if (clearEl) clearEl.onclick = () => {
+    const clean = clearBrandIdentity(localStorage);
+    brandIdentity.name = clean.name; brandIdentity.show = clean.show;
+    if (nameEl) nameEl.value = "";
+    if (showEl) showEl.checked = true;
+    textPreviewDraw();
+    status(mdzPick("تمسحت الهوية من جهازك.",
+      "Identité effacée de ton appareil.", "Identity cleared from your device."));
+  };
+}
 /* ===== Pro engine: WebCodecs hardware encode + own MP4 muxer =====
    Frames are drawn and encoded faster than real time (no MediaRecorder,
    no waiting the video duration). No external muxer library: the boxes
@@ -1281,7 +1398,9 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     venc.encode(frame, { keyFrame: f % 90 === 0 });
     frame.close();
     if (f % 15 === 0) {
-      setBar(Math.round(f / frames * 80));
+      logProgress(mdzPick("راني نصنع بمحرك Pro… إطارات",
+        "Moteur Pro… images", "Pro engine… frames"),
+        Math.round(progressPct(f, frames) * .85));
       while (venc.encodeQueueSize > 8 && !vError)
         await new Promise(r => setTimeout(r, 4));
     }
@@ -1331,6 +1450,10 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
         timestamp: Math.round(off * 1000000 / music.sr), data: planar });
       aenc.encode(ad);
       ad.close();
+      if (off % (1024 * 24) === 0)
+        logProgress(mdzPick("راني نولّد الموسيقى…",
+          "Musique générée…", "Generating music…"),
+          85 + Math.round(progressPct(off, total) * .1));
       if (aenc.encodeQueueSize > 16)
         await new Promise(r => setTimeout(r, 2));
     }
@@ -1346,7 +1469,8 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
     log("pro audio skipped: " + (e && e.message || e));
     audio = null;
   }
-  setBar(95);
+  logProgress(mdzPick("راني نجمع الفيديو…",
+    "Assemblage de la vidéo…", "Assembling the video…"), 97);
   const bytes = muxMP4(
     { kind: "video", id: 1, timescale: 90000, width: W, height: H,
       samples: vSamples, description: vDesc }, audio);
@@ -1397,7 +1521,7 @@ async function runTextVideo(forceLite, skipPro){
         $("outVideo").hidden = false;
         $("outVideo").src = outUrl;
         publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
-        setBar(100); setFlowStep(4);
+        setBar(100); setFlowStep(4); log("جاهز.");
         status(mdzPick("الفيديو جاهز ✓ بمحرك Pro في " + secs + " ثوانٍ · ",
             "Vidéo prête ✓ moteur Pro en " + secs + " s · ",
             "Video ready ✓ Pro engine in " + secs + "s · ") +
@@ -1422,7 +1546,12 @@ async function runTextVideo(forceLite, skipPro){
       "Je dessine les scènes et compose la musique sur ton appareil…",
       "Drawing scenes and composing music on your device…"));
     const imgs = [];
-    for (let i = 0; i < scenes.length; i++) imgs.push(await textSceneJPEG(scenes[i], style, i));
+    for (let i = 0; i < scenes.length; i++) {
+      imgs.push(await textSceneJPEG(scenes[i], style, i));
+      logProgress(mdzPick("راني نرسم المشاهد…",
+        "Je dessine les scènes…", "Drawing scenes…"),
+        Math.round(progressPct(i + 1, scenes.length) * .1));
+    }
     const music = await textMusicWAV(style, totalDur + .5, dur).catch(() => null);
     if (cancelled) throw new Error("cancelled");
     status("راني نجهّز المحرك… أول مرة يتحمّل ويتخزن في جهازك.");
@@ -1490,10 +1619,13 @@ async function runTextVideo(forceLite, skipPro){
     $("outVideo").hidden = false;
     $("outVideo").src = outUrl;
     publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
-    setBar(100); setFlowStep(4);
+    setBar(100); setFlowStep(4); log("جاهز.");
     status(mdzPick("الفيديو جاهز ✓ ", "Vidéo prête ✓ ", "Video ready ✓ ") +
       check.width + "x" + check.height + " · " + check.duration.toFixed(0) +
       mdzPick(" ثوانٍ", " secondes", " seconds") +
+      mdzPick(" · الترجمة كلمة بكلمة تظهر بمحرك Pro.",
+        " · Les sous-titres mot à mot arrivent avec le moteur Pro.",
+        " · Word-by-word captions come with the Pro engine.") +
       (voiceName && !usedMusic
         ? mdzPick(" — عاود بخفيف وتزيد الموسيقى المولّدة.",
             " — réessaie en léger pour ajouter la musique générée.",
@@ -1665,7 +1797,7 @@ if (!handoffState.scenes) status(mdzPick("اكتب جملة واضغط اصنع 
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */
-{const kbFields=["textPrompt","scene1","scene2","scene3"];
+{const kbFields=["textPrompt","scene1","scene2","scene3","brandName"];
  const liftField=el=>{setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}},280)};
  document.addEventListener("focusin",e=>{if(kbFields.includes(e.target.id))liftField(e.target)});
  if(window.visualViewport){let kbT;visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&kbFields.includes(a.id)){clearTimeout(kbT);kbT=setTimeout(()=>liftField(a),120)}})}}

@@ -36,7 +36,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=0505270b84bb" integrity="sha384-8UOkW8J8gnHHteHNJGrnR5+lUhiXCkDuRo8Cl0NZJladTZGG86j1IAJiTSH6cMP3" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=f59e85615451" integrity="sha384-nOzPshCP80r/DPZTgxe4SC/oTTWYK/yMX0Dp3e2mPgxk7veXyqSDPLRfNOzGNUV6" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -96,6 +96,13 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     </div>
     <canvas id="textPreview" width="540" height="960" aria-label="معاينة أول مشهد"></canvas>
     <p class="hint">المعاينة تتبدل وانت تكتب. اضغط «اصنع الفيديو» من تحت.</p>
+    <p class="hint">الكلمة النشطة تتلوّن وتكبر شوية مع زمن المشهد بمحرك Pro.</p>
+    <div class="brandRow">
+      <label>اسم حسابك (اختياري) <input type="text" id="brandName" maxlength="24" autocomplete="off" placeholder="@حسابك"></label>
+      <label class="brandShow"><input type="checkbox" id="brandShow" checked> يظهر في الفيديو</label>
+      <button type="button" id="brandClear">امسح الهوية</button>
+    </div>
+    <p class="hint">يتحفظ على جهازك برك، ويظهر صغيراً أسفل الفيديو.</p>
   </section>
 
 
@@ -126,9 +133,10 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card logCard">
     <details id="logBox"><summary>سجل المعالجة</summary>
+    <div class="logProg"><div class="prog" aria-hidden="true"><i id="logBar"></i></div><strong id="logPct" role="status" aria-live="polite">جاهز.</strong></div>
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=a7dff0dc0887" integrity="sha384-W6guZlygz6vcQGIS/UDKLd+6czorH+nBYUIYdaJyds+jJb6pqzrKkUCCDPBIWePu" crossorigin="anonymous"></script>
+<script src="studio.js?v=c82366889a63" integrity="sha384-TC0SCRfSeuMoXBrNc/yhjoVcyg5pkTdzdEsETN1fsHzwz4xd0H/PP6/B9sd+2hqi" crossorigin="anonymous"></script>
 </body>
 </html>

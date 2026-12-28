@@ -218,3 +218,14 @@ summary{display:flex;align-items:center;min-height:48px}
  .card,.textStyles button,#textPrompt,.sceneFields input{scroll-margin-top:118px}
  #textPrompt,.sceneFields input{scroll-margin-bottom:96px}
 }
+
+/* Interactive captions + saved identity + log progress (28 Dec 2026). */
+.brandRow{display:grid;gap:10px;margin:12px 0}
+.brandRow label{display:grid;gap:6px;font-weight:700}
+.brandRow input[type=text]{min-height:48px;font-size:16px;scroll-margin-top:118px;scroll-margin-bottom:96px}
+.brandRow .brandShow{display:flex;align-items:center;gap:10px;min-height:44px}
+.brandRow .brandShow input{width:24px;height:24px;accent-color:#7b4ddb}
+.brandRow button{min-height:44px;justify-self:start}
+.logProg{display:flex;align-items:center;gap:12px;margin-top:12px}
+.logProg .prog{flex:1;margin-top:0}
+.logProg strong{min-width:92px;text-align:center;font-size:16px}
