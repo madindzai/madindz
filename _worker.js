@@ -2263,7 +2263,9 @@ async function handleChat(request, env, ctx) {
   if (persona === "admin" && domain === "jobs") skill = "jobs";
   if (persona === "teacher" && domain === "bac") skill = "bac";
   let memoryOn = false; // set in the parallel enrichment below
-  const simple = skill === "chat" && !body.image &&
+  const deep = body.deep === true && !body.image;
+  const shortcut = ({summarize:"اختصار لخّص: لخّص النص المرفق ولا الرد اللي فات في نقاط قصيرة، بلا معلومات جديدة.",darija:"اختصار بالدارجة: عاود النص المرفق ولا الرد اللي فات بالدارجة الجزائرية البسيطة، نفس المعنى بلا زيادة.",shorter:"اختصار قصّر: قصّر النص المرفق ولا الرد اللي فات للنصف تقريباً وخلي غير المهم.",example:"اختصار مثال: اعطي مثال واحد قريب من الحياة يشرح النص المرفق ولا الرد اللي فات، في سطرين.",next:"اختصار الخطوة الجاية: قول الخطوة العملية الجاية وحدة برك وعلاش، بناءً على النص المرفق ولا الرد اللي فات."})[body.shortcut] || "";
+  const simple = !deep && !shortcut && skill === "chat" && !body.image &&
     Boolean(lastUser) && isSimpleChat(lastUser.content);
 
 // Agent-skill workflow gates (.agents/skills/): one short gate line only
@@ -2290,6 +2292,8 @@ function workflowGate(skill, persona, text) {
   } catch {}
   const userLang = lastUser ? detectLanguage(lastUser.content) : "dz";
   if (lastUser) system += languageLine(userLang);
+  if (shortcut) system += "\n" + shortcut;
+  if (deep) system += "\nوضع أعمق (بطلب المستخدم، زر واحد): فكّر في صمت، تحقق من كل رقم/اسم/تاريخ قبل كتابته، قارن بديلين على الأقل، ثم جاوب: خلاصة، علاش، مثال قريب، خطوة وحدة. المجهول قولو مجهول. بلا حشو وبلا تكرار.";
   // Memory RAG and tools are independent: run in parallel, not serially
   // (each can cost an embedding/tool fetch before first token). The
   // pause check rides inside the memory branch so its KV hop overlaps
@@ -2324,10 +2328,12 @@ function workflowGate(skill, persona, text) {
     }
   }
 
-  const model = pickModel(skill, lastUser.content);
+  const model = deep ? TEXT_MODEL : pickModel(skill, lastUser.content);
   const plan = modelPlan(skill, lastUser.content,
     ["dz","franco","tn","ma","eg"].includes(userLang) ? (userLang === "franco" ? "dz" : userLang) : null, grounded);
+  if (deep) { plan.tier = "complex"; plan.complexity = { ...plan.complexity, band: "complex", deep: true }; }
   const gen = genParams(skill, lastUser.content, grounded, simple);
+  if (deep) { gen.max_tokens = Math.max(gen.max_tokens, 900); gen.temperature = Math.min(gen.temperature, 0.25); gen.top_p = 0.85; }
   const replyDialect = userLang === "fusha" ? "fusha"
     : (userLang === "dz" || userLang === "franco") ? "dz" : null;
   const kept = prepareHistory(cleaned, model === FAST_MODEL);
@@ -2419,7 +2425,7 @@ function workflowGate(skill, persona, text) {
           provider = "local-safe-fallback"; providerModel = "local-safe"; }
       }
     }
-    analytics(env, "chat", skill, Date.now() - started);
+    analytics(env, deep ? "chat_deep" : "chat", skill, Date.now() - started);
 
     // Tee stream: capture assistant text for quality scoring without delaying user.
     let captured = "";
