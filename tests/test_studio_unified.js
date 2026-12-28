@@ -11,7 +11,7 @@ ok((html.match(/data-video-mode=/g)||[]).length===0,'no old modes');
 ok((html.match(/class="primary runBig"/g)||[]).length===1,'one execute button');
 ok((html.match(/id="status"/g)||[]).length===1&&(html.match(/id="fixBtn"/g)||[]).length===1&&(html.match(/id="prog"/g)||[]).length===1,'one status/fix/progress');
 ok(html.includes('id="shareBtn"')&&html.includes('شارك النتيجة'),'unified share');
-ok(js.includes('function publishResult(blob, name, mime, url)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
+ok(js.includes('function publishResult(blob, name, mime, url, hostId)')&&js.includes('resultState.blob = blob; resultState.name = name; resultState.mime = mime'),'video result shareable');
 for(const dead of ['id="storyCard"','id="step1"','id="step2"','data-tool=','data-smart=','id="captionText"','id="file"','turnstile'])
   ok(!html.includes(dead),'old UI deleted: '+dead);
 for(const dead of ['function runStory','function buildCommand','analyzeVideoSmart','pickFiles','storyAutoText'])
@@ -251,11 +251,11 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 // processing log: real percentage + clear bar, ends on جاهز
 {
   ok(api.progressPct(1,4)===25&&api.progressPct(0,0)===0&&api.progressPct(9,4)===100,'progress pct real ratio clamped');
-  ok(html.includes('id="logBar"')&&html.includes('id="logPct"')&&html.includes('>جاهز.</strong>'),'log bar + pct, ready at rest');
+  ok(html.includes('id="logBar"')&&html.includes('id="logPct"')&&html.includes('>0%</strong>')&&(html.match(/جاهز\./g)||[]).length===1,'log bar + pct, ready said once');
   ok(js.includes('function logProgress(phase, pct)')&&js.includes('log(phase + " " + v + "%")'),'log shows percentage lines');
   ok(js.includes('progressPct(f, frames)'),'pro progress from real frames');
-  ok(js.includes('logProgress("راني نعالج بمحرك FFmpeg…"'),'ffmpeg progress from real progress event');
-  ok(js.includes('log("جاهز.");')&&js.includes('100% · جاهز.'),'log ends ready at 100');
+  ok(js.includes('logProgress("راني نعالج بوضع التوافق…"'),'compat progress from real progress event, plain words');
+  ok(!js.includes('log("جاهز.");')&&js.includes('100% · جاهز.'),'ready once at 100, no duplicate log line');
   ok(js.includes('$("logBox"); if (lb) lb.open = true'),'log opens while generating');
 }
 
@@ -487,7 +487,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('MP_LOAD_TIMEOUT_MS')&&js.includes('mp timeout'),'mediapipe load timeout');
   ok(js.includes('mediapipe unavailable, honest fallback'),'failure falls back honestly');
   ok(js.includes('detectForVideo')&&js.includes('mode = "mediapipe"'),'mediapipe tracking wired');
-  ok(js.includes('القصّ تبع الوجه بـMediaPipe'),'result says which path served');
+  ok(js.includes('القصّ تبع الوجه بالتتبع الذكي')&&js.includes('log("tracking: mediapipe'),'result plain words, tech detail in log');
   ok(js.includes('Apache-2.0')&&js.includes('The MediaPipe'),'licence notice kept');
   const hdr=fs.readFileSync(path.join(root,'_headers'),'utf8');
   ok(hdr.includes('https://storage.googleapis.com')&&hdr.includes('https://unpkg.com'),'CSP allows pinned engine/model hosts only');
@@ -506,7 +506,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok((html.match(/data-hook=/g)||[]).length===4,'four ready hooks');
   for(const label of ['قصة عبرة','معلومة تصدمك','نصيحة للمشاريع','لغز سريع'])
     ok(html.includes(label),'hook label '+label);
-  ok(html.indexOf('data-hook="story"')<html.indexOf('id="textPrompt"'),'hooks above writing box');
+  ok(html.indexOf('id="textPrompt"')<html.indexOf('data-hook="story"')&&html.includes('class="promptBig"'),'writing box prominent first, hooks below');
   const H=new Function(slice('/*hooks-start*/','/*hooks-end*/')+';return{HOOK_TEXTS,hookText};')();
   for(const k of ['story','wow','biz','riddle']){
     const t=H.hookText(k);
@@ -574,11 +574,11 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      on-device Canvas composition, instant share, no official crests */
   ok(html.indexOf('id="selfieCard"')<html.indexOf('id="reframeCard"'),'selfie card at the top');
   ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*" capture="user"'),'one selfie button opens camera/photo');
-  ok(html.includes('📸 بوستر سالفي'),'selfie button label');
+  ok(html.includes('📸 صوّر واصنع البوستر'),'selfie button label, not duplicated heading');
   ok((html.match(/data-selfie-team=/g)||[]).length===7,'seven team colour icons');
   ok(html.includes('data-selfie-team="harrach"')&&html.includes('aria-label="اتحاد الحراش"'),'harrach yellow/black icon present');
   ok(!/>[^<]*(المنتخب الوطني|مولودية الجزائر|اتحاد العاصمة|شباب بلوزداد|وفاق سطيف|شبيبة القبائل|اتحاد الحراش)[^<]*<\/button>/.test(html),'team icons have no visible name text');
-  ok((html.match(/صورة مع فريقك/g)||[]).length===1,'one line explains photo with your team');
+  ok((html.match(/صورة مع فريقك/g)||[]).length===2,'tab + one line explain photo with your team');
   for(const team of ['المنتخب الوطني','مولودية الجزائر','اتحاد العاصمة','شباب بلوزداد','وفاق سطيف','شبيبة القبائل'])
     ok(html.includes(team),'team pick '+team);
   ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
@@ -686,7 +686,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      'bg uses existing FLUX schnell fast path');
   ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
   ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
-  ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg"'),'poster published to download/share result');
+  ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
   ok(js.includes('data-selfie-share')&&js.includes('shareResult(b.dataset.selfieShare)'),'instant platform share wired');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
@@ -701,9 +701,38 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(hints.length>=10&&hints.every(h=>h.length<=95),'every section hint one short line: '+hints.map(h=>h.length).join(','));
   ok(html.includes('فيديو أفقي حتى 60 ثانية يولي عمودي 9:16 بلا رفع، الحجم وحدو ما يرفضش.')&&
      !html.includes('محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا'),'reframe hint one line, details in status');
-  ok(js.includes('يتحمّل محرك MediaPipe أول مرة برك، والفيديو ما يترفعش')&&
+  ok(js.includes('يتحمّل أول مرة برك، والفيديو ما يترفعش')&&js.includes('التتبع الذكي')&&
      js.includes('الفيديو أطول من 60 ثانية'),'honest reframe details kept in status messages');
 }
+{
+  /* owner UI list 28 Dec 2026: tabs, no duplicates, plain engine words */
+  ok((html.match(/data-tool-tab=/g)||[]).length===3&&html.includes('📸 صورة مع فريقك')&&
+     html.includes('🎬 فيديو من نص')&&html.includes('↕️ تحويل فيديو'),'three tool tabs on top');
+  ok((html.match(/data-tool-panel="video"/g)||[]).length===4&&
+     (html.match(/data-tool-panel="selfie"/g)||[]).length===1&&
+     (html.match(/data-tool-panel="reframe"/g)||[]).length===1,'panels grouped per tool');
+  ok(html.indexOf('id="videoFlow"')>html.indexOf('data-tool-tab="reframe"')&&
+     /id="videoFlow" data-tool-panel="video"[^>]*hidden/.test(html)&&
+     /id="reframeCard" data-tool-panel="reframe" hidden/.test(html),'steps 1-2-3 inside video tab only, one tool at rest');
+  ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "reframe"]')&&
+     js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
+  ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
+  ok((html.match(/بوستر سالفي/g)||[]).length===1&&html.includes('📸 صوّر واصنع البوستر'),'selfie CTA not duplicated');
+  ok((html.match(/المشاركة تفتح قائمة جهازك/g)||[]).length===1,'share hint said once');
+  ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
+  for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])
+    ok(new RegExp('id="'+id+'"[^>]*hidden').test(html),'stop/listen hidden until started: '+id);
+  ok(!/MediaPipe|FFmpeg|محرك Pro/.test(html),'no tech engine names in page copy');
+  const uiStrings=[...js.matchAll(/(?:status|reframeStatus|selfieStatus|voiceStatus|logProgress)\((?:mdzPick\()?\s*"([^"]*)"/g)].map(m=>m[1]).join(' ');
+  ok(!/MediaPipe|FFmpeg|محرك Pro/.test(uiStrings),'no tech engine names in status copy');
+  ok(js.includes('معالجة سريعة')&&js.includes('وضع التوافق')&&js.includes('التتبع الذكي'),'plain engine words in UI');
+  ok(js.includes('log("engine: pro-webcodecs')&&js.includes('log("engine: ffmpeg-compat')&&
+     js.includes('log("tracking: mediapipe'),'tech details live in processing log only');
+  ok(js.includes('publishResult(blob, name, type, outUrl, "reframeCard")'),'reframe result inside its tab');
+  const css5=fs.readFileSync(path.join(root,'studio.css'),'utf8');
+  ok(css5.includes('.toolTabs{')&&css5.includes('min-height:52px')&&css5.includes('.promptBig{'),'tabs + prominent prompt styles');
+}
+
 
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('studio text-only OK',n,'checks');
