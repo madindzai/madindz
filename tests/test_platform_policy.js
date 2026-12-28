@@ -59,4 +59,29 @@ for (const f of codeFiles) {
   ok(!/graph\.facebook\.com|api\.instagram\.com/i.test(src),
     f + ": no unofficial Meta API call while review pending");
 }
+
+// Safety charter (28 Dec 2026): compact 6-point Darija block in settings
+// guide + under Poster publish area, linked to the policy pages.
+const integrated = read("integrated.js"), css = read("madindz.css");
+ok((index.match(/class="safetyCharter"/g) || []).length === 2,
+  "charter in settings + poster");
+for (const phrase of ["ميثاق الأمان", "رسمي برك", "موافقتك قبل كل نشر",
+  "بلا أرقام وهمية", "ما نبيعوش بياناتك", "محتوى الذكاء الاصطناعي موسوم",
+  "يتخدمو على جهازك"])
+  ok((index.split(phrase).length - 1) >= 2, "charter x2: " + phrase);
+ok(css.includes(".safetyCharter{"), "charter style");
+// Guardrail refusals explain the reason in Darija (client + server).
+for (const phrase of ["وقفنا الحارس: موافقتك شرط قبل أي نشر",
+  "وقفنا حد المعدل", "يحمي حسابك والخدمة المجانية", "كملت حصة اليوم المجانية",
+  "ما هوش مربوط بالطريق الرسمي"])
+  ok(integrated.includes(phrase), "poster guardrail: " + phrase);
+for (const phrase of ["وقفنا الحارس: موافقتك شرط",
+  "هاد الحد يحمي حسابك والخدمة المجانية", "بالطريق الرسمي درك"])
+  ok(worker.includes(phrase), "worker guardrail: " + phrase);
+// Settings tabs: one panel at a time, hidden panels never stack.
+for (const id of ["settingsVoice", "settingsMemory", "settingsBridge",
+  "settingsAccount"])
+  ok(index.includes(`id="${id}" role="tabpanel"`), "tab panel " + id);
+ok(css.includes(".settingsPanel[hidden]{display:none!important}"),
+  "hidden settings panels do not stack");
 console.log(`PLATFORM_POLICY_OK checks=${n}`);
