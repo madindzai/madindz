@@ -162,7 +162,7 @@ class El{
  ok(html.includes('id="studioPreviewGuide"')&&
     html.includes('id="studioPreviewFigure" hidden')&&
     html.includes('id="studioCanvas" width="540" height="675" aria-label="معاينة حية" aria-hidden="true" hidden')&&
-    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d29j'),
+    css.includes('.studioPreviewGuide[hidden]')&&html.includes('madindz.js?v=2026d29k'),
   'initial Studio DOM guide-first, no black flash, cache bump');
 
  console.log('pr42 regressions OK',n,'checks');
