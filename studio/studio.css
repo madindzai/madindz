@@ -245,3 +245,5 @@ summary{display:flex;align-items:center;min-height:48px}
 .reframePick{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f);cursor:pointer;padding:10px 14px;text-align:center}
 .reframeRow button{min-height:48px;font-size:16px}
 .reframeRow .hint{margin:0}
+.hookRow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.hookRow button{min-height:48px;font-size:16px;font-weight:700;border-radius:99px;padding:10px 16px}

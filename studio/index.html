@@ -36,7 +36,12 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="studio.css?v=02f122998e10" integrity="sha384-HxwarCGk05FU6utupwvIFJoSNJEtI4U14arquZC2Lk+Ru1M1SYeTowLnEspr7zzd" crossorigin="anonymous">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<link rel="stylesheet" href="studio.css?v=63d192e6b9f2" integrity="sha384-dGLtspq9HsI9i3qiVvvW9bzyGfY+9VS7ZozjiiQf7clVeP+5TZJdZweuU5OO1INa" crossorigin="anonymous">
 </head>
 <body>
 <main>
@@ -78,7 +83,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 <section class="card" id="reframeCard">
     <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
-    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه بـMediaPipe على جهازك برك، الفيديو ما يترفعش؛ محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا ما وصلش ولا ما لقاش وجه واضح، يتبع الحركة ولا يقصّ من الوسط ويقولها بصراحة. المدة حتى 60 ثانية برك؛ الحجم وحدو ما يرفضش الفيديو.</p>
+    <p class="hint">اختر فيديو أفقي من جهازك، والقصّ 9:16 يتبع الوجه بـMediaPipe على جهازك برك، الفيديو ما يترفعش؛ محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا ما وصلش ولا ما لقاش وجه واضح، يتبع الحركة ولا يقصّ من الوسط ويقولها بصراحة. المدة حتى 60 ثانية برك؛ الحجم وحدو ما يرفضش الفيديو. اسم حسابك المحفوظ يتحط وحدو صغير أسفل الفيديو المقصوص، وبلا اسم يبقى اللوجو الصغير برك في الأعلى.</p>
     <div class="reframeRow">
       <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
       <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
@@ -96,6 +101,13 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <label>مشهد 2 <input type="text" id="scene2" maxlength="120"></label>
       <label>مشهد 3 <input type="text" id="scene3" maxlength="120"></label>
     </div>
+    <div class="hookRow" role="group" aria-label="خطاف جاهز">
+      <button type="button" data-hook="story" aria-pressed="false">📖 قصة عبرة</button>
+      <button type="button" data-hook="wow" aria-pressed="false">😲 معلومة تصدمك</button>
+      <button type="button" data-hook="biz" aria-pressed="false">💼 نصيحة للمشاريع</button>
+      <button type="button" data-hook="riddle" aria-pressed="false">🧩 لغز سريع</button>
+    </div>
+    <p class="hint">ما عرفتش واش تكتب؟ اضغط خطاف جاهز، النص يتملى والمعاينة تبدا وحدها، وبدّل فيه كيما تحب.</p>
     <textarea id="textPrompt" maxlength="300" rows="2" aria-label="جملة الفيديو" placeholder="مثلا: اشرح كيفاش تخدم الطاقة الشمسية / حكمة عن الصبر / إعلان تخفيضات 50%"></textarea>
     <div class="textStyles" role="group" aria-label="أسلوب الفيديو">
       <button type="button" class="selected" data-text-style="auto" aria-pressed="true">✨ آلي</button>
@@ -161,6 +173,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div id="log">جاهز.</div></details>
   </section>
 </main>
-<script src="studio.js?v=7706e24ef143" integrity="sha384-//fyW5YHQ2HVik1LHIefd9ZwB8Ee7p/y4PEzrWIqddHIUP6Wq1mRQNO07zBkbQz5" crossorigin="anonymous"></script>
+<script src="studio.js?v=3295f9f717eb" integrity="sha384-8AACd6D8aj/isxD89ZKmh0yuG0S94Bv9pUjYU4rqyrW2DJXkeVLD000gRTPsViZg" crossorigin="anonymous"></script>
 </body>
 </html>

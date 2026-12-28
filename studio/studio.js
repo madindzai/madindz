@@ -39,6 +39,11 @@ const MDZ_UI_TEXT = {
   "حوّل فيديو أفقي لعمودي":["Convertir une vidéo horizontale en verticale","Turn a horizontal video vertical"],
   "📱 اختر فيديو أفقي":["📱 Choisir une vidéo horizontale","📱 Pick a horizontal video"],
   "وقّف التحويل":["Arrêter la conversion","Stop conversion"],
+  "📖 قصة عبرة":["📖 Histoire et leçon","📖 Story with a lesson"],
+  "😲 معلومة تصدمك":["😲 Info qui surprend","😲 Surprising fact"],
+  "💼 نصيحة للمشاريع":["💼 Conseil business","💼 Business tip"],
+  "🧩 لغز سريع":["🧩 Énigme rapide","🧩 Quick riddle"],
+  "ما عرفتش واش تكتب؟ اضغط خطاف جاهز، النص يتملى والمعاينة تبدا وحدها، وبدّل فيه كيما تحب.":["Tu ne sais pas quoi écrire ? Touche un accroche prête, le texte se remplit et l’aperçu démarre, modifie-le comme tu veux.","Not sure what to write? Tap a ready hook, the text fills in and the preview starts, edit it as you like."],
 };
 const mdzOrigText = new WeakMap(), mdzOrigAttr = new WeakMap();
 function mdzTranslateValue(v) {
@@ -1529,6 +1534,36 @@ if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
   const el = $("scene" + i);
   if (el) el.addEventListener("input", textPreviewDraw);
 });
+/* Ready hooks (Viral Hooks بالدارجة): one tap fills a strong Darija
+   sentence and the live preview starts at once. Moral/advice/riddle
+   only — no invented facts, no fake numbers. User edits freely. */
+/*hooks-start*/
+const HOOK_TEXTS = {
+  story: "قصة عبرة: راجل تعب سنين وما شافش نتيجة، بصح ما حبسش. نهار وصل، فهم بلي الصبر ما كانش وقت ضايع، كان هو الطريق. العبرة: كمّل، راك أقرب مما تظن",
+  wow: "معلومة تصدمك: أغلب الناس تحبس قبل خطوة وحدة من الهدف، ماشي لأنها ما تقدرش، بصح لأنها تعبت في الطريق. الخطوة الجاية تقدر تبدّل كلش، ما تحبسش درك",
+  biz: "نصيحة للمشاريع: ما تبيعش المنتج، بيع النتيجة لي يحس بيها الزبون. صوّر مليح، اكتب بالدارجة، ورد بسرعة. الثقة تجيب الزبون، والجودة تخليه يرجع",
+  riddle: "لغز سريع: عندي مدن بلا ديار، وغابات بلا شجر، وأنهار بلا ماء. شكون أنا؟ فكّر مليح قبل ما تجاوب… الجواب: الخريطة",
+};
+function hookText(key){
+  return Object.prototype.hasOwnProperty.call(HOOK_TEXTS, key)
+    ? HOOK_TEXTS[key] : "";
+}
+/*hooks-end*/
+document.querySelectorAll("[data-hook]").forEach(b => b.onclick = () => {
+  const text = hookText(b.dataset.hook);
+  if (!text) return;
+  const promptEl = $("textPrompt");
+  promptEl.value = text;
+  document.querySelectorAll("[data-hook]").forEach(o => {
+    const on = o === b;
+    o.classList.toggle("selected", on);
+    o.setAttribute("aria-pressed", String(on));
+  });
+  /* Same path as typing by hand: clears any stale handoff scenes and
+     restarts the live preview immediately. */
+  promptEl.dispatchEvent(new Event("input", { bubbles: true }));
+  promptEl.scrollIntoView({ block: "center", behavior: "smooth" });
+});
 /* Saved identity wiring: device-only, sanitised on every keystroke. */
 {
   const saved = loadBrandIdentity(localStorage);
@@ -2681,6 +2716,15 @@ async function runReframe(file){
         }
         const c = reframeCrop(vw, vh, cx);
         ctx.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, outW, outH);
+        /* Identity integration: the saved account name lands on the
+           cropped video by itself (small capsule, same renderer
+           coordinates as text videos); with no name, only the small
+           lens logo stays at the top — no MADINDZ word in frames. */
+        ctx.save();
+        ctx.scale(outW / 1080, outH / 1920);
+        drawBrandMark(ctx);
+        drawBrandName(ctx, "cards");
+        ctx.restore();
         const pct = Math.round(t / dur * 100);
         logProgress("تحويل لعمودي", pct);
         if (pct !== reframeState.pct && pct % 10 === 0) {
@@ -2750,3 +2794,12 @@ $("reframeGo").onclick = () => {
  const liftField=el=>{setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}},280)};
  document.addEventListener("focusin",e=>{if(kbFields.includes(e.target.id))liftField(e.target)});
  if(window.visualViewport){let kbT;visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&kbFields.includes(a.id)){clearTimeout(kbT);kbT=setTimeout(()=>liftField(a),120)}})}}
+
+/* PWA: installable Studio, offline after the first visit. Registered
+   late and guarded — failure (in-app browser, old engine) changes
+   nothing, the studio keeps working exactly as before. */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
