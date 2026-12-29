@@ -8,7 +8,7 @@ ok(Object.keys(DICT.fr).length>1000,'dict large '+Object.keys(DICT.fr).length);
 ok(Object.keys(DICT.fr).every(k=>k in DICT.en),'fr/en parity');
 ok(Object.keys(DICT.en).every(k=>k in DICT.fr),'en/fr parity');
 for(const l of ['fr','en'])for(const [k,v] of Object.entries(DICT[l]))
-  ok(!/[\u0600-\u06FF]/.test(v),l+' value has no Arabic: '+k);
+  ok(k==='العربية'||!/[\u0600-\u06FF]/.test(v),l+' value has no Arabic: '+k);
 function tr(v,l){const dict=DICT[l];const key=String(v).trim();if(!key||!/[\u0600-\u06FF]/.test(key))return v;
  const bare=key.replace(/^[^\p{L}]+/u,'');if(dict[key])return String(v).replace(key,dict[key]);
  const hit=dict[bare];if(hit)return String(v).replace(key,bare?key.slice(0,key.length-bare.length)+hit:hit);
@@ -30,7 +30,7 @@ for(const f of files){const src=fs.readFileSync(f,'utf8');
   for(const a of src.matchAll(/(?:placeholder|title|aria-label|alt|content)="([^"]*[\u0600-\u06FF][^"]*)"/g)){
    const v=a[1].trim();if(v.length<=200&&!seen.has(v))seen.set(v,f)}}}
 for(const [v,f] of seen)for(const l of ['fr','en'])
-  ok(!/[\u0600-\u06FF]/.test(tr(v,l)),l+' complete '+f+': '+v+' => '+tr(v,l));
+  ok(v==='العربية'||!/[\u0600-\u06FF]/.test(tr(v,l)),l+' complete '+f+': '+v+' => '+tr(v,l));
 // No substring mangling inside Arabic words
 ok(tr('امسح','fr')==='Effacer','exact word, no mangling');
 ok(!/[\u0600-\u06FF]/.test(tr('واش حاب تدير؟','fr')),'hero fr complete');
@@ -45,7 +45,32 @@ ok(studio.includes('Object.assign(MDZ_UI_TEXT'),'studio full dict');
 const css=fs.readFileSync('madindz.css','utf8');
 ok(css.includes('html[dir=ltr] #sheetSettings.show{transform:none}'),'settings visible in LTR');
 const integrated=fs.readFileSync('integrated.js','utf8');
-ok(fs.readFileSync('dict-main.js','utf8').includes('Object.assign(REMAIN.fr'),'main full dict');
+ok(fs.readFileSync('dict-main.js','utf8').includes('window.__MDZ_DICT=REMAIN'),'main full dict');
 ok(integrated.includes('ensureDict')&&integrated.includes('dict-main.js?v='),'dict loads on demand');
-ok(!integrated.includes('Object.assign(REMAIN.fr,{"'),'dict not in first load');
+ok(!integrated.includes('const REMAIN={fr:{"'),'dict not in first load');
 console.log('language_complete',n+'/'+n,'strings',seen.size);
+// Regression 2026-12-29 (owner device): dictionary split deleted the
+// origText WeakMaps, so translateRemaining crashed on every load and
+// fr/en stayed half Arabic; studio had the same undefined-map crash.
+ok(integrated.includes('const origText=new WeakMap()'),'integrated origText defined');
+ok(studio.includes('const mdzOrigText=new WeakMap()'),'studio mdzOrigText defined');
+// One dictionary source across main lazy dict, i18n pages and studio.
+const dm=fs.readFileSync('dict-main.js','utf8');
+const REMAIN=JSON.parse(dm.match(/const REMAIN=(\{[\s\S]*\});\nwindow\.__MDZ_DICT/)[1]);
+ok(Object.keys(REMAIN.fr).length===Object.keys(DICT.fr).length,'dict-main/i18n same size');
+ok(Object.keys(REMAIN.fr).every(k=>REMAIN.fr[k]===DICT.fr[k]&&REMAIN.en[k]===DICT.en[k]),'dict-main == i18n values');
+const studioPairs=JSON.parse(studio.match(/Object\.assign\(MDZ_UI_TEXT,(\{[\s\S]*?\})\);\nObject\.assign\(MDZ_UI_TEXT,\{"،"/)[1]);
+ok(Object.keys(REMAIN.fr).every(k=>studioPairs[k]&&studioPairs[k][0]===REMAIN.fr[k]&&studioPairs[k][1]===REMAIN.en[k]),'studio dict == main dict');
+// French must not be English in disguise; dangerous mistranslation fixed.
+const sameOk=new Set(['WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','✨ Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija ✓','Annaba','MADINDZ — Tech','Menu · Tech','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
+for(const k of Object.keys(REMAIN.fr))
+  ok(REMAIN.fr[k]!==REMAIN.en[k]||sameOk.has(REMAIN.fr[k]),'fr not english: '+k+' => '+REMAIN.fr[k]);
+ok(REMAIN.fr['اضغط مرتين للتأكيد']==='Appuie deux fois pour confirmer','wipe confirm fr honest');
+ok(REMAIN.en['اضغط مرتين للتأكيد']==='Press twice to confirm','wipe confirm en honest');
+for(const k of ['تجارة حية','قريباً','تجربة','معاينة حية','اصنع الفيديو','حضّر مسودة داخل MADINDZ'])
+  ok(REMAIN.fr[k]&&REMAIN.en[k],'runtime key covered: '+k);
+// First screen quick actions visible; dead soon tiles hidden in sheets.
+const cssMain=fs.readFileSync('madindz.css','utf8');
+ok(!cssMain.includes('.proChoices,.chips{display:none}'),'quick chips visible');
+ok(cssMain.includes('.sheet .tile[data-feature-state="soon"]{display:none}'),'soon tiles hidden');
+console.log('language_regression',n+'/'+n);
