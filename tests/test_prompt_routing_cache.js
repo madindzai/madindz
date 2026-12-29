@@ -6,7 +6,7 @@ const sys=w.slice(w.indexOf('const MASTER_CORE'),w.indexOf('// Generation budget
 ok(sys.length<1750,'separated master prompt chars '+sys.length);
 ok(!sys.includes('نافيكاتور')&&sys.includes('لا قوائم كلمات'),'no lexicon list in prompt');
 ok(w.includes('chat:      { max_tokens: 450'),'chat cap 450');
-ok(w.includes('g.max_tokens = 280'),'short cap 280');
+ok(w.includes('grounded ? 700 : 280'),'short cap 280 grounded 700');
 ok(w.includes('fast ? 3200 : 6500'),'history budget capped');
 ok(w.includes('semCacheKey')&&w.includes('expirationTtl: 21600'),'semantic cache 6h');
 ok(!w.includes('x-madindz-cache'),'no cache header leak');

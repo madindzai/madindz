@@ -58,7 +58,7 @@ ok(ctx.exactCacheKey('من أنت؟') && ctx.exactCacheKey('كيفاش نستع�
 ok(!ctx.exactCacheKey('واش ندير باش نبيع أكثر؟'), 'advice not exact-cached');
 ok(ctx.semCacheKey('كيف أزيد مبيعات متجري الصغير') === ctx.semCacheKey('متجري الصغير كيف أزيد مبيعات'), 'semantic token-set same key');
 ok(!ctx.semCacheKey('ما هو سعر هاتفي اليوم'), 'personal/time never cached');
-ok(w.includes('semcache:v3-fusha:'), 'cache v3 invalidates old');
+ok(w.includes('semcache:v4-lang:'), 'cache v3 invalidates old');
 
 // Wiring: cache in chat (not story-vision), breaker, observability, fusha.
 const story = w.slice(w.indexOf('async function handleStoryVision'), w.indexOf('// MDZ_MULTIMODAL_PURE_START'));

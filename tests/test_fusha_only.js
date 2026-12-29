@@ -60,7 +60,7 @@ ok(w.includes('darija:"إعادة صياغة:') && w.includes('ممنوع الد
 ok(w.includes('بماذا تريد أن تبدأ؟') && !w.includes('واش حاب يبدا بيه'),
   'capabilities end fusha');
 ok(w.includes('تعذّر إتمام الرد الآن'), 'local safe fusha');
-ok(w.includes('semcache:v3-fusha:'), 'old Darija semantic cache invalidated');
+ok(w.includes('semcache:v4-lang:'), 'old Darija semantic cache invalidated');
 ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'),
   'arabic/franco/dialects all fusha-filtered');
 ok(!/جاوب بالدارجة|بالدارجة الجزائرية:/.test(w), 'no prompt orders Darija reply');

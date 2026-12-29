@@ -63,7 +63,7 @@ for(const f of seoFiles){
  ok(meta&&og&&meta!==og,f+' meta and OG descriptions distinct');
  ok(!/ar_TN|ar_MA|ar-TN|ar-MA/.test(s),f+' Algerian locale only');
 }
-ok(idx.includes('قولها بكلامك، وخود نتيجة واجدة'),'canonical phrase in OG title');
+ok(idx.includes('قلها بكلامك، وخذ نتيجة جاهزة'),'canonical phrase in OG title');
 ok(idx.includes('<html lang="ar"'),'index lang present');
 ok(!/انشر بموافقتك|طلبات واتساب|publier pour mon magasin/.test(idx+read('today.html')),'SEO no unconnected publish/orders claim');
 ok(read('today.html').includes('النشر المباشر غير متاح'),'today publish honesty');

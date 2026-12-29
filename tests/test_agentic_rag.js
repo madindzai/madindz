@@ -30,8 +30,8 @@ const poster = ctx.retrievePlatformKnowledge('هل ينشر Poster مباشرة 
 ok(poster.length && poster[0].id === 'poster' && /غير متاح/.test(poster[0].text),
   'poster knowledge retrieved, direct publish honestly soon');
 const priv = ctx.retrievePlatformKnowledge('ما هي خصوصية الذاكرة في الموقع؟');
-ok(priv.length && priv[0].id === 'privacy' && /Cloudflare/.test(priv[0].text),
-  'privacy knowledge names providers');
+ok(priv.length && priv[0].id === 'privacy' && !/Cloudflare|OpenRouter|Tavily/.test(priv[0].text),
+  'privacy knowledge no provider leak');
 ok(ctx.retrievePlatformKnowledge('ما هي عاصمة الجزائر؟').length === 0,
   'general question gets no platform retrieval');
 ok(ctx.retrievePlatformKnowledge('اشرح حساب المثلثات').length === 0,
