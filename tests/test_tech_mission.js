@@ -17,12 +17,8 @@ ok(h.includes('رجوع للمحادثة') && h.includes('/icon-192.png?v=2026v'
   'compact header keeps brand + back');
 
 /* plan steps: write -> plan -> approval */
-ok(h.includes('id="techPlan"') &&
-   (h.match(/data-step="[123]"/g) || []).length === 3 &&
-   h.includes('اكتب المهمة') && h.includes('الخطة والجواب') &&
-   h.includes('موافقتك قبل التنفيذ'), 'three plan steps');
-ok(j.includes('function setStep') && j.includes('setStep(2)') && j.includes('setStep(3)'),
-  'steps advance with the request');
+ok(!h.includes('id="techPlan"') && !h.includes('data-step=') &&
+   !j.includes('setStep'), 'no step repetition (owner: simplify)');
 ok(j.includes("setState('busy'") && j.includes("setState('err'") &&
    j.includes('الخطة واجدة'), 'status mirrors busy/error/done, no fake progress');
 
@@ -34,11 +30,11 @@ ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
   'kind toggles and is sent with the request');
 
 /* honesty + locked approval + owner privacy unchanged */
-ok(h.includes('التنفيذ على جهازك ما زال ما وجدش') && h.includes('كل فعل بموافقتك'),
+ok(h.includes('ما يتنفذ والو على جهازك بلا موافقتك'),
   'honest limits kept');
 ok(h.includes('id="techApprove" disabled') && h.includes('id="techReject" disabled') &&
-   h.includes('التنفيذ يبقى مقفول'), 'approval stays locked');
-ok(h.includes('صلاحيات المالك مخفية ومقفولة') && !h.includes('koudrimustapha'),
+   h.includes('التنفيذ مقفول'), 'approval stays locked');
+ok(!h.includes('koudrimustapha'),
   'owner powers private');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(h), 'no execution claim');
 const code = j.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -56,7 +52,7 @@ ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techM
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d29y') && h.includes('/tech.js?v=2026d29y'),
+ok(h.includes('/tech.css?v=2026d30a') && h.includes('/tech.js?v=2026d30a'),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');

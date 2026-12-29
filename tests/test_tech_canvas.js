@@ -1,0 +1,12 @@
+const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const h=fs.readFileSync('tech.html','utf8'),c=fs.readFileSync('tech.css','utf8'),j=fs.readFileSync('tech.js','utf8');
+ok(h.includes('techCanvas')&&h.includes('techPreviewText')&&h.includes('لوحة المهمة الحية'),'mission canvas preview');
+ok(h.includes('قبل ما تبعث حتى حرف')&&h.includes('خصوصيتك بسيطة'),'simple privacy');
+ok((h.match(/id="techApprove"/g)||[]).length===1&&h.includes('موافقة وحدة برك'),'one approval');
+ok(j.includes('function setState')&&j.includes('syncPreview')&&j.includes("addEventListener('input',syncPreview)"),'live preview + setState defined');
+ok((j.match(/approveBtn\.addEventListener/g)||[]).length===1,'no duplicate approve listener');
+ok(j.includes('pvKind')&&j.includes('techDots'),'kind + dots sync');
+ok(c.includes('.techCanvas')&&c.includes('.techOrbit')&&c.includes('#0b5ed7')&&c.includes('#e2497f'),'elegant gradient canvas');
+ok(h.includes('/tech.css?v=2026d30a')&&h.includes('/tech.js?v=2026d30a'),'cache bumped');
+ok(!h.includes('koudrimustapha'),'owner private');
+console.log(`tech_canvas ${n-f}/${n}`);process.exit(f?1:0);
