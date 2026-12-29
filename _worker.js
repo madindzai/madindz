@@ -4883,5 +4883,39 @@ async function route(request, env, ctx) {
     wing.pathname = "/tech.html";
     return fetchAsset(new Request(wing, request), env);
   }
+  /* Poster host serves the same app shell; rewrite only the head metadata
+     so crawlers/shares see Poster identity + its own canonical instead of
+     a duplicate of the main assistant (old-metadata confusion). */
+  if (url.pathname === "/" && url.hostname === "poster.madindz.eu.org") {
+    const res = await fetchAsset(request, env);
+    if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html"))
+      return res;
+    let html = await res.text();
+    const headEnd = html.indexOf("</head>");
+    if (headEnd > 0) {
+      let head = html.slice(0, headEnd)
+        .replace(/<title>[^<]*<\/title>/,
+          "<title>Poster — MADINDZ | منشورات محلك بالدارجة الجزائرية</title>")
+        .replace(/(<meta name="description" content=")[^"]*(")/,
+          "$1Poster داخل MADINDZ: حضّر منشور محلك بالدارجة الجزائرية، راجعو ووافق عليه قبل أي نشر.$2")
+        .replace(/(<link rel="canonical" href=")[^"]*(")/,
+          "$1https://poster.madindz.eu.org/$2")
+        .replace(/(<link rel="alternate" hreflang="[^"]*" href=")https:\/\/madindz\.eu\.org\//g,
+          "$1https://poster.madindz.eu.org/")
+        .replace(/(<meta property="og:title" content=")[^"]*(")/,
+          "$1Poster — MADINDZ$2")
+        .replace(/(<meta property="og:description" content=")[^"]*(")/,
+          "$1منشور محلك بالدارجة الجزائرية، يتحضّر وتراجعو وتوافق عليه قبل النشر.$2")
+        .replace(/(<meta property="og:url" content=")[^"]*(")/,
+          "$1https://poster.madindz.eu.org/$2")
+        .replace(/(<meta name="twitter:title" content=")[^"]*(")/,
+          "$1Poster — MADINDZ$2");
+      html = head + html.slice(headEnd);
+    }
+    const h = new Headers(res.headers);
+    h.delete("content-length"); h.delete("etag"); h.set("vary", "Host");
+    return new Response(request.method === "HEAD" ? null : html,
+      { status: res.status, headers: h });
+  }
   return fetchAsset(request, env);
 }
