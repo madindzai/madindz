@@ -21,29 +21,26 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e
 .techState.busy i{background:#ffb020;box-shadow:0 0 0 4px rgba(255,176,32,.2);animation:techPulse 1s ease-in-out infinite alternate}
 .techState.err i{background:var(--err);box-shadow:0 0 0 4px rgba(255,122,147,.2)}
 @keyframes techPulse{from{opacity:.45}to{opacity:1}}
-.techBack{display:inline-flex;align-items:center;min-height:48px;padding:8px 13px;border:1px solid var(--line);border-radius:14px;background:var(--glass);text-decoration:none;font-weight:800;white-space:nowrap}
-.techMain{position:relative;width:min(100%,620px);margin-inline:auto;padding:20px 14px 10px;display:grid;gap:14px}
+.techMain{position:relative;width:min(100%,620px);margin-inline:auto;padding:10px 12px 8px;display:grid;gap:9px}
 .techHero{text-align:center;padding:2px 6px}
-.techEyebrow{color:var(--mut);font-size:13px;font-weight:800;margin:0}
-.techHero h1{font-size:clamp(30px,8vw,40px);line-height:1.35;margin:4px 0 6px}
-.techHero p{margin:0 auto;max-width:500px;color:var(--mut);line-height:1.9}
+.techHero h1{font-size:clamp(26px,7vw,34px);line-height:1.3;margin:0 0 2px}
+.techHero p{margin:0 auto;max-width:500px;color:var(--mut);line-height:1.65;font-size:14.5px}
 /* task composer */
-.techCard{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 18px 48px rgba(0,0,0,.26)}
-#techForm{display:grid;gap:11px}
+.techCard{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:11px;backdrop-filter:blur(10px);box-shadow:0 18px 48px rgba(0,0,0,.26)}
+#techForm{display:grid;gap:8px}.techSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #techForm label{font-weight:900;font-size:16px}
-.techKinds{display:flex;flex-wrap:wrap;gap:7px}
-.techKind{min-height:44px;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-weight:800;cursor:pointer}
+.techKinds{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+.techKind{min-height:44px;padding:7px 13px;flex:1 0 auto;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-weight:800;cursor:pointer}
 .techKind[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:#fff}
 .techTextWrap{position:relative}
-#techText{width:100%;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.05);color:var(--tx);font:inherit;padding:13px;padding-inline-end:68px}
+#techText{width:100%;min-height:68px;resize:vertical;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.05);color:var(--tx);font:inherit;padding:11px;padding-inline-end:60px}
 body.light #techText{background:rgba(255,255,255,.78)}
 #techText::placeholder{color:var(--mut)}
-.techMic{position:absolute;inset-inline-end:10px;bottom:10px;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--tx);cursor:pointer}
+.techMic{position:absolute;inset-inline-end:8px;bottom:8px;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--tx);cursor:pointer}
 .techMic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .techMic:hover,.techMic:focus-visible{border-color:#e2497f}
 .techMic.live{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 0 0 4px rgba(226,73,127,.28)}
-.techMicNote{color:var(--mut);font-size:13px;margin:0}
-.techGo{min-height:54px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;padding:12px 18px;box-shadow:0 12px 30px rgba(123,77,219,.4)}
+.techGo{min-height:50px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;padding:12px 18px;box-shadow:0 12px 30px rgba(123,77,219,.4)}
 .techGo:disabled{opacity:.55;cursor:wait;box-shadow:none}
 .techStatus{color:var(--mut);font-size:14px;margin:0}
 /* mission report + locked approval */
@@ -55,29 +52,27 @@ body.light #techText{background:rgba(255,255,255,.78)}
 .techApproval{display:flex;gap:8px;margin-top:14px}
 .techApproval button{min-height:48px;flex:1;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-weight:800}
 .techApproval button:disabled{opacity:.6;cursor:not-allowed}
-.techFoot{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
-.techFoot a{color:var(--mut);font-size:13px;min-height:44px;display:inline-flex;align-items:center}
 /* bottom nav aligned with main */
 .passbar{position:fixed;left:50%;bottom:0;z-index:40;transform:translateX(-50%);width:min(100%,620px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-radius:20px 20px 0 0;background:rgba(20,17,42,.97);border-top:1px solid var(--line);box-shadow:0 -12px 36px rgba(0,0,0,.42);backdrop-filter:blur(14px)}
 body.light .passbar{background:rgba(255,255,255,.97)}
 .passbar a{min-height:50px;border-radius:14px;border:1px solid transparent;color:var(--tx);font-size:13px;font-weight:800;text-decoration:none;line-height:1.25;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
 .passbar a.on{border-color:transparent;background:var(--grad);color:#fff}
-@media(max-width:420px){.techTop{padding:6px 10px;gap:7px}.techBrandTx small{display:none}.techBack{padding:8px 10px;font-size:13px}.techState{padding:5px 10px;font-size:12px}.techMain{padding-top:14px}#techText{font-size:16px}}
+@media(max-width:420px){.techTop{padding:6px 10px;gap:7px}.techBrandTx small{display:none}.techState{padding:5px 10px;font-size:12px}.techMain{padding-top:8px}#techText{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){.techCard,.techAnswer{border-color:rgba(255,255,255,.45)}body.light .techCard,body.light .techAnswer{border-color:rgba(27,23,56,.45)}}
-.techActions{display:flex;gap:8px}.techActions .techGo{flex:1}.techStop{min-height:54px;padding:12px 18px;border-radius:16px;border:1px solid rgba(255,122,147,.65);background:rgba(255,122,147,.14);color:var(--err);font:inherit;font-weight:900;cursor:pointer}.techStop:disabled{opacity:.45;cursor:not-allowed}
+.techActions{display:flex;gap:8px}.techActions .techGo{flex:1}.techStop{min-height:50px;padding:12px 18px;border-radius:16px;border:1px solid rgba(255,122,147,.65);background:rgba(255,122,147,.14);color:var(--err);font:inherit;font-weight:900;cursor:pointer}.techStop:disabled{opacity:.45;cursor:not-allowed}
 
 /* mission canvas: live preview, own imagination beyond any example */
-.techCanvas{position:relative;border:1px solid var(--line);border-radius:28px;padding:14px;background:linear-gradient(160deg,rgba(11,94,215,.16),rgba(123,77,219,.12) 55%,rgba(226,73,127,.14));overflow:hidden}
+.techCanvas{position:relative;border:1px solid var(--line);border-radius:24px;padding:8px;background:linear-gradient(160deg,rgba(11,94,215,.16),rgba(123,77,219,.12) 55%,rgba(226,73,127,.14));overflow:hidden}
 .techOrbit{position:absolute;inset-inline-end:-46px;top:-46px;width:150px;height:150px;border:1px solid rgba(255,255,255,.22);border-radius:50%}
 .techOrbit i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--grad)}
 .techOrbit i:nth-child(1){top:18px;inset-inline-start:28px}.techOrbit i:nth-child(2){bottom:24px;inset-inline-start:8px}.techOrbit i:nth-child(3){bottom:8px;inset-inline-end:34px}
-.techPreview{position:relative;background:rgba(20,17,42,.55);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(10px)}
+.techPreview{position:relative;background:rgba(20,17,42,.55);border:1px solid var(--line);border-radius:18px;padding:10px 12px;backdrop-filter:blur(10px)}
 body.light .techPreview{background:rgba(255,255,255,.72)}
 .techPreviewTop{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:900}
 #techPreviewKind{color:#ffb020}#techPreviewState{color:var(--ok)}
-#techPreviewText{margin:10px 0 12px;font-size:17px;font-weight:800;line-height:1.8;min-height:54px;overflow-wrap:anywhere}
+#techPreviewText{margin:4px 0 7px;font-size:15.5px;font-weight:800;line-height:1.6;min-height:25px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .techDots{display:flex;gap:7px;flex-wrap:wrap}
-.techDots span{padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:12.5px;font-weight:800}
+.techDots span{padding:2px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:12.5px;font-weight:800}
 .techDots span.on{background:var(--grad);border-color:transparent;color:#fff}
-.techPreview small{display:block;margin-top:11px;color:var(--mut);line-height:1.8}
+.techPreview small{display:block;margin-top:6px;color:var(--mut);line-height:1.6;font-size:12.5px}
