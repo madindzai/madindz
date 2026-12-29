@@ -1,7 +1,8 @@
-/* تقني page: identity + honest handoff only.
-   No execution here: the local bridge is not connected (server
-   /api/bridge/* fail-closed 501 bridge_not_connected). «جهّز الخطة» asks for a plan only;
-   approval records the decision in-page and executes nothing. */
+/* تقني page: programming workshop for MADINDZ / Poster / Studio.
+   «ابنِ الكود» asks the tech programmer persona with the chosen wing
+   context; returned code blocks get copy / download / sandboxed
+   preview tools here. No device execution: approval records the
+   decision in-page and executes nothing. */
 (function () {
   'use strict';
   try {
@@ -29,7 +30,7 @@
   /* Microphone (owner 28 Dec 2026: «مكاش ميكروفون»): same browser
      speech-recognition pattern as main chat (madindz.js), ar-DZ.
      Permission only on tap; recognised text lands in the box for
-     review before جهّز الخطة — never auto-submits, and no audio is
+     review before ابنِ الكود — never auto-submits, and no audio is
      uploaded to or stored by us (conversion is the browser's). */
   var mic = document.getElementById('techMic');
   if (mic) {
@@ -58,12 +59,12 @@
           else interim += e.results[i][0].transcript;
         }
         heard = true;
-        text.value = (base + ' ' + final + interim).trim().slice(0, 1200);
+        text.value = (base + ' ' + final + interim).trim().slice(0, 6000);
       };
       rec.onend = function () {
         stopMic();
         if (heard && status)
-          status.textContent = 'ولّى صوتك نص — راجعو، ومن بعد اضغط «جهّز الخطة».';
+          status.textContent = 'ولّى صوتك نص — راجعو، ومن بعد اضغط «ابنِ الكود».';
       };
       rec.onerror = function (e) {
         stopMic();
@@ -96,7 +97,7 @@
   var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
   var pvKind=document.getElementById('techPreviewKind'),pvText=document.getElementById('techPreviewText');
   function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;
-    var dots=document.querySelectorAll('.techDots span');var phase=(tx==='الخطة واجدة'||tx==='وافقت')?2:(cls==='busy'?1:0);
+    var dots=document.querySelectorAll('.techDots span');var phase=(tx==='الكود واجد'||tx==='وافقت')?2:(cls==='busy'?1:0);
     dots.forEach(function(d,i){d.className=i<=phase?'on':'';});}
   function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||'اكتب، ومهمتك تبان هنا.';}
   if(text)text.addEventListener('input',syncPreview);
@@ -114,36 +115,153 @@
     if(approveBtn)approveBtn.disabled=true;
     if(rejectBtn)rejectBtn.disabled=true;
     if(badge)badge.textContent='للمراجعة';
-    if(approvalNote)approvalNote.textContent='الموافقة على الخطة برك — التنفيذ على الجهاز ما زال مقفول.';
+    if(approvalNote)approvalNote.textContent='الموافقة على النتيجة برك — التنفيذ على الجهاز ما زال مقفول.';
   }
   if(approveBtn)approveBtn.addEventListener('click',function(){
     if(!planReady)return;
     approveBtn.disabled=true;rejectBtn.disabled=true;
     if(badge)badge.textContent='وافقت';
     setState('','وافقت');
-    if(status)status.textContent='سجلنا موافقتك على الخطة.';
+    if(status)status.textContent='سجلنا موافقتك على النتيجة.';
   });
   if(rejectBtn)rejectBtn.addEventListener('click',function(){
     if(!planReady)return;
-    resetApproval();setState('','رفضت الخطة');
-    if(badge)badge.textContent='رفضت الخطة';
+    resetApproval();setState('','رفضت النتيجة');
+    if(badge)badge.textContent='رفضت النتيجة';
     if(status)status.textContent='عدّل المهمة وعاود.';
     text.focus();
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
     if(abortCtl){abortCtl.abort();}
   });
-  var techKind='';
-  document.querySelectorAll('.techKind').forEach(function(chip){
+  var techKind='برمجة';
+  if(pvKind)pvKind.textContent='مهمة · برمجة';
+  var WING_CTX={
+    madindz:'جناح MADINDZ الرئيسي: Cloudflare Pages، جافاسكربت عادية بلا إطار، _worker.js خادم و/api/chat، madindz.js وmadindz.css واجهة، دخول موحد، جواب المساعد فصحى بسيطة وواجهة دارجة، سرعة أولاً وهاتف 360px.',
+    poster:'جناح Poster: مسودات منشورات للمحلات بالدارجة، معاينة قبل أي نشر، موافقة صاحب الحساب شرط، أسعار الجملة لا تظهر للزوار، لا نشر تلقائي.',
+    studio:'جناح Studio: صورة وفيديو قصير على جهاز المستخدم، الصورة لا تغادر الجهاز، معاينة تساوي التصدير، هاتف أولاً.',
+    'عام':'برمجة عامة بلا سياق جناح: اسأل عن اللغة والبيئة إن نقصت وكانت تغيّر النتيجة.'
+  };
+  var techWing='madindz';
+  document.querySelectorAll('.techWing').forEach(function(chip){
     chip.addEventListener('click',function(){
-      var was=chip.getAttribute('aria-pressed')==='true';
-      document.querySelectorAll('.techKind').forEach(function(c){c.setAttribute('aria-pressed','false');});
-      techKind=was?'':chip.getAttribute('data-kind');
-      if(!was)chip.setAttribute('aria-pressed','true');
+      document.querySelectorAll('.techWing').forEach(function(c){c.setAttribute('aria-pressed','false');});
+      techWing=chip.getAttribute('data-wing');
+      chip.setAttribute('aria-pressed','true');
+      text.focus();
+    });
+  });
+  document.querySelectorAll('.techKind:not(.techWing)').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      document.querySelectorAll('.techKind:not(.techWing)').forEach(function(c){c.setAttribute('aria-pressed','false');});
+      techKind=chip.getAttribute('data-kind');
+      chip.setAttribute('aria-pressed','true');
       if(pvKind)pvKind.textContent=techKind?('مهمة · '+techKind):'مهمة حرة';
       text.focus();
     });
   });
+
+  /* tech code tools: extract fenced blocks, name files, build a
+     sandboxed preview document. Pure helpers first (tested). */
+  function techExtractCode(text){
+    var parts=[],re=/```([A-Za-z0-9+#.-]*)\s*\n([\s\S]*?)(?:```|$)/g,last=0,m;
+    text=String(text||'');
+    while((m=re.exec(text))){
+      if(m.index>last)parts.push({type:'text',text:text.slice(last,m.index)});
+      parts.push({type:'code',lang:(m[1]||'text').toLowerCase(),code:m[2].replace(/\n$/,'')});
+      last=re.lastIndex;
+    }
+    if(last<text.length)parts.push({type:'text',text:text.slice(last)});
+    return parts.filter(function(x){return x.type==='code'?x.code.trim():x.text.trim();});
+  }
+  function techFileName(lang,i){
+    var ext={html:'html',htm:'html',css:'css',js:'js',javascript:'js',ts:'ts',json:'json',py:'py',python:'py',md:'md',txt:'txt',text:'txt',sh:'sh',sql:'sql'}[lang]||'txt';
+    return 'madindz-tech-'+(i+1)+'.'+ext;
+  }
+  function techPreviewDoc(block){
+    if(!block||!block.code)return '';
+    if(block.lang==='html'||block.lang==='htm')return block.code;
+    if(block.lang==='css')return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>'+block.code.replace(/<\/style/gi,'<\\/style')+'</style></head><body><h1>معاينة</h1><p>نص مثال لمعاينة التنسيق.</p><button>زر</button></body></html>';
+    if(block.lang==='js'||block.lang==='javascript')
+      return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body><pre id="out"></pre><script>var o=document.getElementById("out");console.log=function(){o.textContent+=[].join.call(arguments," ")+"\\n";};try{'+block.code.replace(/<\/script/gi,'<\\/script')+'}catch(e){o.textContent+="خطأ: "+e.message;}<\/script></body></html>';
+    return '';
+  }
+  /* tech code tools end */
+  function techCopy(code,btn){
+    function done(){if(btn){var t=btn.textContent;btn.textContent='تنسخ ✓';setTimeout(function(){btn.textContent=t;},1600);}}
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(code).then(done,function(){fallback();});
+    else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=code;
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){}
+      ta.remove();
+    }
+  }
+  function techDownload(block,i){
+    var blob=new Blob([block.code],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=techFileName(block.lang,i);
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  }
+  function techRenderAnswer(out){
+    if(!answerText)return;
+    answerText.textContent='';
+    var codeIndex=0;
+    techExtractCode(out).forEach(function(part){
+      if(part.type==='text'){
+        part.text.split(/\n{2,}/).forEach(function(para){
+          if(!para.trim())return;
+          var el=document.createElement('div');
+          el.className='techProse';el.textContent=para.trim();
+          answerText.appendChild(el);
+        });
+        return;
+      }
+      var i=codeIndex++;
+      var card=document.createElement('div');card.className='techCode';
+      var head=document.createElement('div');head.className='techCodeHead';
+      var name=document.createElement('span');
+      name.textContent=techFileName(part.lang,i)+' · '+part.lang;
+      head.appendChild(name);
+      var tools=document.createElement('div');tools.className='techCodeTools';
+      var copyBtn=document.createElement('button');copyBtn.type='button';
+      copyBtn.textContent='انسخ';
+      copyBtn.addEventListener('click',function(){techCopy(part.code,copyBtn);});
+      tools.appendChild(copyBtn);
+      var dlBtn=document.createElement('button');dlBtn.type='button';
+      dlBtn.textContent='نزّل';
+      dlBtn.addEventListener('click',function(){techDownload(part,i);});
+      tools.appendChild(dlBtn);
+      var frame=null;
+      if(techPreviewDoc(part)){
+        var pvBtn=document.createElement('button');pvBtn.type='button';
+        pvBtn.textContent='عاين';pvBtn.setAttribute('aria-expanded','false');
+        pvBtn.addEventListener('click',function(){
+          if(frame){frame.remove();frame=null;
+            pvBtn.setAttribute('aria-expanded','false');return;}
+          frame=document.createElement('iframe');
+          frame.className='techPreviewFrame';
+          frame.setAttribute('sandbox','allow-scripts');
+          frame.setAttribute('referrerpolicy','no-referrer');
+          frame.title='معاينة آمنة للكود';
+          frame.srcdoc=techPreviewDoc(part);
+          card.appendChild(frame);
+          pvBtn.setAttribute('aria-expanded','true');
+        });
+        tools.appendChild(pvBtn);
+      }
+      head.appendChild(tools);card.appendChild(head);
+      var pre=document.createElement('pre');pre.dir='ltr';
+      var codeEl=document.createElement('code');codeEl.textContent=part.code;
+      pre.appendChild(codeEl);card.appendChild(pre);
+      answerText.appendChild(card);
+    });
+    if(!answerText.children.length)answerText.textContent=out;
+  }
   /* tech stream parser: /api/chat streams OpenAI-style SSE
      (choices[0].delta.content) and some providers use response.
      Protocol bytes are parsed here and are NEVER shown as the answer;
@@ -242,7 +360,7 @@
       try{
         var tok=await token(signal);
         if(signal&&signal.aborted)throw new DOMException('stopped','AbortError');
-        var r=await fetch('/api/chat',{method:'POST',signal:signal,headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني'+(techKind?' ('+techKind+')':'')+': '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
+        var r=await fetch('/api/chat',{method:'POST',signal:signal,headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'[سياق الجناح: '+(WING_CTX[techWing]||WING_CTX['عام'])+']\nمهمة تقني ('+techKind+' · '+techWing+'): '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
         if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
         var out=await techRead(r,onText);
         if(out)return out;
@@ -257,29 +375,29 @@
   }
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();
-    var clean=String(text.value||'').trim().slice(0,1200)
+    var clean=String(text.value||'').trim().slice(0,6000)
       .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]')
       .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');
-    if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}
+    if(!clean){status.textContent='اكتب مهمة البرمجة أولاً.';text.focus();return;}
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
     resetApproval();
     abortCtl=('AbortController' in window)?new AbortController():null;
     if(stopBtn)stopBtn.disabled=!abortCtl;
-    setState('busy','نجهّز الخطة…');
-    status.textContent='نجهّز الجواب…';
+    setState('busy','نبرمجو…');
+    status.textContent='نبنيو الكود…';
     if(answer)answer.hidden=false;
     if(answerText)answerText.textContent='…';
     try{
       var out=await techAsk(clean,function(partial){
         if(answerText)answerText.textContent=partial;
       },abortCtl?abortCtl.signal:undefined);
-      if(answerText)answerText.textContent=out;
+      techRenderAnswer(out);
       planReady=true;
       if(approveBtn)approveBtn.disabled=false;
       if(rejectBtn)rejectBtn.disabled=false;
-      setState('','الخطة واجدة');
-      status.textContent='راجع الخطة، ووافق ولا ارفض.';
+      setState('','الكود واجد');
+      status.textContent='انسخ ولا نزّل ولا عاين الكود، ومن بعد وافق ولا ارفض.';
     }catch(e){
       if(e&&e.name==='AbortError'){
         setState('err','توقفت بطلبك');
