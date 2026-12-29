@@ -20,10 +20,14 @@ for(const k of ['auth.email','bridge'])
 for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
 console.log('adversary gates OK',n,'checks');
 
-assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
+assert(!ig.includes('Poster / '),'Poster identity stands alone inside MADINDZ');
 
-for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml'])
- ok(!/CloudDZ|clouddz/i.test(read(f)),f+' no CloudDZ identity mixing');
+for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml']){
+ const s=read(f);
+ ok(!/(instagram|tiktok|youtube|twitter|x)\.com\//i.test(s),f+' no old external social account links');
+ ok([...s.matchAll(/facebook\.com\/([^"/]+)/g)].every(m=>m[1]==='madindz.eu'),f+' only MADINDZ Facebook account linked');
+}
+ok(idx.includes('https://poster.madindz.eu.org/')&&read('sitemap.xml').includes('https://poster.madindz.eu.org/'),'Poster identity present on MADINDZ domain');
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
 ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');
@@ -45,7 +49,7 @@ const mf=JSON.parse(read('manifest.webmanifest'));
 ok(mf.lang==='ar-DZ'&&!/انشر بموافقتك/.test(mf.description),'manifest honest ar-DZ');
 for(const i of mf.icons)ok(fs.existsSync(i.src.split('?')[0].replace(/^\//,'')),'manifest icon exists '+i.src);
 ok(!/طلبات واتساب بموافقة|publier pour mon magasin/.test(idx),'SEO no unconnected publish claim');
-ok(!/CloudDZ|clouddz/.test(read('madindz.css')),'css no CloudDZ identity');
+ok(!/url\(\s*['"]?https?:\/\//i.test(read('madindz.css')),'css loads no external identity assets');
 console.log('adversary gates improvements OK',n,'checks');
 
 // Language/Open SEO: one canonical phrase, distinct surfaces, no stuffing or unconnected claims.

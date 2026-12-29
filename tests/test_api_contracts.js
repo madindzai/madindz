@@ -48,8 +48,13 @@ ok(!fs.existsSync("app.js") && !fs.existsSync("app.css"),
 const index = fs.readFileSync("index.html", "utf8");
 ok(!index.includes("app.js") && !index.includes("app.css"),
   "index never loads dead assets");
-ok(!index.toLowerCase().includes("clouddz"),
-  "no clouddzsocial links in the interface");
+ok(index.includes("https://poster.madindz.eu.org/"),
+  "Poster identity links inside MADINDZ");
+ok(!/(instagram|tiktok|youtube|twitter|x)\.com\//i.test(index),
+  "no old external social account links in the interface");
+ok([...index.matchAll(/facebook\.com\/([^"/]+)/g)]
+    .every(m => m[1] === "madindz.eu"),
+  "only the MADINDZ Facebook account is linked");
 ok(fs.existsSync("dict-main.js"), "fr/en dictionary split out");
 const integrated = fs.readFileSync("integrated.js", "utf8");
 ok(integrated.includes("ensureDict") &&
