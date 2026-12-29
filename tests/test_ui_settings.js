@@ -110,7 +110,7 @@ ok(!js.includes('moreIdeas'),'no dead folded-block wiring');
 ok(integrated.includes('مرحبا بيك وين ما كنت') && integrated.includes('Welcome, wherever you are'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
-for (const label of ['محادثة جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
+for (const label of ['جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
 ok(html.includes('class="navLbl">الإعدادات<'), 'settings label visible in bottom nav');
 ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');

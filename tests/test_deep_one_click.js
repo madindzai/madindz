@@ -1,7 +1,7 @@
 const fs=require('fs');const r=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 let n=0;const ok=(c,m)=>{n++;if(!c){console.error('FAIL',m);process.exitCode=1}};
 const html=r('index.html'),js=r('madindz.js'),w=r('_worker.js'),css=r('madindz.css');
-ok(html.includes('id="deepBtn"')&&html.includes('>أعمق</span>'),'one simple Darija button');
+ok(html.includes('id="deepBtn"')&&html.includes('>جواب أعمق</span>'),'one clear deep-answer button');
 ok(html.includes('aria-pressed="false"'),'toggle state');
 ok(js.includes("deep:window.__madindzDeep===true"),'client sends deep');
 ok(js.includes("madindz-deep"),'persisted choice');

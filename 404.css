@@ -9,3 +9,7 @@ h1{margin:0 0 var(--space-3);line-height:1.4}
 p{margin:0}
 main a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:var(--space-4);padding:10px 16px;border-radius:14px}
 @media(max-width:560px){body{padding:var(--space-4)}main{padding:var(--space-5) var(--space-4)}main a{width:100%}}
+
+ /* Phone squeeze hunt (404): border-box everywhere, links wrap. */
+ *,*::before,*::after{box-sizing:border-box}
+ main a{width:auto;margin:8px 4px 0}

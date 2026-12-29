@@ -1,0 +1,41 @@
+// Owner phone screenshot: 3 text buttons squeezed beside the writing
+// field, «سجّل ص...» clipped. Composer: field owns a full row,
+// actions are icon+word pills below, no label ever clipped.
+const fs=require('fs');const r=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
+let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m)}};
+const html=r('index.html'),css=r('madindz.css'),dm=r('dict-main.js'),i18n=r('i18n.js');
+const pro=css.slice(css.indexOf('Composer Bar pro'));
+ok(pro.includes('.composer #inp{order:-1;flex:1 1 100%'),'writing field full row first');
+ok(pro.includes('.composer .row{flex-wrap:wrap'),'actions wrap, never squeeze');
+ok(pro.includes('flex-direction:row')&&pro.includes('border-radius:999px'),'icon+word pills');
+ok(pro.includes('overflow:visible;text-overflow:clip'),'labels never clipped');
+ok(!pro.includes('text-overflow:ellipsis'),'no ellipsis in composer');
+ok(pro.includes('min-height:48px'),'comfortable touch targets');
+ok(html.includes('>جواب أعمق</span>')&&html.includes('aria-pressed="false"'),'deep named by its result, state exposed');
+ok(pro.includes('#deepBtn[aria-pressed="true"]')&&pro.includes('linear-gradient(135deg,#0B5ED7,#7B4DDB'),'deep pressed identity gradient');
+ok(pro.includes('content:" ✓"'),'deep on-state check visible');
+ok(pro.includes('#voiceMode'),'voice-mode button fits the action row');
+ok(pro.includes('#send,.composer #stop{margin-inline-start:auto}'),'send anchored at row end both directions');
+for(const d of [dm,i18n]){
+ ok(d.includes('"جواب أعمق":"Réponse précise"')&&d.includes('"جواب أعمق":"Deeper answer"'),'deep label fr/en');
+ ok(d.includes('"ارفع":"Joindre"')&&d.includes('"سجّل صوتك":"Dicter"'),'short fr labels, no clip');
+ ok(d.includes('"ارفع":"Attach"')&&d.includes('"سجّل صوتك":"Dictate"'),'short en labels, no clip');
+ ok(!d.includes('"سجّل صوتك":"Enregistre')&&!d.includes('"ارفع":"Envoyer'),'long fr composer labels gone');
+}
+// Phone squeeze hunt across every screen (appended checks run too).
+const tech=r('tech.css'),studio=r('studio/studio.css'),today=r('today.css'),
+      pages=r('pages.css'),nf=r('404.css'),poster=r('poster/index.html');
+ok(css.includes('.switch{width:60px!important;height:44px!important'),'switch touch 44, knob inside');
+ok(css.includes('mask-image:none!important'),'no fade mask eating cards/tabs');
+ok(css.includes('.msg .acts.hasShortcuts{flex-wrap:wrap'),'reply actions wrap, none hidden');
+ok(css.includes('.sheet{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}'),'sheet never above screen');
+ok(css.includes('#sheetSettings .gripwrap{display:none}'),'side grip gone on phones');
+ok(css.includes('.toast{max-height:none}'),'toast never silently clipped');
+ok(tech.includes('.techCodeTools button{white-space:normal'),'tech code tools wrap fr/en');
+ok(studio.includes('.actions{grid-template-columns:1fr auto}'),'studio actions wrap');
+ok(studio.includes('html{scroll-padding-top:150px}'),'studio sticky never covers');
+ok(today.includes('.tool-photoPrev[hidden]{display:none}'),'today hidden preview really hidden');
+ok(nf.includes('box-sizing:border-box'),'404 border-box');
+ok(pages.includes('min-height:44px'),'legal links touch 44');
+ok(poster.includes('min-height:48px'),'poster page links touch 48');
+console.log(`squeeze_hunt ${n-bad}/${n}`);process.exit(bad?1:0);

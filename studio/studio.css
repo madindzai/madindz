@@ -289,3 +289,29 @@ summary{display:flex;align-items:center;min-height:48px}
 .wingFoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 8px}.wingFoot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:999px;text-decoration:none;font-weight:800;background:var(--panel)}.wingFoot a:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
 
 .tc-national{--c1:#0a7a44;--c2:#ffffff}.tc-mouloudia{--c1:#0a7a44;--c2:#d21034}.tc-usma{--c1:#d21034;--c2:#141414}.tc-crb{--c1:#d21034;--c2:#ffffff}.tc-ess{--c1:#141414;--c2:#ffffff}.tc-jsk{--c1:#f5c518;--c2:#0a7a44}.tc-harrach{--c1:#f5c518;--c2:#141414}
+
+ /* Phone squeeze hunt: actions row wraps, sticky bars never cover,
+    platform buttons fit their names, buttons stop inheriting 1.8. */
+ html{scroll-padding-top:150px}
+ button,.downloadBtn{line-height:1.4}
+ .selfieShareRow button,.sharePlatforms button{padding-inline:4px}
+ .selfieActions button{padding-inline:8px;line-height:1.35}
+ #selfieShare{grid-column:1/-1}
+ .langPick select{min-height:44px;max-width:none}
+ .wingFoot a{min-height:48px}
+ .textStyles button{line-height:1.35;align-self:start}
+ main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ @media(max-width:560px){
+  .actions{grid-template-columns:1fr auto}
+  .actions .back{grid-column:1/-1;order:3;min-height:48px}
+  .themeBtn{min-height:48px}
+  .resultActions .downloadBtn,.resultActions button{font-size:15px;line-height:1.35}
+ }
+ @media(max-width:420px){
+  .toolTabs button{font-size:14px;padding-inline:2px}
+  .flowSteps b{display:none}
+  .flowSteps li{padding-inline:4px}
+  .selfieTeams button{width:calc(25% - 6px)}
+  .selfieTeams button small{font-size:11px}
+  .langPick>span{display:none}
+ }

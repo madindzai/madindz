@@ -78,3 +78,86 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
   header{gap:8px;padding-inline:10px}
   .brand h1{font-size:17px}
  }
+
+ /* Composer Bar pro (owner phone screenshot): writing field owns its
+    own full row; actions sit in a calm second row as icon+word pills.
+    No horizontal squeeze, no clipped label in ar/fr/en. */
+ .composer .row{flex-wrap:wrap;gap:8px;align-items:center}
+ .composer #inp{order:-1;flex:1 1 100%;width:100%;min-width:0;min-height:52px;padding:12px 10px 6px;font-size:16px;line-height:1.55}
+ .composer .tool.labeled,.composer .send.labeled{flex:0 1 auto;width:auto;min-width:48px;height:48px;min-height:48px;padding:0 14px;border-radius:999px;flex-direction:row;gap:7px;overflow:visible}
+ .composer .btnLbl{display:block!important;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:none}
+ .composer .tool .icSvg,.composer .send .icSvg{width:19px;height:19px;flex:none}
+ .composer #voiceMode{flex:0 0 48px;width:48px;height:48px;min-height:48px;border-radius:999px}
+ .composer #send,.composer #stop{margin-inline-start:auto}
+ .composer #deepBtn{border:1.5px solid rgba(167,139,250,.75);background:rgba(123,77,219,.16);color:#E9E4FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+ .composer #deepBtn .icSvg{color:#C4B5FD}
+ .composer #deepBtn[aria-pressed="true"]{background:linear-gradient(135deg,#0B5ED7,#7B4DDB 62%,#E2497F);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(123,77,219,.45)}
+ .composer #deepBtn[aria-pressed="true"] .icSvg{color:#fff}
+ .composer #deepBtn[aria-pressed="true"] .btnLbl::after{content:" ✓";font-weight:900}
+ body.light .composer #deepBtn{background:rgba(123,77,219,.10);border-color:rgba(123,77,219,.55);color:#3B2A7A}
+ body.light .composer #deepBtn .icSvg{color:#6D28D9}
+ body.light .composer #deepBtn[aria-pressed="true"]{background:linear-gradient(135deg,#0B5ED7,#7B4DDB 62%,#E2497F);color:#fff}
+ body.light .composer #deepBtn[aria-pressed="true"] .icSvg{color:#fff}
+ .composer .tool:focus-visible,.composer .send:focus-visible{outline:3px solid rgba(226,73,127,.8);outline-offset:2px}
+ @media(max-width:380px){
+  .composer .tool.labeled,.composer .send.labeled{padding:0 11px;gap:6px}
+  .composer .btnLbl{font-size:12.5px}
+ }
+
+ /* Phone squeeze hunt (main): no clipped word, no tiny touch. */
+ .brand h1,.brand .sub{white-space:normal;overflow:visible;text-overflow:clip}
+ .pending .chip{min-height:44px}
+ .pending .chip button{min-width:44px;min-height:44px}
+ .toastClose{width:44px;height:44px}
+ .passbar .navLbl{overflow-wrap:normal;word-break:normal}
+ @media(max-width:380px){
+  .passbar{gap:2px;padding-inline:2px}
+  .passbar button{padding-inline:0}
+  .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}
+  .passbar .icSvg{width:18px;height:18px}
+  header{gap:4px;padding-inline:8px}
+  .brand h1{font-size:16px}
+  .brand .sub{font-size:10.5px}
+ }
+
+ /* Phone squeeze hunt (main + Poster): every confirmed clip fixed. */
+ header .iconbtn.labeled{width:auto;min-width:48px;padding:4px 8px;overflow:visible}
+ header .btnLbl{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10.5px}
+ .brand h1{white-space:normal;line-height:1.25;overflow:visible}
+ .switch{width:60px!important;height:44px!important;flex:none}
+ .chips,.settingsNav{-webkit-mask-image:none!important;mask-image:none!important}
+ .msg .acts.hasShortcuts{flex-wrap:wrap;overflow:visible}
+ .toast{max-height:none}
+ .navMenu,.toast{z-index:70}
+ body.keyboard-open .navMenu{display:none}
+ .navMenu{max-width:calc(100dvw - 24px)}
+ #sheetSettings .settingsNav{flex-wrap:wrap}
+ #sheetSettings .settingsNav button{min-width:56px;overflow-wrap:normal}
+ .panel a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+ .contextChip{white-space:normal;text-align:center;min-height:36px}
+ #sheetPlatform .livePrev{aspect-ratio:auto}
+ .livePrev canvas{display:block;margin-inline:auto;max-width:100%}
+ #sheetPlatform .carry,#sheetPlatform .lead,#posterTools p{overflow-wrap:anywhere}
+ #sheetPlatform .carry{max-height:96px;overflow:auto}
+ .posterWaNote button{display:flex;width:100%;justify-content:center;margin-top:8px}
+ #ocDraftDelete{padding:6px 12px;min-height:44px}
+ #posterWa{direction:ltr;text-align:end}
+ #posterPublish{line-height:1.4;overflow-wrap:anywhere}
+ .srow{flex-wrap:wrap}
+ .srow input[type=file]{flex:1 1 100%;order:3;min-width:0}
+ @media(max-width:640px){#sheetSettings .gripwrap{display:none}}
+ @media(max-width:420px){
+  .sheet{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}
+  #sheetSettings .settingsNav button{font-size:11.5px;padding-inline:2px}
+  #sheetSettings .themeSeg{width:44vw}
+  #sheetSettings .themeSeg button{padding-inline:4px;font-size:13px}
+  .seg button{padding-inline:4px;font-size:13.5px}
+  .convRow{flex-wrap:wrap}
+  .convOpen{flex:1 1 100%}
+  .tile{min-height:104px;padding:12px;gap:6px}
+  .tile span{font-size:12px;line-height:1.5}
+  #sheetPlatform:has(.tile[aria-expanded="true"]) .tile{min-height:72px}
+  #sheetPlatform:has(.tile[aria-expanded="true"]) .tile span{display:none}
+  .ocActions>*{flex:1 1 calc(50% - 5px);min-width:0;overflow-wrap:anywhere}
+  .ocActions button,.ocDl{min-height:48px}
+ }
