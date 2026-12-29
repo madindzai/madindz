@@ -9,7 +9,7 @@ const h = fs.readFileSync('tech.html', 'utf8'),
       j = fs.readFileSync('tech.js', 'utf8');
 
 /* mission identity + compact header */
-ok(h.includes('ورشة البرمجة') && h.includes('واش نبرمجو؟') && h.includes('ابنِ الكود'),
+ok(h.includes('ورشة البرمجة') && h.includes('ماذا نبرمج؟') && h.includes('ابنِ الكود'),
   'mission room identity');
 ok(h.includes('id="techState"') && h.includes('id="techStateTx">جاهز'),
   'live status pill starts ready');
@@ -20,26 +20,26 @@ ok(!h.includes('techBack') && //icon\-192\.png\?v=[0-9a-f]{12}/.test(h),
 ok(!h.includes('id="techPlan"') && !h.includes('data-step=') &&
    !j.includes('setStep'), 'no step repetition (owner: simplify)');
 ok(j.includes("setState('busy'") && j.includes("setState('err'") &&
-   j.includes('الكود واجد'), 'status mirrors busy/error/done, no fake progress');
+   j.includes('الكود جاهز'), 'status mirrors busy/error/done, no fake progress');
 
 /* task kinds reach the request, optional */
-for (const k of ['برمجة', 'إصلاح', 'مراجعة', 'فحص'])
+for (const k of ['build', 'fix', 'review', 'check'])
   ok(h.includes('data-kind="' + k + '"'), 'kind chip ' + k);
 ok((h.match(/aria-pressed="false"/g) || []).length >= 4, 'chips start unpressed');
 ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
   'kind toggles and is sent with the request');
 
 /* honesty + locked approval + owner privacy unchanged */
-ok(h.includes('التنفيذ على الجهاز ما زال مقفول'),
+ok(h.includes('التنفيذ على الجهاز ما زال مقفلاً'),
   'honest limits kept');
 ok(h.includes('id="techApprove" disabled') && h.includes('id="techReject" disabled') &&
-   h.includes('التنفيذ على الجهاز ما زال مقفول'), 'approval stays locked');
+   h.includes('التنفيذ على الجهاز ما زال مقفلاً'), 'approval stays locked');
 ok(!h.includes('koudrimustapha'),
   'owner powers private');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(h), 'no execution claim');
 const code = j.replace(/\/\*[\s\S]*?\*\//g, '');
-ok(!code.includes('/api/bridge') && j.includes("persona:'tech'"),
-  'no execution API, tech persona only');
+ok(!code.includes('/api/bridge') && j.includes("/api/tech"),
+  'no execution API, tech engine only');
 
 /* design: locked gradient, 360, tap targets, no dead clutter */
 ok(c.includes('#0b5ed7') && c.includes('#7b4ddb') && c.includes('#e2497f'),

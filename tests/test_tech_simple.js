@@ -7,5 +7,5 @@ ok(js.includes('التنفيذ على جهازك ما زال ما وجدش، ب�
 ok(js.includes('كل فعل بموافقتك'),'approval one line');
 ok(!js.includes('آسف')&&!tech.includes('آسف'),'no heavy sorry');
 ok(!tech.includes('techMode')&&!tech.includes('الحدود واضحة'),'tech page simple');
-ok(tech.includes('التنفيذ على الجهاز ما زال مقفول'),'tech gentle line');
+ok(tech.includes('التنفيذ على الجهاز ما زال مقفلاً'),'tech gentle line');
 console.log('tech_simple',n+'/'+n);

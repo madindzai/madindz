@@ -711,7 +711,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/_worker.js": "21dba5607d21", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "c6073cb87a38", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "4ffc8009f704", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4362d06d57cf", "/madindz.css": "06b25f3f1921", "/madindz.js": "6fc3a94a9847", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "805d5826200d", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "b6e17fc4d11d", "/studio/sw.js": "fd37bbf78e62", "/tech.css": "f9b528c68b8b", "/tech.js": "2ced711e5e94", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/_worker.js": "5244470a1072", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "c6073cb87a38", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "4ffc8009f704", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4362d06d57cf", "/madindz.css": "06b25f3f1921", "/madindz.js": "6fc3a94a9847", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "805d5826200d", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "b6e17fc4d11d", "/studio/sw.js": "fd37bbf78e62", "/tech.css": "f9b528c68b8b", "/tech.js": "6ffa9c14b91f", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -4773,6 +4773,226 @@ async function handlePoster(request, env, url) {
     hint: "تحفظت داخل MADINDZ — ما تنشر والو برا." }, 201);
 }
 
+/* تقني engine (owner 29 Dec 2026): one native registry for wings and
+   modes, one small loop (step cap, deadline, failure fingerprint),
+   streamed progress/deltas, then a verified structured result.
+   Approval is signed by the server (HMAC, SESSION_SECRET): the browser
+   only approves, it never holds a secret. remote_bridge stays false;
+   nothing executes on the user device. */
+const TECH_WINGS = {
+  madindz: "جناح MADINDZ الرئيسي: Cloudflare Pages، جافاسكربت عادية بلا إطار، _worker.js للخادم و/api/chat، وmadindz.js وmadindz.css للواجهة، دخول موحد، جواب المساعد بالفصحى البسيطة، سرعة أولاً وهاتف 360px.",
+  poster: "جناح Poster: مسودات منشورات للمحلات، معاينة قبل أي نشر، موافقة صاحب الحساب شرط، أسعار الجملة لا تظهر للزوار، لا نشر تلقائي.",
+  studio: "جناح Studio: صورة وفيديو قصير على جهاز المستخدم، الصورة لا تغادر الجهاز، المعاينة تساوي التصدير، الهاتف أولاً.",
+  general: "برمجة عامة بلا سياق جناح: اسأل عن اللغة والبيئة إن نقصت وكانت تغيّر النتيجة.",
+};
+const TECH_MODES = {
+  build: "برمجة: ابنِ الحل كاملاً عاملاً، لا مقتطفاً.",
+  fix: "إصلاح: شخّص السبب أولاً، ثم أعد الجزء المصحح كاملاً.",
+  review: "مراجعة: افحص الكود المرفق، اذكر العيوب بترتيب خطورتها، ثم النسخة المصححة كاملة.",
+  check: "فحص: اختبر المنطق والحالات الحدية ذهنياً بخطوات صريحة، واذكر ما لم يُختبر فعلاً.",
+};
+const TECH_MAX_STEPS = 2, TECH_DEADLINE_MS = 55000;
+function techBlocks(text) {
+  const blocks = [], re = /```([A-Za-z0-9+#.-]*)\s*\n([\s\S]*?)(?:```|$)/g;
+  let m;
+  while ((m = re.exec(String(text || ""))))
+    blocks.push({ lang: (m[1] || "text").toLowerCase(),
+      code: m[2].replace(/\n$/, "") });
+  return blocks;
+}
+function techDefect(text) {
+  const s = String(text || "").trim();
+  if (s.length < 20) return "قصير";
+  if ((s.match(/```/g) || []).length % 2) return "كتلة كود غير مغلقة";
+  for (const b of techBlocks(s)) {
+    if (b.lang === "json") {
+      try { JSON.parse(b.code); } catch { return "خطأ صياغة JSON"; }
+    }
+  }
+  return "";
+}
+function techStructured(text, wing, mode) {
+  const s = String(text || "").trim();
+  const blocks = techBlocks(s);
+  const firstFence = s.indexOf("```");
+  const explanation = (firstFence > 0 ? s.slice(0, firstFence) : s)
+    .trim().slice(0, 2000);
+  const after = blocks.length
+    ? s.slice(s.lastIndexOf("```") + 3).trim() : "";
+  const plan = after.split(/\n+/).map(x => x.replace(/^[-*\d.)\s]+/, "").trim())
+    .filter(x => x.length > 3).slice(0, 8);
+  return { explanation, code: blocks, plan, wing, mode,
+    verified: !techDefect(s), executed: false, remote_bridge: false };
+}
+async function techModelStream(env, messages, signal, onDelta) {
+  const stream = await aiRun(env, TEXT_MODEL,
+    { messages, max_tokens: 1600, temperature: 0.25, top_p: 0.85,
+      stream: true });
+  if (!stream || typeof stream.getReader !== "function")
+    return String((stream && stream.response) || "");
+  const reader = stream.getReader(), dec = new TextDecoder();
+  let raw = "", out = "";
+  const onAbort = () => { try { reader.cancel(); } catch {} };
+  if (signal) {
+    if (signal.aborted) { onAbort(); throw new Error("aborted"); }
+    signal.addEventListener("abort", onAbort, { once: true });
+  }
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      raw += dec.decode(part.value, { stream: true });
+      const lines = raw.split("\n"); raw = lines.pop() || "";
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        const d = t.slice(5).trim();
+        if (!d || d === "[DONE]") continue;
+        try {
+          const j = JSON.parse(d);
+          const piece = j.response || (j.choices && j.choices[0] &&
+            ((j.choices[0].delta || {}).content || "")) || "";
+          if (piece) { out += piece; if (onDelta) onDelta(piece); }
+        } catch {}
+      }
+    }
+  } finally {
+    if (signal) signal.removeEventListener("abort", onAbort);
+  }
+  if (signal && signal.aborted) throw new Error("aborted");
+  return out;
+}
+async function handleTech(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  const guard = await guardSend(request, env, ctx, body, "tech", 20);
+  if (guard) return guard;
+  const wing = Object.hasOwn(TECH_WINGS, body.wing) ? body.wing : "general";
+  const mode = Object.hasOwn(TECH_MODES, body.mode) ? body.mode : "build";
+  const text = String(body.text || "").trim().slice(0, 6000);
+  if (!text) return json({ error: "empty" }, 400);
+  const taskId = /^[a-zA-Z0-9_-]{8,64}$/.test(String(body.taskId || ""))
+    ? String(body.taskId) : crypto.randomUUID();
+  const system = PERSONAS.tech.prompt + "\n" + TECH_WINGS[wing] + "\n" +
+    TECH_MODES[mode] +
+    "\nالتسليم بالفصحى البسيطة: شرح قصير، ثم الكود الكامل في كتلة مغلقة، ثم خطوات التجربة والحدود. لا تنفيذ على جهاز المستخدم.";
+  const enc = new TextEncoder();
+  const started = Date.now();
+  const bodyStream = new ReadableStream({
+    async start(controller) {
+      const send = (event, data) => controller.enqueue(enc.encode(
+        "event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"));
+      const seenFailures = new Set();
+      let prompt = text, out = "";
+      try {
+        for (let step = 1; step <= TECH_MAX_STEPS; step++) {
+          if (request.signal && request.signal.aborted) throw new Error("aborted");
+          if (Date.now() - started > TECH_DEADLINE_MS)
+            throw new Error("deadline");
+          send("progress", { step, wing, mode, taskId,
+            message: step === 1 ? "نبني النتيجة…" : "وجدنا نقصاً، نصلحه مرة واحدة…" });
+          out = await techModelStream(env, [
+            { role: "system", content: system },
+            { role: "user", content: prompt },
+          ], request.signal, piece => send("delta", { text: piece }));
+          out = sanitizeReply(out, text);
+          const defect = techDefect(out);
+          if (!defect) break;
+          const fingerprint = await sha256(defect + ":" + out.slice(0, 200));
+          if (seenFailures.has(fingerprint) || step === TECH_MAX_STEPS) break;
+          seenFailures.add(fingerprint);
+          prompt = text + "\n\nأصلح النتيجة السابقة كاملة: " + defect +
+            ". أعد التسليم كاملاً بكتل كود مغلقة وخطوات تجربة وحدود ما لم يُختبر.\n\n" +
+            out.slice(0, 3000);
+        }
+        if (!out.trim()) throw new Error("empty");
+        send("final", { taskId, result: techStructured(out, wing, mode),
+          text: out });
+      } catch (e) {
+        send("error", { taskId,
+          error: String(e && e.message) === "aborted" ? "aborted" : "tech_failed",
+          partial: out || "" });
+      } finally {
+        try { controller.close(); } catch {}
+      }
+    },
+  });
+  return new Response(bodyStream, { headers: {
+    "content-type": "text/event-stream; charset=utf-8",
+    "cache-control": "no-store", "x-madindz-tech": wing + "/" + mode } });
+}
+const TECH_NONCES = new Map();
+async function techHmac(env, payload) {
+  const key = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode(env.SESSION_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key,
+    new TextEncoder().encode(payload));
+  return [...new Uint8Array(sig)]
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function techEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length)
+    return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function handleTechApprove(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!env.SESSION_SECRET) return json({ error: "approval_unavailable" }, 503);
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (!(await rateLimit(request, env, "tech-approve", 30)))
+    return rateLimited();
+  const taskId = String(body.taskId || "");
+  const tool = String(body.tool || "apply-result");
+  const codeHash = String(body.codeHash || "");
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(taskId) ||
+      !/^[a-z-]{3,32}$/.test(tool) || !/^[0-9a-f]{64}$/.test(codeHash))
+    return json({ error: "approval_fields" }, 400);
+  const nonce = crypto.randomUUID();
+  const exp = Date.now() + 5 * 60 * 1000;
+  const payload = [taskId, tool, codeHash, exp, nonce].join(".");
+  const sig = await techHmac(env, payload);
+  if (env.CACHE)
+    await kvPut(env, "tech-nonce:" + nonce, "1", { expirationTtl: 300 });
+  else TECH_NONCES.set(nonce, exp);
+  audit(env, ctx, "tech_approve", tool);
+  return json({ ok: true, taskId, tool, codeHash, exp, nonce, sig,
+    executed: false, remote_bridge: false,
+    hint: "الموافقة موقعة ومحفوظة. التنفيذ على الجهاز ما زال مقفلاً." });
+}
+async function handleTechVerify(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!env.SESSION_SECRET) return json({ error: "approval_unavailable" }, 503);
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  const payload = [String(body.taskId || ""), String(body.tool || ""),
+    String(body.codeHash || ""), Number(body.exp) || 0,
+    String(body.nonce || "")].join(".");
+  const expected = await techHmac(env, payload);
+  if (!techEqual(expected, String(body.sig || "")))
+    return json({ ok: false, error: "bad_signature" }, 403);
+  if (Date.now() > Number(body.exp))
+    return json({ ok: false, error: "expired" }, 403);
+  const nonce = String(body.nonce || "");
+  let fresh = false;
+  if (env.CACHE) {
+    fresh = Boolean(await env.CACHE.get("tech-nonce:" + nonce));
+    if (fresh) await env.CACHE.delete("tech-nonce:" + nonce);
+  } else {
+    fresh = TECH_NONCES.has(nonce);
+    TECH_NONCES.delete(nonce);
+  }
+  if (!fresh) return json({ ok: false, error: "nonce_reused" }, 403);
+  audit(env, ctx, "tech_verify", String(body.tool || ""));
+  return json({ ok: true, verified: true, executed: false,
+    remote_bridge: false });
+}
+
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   const postOnly = {
@@ -4794,6 +5014,14 @@ async function route(request, env, ctx) {
     if (request.method !== "POST") return methodNotAllowed("POST");
     return withBackpressure(url.pathname,
       () => postOnly[url.pathname](request, env, ctx));
+  }
+  if (url.pathname === "/api/tech" || url.pathname === "/api/tech/approve" ||
+      url.pathname === "/api/tech/verify") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (url.pathname === "/api/tech") return handleTech(request, env, ctx);
+    if (url.pathname === "/api/tech/approve")
+      return handleTechApprove(request, env, ctx);
+    return handleTechVerify(request, env, ctx);
   }
   if (url.pathname === "/api/autopilot") {
     if (request.method !== "POST") return methodNotAllowed("POST");

@@ -16,7 +16,7 @@ const ok = (c, name) => { assert(c, name); n++; };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const techJs = read('tech.js'), main = read('madindz.js'), integrated = read('integrated.js');
 
-ok(techJs.includes("/api/chat")&&techJs.includes("persona:'tech'")&&techJs.includes('techAnswer'),'answer stays on tech page');
+ok(techJs.includes("/api/tech")&&techJs.includes('techAnswer'),'answer stays on tech page');
 /* Main page: a developer draft suppresses sheet restore entirely,
    so even a stale session from another path cannot reopen Studio. */
 const restore = main.slice(main.indexOf('function restoreSheets()'));

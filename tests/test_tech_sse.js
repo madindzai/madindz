@@ -77,10 +77,9 @@ ok(techClean('{"reply":"مغلف نظيف","bridge_command":{"action":"open_tech
 
   ok(!js.includes('out.trim()||raw.trim()') && !js.includes('answerText.textContent=raw'),
     'no raw-response fallback to the answer');
-  ok(js.includes('for(var attempt=0;attempt<2;attempt++)') &&
-     js.includes("throw new Error('empty-answer')") &&
-     js.includes('نعاودو المحاولة مرة وحدة'),
-    'empty/unparseable answer retries exactly once');
+  ok(js.includes("throw new Error('empty-answer')") &&
+     js.includes("fetch('/api/tech'"),
+    'empty answer fails honestly, server loop repairs once');
   ok(js.includes('window.turnstile.reset(tsId)') &&
      js.includes('window.turnstile.execute(tsId)'),
     'retry gets a fresh Turnstile token');

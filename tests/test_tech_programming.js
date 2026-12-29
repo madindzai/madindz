@@ -11,7 +11,7 @@ ok(parts[1].code.includes('<button'),'code kept verbatim');
 ok(api.techExtractCode('بلا كود').length===1,'prose-only answer stays prose');
 ok(api.techExtractCode('```css\n.x{color:red}').length===1,'unclosed fence still yields code');
 ok(api.techFileName('html',0)==='madindz-tech-1.html'&&api.techFileName('python',1)==='madindz-tech-2.py'&&api.techFileName('zzz',2)==='madindz-tech-3.txt','download filenames by language');
-ok(api.techPreviewDoc({lang:'html',code:'<b>x</b>'})==='<b>x</b>','html preview as-is');
+ok(api.techPreviewDoc({lang:'html',code:'<b>x</b>'}).includes('<b>x</b>')&&api.techPreviewDoc({lang:'html',code:'<b>x</b>'}).includes('Content-Security-Policy'),'html preview with CSP, no network');
 ok(api.techPreviewDoc({lang:'css',code:'.x{}'}).includes('<style>.x{}'),'css preview wrapped');
 const jsDoc=api.techPreviewDoc({lang:'js',code:'console.log(1)</script><script>alert(1)'});
 ok(!jsDoc.includes('</script><script>alert'),'js preview escapes script close');
@@ -24,8 +24,8 @@ ok(j.includes('codeEl.textContent=part.code')&&!j.includes('answerText.innerHTML
 ok(j.includes('techRenderAnswer(out)'),'rich render on final answer');
 // Wing context retrieved and sent; kinds are programming tasks.
 for(const wing of['madindz','poster','studio'])ok(h.includes('data-wing="'+wing+'"'),'wing chip '+wing);
-ok(j.includes('WING_CTX')&&j.includes('[سياق الجناح: '),'wing context sent with task');
-for(const k of['برمجة','إصلاح','مراجعة','فحص'])ok(h.includes('data-kind="'+k+'"'),'kind '+k);
+ok(j.includes('wing:techWing')&&j.includes('mode:techKind'),'wing+mode sent, server registry owns context');
+for(const k of['build','fix','review','check'])ok(h.includes('data-kind="'+k+'"'),'kind '+k);
 ok(h.includes('maxlength="6000"')&&j.includes('.slice(0,6000)'),'code paste fits');
 // Server persona: real programmer, anti-hallucination, full code.
 ok(w.includes('مبرمج حقيقي يبني ويصلح كود أجنحة MADINDZ وPoster وStudio'),'tech persona is wing programmer');

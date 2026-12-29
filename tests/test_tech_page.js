@@ -40,17 +40,17 @@ ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(html) && /\/tech\.js\?v=[0-9a-f]{12}/.test
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
-ok(html.includes('التنفيذ على الجهاز ما زال مقفول'),
+ok(html.includes('التنفيذ على الجهاز ما زال مقفلاً'),
   'public limits stated honestly');
-ok(html.includes('الموافقة على النتيجة برك'), 'one approval only');
+ok(html.includes('الموافقة على النتيجة فقط'), 'one approval only');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
 ok(worker.includes('remote_bridge: false') &&
    worker.includes('الجسر غير مربوط بجهاز الآن، ولم ينفذ شيء.'),
   'server bridge gate unchanged fail-closed');
-ok(js.includes("/api/chat") && js.includes("persona:'tech'"),
-  'execute hands draft to chat only');
+ok(js.includes("/api/tech") && js.includes("/api/tech/approve"),
+  'tech engine + signed approval only');
 const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '');
 ok(!jsCode.includes('/api/bridge'),
   'tech page calls no execution API');
@@ -59,7 +59,7 @@ ok(main.includes('techNav') && main.includes('location.href="/tech"'),
 
 /* microphone (owner 28 Dec 2026: «مكاش ميكروفون») */
 ok(html.includes('id="techMic"') && html.includes('type="button" id="techMic"') &&
-   html.includes('aria-pressed="false"') && html.includes('اكتب طلبك بصوتك بالدارجة'),
+   html.includes('aria-pressed="false"') && html.includes('اكتب طلبك بصوتك'),
   'mic button in request box, tap-only, labelled');
 ok(css.includes('.techMic{') && css.includes('width:48px;height:48px') &&
    css.includes('.techMic.live') && css.includes('stroke:currentColor'),
@@ -67,15 +67,15 @@ ok(css.includes('.techMic{') && css.includes('width:48px;height:48px') &&
 ok(js.includes('window.SpeechRecognition || window.webkitSpeechRecognition') &&
    js.includes("rec.lang = 'ar-DZ'") && js.includes('rec.interimResults = true'),
   'same browser speech recognition as main chat, ar-DZ');
-ok(js.includes('الميكروفون ما هوش متاح هنا، اكتب طلبك.') &&
+ok(js.includes('الميكروفون غير متاح هنا، اكتب طلبك.') &&
    js.includes('not-allowed'),
-  'honest Darija message when unsupported/denied');
-ok(js.includes('ولّى صوتك نص — راجعو') && js.includes('راني نسمعك'),
+  'honest Fusha message when unsupported/denied');
+ok(js.includes('أصبح صوتك نصاً') && js.includes('أستمع إليك'),
   'listening state + review-before-submit wording');
 ok(!jsCode.includes('requestSubmit') && !jsCode.includes('form.submit') &&
    !jsCode.includes('getUserMedia') && !jsCode.includes('MediaRecorder'),
   'mic never auto-submits, no audio capture/upload by us');
-ok(html.includes('النص يبقى عندك حتى تبعثو'),
+ok(html.includes('يبقى النص عندك حتى ترسله'),
   'privacy one line, mic note duplication removed');
 
 console.log(`TECH_PAGE_OK checks=${n}`);
