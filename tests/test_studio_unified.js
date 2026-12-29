@@ -498,7 +498,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(!/XMLHttpRequest|sendBeacon/.test(seg)&&!/method:\s*["']POST/.test(js.slice(js.indexOf('mpFetchVerified'),js.indexOf('/*reframe-start*/'))),'reframe uploads nothing, engine fetch is GET-only');
   const css2=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css2.includes('.reframePick{')&&css2.includes('min-height:52px'),'reframe tap target 52px');
-  ok(css2.includes('linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f)'),'identity gradient on pick');
+  ok(css2.includes('linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c)'),'identity gradient on pick');
 }
 
 { /* Studio secrets: ready hooks, reframe identity, pulse, PWA */

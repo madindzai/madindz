@@ -68,3 +68,6 @@ input[type=text]{min-height:52px;margin:0 0 var(--space-4);padding:12px 14px}
  @media(max-width:340px){.tool-actions button,.tool-actions a{flex-basis:100%}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+@media (prefers-color-scheme:light){a{color:#5b34b8}.tool-note{color:#4c4a72}}
+.tool-photoPrev img{max-height:52dvh;width:auto;max-width:100%}

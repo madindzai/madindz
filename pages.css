@@ -27,3 +27,5 @@ details{margin:0 0 var(--space-5)}details summary{min-height:48px;display:flex;a
  nav a:last-child{flex-grow:0}
  p,li{overflow-wrap:anywhere}
  a[href^="mailto:"]{direction:ltr;unicode-bidi:isolate}
+
+details>summary::after{content:"▾";margin-inline-start:auto}

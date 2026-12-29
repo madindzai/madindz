@@ -158,11 +158,11 @@ input[type=text],textarea,select{min-height:52px}
   .resultActions .downloadBtn,.resultActions button{padding-inline:6px}
 }
 
-:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f)}button{background:var(--grad);color:#fff}
+:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c)}button{background:var(--grad);color:#fff}
 
 /* Studio 2027: identity gradient, calm glass bento, one clear action.
    Overrides the all-buttons gradient added 27 Dec (hierarchy was lost). */
-:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);--bg:#070d1f;--panel:#0d1730;--panel2:#14224a;--border:#263a6e;--field:#0a142c;--hover:#1a2c5c;--accent:#7b4ddb;--accent2:#4f83e3;--muted:#a9bde0}
+:root{--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);--bg:#070d1f;--panel:#0d1730;--panel2:#14224a;--border:#263a6e;--field:#0a142c;--hover:#1a2c5c;--accent:#7b4ddb;--accent2:#4f83e3;--muted:#a9bde0}
 html[data-theme=light]{--bg:#eef1fb;--panel:#ffffff;--panel2:#f1f0fd;--border:#d5d2f2;--field:#f7f8ff;--hover:#e6e4fb;--text:#14112a;--muted:#4c4a72;--accent:#7b4ddb;--accent2:#0b5ed7;--link:#5b34b8}
 body{background:radial-gradient(760px 420px at 88% -8%,rgba(11,94,215,.28),transparent 62%),radial-gradient(640px 380px at 4% 0%,rgba(226,73,127,.16),transparent 60%),var(--bg)}
 body::before{background:none}
@@ -233,7 +233,7 @@ summary{display:flex;align-items:center;min-height:48px}
 /* Optional voice layer (28 Dec 2026): one row, no extra step. */
 .voiceRow{display:grid;gap:8px;margin-top:12px}
 .voiceRow button{min-height:48px;font-size:16px}
-#voiceBtn{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);color:#fff;border:0}
+#voiceBtn{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);color:#fff;border:0}
 #voiceStop{background:#b91c1c;color:#fff;border:0}
 .voiceRow .hint{margin:0}
 #voiceAudio{width:100%}
@@ -242,7 +242,7 @@ summary{display:flex;align-items:center;min-height:48px}
 .splitRow button{min-height:48px;font-size:16px}
 .splitRow .hint{margin:0}
 .reframeRow{display:grid;gap:8px;margin-top:12px}
-.reframePick{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f);cursor:pointer;padding:10px 14px;text-align:center}
+.reframePick{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);cursor:pointer;padding:10px 14px;text-align:center}
 .reframeRow button{min-height:48px;font-size:16px}
 .reframeRow .hint{margin:0}
 .hookRow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
@@ -256,12 +256,12 @@ summary{display:flex;align-items:center;min-height:48px}
 .teamIcon{width:30px;height:30px;border-radius:50%;background:linear-gradient(90deg,var(--c1) 50%,var(--c2) 50%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
 .selfieTeams button.selected{outline:3px solid var(--accent,#7b4ddb);outline-offset:2px}
 .selfieRow{display:grid;gap:8px;margin-top:12px}
-.selfiePick{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:18px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#e2497f);cursor:pointer;padding:10px 14px;text-align:center}
+.selfiePick{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:18px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);cursor:pointer;padding:10px 14px;text-align:center}
 .selfieRow .hint{margin:0}
 #selfieCanvas{display:block;width:min(300px,72vw);aspect-ratio:9/16;height:auto;margin:10px auto;border-radius:20px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
 .selfieActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .selfieActions button{min-height:52px;font-size:16px;font-weight:800;border-radius:14px}
-#selfieDownload{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#e2497f);border-color:transparent;color:#fff}
+#selfieDownload{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);border-color:transparent;color:#fff}
 .selfieShareRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
 .selfieShareRow button{min-height:48px;font-size:15px}
 .selfieShareRow .waShare{background:#25d366;border-color:#25d366;color:#062b16}
@@ -317,3 +317,6 @@ summary{display:flex;align-items:center;min-height:48px}
  }
 
 .back{flex:0 1 auto!important;padding:10px 16px;min-height:44px}
+
+@media(max-width:560px){.topbar{position:static}}
+details>summary::after{content:"▾";margin-inline-start:auto}

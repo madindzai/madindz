@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 341,
- "total_bytes": 4587340,
+ "total_bytes": 4590122,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -81,8 +81,8 @@
   },
   {
    "path": "404.html",
-   "bytes": 1433,
-   "md5": "a88a8814b0885c2d34b279b50fdfc7ae"
+   "bytes": 1633,
+   "md5": "37fb9157c1c8e9196928595e9d59574e"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
@@ -162,7 +162,7 @@
   {
    "path": "_worker.js",
    "bytes": 314712,
-   "md5": "d359616de4c396d90dcbf2a7a8975674"
+   "md5": "54027c0a9a9e125837e509b5df67bd55"
   },
   {
    "path": "apple-touch-icon.png",
@@ -326,13 +326,13 @@
   },
   {
    "path": "data-deletion.html",
-   "bytes": 3919,
-   "md5": "c2a6d88a1c5d2c0e04aa651a5a8564db"
+   "bytes": 4119,
+   "md5": "3689409773bcb77ea7c2a6334e8446ac"
   },
   {
    "path": "dict-main.js",
-   "bytes": 336019,
-   "md5": "7ef988a8bf574ebec311cd8bff107659"
+   "bytes": 336222,
+   "md5": "92f8883b58bc90d5d49ecd15949a209e"
   },
   {
    "path": "dynamic-voice.js",
@@ -391,8 +391,8 @@
   },
   {
    "path": "i18n.js",
-   "bytes": 338828,
-   "md5": "fa1788697c5d71d7d4b538c14cb349a6"
+   "bytes": 339031,
+   "md5": "2f1cf8af131acd1f51fd14324317a878"
   },
   {
    "path": "icon-192.png",
@@ -406,13 +406,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 34978,
-   "md5": "d2ca9cf89f6115d8778c39e6cfa15239"
+   "bytes": 34948,
+   "md5": "a03e2f0ba1d34209021759630095cefc"
   },
   {
    "path": "integrated.js",
    "bytes": 121938,
-   "md5": "bb33b9e45243fedd38781b7fc8e82c63"
+   "md5": "fa951be394b2ad73fa5f0a11207af56b"
   },
   {
    "path": "madindz-bridge.zip",
@@ -426,8 +426,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 101695,
-   "md5": "d9f0e73d6b1afd2c401baaaa46cfba69"
+   "bytes": 101937,
+   "md5": "0c11925f98500f0f092222abb0edf3c1"
   },
   {
    "path": "madindz.js",
@@ -481,13 +481,13 @@
   },
   {
    "path": "pages.css",
-   "bytes": 1961,
-   "md5": "a6ed223652780201bf3863ad80ac2927"
+   "bytes": 2025,
+   "md5": "f8c52c61a4d689ac305b9c02ef2362e8"
   },
   {
    "path": "poster/index.html",
-   "bytes": 1466,
-   "md5": "b63057cf1e04b3ecb87660a6be42b2d2"
+   "bytes": 1772,
+   "md5": "82cac337300a6990ee67bc8cb7f6f507"
   },
   {
    "path": "poster-image-worker.js",
@@ -501,8 +501,8 @@
   },
   {
    "path": "privacy.html",
-   "bytes": 5678,
-   "md5": "766e7bc2401540353cb753a135210b6a"
+   "bytes": 5878,
+   "md5": "4ac7440f443e9cadf7829605ac235240"
   },
   {
    "path": "proactive.js",
@@ -1022,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 3726,
-   "md5": "d6041295836805d5be1770c91fd0fcf0"
+   "md5": "9c4774d259ed9ce20313b550ba427460"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1051,8 +1051,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 18680,
-   "md5": "f310ec8f423a50a858a8f741abd41266"
+   "bytes": 18687,
+   "md5": "a9bdef9cc449429d46da6355aa8925a4"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1076,28 +1076,28 @@
   },
   {
    "path": "studio/studio.css",
-   "bytes": 22527,
-   "md5": "ab09332e2c710dfd72806865ecd49255"
+   "bytes": 22641,
+   "md5": "78e99bcd315b28d52f6dae87915ff232"
   },
   {
    "path": "studio/studio.js",
-   "bytes": 444693,
-   "md5": "4ec4955dc8aff6904efe566ab5dd74f5"
+   "bytes": 444848,
+   "md5": "653081f9d592bec440310306e3c41b41"
   },
   {
    "path": "studio/sw.js",
    "bytes": 2513,
-   "md5": "4e27525d946c9140badce0cc250f57f1"
+   "md5": "889155c93724f224638d65661b84176d"
   },
   {
    "path": "tech.css",
    "bytes": 11509,
-   "md5": "2e79fa2f5d08b43948e4e9483f99461a"
+   "md5": "1bc9b64f0b8368dee43b45d8f54612ed"
   },
   {
    "path": "tech.html",
-   "bytes": 6500,
-   "md5": "a7bf74c86241a4a95a0c25e3903a7b96"
+   "bytes": 6700,
+   "md5": "74f39e9f021161ec7fc4ea01516d0195"
   },
   {
    "path": "tech.js",
@@ -1106,8 +1106,8 @@
   },
   {
    "path": "terms.html",
-   "bytes": 7602,
-   "md5": "ecb52ea29cf4c35afb314060cf2e9ade"
+   "bytes": 7802,
+   "md5": "ae28c520f4dc556513ba160e437bd811"
   },
   {
    "path": "tests/test_access_seo_global.js",
@@ -1197,7 +1197,7 @@
   {
    "path": "tests/test_bridge_elegant.js",
    "bytes": 815,
-   "md5": "420e4d19adcc14c720b1247c9503a990"
+   "md5": "daac557d2c1077230eea0cafb87b5a1c"
   },
   {
    "path": "tests/test_bridge_light_tools.js",
@@ -1336,13 +1336,13 @@
   },
   {
    "path": "tests/test_nav3_menu.js",
-   "bytes": 1106,
-   "md5": "8372818d727b8420601e77428f9dcd9d"
+   "bytes": 1206,
+   "md5": "368e715ee51f06827aa5558ab7992aaa"
   },
   {
    "path": "tests/test_nav_copy_seo.js",
-   "bytes": 1443,
-   "md5": "d030854ce96e25634e54750f14200539"
+   "bytes": 1506,
+   "md5": "2f88e5dfa10a5c5c37c0c6f8d8a5b972"
   },
   {
    "path": "tests/test_no_duplicates.js",
@@ -1522,7 +1522,7 @@
   {
    "path": "tests/test_studio_unified.js",
    "bytes": 65183,
-   "md5": "8372a54d465e3e2eee2e20f5a4f8ceb9"
+   "md5": "304b23640e69b33d90435d149e35c69e"
   },
   {
    "path": "tests/test_sync_registered.js",
@@ -1532,7 +1532,7 @@
   {
    "path": "tests/test_tech_canvas.js",
    "bytes": 1200,
-   "md5": "da315a2a447b5c827cc177859406b0fc"
+   "md5": "5ef8be7604b87705b60bdc60d2b28f03"
   },
   {
    "path": "tests/test_tech_code_overflow.js",
@@ -1567,12 +1567,12 @@
   {
    "path": "tests/test_tech_mission.js",
    "bytes": 3194,
-   "md5": "d94c905b6d6f040f7936d4ef5b370450"
+   "md5": "79f1eecdcdba4791471edb4b185786a0"
   },
   {
    "path": "tests/test_tech_page.js",
    "bytes": 4780,
-   "md5": "d1387b23d4c600e1065292c342fa22a3"
+   "md5": "ffbc7589253c11021b195712c7c3c668"
   },
   {
    "path": "tests/test_tech_programming.js",
@@ -1597,7 +1597,7 @@
   {
    "path": "tests/test_tech_ui_quality.js",
    "bytes": 1055,
-   "md5": "1d8a5bbac7908a4a20589ff3c85642ce"
+   "md5": "cad4f71e67371aae06344b273e6dc430"
   },
   {
    "path": "tests/test_tech_vm_plan.js",
@@ -1616,8 +1616,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 40338,
-   "md5": "e1729c79ad8d155f43daf1b634959db5"
+   "bytes": 40349,
+   "md5": "11a290a5e9be1bfca13d0c0edf715ab1"
   },
   {
    "path": "tests/test_upload_button.js",
@@ -1651,13 +1651,13 @@
   },
   {
    "path": "today.css",
-   "bytes": 5449,
-   "md5": "e8e6ce7cca0174609b90a9ffe6e8acb7"
+   "bytes": 5593,
+   "md5": "b4a0d5b84660786f67ef8a507663c3c1"
   },
   {
    "path": "today.html",
-   "bytes": 6114,
-   "md5": "dcb860430f6120158c87a6ff752256fe"
+   "bytes": 6314,
+   "md5": "bbb7852c6a61570c96abd413003b25c6"
   },
   {
    "path": "today.js",

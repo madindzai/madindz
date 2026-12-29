@@ -35,7 +35,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   const labels = [...passbar.matchAll(/class="navLbl"[^>]*>([^<]+)</g)].map(m => m[1]);
   ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one static passbar');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
-  ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform']),
+  ok(JSON.stringify(destinations) === JSON.stringify(['chat']),
      'bottom nav destinations chat Studio Poster settings');
   ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','الاستوديو','المنشورات','قائمة']),
      'bottom nav labels are clear with no subtitles');
@@ -543,4 +543,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4,'bottom nav 3+menu');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===2&&(nav.match(/passLink/g)||[]).length===2,'bottom nav direct');}
