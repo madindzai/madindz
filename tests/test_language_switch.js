@@ -13,5 +13,5 @@ ok(Object.keys(EXTRA.ar).every(k=>k in EXTRA.fr&&k in EXTRA.en),'EXTRA parity');
 ok(s.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"),'RTL/LTR switch');
 ok(s.includes("localStorage.setItem('madindz-lang',lang)"),'persisted');
 ok(s.includes('applyLang(lang)'),'applied on boot from storage');
-ok(idx.includes('integrated.js?v=2026d29v'),'cache bump');
+ok(idx.includes('integrated.js?v=2026d29w'),'cache bump');
 console.log('language_switch',n+'/'+n);

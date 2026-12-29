@@ -105,7 +105,7 @@ ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input'
 ok(html.includes('النتيجة هنا'),'ready result promised in place');
 ok(css.includes('.hero{margin-top:clamp(12px,4vh,36px)'),'simple chat CSS contract');
 ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIdeas').style.display=''"),'folded block hides in chat, returns on reset');
-ok(integrated.includes('اكتب بكلامك، النتيجة هنا.') && integrated.includes('Write in your words, result here.'),'short hero wording in Darija and English');
+ok(integrated.includes('مرحبا بيك وين ما كنت') && integrated.includes('Welcome, wherever you are'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
 for (const label of ['محادثة جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
@@ -165,7 +165,7 @@ ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);bac
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
 ok(html.includes('resilience.js?v=2026d28v') && html.includes('resilience.css?v=2026d28k') &&
-   hybrid.includes('extras.js?v=2026d29v'),
+   hybrid.includes('extras.js?v=2026d29w'),
    'verification copy assets cache-busted together');
 
 // Fixed voice identity: no Iyad/Ritaj names in the live UI files.
@@ -357,7 +357,7 @@ console.log('ui/settings OK', n, 'checks');
      'drawer tab click switches the visible section');
   ok(js.includes("const drawer=sheet.id==='sheetSettings'") && js.includes("sheet.style.transform='translateX('"),
      'drawer grip drags sideways to close');
-  ok(html.includes('madindz.css?v=2026d29v') && html.includes('madindz.js?v=2026d29v'),
+  ok(html.includes('madindz.css?v=2026d29w') && html.includes('madindz.js?v=2026d29w'),
      'drawer assets cache-busted');
   ok(css.includes('body:not(.light) .composer #inp{color:#FFFFFF;caret-color:#C4B5FD}') &&
      css.includes('body:not(.light) .composer #inp::placeholder{color:rgba(255,255,255,.68)'),
@@ -416,8 +416,8 @@ console.log('ui/settings OK', n, 'checks');
      css.includes('animation:adaptiveIn') && css.includes('@media(prefers-reduced-motion:reduce)') &&
      css.includes('body.light .adaptiveCard') && css.includes('.simulationCard'),
      'calm luxury adaptive surface in dark and light with reduced motion');
-  ok(html.includes('madindz.css?v=2026d29v') && html.includes('madindz.js?v=2026d29v') &&
-     html.includes('integrated.js?v=2026d29v') && html.includes('hybrid.js?v=2026d29v'),
+  ok(html.includes('madindz.css?v=2026d29w') && html.includes('madindz.js?v=2026d29w') &&
+     html.includes('integrated.js?v=2026d29w') && html.includes('hybrid.js?v=2026d29w'),
      'adaptive assets cache-busted together');
   console.log('ui/settings adaptive OK', n, 'checks');
 }
@@ -469,9 +469,9 @@ console.log('ui/settings OK', n, 'checks');
      gmailCss.includes('.gmailBtn[aria-disabled=true]') &&
      gmailCss.includes('@media(max-width:420px)'),
      'large touch target, disabled honest state, phone full width');
-  ok(html.includes('madindz.css?v=2026d29v') &&
-     html.includes('integrated.js?v=2026d29v') &&
-     html.includes('hybrid.js?v=2026d29v') &&
+  ok(html.includes('madindz.css?v=2026d29w') &&
+     html.includes('integrated.js?v=2026d29w') &&
+     html.includes('hybrid.js?v=2026d29w') &&
      html.includes('auth.js?v=2026d28x'),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');

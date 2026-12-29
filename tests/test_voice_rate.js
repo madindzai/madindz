@@ -60,7 +60,7 @@ ok(html.includes('id="fixedVoiceSettings" data-fixed-voice')&&
 for(const rate of['0.75','1','1.25','1.5'])
  ok(html.includes(`data-voice-rate="${rate}"`),'speed control offers '+rate+'x');
 ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
-   html.includes('madindz.js?v=2026d29v')&&hybrid.includes('extras.js?v=2026d29v'),
+   html.includes('madindz.js?v=2026d29w')&&hybrid.includes('extras.js?v=2026d29w'),
  'cache bumped for voice-rate change');
 
 // No saved preference: restore applies 1.25x to settings + context players.

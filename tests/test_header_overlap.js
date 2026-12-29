@@ -3,5 +3,5 @@ ok(css.includes('.btnLbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}'
 ok(css.includes('@media(max-width:640px){.btnLbl{display:none}'),'phone icon-only');
 ok(html.includes('id="wipeTop"')&&html.includes('id="newChat"'),'buttons kept');
 ok(html.includes('aria-label="امسح المحادثة"')&&html.includes('aria-label="محادثة جديدة"'),'aria labels all languages base');
-ok(html.includes('2026d29v'),'cache bump');
+ok(html.includes('2026d29w'),'cache bump');
 console.log(`header_overlap ${n-f}/${n}`);process.exit(f?1:0);

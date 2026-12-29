@@ -23,7 +23,7 @@ ok(ex.includes('ما نخترعوش رقم'),'honest fallback kept');
 // light: save-data respected, integrated not preloaded, cache bumped
 ok(hy.includes('saveData')&&hy.includes('effectiveType'),'save-data respected');
 ok(!idx.includes('rel="preload" href="integrated.js'),'wing code not preloaded');
-ok(idx.includes('hybrid.js?v=2026d29v')&&hy.includes('extras.js?v=2026d29v'),'cache 2026d29v');
+ok(idx.includes('hybrid.js?v=2026d29w')&&hy.includes('extras.js?v=2026d29w'),'cache 2026d29w');
 // no heavy libs
 ok(!/from\s+['"](ai|@ai-sdk|zod|@orama|@huggingface)/.test(w+ex+hy),'no heavy libs');
 console.log(`usage_counters ${n-f}/${n}`);process.exit(f?1:0);
