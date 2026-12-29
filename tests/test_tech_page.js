@@ -23,12 +23,12 @@ ok(html.includes('/icon-192.png?v=2026v'), 'tech gradient logo icon ?v=2026v');
 ok(html.includes('/favicon.svg?v=2026v') && html.includes('/apple-touch-icon.png?v=2026v'),
   'tech brand icons ?v=2026v');
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
-ok(html.includes('href="/"') && html.includes('رجوع للمحادثة'), 'clear return link to chat');
+ok(!html.includes('techBack') && !html.includes('techFoot'), 'no duplicate nav links (owner compact)');
 const nav = html.slice(html.indexOf('class="passbar"'));
 for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني', 'قائمة · تقني'])
   ok(nav.includes(label), 'bottom nav has ' + label);
-ok(nav.includes('href="/studio/"') && nav.includes('href="/#poster"') &&
-   nav.includes('href="/tech"') && nav.includes('aria-current="page"'),
+ok(nav.includes('href="https://studio.madindz.eu.org/"') && nav.includes('href="https://poster.madindz.eu.org/"') &&
+   nav.includes('href="https://tech.madindz.eu.org/"') && nav.includes('aria-current="page"'),
   'bottom nav links studio/poster/tech-current');
 ok(css.includes('#0b5ed7') && css.includes('#7b4ddb') && css.includes('#e2497f'),
   'locked gradient in tech.css');
@@ -36,7 +36,7 @@ ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
 ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d30a') && html.includes('/tech.js?v=2026d30a'),
+ok(html.includes('/tech.css?v=2026d30b') && html.includes('/tech.js?v=2026d30b'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
@@ -75,7 +75,7 @@ ok(js.includes('ولّى صوتك نص — راجعو') && js.includes('راني
 ok(!jsCode.includes('requestSubmit') && !jsCode.includes('form.submit') &&
    !jsCode.includes('getUserMedia') && !jsCode.includes('MediaRecorder'),
   'mic never auto-submits, no audio capture/upload by us');
-ok(html.includes('ما يتخزن حتى تسجيل'),
-  'browser-conversion honesty note on page');
+ok(html.includes('خصوصيتك بسيطة'),
+  'privacy one line, mic note duplication removed');
 
 console.log(`TECH_PAGE_OK checks=${n}`);

@@ -13,8 +13,8 @@ ok(h.includes('غرفة المهمات') && h.includes('واش المهمة؟') 
   'mission room identity');
 ok(h.includes('id="techState"') && h.includes('id="techStateTx">جاهز'),
   'live status pill starts ready');
-ok(h.includes('رجوع للمحادثة') && h.includes('/icon-192.png?v=2026v'),
-  'compact header keeps brand + back');
+ok(!h.includes('techBack') && h.includes('/icon-192.png?v=2026v'),
+  'compact header brand only, no duplicate back link');
 
 /* plan steps: write -> plan -> approval */
 ok(!h.includes('id="techPlan"') && !h.includes('data-step=') &&
@@ -46,13 +46,13 @@ ok(c.includes('#0b5ed7') && c.includes('#7b4ddb') && c.includes('#e2497f'),
   'locked gradient');
 ok(c.includes('620px') && c.includes('@media(max-width:420px)') &&
    c.includes('#techText{font-size:16px}'), '360 elegant, no iOS zoom');
-ok(c.includes('.techKind{min-height:44px') && c.includes('.techGo{min-height:54px'),
+ok(c.includes('.techKind{min-height:44px') && c.includes('.techGo{min-height:50px'),
   'tap targets >=44px');
 ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techMode'),
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d30a') && h.includes('/tech.js?v=2026d30a'),
+ok(h.includes('/tech.css?v=2026d30b') && h.includes('/tech.js?v=2026d30b'),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');

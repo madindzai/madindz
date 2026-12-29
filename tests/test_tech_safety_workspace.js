@@ -15,9 +15,9 @@ ok((h.match(/id="techApprove"/g) || []).length === 1 &&
 ok(h.includes('موافقة وحدة برك، وما تنفذ والو: التنفيذ مقفول'), 'one honest line');
 ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');
-ok(h.includes('ما يتخزن حتى تسجيل'), 'privacy one simple line');
+ok(h.includes('خصوصيتك بسيطة: النص يبقى عندك حتى تبعثو'), 'privacy one simple line');
 ok(!h.includes('koudrimustapha'), 'owner private');
-ok(h.includes('/tech.css?v=2026d30a') && h.includes('/tech.js?v=2026d30a'), 'cache bumped');
+ok(h.includes('/tech.css?v=2026d30b') && h.includes('/tech.js?v=2026d30b'), 'cache bumped');
 ok(!c.includes('.techControl') && !c.includes('.techPlan') && !c.includes('.techAgree'), 'dead styles removed');
 const code = j.replace(/\/\*[\s\S]*?\*\//g, '');
 ok(!code.includes('/api/bridge') && j.includes("persona:'tech'"), 'no execution API');
