@@ -15,8 +15,11 @@ const brain = new Function(
   extract(w, 'function genParams', 'function prepareHistory') +
   extract(w, 'const TECH_LEXICON', 'const SECURITY_HEADERS') +
   extract(w, 'function semCacheKey', '// Agentic RAG') +
-  '; return {resolveSkill, complexityScore, genParams, replyQualityBad, semCacheKey};')();
-const { resolveSkill, complexityScore, genParams, replyQualityBad, semCacheKey } = brain;
+  extract(w, 'function isGreetingOnly', 'function genParams') +
+  extract(w, 'const CAP_Q', 'function dynamicPrompt') +
+  extract(w, 'function needsSearch', 'async function liveSearch') +
+  '; return {resolveSkill, complexityScore, genParams, replyQualityBad, semCacheKey, intentRoute, needsSearch};')();
+const { resolveSkill, complexityScore, genParams, replyQualityBad, semCacheKey, intentRoute, needsSearch } = brain;
 
 // Advice about opening a shop is advice, never maps.
 ok(resolveSkill('خويا راني حاب نفتح محل صيانة هواتف في الحي، واش ندير باش ما نخسرش دراهمي؟') !== 'maps', 'shop advice not maps');
@@ -43,4 +46,13 @@ ok(semCacheKey('كيف أفتح حسابا بنكيا جديدا') !== semCacheK
 ok(w.includes('SEMCACHE_V + uiLang'), 'cache language key');
 ok(!w.includes('نتائج بحث حي (" + found.provider'), 'no provider in prompt');
 ok(!w.includes('واجهة الموقع بالدارجة'), 'platform language current');
+// Explicit verb beats domain; short follow-up completes history.
+ok(resolveSkill('ترجم هذا النص للإنجليزية: عندي صداع وحمى') === 'translate', 'verb beats medical');
+ok(resolveSkill('لخص هذا المقال عن البكالوريا') === 'summarize', 'verb beats bac');
+ok(resolveSkill('حضر درس رياضيات للتلاميذ') === 'teacher', 'lesson teacher');
+ok(intentRoute('chat', 'نعم', { history: 4 }).intent !== 'ambiguous', 'follow-up not ambiguous');
+ok(intentRoute('chat', 'الخدمة', { history: 1 }).intent === 'ambiguous', 'first ambiguous');
+ok(needsSearch('شحال سعر الدولار؟'), 'price search');
+ok(!needsSearch('اكتب مقالا عن سنة 2026'), 'year alone no search');
+ok(!w.includes('داخل <think>'), 'no think tax');
 console.log('brain_golden ' + n + '/' + n);

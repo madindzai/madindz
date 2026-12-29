@@ -116,7 +116,7 @@
       "version": 1,
       "persona": "general",
       "sha256": "86460eee023bcb8cfe0466f1bc73ba2f77ddff3b824ac5fc17efcd2c69bff84a",
-      "prompt": "مهارة الصور: صِف الصورة المرفقة بدقة وجاوب عنها؛ وتوليد صورة جديدة من وصف نصي يمر بمسار الصور السريع (schnell افتراضياً، klein للجودة عند الطلب).",
+      "prompt": "مهارة الصور: صِف الصورة المرفقة بدقة وجاوب عنها؛ وتوليد صورة جديدة من وصف نصي يمر بمسار الصور داخل MADINDZ.",
       "governance": {
         "license": "Apache-2.0",
         "origin": "existing-repository-file-external-origin-unverified",

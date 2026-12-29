@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 343,
- "total_bytes": 4599757,
+ "total_bytes": 4600979,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -161,8 +161,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 315878,
-   "md5": "99cbe711b24f98787350a930d3ae1d23"
+   "bytes": 316116,
+   "md5": "7f4508f547d2b6d180c101f1aa9e7905"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 27909,
-   "md5": "194852406d865acba7bf973d162cc10d"
+   "bytes": 27845,
+   "md5": "b80babf446711e5b7dd068fd2e1f406a"
   },
   {
    "path": "studio/404.css",
@@ -1181,8 +1181,8 @@
   },
   {
    "path": "tests/test_backend_strategies.js",
-   "bytes": 5991,
-   "md5": "9ffa398be4b5d2fb283129367b53d31f"
+   "bytes": 5989,
+   "md5": "24174b55cd816b07ad3215509e807cdb"
   },
   {
    "path": "tests/test_backlinks.js",
@@ -1191,8 +1191,8 @@
   },
   {
    "path": "tests/test_brain_golden.js",
-   "bytes": 3650,
-   "md5": "7c1943af7793610ff9142e8d712567b2"
+   "bytes": 4700,
+   "md5": "d80372b27ba2829188130e852a6ab0a3"
   },
   {
    "path": "tests/test_brand_icons.js",
@@ -1522,7 +1522,7 @@
   {
    "path": "tests/test_speed_fast_reply.js",
    "bytes": 4810,
-   "md5": "9a047be7a6371a6c0d8482441f041344"
+   "md5": "f32c901b0af34bb8717f76130b837c44"
   },
   {
    "path": "tests/test_state_truth.js",
@@ -1587,7 +1587,7 @@
   {
    "path": "tests/test_tech_programming.js",
    "bytes": 3829,
-   "md5": "7b67a951b95620409f63fe08b342089e"
+   "md5": "0c7cf5f64ead89f51da62f094d36727f"
   },
   {
    "path": "tests/test_tech_safety_workspace.js",

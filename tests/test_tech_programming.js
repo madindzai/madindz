@@ -32,7 +32,7 @@ ok(w.includes('مبرمج حقيقي يبني ويصلح كود أجنحة MADIN
 ok(w.includes('ممنوع اختراع ملف أو دالة أو سطر موجود'),'no invented files/functions');
 ok(w.includes('الكود الكامل العامل في كتلة مغلقة')&&w.includes('لا مقتطف ولا سطر واحد'),'full code, not one line');
 ok(w.includes('لا تملك وصولاً حياً إلى المستودع'),'honest no live repo access');
-ok(w.includes('code:      { max_tokens: 1200'),'code token budget for full code');
+ok(w.includes('code:      { max_tokens: 1600'),'code token budget for full code');
 ok(c.includes('.techCode')&&c.includes('.techPreviewFrame'),'code card styles');
 ok(/tech\.(css|js)\?v=[0-9a-f]{12}/.test(h),'cache fingerprinted');
 console.log(`tech_programming ${n-f}/${n}`);process.exit(f?1:0);
