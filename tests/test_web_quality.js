@@ -17,9 +17,10 @@ for (const f of userFacing) {
 ok(read('privacy.html').includes('rel="canonical" href="https://madindz.eu.org/privacy"'), 'privacy canonical clean');
 ok(read('terms.html').includes('rel="canonical" href="https://madindz.eu.org/terms"'), 'terms canonical clean');
 ok(read('data-deletion.html').includes('rel="canonical" href="https://madindz.eu.org/data-deletion"'), 'deletion canonical clean');
-// Sitemap lists every public wing incl. /tech, clean URLs only.
+// Sitemap lists every public wing by canonical URL only (tech wing host,
+// not the duplicate /tech path), clean URLs only.
 const sm = read('sitemap.xml');
-for (const u of ['https://madindz.eu.org/', 'https://madindz.eu.org/today', 'https://madindz.eu.org/tech',
+for (const u of ['https://madindz.eu.org/', 'https://madindz.eu.org/today', 'https://tech.madindz.eu.org/',
                  'https://madindz.eu.org/privacy', 'https://madindz.eu.org/terms', 'https://madindz.eu.org/data-deletion'])
   ok(sm.includes('<loc>' + u + '</loc>'), 'sitemap has ' + u);
 // Every audited page: lang/dir, title, description, canonical, theme-color, one h1.
