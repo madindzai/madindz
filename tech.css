@@ -37,6 +37,28 @@ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #e
 .techPlan li.on b{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(123,77,219,.45)}
 .techPlan li.done{color:var(--tx)}
 .techPlan li.done b{background:rgba(47,208,140,.18);border-color:rgba(47,208,140,.55);color:var(--ok)}
+/* safety workspace: control, real progress, stop, log */
+.techControl{border:1px solid var(--line);background:var(--glass);border-radius:24px;padding:16px;display:grid;gap:12px;backdrop-filter:blur(10px)}
+.techControlHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.techControlHead h2{margin:0;font-size:17px}
+.techProgress{display:grid;gap:7px;font-size:13px;font-weight:800;color:var(--mut)}
+.techBar{height:8px;border-radius:99px;background:var(--glass2);overflow:hidden}
+.techBar i{display:block;height:100%;width:33.333%;border-radius:99px;background:var(--grad);transition:width .35s ease}
+.techFacts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.techFacts li{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--mut)}
+.techFacts b{color:var(--tx);text-align:end;overflow-wrap:anywhere}
+.techStop{min-height:50px;border-radius:15px;border:1px solid rgba(255,122,147,.65);background:rgba(255,122,147,.14);color:var(--err);font:inherit;font-weight:900;cursor:pointer}
+.techStop:disabled{opacity:.45;cursor:not-allowed}
+.techControlNote{margin:0;color:var(--mut);font-size:13px}
+.techLog{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:12.5px;color:var(--mut)}
+.techLog li{display:flex;gap:8px}
+.techLog time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.techAgree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer}
+.techAgree input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:#7b4ddb}
+.techConfirm{margin-top:12px;border:1px solid rgba(255,176,32,.5);border-radius:16px;padding:12px}
+.techConfirm p{margin:0;color:var(--tx);font-size:14px}
+.techApproval button:not(:disabled){color:var(--tx);cursor:pointer}
+#techApprove:not(:disabled),#techConfirmYes{background:var(--grad);border-color:transparent;color:#fff}
 /* task composer */
 .techCard{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:16px;backdrop-filter:blur(10px);box-shadow:0 18px 48px rgba(0,0,0,.26)}
 #techForm{display:grid;gap:11px}
@@ -74,4 +96,4 @@ body.light .passbar{background:rgba(255,255,255,.97)}
 .passbar a.on{border-color:transparent;background:var(--grad);color:#fff}
 @media(max-width:420px){.techTop{padding:6px 10px;gap:7px}.techBrandTx small{display:none}.techBack{padding:8px 10px;font-size:13px}.techState{padding:5px 10px;font-size:12px}.techMain{padding-top:14px}#techText{font-size:16px}.techPlan li{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media (prefers-contrast:more){.techCard,.techPlan,.techAnswer{border-color:rgba(255,255,255,.45)}body.light .techCard,body.light .techPlan,body.light .techAnswer{border-color:rgba(27,23,56,.45)}}
+@media (prefers-contrast:more){.techCard,.techPlan,.techAnswer,.techControl{border-color:rgba(255,255,255,.45)}body.light .techCard,body.light .techPlan,body.light .techAnswer,body.light .techControl{border-color:rgba(27,23,56,.45)}}

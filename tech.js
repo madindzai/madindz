@@ -99,6 +99,8 @@
     if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');
     if(stateTx)stateTx.textContent=tx;
   }
+  var stepNames=['اكتب المهمة','الخطة والجواب','موافقتك قبل التنفيذ'];
+  var stepAr=['١','٢','٣'];
   function setStep(active){
     planLis.forEach(function(li){
       var n=+li.getAttribute('data-step');
@@ -106,7 +108,84 @@
       if(n<active)li.setAttribute('aria-label','تمت');
       else li.removeAttribute('aria-label');
     });
+    /* real progress only: which of the 3 mission steps we are on,
+       never a timed/fake percentage */
+    var bar=document.getElementById('techBar'),fill=document.getElementById('techBarFill'),
+        tx=document.getElementById('techStepTx');
+    if(bar)bar.setAttribute('aria-valuenow',String(active));
+    if(fill)fill.style.width=(active/3*100)+'%';
+    if(tx)tx.textContent='الخطوة '+stepAr[active-1]+' من ٣ — '+stepNames[active-1];
   }
+  /* safety workspace: real event log, stop, explicit approval.
+     Approval records the user's decision on the PLAN only, in this
+     page session — it calls no API and executes nothing; the device
+     bridge stays disconnected and execution stays locked. */
+  var logEl=document.getElementById('techLog');
+  function techLog(msg){
+    if(!logEl)return;
+    var li=document.createElement('li');
+    var t=document.createElement('time');
+    try{t.textContent=new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});}
+    catch(e){t.textContent='';}
+    var span=document.createElement('span');span.textContent=msg;
+    li.appendChild(t);li.appendChild(span);
+    logEl.insertBefore(li,logEl.firstChild);
+    while(logEl.children.length>5)logEl.removeChild(logEl.lastChild);
+  }
+  var stopBtn=document.getElementById('techStop');
+  var currentEl=document.getElementById('techCurrent');
+  var agree=document.getElementById('techAgree');
+  var approveBtn=document.getElementById('techApprove');
+  var rejectBtn=document.getElementById('techReject');
+  var confirmBox=document.getElementById('techConfirm');
+  var badge=document.getElementById('techAnswerBadge');
+  var approvalNote=document.getElementById('techApprovalNote');
+  var abortCtl=null,planReady=false;
+  function resetApproval(){
+    planReady=false;
+    if(agree){agree.checked=false;agree.disabled=true;}
+    if(approveBtn)approveBtn.disabled=true;
+    if(rejectBtn)rejectBtn.disabled=true;
+    if(confirmBox)confirmBox.hidden=true;
+    if(badge)badge.textContent='للمراجعة';
+    if(approvalNote)approvalNote.textContent='الموافقة هنا ما تنفذ والو وحدها؛ التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان.';
+  }
+  if(agree)agree.addEventListener('change',function(){
+    if(approveBtn)approveBtn.disabled=!(planReady&&agree.checked);
+  });
+  if(approveBtn)approveBtn.addEventListener('click',function(){
+    if(!planReady||!agree||!agree.checked)return;
+    if(confirmBox){confirmBox.hidden=false;
+      var yes=document.getElementById('techConfirmYes');if(yes)yes.focus();}
+  });
+  var confirmNo=document.getElementById('techConfirmNo');
+  if(confirmNo)confirmNo.addEventListener('click',function(){
+    if(confirmBox)confirmBox.hidden=true;
+    techLog('تراجعت عن الموافقة قبل تأكيدها.');
+    if(approveBtn)approveBtn.focus();
+  });
+  var confirmYes=document.getElementById('techConfirmYes');
+  if(confirmYes)confirmYes.addEventListener('click',function(){
+    if(!planReady||!agree||!agree.checked)return;
+    if(confirmBox)confirmBox.hidden=true;
+    agree.disabled=true;approveBtn.disabled=true;rejectBtn.disabled=true;
+    if(badge)badge.textContent='وافقت على الخطة — لا تنفيذ';
+    setState('','وافقت على الخطة');
+    if(approvalNote)approvalNote.textContent='سجلنا موافقتك على الخطة هنا برك. ما تنفذ والو: التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان وتوافق على كل فعل وحدو.';
+    if(status)status.textContent='وافقت على الخطة. التنفيذ ما زال مقفول.';
+    techLog('وافقت صراحة على الخطة (بلا تنفيذ).');
+  });
+  if(rejectBtn)rejectBtn.addEventListener('click',function(){
+    if(!planReady)return;
+    resetApproval();setStep(1);setState('','الخطة مرفوضة');
+    if(badge)badge.textContent='رفضت الخطة';
+    if(status)status.textContent='رفضت الخطة. عدّل المهمة وعاود، ما تنفذ والو.';
+    techLog('رفضت الخطة.');
+    text.focus();
+  });
+  if(stopBtn)stopBtn.addEventListener('click',function(){
+    if(abortCtl){abortCtl.abort();techLog('ضغطت وقّف.');}
+  });
   var techKind='';
   document.querySelectorAll('.techKind').forEach(function(chip){
     chip.addEventListener('click',function(){
@@ -173,10 +252,14 @@
   }
   /* tech stream parser end */
   var tsId=null,tsResolve=null;
-  function token(){
+  function token(signal){
     return new Promise(function(resolve){
       var done=false;
       function finish(t){if(!done){done=true;resolve(t||'');}}
+      if(signal){
+        if(signal.aborted){finish('');return;}
+        signal.addEventListener('abort',function(){finish('');},{once:true});
+      }
       function run(){
         try{
           tsResolve=finish;
@@ -205,18 +288,20 @@
       setTimeout(function(){finish('');},8000);
     });
   }
-  async function techAsk(clean,onText){
+  async function techAsk(clean,onText,signal){
     var lastError=null;
     for(var attempt=0;attempt<2;attempt++){
       try{
-        var tok=await token();
-        var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني'+(techKind?' ('+techKind+')':'')+': '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
+        var tok=await token(signal);
+        if(signal&&signal.aborted)throw new DOMException('stopped','AbortError');
+        var r=await fetch('/api/chat',{method:'POST',signal:signal,headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني'+(techKind?' ('+techKind+')':'')+': '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
         if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
         var out=await techRead(r,onText);
         if(out)return out;
         throw new Error('empty-answer');
       }catch(e){
         lastError=e;
+        if(e&&e.name==='AbortError')throw e; /* user stop: never retry */
         if(attempt===0&&status)status.textContent='ما وصلش الجواب نظيف، نعاودو المحاولة مرة وحدة…';
       }
     }
@@ -230,6 +315,11 @@
     if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
+    resetApproval();
+    abortCtl=('AbortController' in window)?new AbortController():null;
+    if(stopBtn)stopBtn.disabled=!abortCtl;
+    if(currentEl)currentEl.textContent=(techKind?techKind+' · ':'')+clean.slice(0,80);
+    techLog('بدأت المهمة'+(techKind?' ('+techKind+')':'')+'.');
     setStep(2);setState('busy','نجهّز الخطة…');
     status.textContent='نجهّز الجواب…';
     if(answer)answer.hidden=false;
@@ -237,15 +327,29 @@
     try{
       var out=await techAsk(clean,function(partial){
         if(answerText)answerText.textContent=partial;
-      });
+      },abortCtl?abortCtl.signal:undefined);
       if(answerText)answerText.textContent=out;
+      planReady=true;
+      if(agree)agree.disabled=false;
+      if(rejectBtn)rejectBtn.disabled=false;
       setStep(3);setState('','الخطة واجدة');
-      status.textContent='راجع الجواب. ما تنفذ والو على جهازك.';
+      status.textContent='راجع الخطة، وعلّم على الفهم قبل الموافقة. ما تنفذ والو على جهازك.';
+      techLog('وصلت الخطة، تستنى مراجعتك وموافقتك الصريحة.');
     }catch(e){
-      setStep(2);setState('err','ما وصلش الجواب');
-      if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
-      status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
+      if(e&&e.name==='AbortError'){
+        setStep(1);setState('err','توقفت بطلبك');
+        if(answerText)answerText.textContent='وقّفت الطلب. ما تبعث والو من بعد الوقف، وطلبك بقى هنا.';
+        status.textContent='توقفت المهمة بطلبك. تقدر تعدّل وتعاود.';
+        techLog('توقف طلب الجواب بطلبك، بلا إعادة محاولة.');
+      }else{
+        setStep(2);setState('err','ما وصلش الجواب');
+        if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
+        status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
+        techLog('ما وصلش الجواب، طلبك بقى محفوظ هنا.');
+      }
     }finally{
+      abortCtl=null;
+      if(stopBtn)stopBtn.disabled=true;
       if(submit)submit.disabled=false;
     }
   });
