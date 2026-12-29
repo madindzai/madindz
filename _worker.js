@@ -3853,7 +3853,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-29T23:11:01.000Z";
+const SKILLS_BUNDLED_AT = "2026-12-29T23:12:11.000Z";
 let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
@@ -5377,7 +5377,7 @@ async function route(request, env, ctx) {
      screen agree; the chat shell is never shown under this host. */
   if (url.pathname === "/" && url.hostname === "poster.madindz.eu.org") {
     const wing = new URL(request.url);
-    wing.pathname = "/poster/index.html";
+    wing.pathname = "/poster/";
     return fetchAsset(new Request(wing, request), env);
   }
   return fetchAsset(request, env);
