@@ -27,12 +27,13 @@ ok(deletion.includes('href="/privacy"') && deletion.includes('href="/terms"'),
 
 // Policy content: official only, no scraping/spam/fake/impersonation,
 // approval first, AI label, copyright route, honest beta, no data sale.
-for (const phrase of ["الطرق الرسمية", "scraping", "موافقتك الصريحة",
-  "ما نبيعوش بياناتك", "content@madindz.eu.org"])
+for (const phrase of ["الطرق الرسمية", "كشط البيانات", "موافقتك الصريحة",
+  "لا نبيع بياناتك", "content@madindz.eu.org"])
   ok(privacy.includes(phrase), "privacy: " + phrase);
-for (const phrase of ["رسمي برك", "موافقة قبل كل خروج", "السبام",
-  "التفاعل الوهمي", "انتحال الحسابات", "محتوى ذكاء اصطناعي",
-  "حقوق النشر", "بيتا", "ما كاش أرقام وهمية"])
+for (const phrase of ["الطرق الرسمية فقط", "موافقتك الصريحة",
+  "الرسائل المزعجة", "التفاعل الوهمي", "انتحال الحسابات",
+  "محتوى ذكاء اصطناعي", "حقوق النشر", "مرحلة تجريبية",
+  "لا أرقام وهمية"])
   ok(terms.includes(phrase), "terms: " + phrase);
 
 // Policy in code: frozen constants, fail-closed publish, approval gate,

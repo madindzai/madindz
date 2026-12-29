@@ -218,10 +218,13 @@ def stamp_skills():
 def main():
     stamp_skills()
     sync_loaders()
+    # sw.js embeds studio.js fingerprint: settle it before the map,
+    # or the map fingerprints the previous sw.js content.
+    sync_studio_sw()
     paths = asset_paths()
+    sync_studio_sw()
     mapping = sync_worker_map(paths)
     sync_html(mapping)
-    sync_studio_sw()
     count = sync_manifest()
     print(f"SYNC_ASSETS_OK fingerprints={len(mapping)} manifest_files={count}")
     return 0

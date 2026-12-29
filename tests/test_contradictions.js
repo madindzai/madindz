@@ -5,11 +5,11 @@ ok(!idx.includes('نشر فيسبوك/إنستغرام — قريباً'),'dead 
 ok(!idx.includes('data-feature="poster.fb-ig"'),'fb-ig dead action hidden');
 ok(integ.includes("'poster.fb-ig':{state:'soon'"),'registry soon');
 ok(!idx.includes('وان-كليك')&&!integ.includes('وان-كليك'),'no one-click jargon');
-ok(idx.includes('بضغطة وحدة'),'plain one tap');
+ok(!idx.includes('بضغطة وحدة'),'no competing one-tap block on first screen');
 ok(!integ.includes('بيتا'),'no beta jargon');
 ok(idx.includes('>محادثة جديدة</span>'),'new chat label');
 ok(idx.includes('>سجّل صوتك</span>'),'mic label');
-ok(poster.includes('url=https://madindz.eu.org/?poster'),'poster single source redirect');
+ok(!poster.includes('http-equiv="refresh"')&&poster.includes('href="https://madindz.eu.org/#poster"'),'poster understood transition, no flash redirect');
 ok(worker.includes('poster serves the app'),'poster host same app');
 ok(fs.existsSync('studio/index.html')&&idx.includes('sheetStudio'),'studio sheet entry + studio source');
 ok(idx.includes('https://studio.madindz.eu.org/'),'studio wing link');

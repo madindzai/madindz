@@ -3,15 +3,31 @@
 (function(){
 const $=id=>document.getElementById(id);
 const cats=['محل','حلاقة','ماكلة','ملابس','خدمة','حرفة'];
-let cat=cats[0],photoUrl='';
+let cat='',photoUrl='';
 const box=$('cats');
-cats.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;
- b.setAttribute('aria-pressed',String(i===0));
- b.onclick=()=>{cat=c;[...box.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
+function showError(text,fixLabel,fix){
+ const b=$('errorBox');$('errorText').textContent=text;
+ const f=$('errorFix');f.textContent=fixLabel||'';f.hidden=!fixLabel;
+ f.onclick=fix||null;b.hidden=false;}
+function hideError(){$('errorBox').hidden=true;}
+cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;
+ b.setAttribute('aria-pressed','false');
+ b.onclick=()=>{cat=c;hideError();[...box.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
  box.appendChild(b);});
-$('photo').addEventListener('change',e=>{const f=e.target.files[0];
+function clearPhoto(){
  if(photoUrl)URL.revokeObjectURL(photoUrl);
- photoUrl=f?URL.createObjectURL(f):'';});
+ photoUrl='';$('photo').value='';$('photoPreview').removeAttribute('src');
+ $('photoPrev').hidden=true;}
+$('photoRemove').onclick=()=>{clearPhoto();hideError();};
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];
+ clearPhoto();hideError();if(!f)return;
+ if(!f.type.startsWith('image/')){
+  showError('هذا الملف ليس صورة. اختر صورة من هاتفك.','اختر صورة أخرى',()=>$('photo').click());return;}
+ photoUrl=URL.createObjectURL(f);
+ const prev=$('photoPreview');
+ prev.onerror=()=>{clearPhoto();
+  showError('تعذّرت قراءة هذه الصورة. اختر صورة أخرى.','اختر صورة أخرى',()=>$('photo').click());};
+ prev.src=photoUrl;$('photoPrev').hidden=false;});
 function draw(title){
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
  const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,1080,1350);
@@ -21,30 +37,35 @@ function draw(title){
  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
  x.font='800 72px Arial';x.fillText(title.slice(0,42),540,900,920);
  x.font='42px Arial';x.fillText('MADINDZ · بالدارجة الجزائرية',540,1010,920);
- x.font='36px Arial';x.fillText('',540,1090,920);
  return cv;}
 $('make').onclick=()=>{
  const idea=($('idea').value||'').trim();
+ if(!cat&&!idea){
+  showError('اختر مجالك أو اكتب كلمة عن خدمتك أولاً.');
+  box.children[0].focus();return;}
+ hideError();
  const title=idea||('جديد اليوم في '+cat);
- const caption='سلام! '+title+' — مرحبا بيكم، ابعثولنا في واتساب ولا زورونا اليوم.';
- const tags='#الجزائر #دارجة #'+cat.replace(/\s+/g,'_')+' #MADINDZ';
- const finish=cv=>{cv.toBlob(blob=>{const url=URL.createObjectURL(blob);
+ const caption='سلام! '+title+' — مرحباً بكم، زورونا اليوم.';
+ const tags='#الجزائر #دارجة '+(cat?'#'+cat.replace(/\s+/g,'_')+' ':'')+'#MADINDZ';
+ const finish=cv=>{cv.toBlob(blob=>{
+   if(!blob){showError('تعذّر تجهيز الصورة. حاول مرة أخرى.');return;}
+   const url=URL.createObjectURL(blob);
    $('poster').src=url;$('dlBtn').href=url;
-   $('caption').textContent=caption;$('tags').textContent=tags;
+   $('caption').value=caption;$('tags').value=tags;
    $('status').textContent='المنشور واجد على جهازك — ما ترفع والو وما تنشر والو.';
    $('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
   },'image/webp',.92);};
  if(photoUrl){const img=new Image();img.onload=()=>{const cv=draw(title);
    const x=cv.getContext('2d');x.globalCompositeOperation='destination-over';
    x.drawImage(img,0,0,1080,760);finish(cv);};
-  img.onerror=()=>finish(draw(title));img.src=photoUrl;}
+  img.onerror=()=>{showError('تعذّرت قراءة صورتك، فصُنع المنشور دونها. اختر صورة أخرى إن أردت.',
+   'اختر صورة أخرى',()=>$('photo').click());finish(draw(title));};
+  img.src=photoUrl;}
  else finish(draw(title));};
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(
- $('caption').textContent+'\n'+$('tags').textContent);$('copyBtn').textContent='تنسخ ✓';}
+const resultText=()=>$('caption').value.trim()+'\n'+$('tags').value.trim();
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(resultText());
+ $('copyBtn').textContent='تنسخ ✓';}
  catch(e){$('copyBtn').textContent='عاود النسخ';}};
-$('waBtn').onclick=()=>{const t=encodeURIComponent(
- $('caption').textContent+'\n'+$('tags').textContent);
- window.open('https://wa.me/?text='+t,'_blank','noopener');};
+$('waBtn').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(resultText()),'_blank','noopener');};
 $('againBtn').onclick=()=>{$('result').hidden=true;$('idea').focus();};
-$('publishBtn').onclick=()=>{$('publishNote').hidden=false;};
 })();

@@ -18,3 +18,5 @@ nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 14px}
 *,*::before,*::after{box-sizing:border-box}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+details{margin:0 0 var(--space-5)}details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details summary:focus-visible{outline:3px solid #e2497f;outline-offset:2px}

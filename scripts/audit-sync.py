@@ -82,8 +82,8 @@ def main():
     try:
         api = json.loads(fetch("https://madindz.eu.org/api/skills"))
         kv = api.get("skills", [])
-        print(f"skills local={len(local_skills)} api_source={api.get('source')} kv={len(kv)} "
-              f"{'MATCH' if len(kv) == len(local_skills) else 'DIFF (push main to refresh KV via webhook)'}")
+        print(f"skills local={len(local_skills)} api={len(kv)} "
+              f"{'MATCH' if len(kv) == len(local_skills) else 'DIFF'}")
     except Exception as e:
         print("skills ERR", e); bad += 1
     print("RESULT", "OK" if bad == 0 else f"{bad} diffs")

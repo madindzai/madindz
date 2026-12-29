@@ -25,7 +25,7 @@ ok(/\/favicon\.svg\?v=[0-9a-f]{12}/.test(html) && /\/apple-touch-icon\.png\?v=[0
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
 ok(!html.includes('techBack') && !html.includes('techFoot'), 'no duplicate nav links (owner compact)');
 const nav = html.slice(html.indexOf('class="passbar"'));
-for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني'])
+for (const label of ['المحادثة', 'Studio', 'المنشورات', 'تقني'])
   ok(nav.includes(label), 'bottom nav has ' + label);
 ok(nav.includes('href="https://studio.madindz.eu.org/"') && nav.includes('href="https://poster.madindz.eu.org/"') &&
    nav.includes('href="https://tech.madindz.eu.org/"') && nav.includes('aria-current="page"'),

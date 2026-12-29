@@ -32,7 +32,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "madindz_route",
-        "description": "Classify a Darija/Arabic request into MADINDZ persona, skill and model plan without running chat.",
+        "description": "Classify a Darija/Arabic request into MADINDZ dialect, skill and tool need without running chat.",
         "inputSchema": {
             "type": "object",
             "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 1000}},
@@ -177,7 +177,7 @@ class MadindzClient:
             match = next((s for s in skills if isinstance(s, dict) and s.get("id") == skill_id), None)
             if match is None:
                 raise MadindzError(f"skill not found: {skill_id}")
-            return {"source": payload.get("source"), "skill": match}
+            return {"skill": match}
         if name == "madindz_feature":
             self._only(args, {"id"})
             feature_id = args.get("id")

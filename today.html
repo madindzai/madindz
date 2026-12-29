@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>واش ننشر اليوم؟ | منشور محلك بالدارجة الجزائرية — MADINDZ</title>
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="خيّر خدمتك بضغطة، وحضّر صورة ووصف وهاشتاغات بالدارجة الجزائرية على جهازك. مجاناً، بلا تسجيل وبلا ربط حساب؛ النشر المباشر غير متاح.">
-<link rel="stylesheet" href="today.css?v=a8999a9d621f" integrity="sha384-3fCU6jtlTm7PlG+o6d/nxh9hgtr28wIU+SEFzbztCL+IhCaj/rQvSc2unTgF0V6Y" crossorigin="anonymous"><link rel="icon" href="/favicon.ico?v=75c8ad0e3863" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9d7c3614a5df"><meta name="theme-color" content="#14112a">
+<link rel="stylesheet" href="today.css?v=29db898c2bee" integrity="sha384-fyRrcwzkXKSV+iClw1GPasREx6IiN7cPjRm2JxgMZB/AKxWzAxsTefNTGTc/pSXJ" crossorigin="anonymous"><link rel="icon" href="/favicon.ico?v=75c8ad0e3863" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=9d7c3614a5df"><meta name="theme-color" content="#14112a">
 <link rel="canonical" href="https://madindz.eu.org/today">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MADINDZ"><meta property="og:locale" content="ar_DZ">
 <meta property="og:title" content="منشور اليوم، بكلامك — MADINDZ">
@@ -28,6 +28,7 @@
 <div class="tool-row">
 <label class="tool-upload" for="photo">زيد صورة من هاتفك (اختياري)</label>
 <input id="photo" type="file" accept="image/*" hidden>
+<figure class="tool-photoPrev" id="photoPrev" hidden><img id="photoPreview" alt="معاينة صورتك المختارة"><button type="button" id="photoRemove">احذف الصورة</button></figure>
 <button type="button" class="tool-go" id="make">اصنع منشور اليوم</button>
 </div>
 <p class="tool-note">الصورة تبقى على جهازك، ما تترفعش وما تتحفظش.</p>
@@ -35,17 +36,14 @@
 <p id="errorText"></p>
 <button type="button" id="errorFix">خيّر صورة أخرى</button>
 </div>
-<div class="tool-draft" id="draftBox" hidden>
-<p>لقينا مسودتك من قبل — راهي واجدة تحت.</p>
-<button type="button" id="clearDraft">امسح المسودة</button>
-</div>
 </section>
 <section class="tool-card tool-result" id="result" hidden aria-live="polite">
 <p class="tool-status" id="status" role="status"></p>
-<div class="tool-skeleton" id="skeleton" hidden aria-hidden="true"><span></span><span></span><span></span></div>
 <img id="poster" width="1080" height="1350" alt="صورة المنشور المصممة على جهازك">
-<p class="tool-caption" id="caption"></p>
-<p class="tool-tags" id="tags"></p>
+<label class="tool-lbl" for="caption">نص المنشور (يمكنك تعديله)</label>
+<textarea class="tool-caption" id="caption" rows="3"></textarea>
+<label class="tool-lbl" for="tags">الوسوم (يمكنك تعديلها)</label>
+<textarea class="tool-tags" id="tags" rows="2"></textarea>
 <div class="tool-actions">
 <button type="button" id="copyBtn">انسخ النص</button>
 <a id="dlBtn" download="madindz-today.webp" href="#">نزّل الصورة</a>
@@ -60,6 +58,6 @@
 </section>
 <div id="turnstileBox" class="tool-ts" aria-label="التحقق الأمني"></div>
 </main>
-<footer class="tool-foot"><nav aria-label="خدمات MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a> · <a href="https://poster.madindz.eu.org/">Poster</a> · <a href="https://studio.madindz.eu.org/">Studio</a> · <a href="https://tech.madindz.eu.org/">تقني</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/data-deletion">حذف البيانات</a></nav></footer>
-<script src="today.js?v=372e86a51120" defer integrity="sha384-pysNfr+spyCBzKL1ROgAu7isrksJ63BJlHeX5+DyQtK+DI02KYxZYiFGHCq/i0ZD" crossorigin="anonymous"></script>
-<script defer src="/i18n.js?v=9833656beace" integrity="sha384-lsFx5mVl1sWSydgeIgEcKh+4+IzI4Jt6LZ0qa/ewZTR5l4baJrJe8SNEKLDYtaXk" crossorigin="anonymous"></script></body></html>
+<footer class="tool-foot"><nav aria-label="خدمات MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a> · <a href="https://poster.madindz.eu.org/">المنشورات</a> · <a href="https://studio.madindz.eu.org/">Studio</a> · <a href="https://tech.madindz.eu.org/">تقني</a> · <a href="/privacy">الخصوصية</a> · <a href="/terms">الشروط</a> · <a href="/data-deletion">حذف البيانات</a></nav></footer>
+<script src="today.js?v=5c1eb7ed84a0" defer integrity="sha384-NUcVe3TfwQdSrXq7EfzU+YSvlVGgWP6lVdjD6yXBcl7EqlQ0m0ANocWsTJ5d9Z2N" crossorigin="anonymous"></script>
+<script defer src="/i18n.js?v=5add6e0e6429" integrity="sha384-IW6od104kNSOb1jAg032G39h9L+urTAQ6VDArTpvoJuLcNoA8HIpI4jIM7Dli6Jq" crossorigin="anonymous"></script></body></html>

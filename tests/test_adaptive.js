@@ -91,7 +91,7 @@ ok(css.includes('.adaptiveSurface') && css.includes('@media(prefers-reduced-moti
    css.includes('body.light .adaptiveCard'), 'calm luxury dark light reduced-motion');
 
 ok(js.includes("host.dataset.resultReady==='1'")&&js.includes("scrollIntoView({behavior:'smooth',block:'nearest'})")&&
-   js.includes("$('moreIdeas')?.addEventListener('toggle'"),'general keeps result, adaptive/tools scroll safe');
+   !js.includes('moreIdeas'),'general keeps result, no competing folded tools');
 ok(css.includes('scroll-margin-bottom:220px')&&css.includes('.passbar .navLbl')&&
    css.includes('#sheetSettings{padding-bottom:calc(var(--bottom-nav-space)'),
  'narrow nav/settings not clipped');

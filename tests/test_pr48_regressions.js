@@ -45,7 +45,7 @@ class El{
    ';return{syncGeneralShortcuts,setMode:v=>adaptiveMode=v};';
   const A=new Function('$',code)(id=>els[id]||null);
   A.syncGeneralShortcuts();
-  ok(hero.style.display===''&&chips.style.display===''&&more.style.display===''&&
+  ok(hero.style.display===''&&chips.style.display===''&&more.style.display==='none'&&
      chips.hidden===false&&explain.disabled===false&&explain.hidden===false&&
      explain.getAttribute('aria-hidden')===undefined,
    'general hydration restores explain shortcut visible and clickable');

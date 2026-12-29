@@ -138,13 +138,9 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
   <section class="card textCard" id="textCard" data-tool-panel="video" hidden>
     <h2 class="step"><span class="badge">1</span> اكتب جملة برك</h2>
     <p class="hint">جملتك تولي فيديو 9:16، موسيقى مولّدة على جهازك ترافق كل مشهد.</p>
-    <div class="hookCard" id="hookCard" hidden><small>العنوان الجذاب</small><strong id="hookText"></strong></div>
-    <div class="sceneFields" id="sceneFields" hidden>
-      <label>مشهد 1 <input type="text" id="scene1" maxlength="120"></label>
-      <label>مشهد 2 <input type="text" id="scene2" maxlength="120"></label>
-      <label>مشهد 3 <input type="text" id="scene3" maxlength="120"></label>
-    </div>
     <textarea class="promptBig" id="textPrompt" maxlength="300" rows="3" aria-label="جملة الفيديو" placeholder="اكتب جملتك هنا… مثلا: اشرح كيفاش تربح الوقت في خدمتك"></textarea>
+    <button type="button" class="primary runBig" id="runCmd">اصنع الفيديو</button>
+    <details class="moreOptions" id="moreOptions"><summary>خيارات إضافية</summary>
     <div class="hookRow" role="group" aria-label="خطاف جاهز">
       <button type="button" data-hook="story" aria-pressed="false">📖 قصة عبرة</button>
       <button type="button" data-hook="wow" aria-pressed="false">😲 معلومة تصدمك</button>
@@ -180,6 +176,13 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <p class="hint" id="voiceStatus" role="status" aria-live="polite">بلا تسجيل؟ الموسيقى المولّدة تكفي.</p>
       <audio id="voiceAudio" controls hidden></audio>
     </div>
+    <div class="hookCard" id="hookCard" hidden><small>العنوان الجذاب</small><strong id="hookText"></strong></div>
+    <div class="sceneFields" id="sceneFields" hidden>
+      <label>مشهد 1 <input type="text" id="scene1" maxlength="120"></label>
+      <label>مشهد 2 <input type="text" id="scene2" maxlength="120"></label>
+      <label>مشهد 3 <input type="text" id="scene3" maxlength="120"></label>
+    </div>
+    </details>
   </section>
 
 
@@ -187,8 +190,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card" id="step3" data-tool-panel="video" hidden>
     <h2 class="step"><span class="badge">2</span> اصنع ونزّل النتيجة</h2>
-    <p class="hint">اضغط «اصنع الفيديو» والنتيجة تجهز على جهازك.</p>
-    <button type="button" class="primary runBig" id="runCmd">اصنع الفيديو</button>
+    <p class="hint">النتيجة تجهز هنا على جهازك.</p>
     <button type="button" class="cancelBtn" id="cancelBtn" hidden>وقّف</button>
     <div class="prog" role="progressbar" aria-label="تقدم المعالجة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="bar"></i></div>
     <div id="status" role="status" aria-live="polite"><small>اكتب جملة واضغط اصنع من تحت.</small></div>
@@ -214,8 +216,8 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <div class="logProg"><div class="prog" aria-hidden="true"><i id="logBar"></i></div><strong id="logPct" role="status" aria-live="polite">0%</strong></div>
     <div id="log">جاهز.</div></details>
   </section>
-<footer class="wingFoot" aria-label="أجنحة MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a><a href="https://poster.madindz.eu.org/">Poster</a><a href="https://studio.madindz.eu.org/" aria-current="page">Studio</a><a href="https://tech.madindz.eu.org/">تقني</a><a href="https://madindz.eu.org/privacy">الخصوصية</a><a href="https://madindz.eu.org/terms">الشروط</a></footer>
+<footer class="wingFoot" aria-label="أجنحة MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a><a href="https://poster.madindz.eu.org/">المنشورات</a><a href="https://studio.madindz.eu.org/" aria-current="page">Studio</a><a href="https://tech.madindz.eu.org/">تقني</a><a href="https://madindz.eu.org/privacy">الخصوصية</a><a href="https://madindz.eu.org/terms">الشروط</a></footer>
 </main>
-<script defer src="studio.js?v=a721725a0a48" integrity="sha384-4563RK4HipsLiieVfOjrfj1QrJMcLq6J4wd0NvDIMPN3Npt1sUcDX3b+oO2q2PPF" crossorigin="anonymous"></script>
+<script defer src="studio.js?v=736cf8084ae8" integrity="sha384-iNoSa/3z0Nu9qmQFi2+1lun6rP6fFBrQY0M9umsGEe5+P8KSLrVSaO2SKJodTdjK" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -139,8 +139,8 @@ class El{
  confirmAnswer=true;
  ok(activate('merchant')&&catInp.value==='عندي سلعة للبيع، عاونّي نبيعها',
   'category example replaces only after confirmation');
- ok(html.includes('id="categoryRail"')&&js.includes("rail.innerHTML=Object.keys(CATEGORY_EXAMPLES)")&&
-  (html.match(/data-category=/g)||[]).length===4,'top shortcuts + all-category rail shipped');
+ ok(!html.includes('id="categoryRail"')&&!js.includes('categoryRail')&&
+  (html.match(/data-category=/g)||[]).length===4,'four chips are the one entry per intent, no rail');
 
  // 5) Studio/Poster context: no invented delivery or prior caption context.
  const cap=P.ocLocalCaption('عندي زيت زيتون للبيع في سطيف 1200 دج','ودي');

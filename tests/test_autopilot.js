@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert');
 const w=fs.readFileSync('_worker.js','utf8'),m=fs.readFileSync('madindz.js','utf8'),
 h=fs.readFileSync('index.html','utf8'),i=fs.readFileSync('integrated.js','utf8');
 // Settings toggle + dynamic DB control
-assert(h.includes('id="swAutopilot"')&&h.includes('الطيار الآلي')&&h.includes('الخارجي بموافقتك'));
+assert(h.includes('id="swAutopilot"')&&h.includes('الطيار الآلي')&&h.includes('وكل إجراء خارجي بموافقتك'));
 assert(m.includes("bindSwitch('swAutopilot'")&&m.includes("fetch('/api/autopilot'")&&m.includes('autopilot,shortcut'));
 assert(w.includes('autopilot_control')&&w.includes('handleAutopilot')&&w.includes('"/api/autopilot"'));
 // Fixed guardrails: switch cannot widen powers, external needs human

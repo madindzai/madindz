@@ -73,7 +73,9 @@ for (let i = 0; i < 5; i++) {
 }
 const healthBody = await health.json();
 ok(health.status === 200 && healthBody.ok === true, "health 200 ok");
-ok(Array.isArray(healthBody.skills) && healthBody.skills.length > 0, "health skills");
+ok(healthBody.services && healthBody.services.remote_bridge === false &&
+  !("skills" in healthBody) && !("ai" in healthBody) && !("tts" in healthBody),
+  "health slim, bridge locked");
 ok(!JSON.stringify(healthBody).includes(env.TURNSTILE_SECRET), "health no secret leak");
 ok(median(healthTimes) < 500, `health median ${median(healthTimes).toFixed(1)}ms < 500ms`);
 

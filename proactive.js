@@ -20,7 +20,7 @@ const PATHS={
 function scroll(){requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight})}
 function bubble(cls,html){const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;msgs.appendChild(d);scroll();return d}
 function userSay(t){bubble('me',esc(t))}
-function hideHero(){$('hero').style.display='none';$('chips').style.display='none';$('places').classList.add('compact')}
+function hideHero(){$('hero').style.display='none';$('chips').style.display='none';const pl=$('places');if(pl)pl.classList.add('compact')}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.innerHTML=ico('check')+' تنسخ'}catch(e){if(btn)btn.innerHTML=ico('copy')+' عاود النسخ'}}
 
 const b64url=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)
@@ -92,18 +92,16 @@ async function forgetServiceMemory(){try{localStorage.removeItem(SERVICE_KEY)}ca
  /* Worker deletes by device/workspace only; no delete-by-text contract,
     so never claim a server deletion this button cannot prove. */}
 function welcome(force){if(welcomed&&!force)return;
- if(!force&&msgs.children.length)return;welcomed=true;$('chips').style.display='none';
- const d=bubble('bot proWelcome','<span class="tag">MADINDZ · فريقك الذكي بالدارجة</span>'+
-  '<p>خيّر وحدة ولا اكتب بكلامك — النتيجة تجيك هنا، بلا تسجيل:</p>'+
-  (serviceMemory()?'<div class="proResume"><b> نكملو من وين حبست؟</b><p>'+esc(serviceMemory().idea)+'</p><div class="acts"><button type="button" class="go" data-pro-resume>كمّل خدمتي</button><button type="button" data-pro-forget>انساها</button></div></div>':'')+
-  '<div class="proChoices">'+Object.entries(PATHS).map(([k,p])=>
-   '<button type="button" data-pro-path="'+k+'"'+(k==='sell'?' class="go"':'')+'>'+esc(p.label)+'</button>').join('')+'</div>');
+ if(!force&&msgs.children.length)return;welcomed=true;
+ /* One entry per intent: the four chips stay. No competing choice card;
+    only a resume offer when a saved service exists. */
+ const mem=serviceMemory();
+ if(!mem){const hero=$('hero'),chips=$('chips');
+  if(hero)hero.style.display='';if(chips)chips.style.display='';return}
+ const d=bubble('bot proWelcome','<div class="proResume"><b> نكملو من وين حبست؟</b><p>'+esc(mem.idea)+'</p><div class="acts"><button type="button" class="go" data-pro-resume>كمّل خدمتي</button><button type="button" data-pro-forget>انساها</button></div></div>');
  const rs=d.querySelector('[data-pro-resume]');if(rs)rs.onclick=()=>{const m=serviceMemory();if(m){userSay('كمّل: '+m.idea);startPlan(m.path||'sell',m.idea)}};
- const fg=d.querySelector('[data-pro-forget]');if(fg)fg.onclick=async()=>{await forgetServiceMemory();const r=d.querySelector('.proResume');if(r)r.remove();if(window.toast)toast('تنسات ذاكرة خدمتك من هذا الجهاز.')};
- d.querySelectorAll('[data-pro-path]').forEach(b=>b.onclick=()=>{
-  const p=PATHS[b.dataset.proPath];userSay(p.label);
-  startPlan(b.dataset.proPath,(inp.value||'').trim()||p.idea)});scroll()}
-
+ const fg=d.querySelector('[data-pro-forget]');if(fg)fg.onclick=async()=>{await forgetServiceMemory();d.remove();if(window.toast)toast('تنسات ذاكرة خدمتك من هذا الجهاز.')};
+ scroll()}
 function detect(q){if(/واش\s+ندير|كيفاش|كفاش|كيفاه|علاش|علاه|واش رايك|نصيحة|انصحني/i.test(q)&&!/(اصنع|دير|صمم|جهز|انشر|اكتب).{0,30}(بوستر|منشور|إعلان|اعلان|poster)/i.test(q.replace(/واش\s+ندير/g,'')))return null;if(/^(شحال|واش|كيفاه|كيفاش|علاه|علاش|وقتاش|وين|من هو|ما هو)/.test(q.trim()))return null;if(/فيديو|ريلز|reels|مونتاج|ستوديو|studio|صورة.*(نصنع|اصنع|ولد|عدل)|اصنع صورة/i.test(q))return'video';if(/انشر|نشر|بوستر|poster/i.test(q))return'sell';
  if(/موقع|صفحة هبوط|كود|أداة|تطبيق|landing/i.test(q))return'code';
  if(/مقاول|عرض سعر|وثيقة|وثائق|مشروع.*عرض/i.test(q))return'docs';

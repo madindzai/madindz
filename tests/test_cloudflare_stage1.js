@@ -51,7 +51,7 @@ ok(w.includes("31536000, immutable"), "worker immutable value");
 // Ghost poster worker/headers deleted; poster page stays.
 ok(!fs.existsSync("poster/_worker.js"), "poster/_worker.js deleted");
 ok(!fs.existsSync("poster/_headers"), "poster/_headers deleted");
-ok(read("poster/index.html").includes("madindz.eu.org/?poster"), "poster page intact");
+ok(read("poster/index.html").includes("madindz.eu.org/#poster"), "poster page intact");
 
 // Every first-party js/css reference carries ?v= (immutable is safe).
 let refs = 0;

@@ -4,7 +4,7 @@ ok(read('.gitignore').includes('.deploy_key'),'deploy key ignored');
 const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
 ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
 ok(ex.includes('speechSynthesis')&&ex.includes('ar-DZ'),'reply read-aloud reaches user');
-ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى')&&idx.includes('>ثابت<'),'fixed voice sample only');
+ok(idx.includes('voice-madindz.mp3')&&idx.includes('<summary>صوت مصطفى</summary>'),'fixed voice sample only, folded');
 ok(/'poster\.publish':\{state:'soon'/.test(ig),'poster external publish soon');
 for(const k of ['poster.orders','poster.schedule','poster.shop-page'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'beta'").test(ig),k+' beta inside MADINDZ');
@@ -44,7 +44,7 @@ ok(read('data-deletion.html').includes('href="/privacy"')&&read('data-deletion.h
 console.log('adversary gates total OK',n,'checks');
 
 ok(!/جاوب بالدارجة/.test(w)&&w.includes('ممنوع الدارجة في جوابك نهائياً'),'reply fusha only, Darija banned');
-ok(w.includes('dialects: ["dz", "tn", "ma", "fusha"]'),'health dialects honest');
+ok(!w.includes('dialects: ["dz"'),'health does not map internal dialects');
 const mf=JSON.parse(read('manifest.webmanifest'));
 ok(mf.lang==='ar-DZ'&&!/انشر بموافقتك/.test(mf.description),'manifest honest ar-DZ');
 for(const i of mf.icons)ok(fs.existsSync(i.src.split('?')[0].replace(/^\//,'')),'manifest icon exists '+i.src);
@@ -142,8 +142,8 @@ console.log('adversary gates CSP unity OK',n,'checks');
 // Remaining-plan gates: OAuth/sessions/roles/Poster/webhook/voice.
 ok(w.includes('code_challenge_method')&&w.includes('mdz_session')&&w.includes('roleForEmail'),'google oauth pkce + server session + roles');
 ok(!/type="password"/i.test(idx),'no password field');
-ok(fs.existsSync('poster/index.html')&&read('poster/index.html').includes('madindz.eu.org/?poster')&&!fs.existsSync('poster/_worker.js'),'poster wing opens inside MADINDZ, no ghost worker');
-ok(w.includes('webhook_ready')&&w.includes('x-hub-signature-256'),'skills webhook hmac + diagnostic');
+ok(fs.existsSync('poster/index.html')&&read('poster/index.html').includes('madindz.eu.org/#poster')&&!fs.existsSync('poster/_worker.js'),'poster wing opens inside MADINDZ, no ghost worker');
+ok(!w.includes('webhook_ready')&&w.includes('x-hub-signature-256'),'skills webhook hmac, no public diagnostic');
 ok(idx.includes('voice-madindz.mp3')&&!ig.includes('speechSynthesis'),'fixed Mustafa voice only');
 console.log('adversary gates remaining-plan OK',n,'checks');
 
@@ -155,7 +155,7 @@ ok(w.includes('roleCapabilities')&&w.includes('dashboard.manage'),'role capabili
 ok(w.includes('skills:delivery:')&&w.includes('skills_governance_incomplete')&&w.includes('sha_invalid'),'webhook replay ledger + governance completeness');
 for(const f of ['boot.js','madindz.js','integrated.js','hybrid.js','auth.js','resilience.js','proactive.js','dynamic-voice.js','extras.js'])
   ok(['madindz.js','extras.js'].includes(f)?read(f).includes('speechSynthesis'):true,f+' voice path present');
-ok(w.includes('arabic: "device-voice"'),'health voice honesty device voice');
+ok(!w.includes('arabic: "device-voice"'),'health does not map voice internals');
 console.log('adversary gates plan-hardening OK',n,'checks');
 
 // Studio PWA survives main-site boot cleanup on the same origin.

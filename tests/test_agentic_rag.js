@@ -102,8 +102,8 @@ ok(ctx.PLATFORM_KNOWLEDGE.every(k => !/واش|علاش|بزاف|درك|خويا/
   // Wiring: parallel retrieval, headers, analytics, cache exclusion.
   ok(w.includes('platformContext(env, lastUser.content)') &&
      w.includes('agentPlan(lastUser.content'), 'agent retrieval wired in chat');
-  ok(w.includes('"x-madindz-grounded"') && w.includes('"x-madindz-sources"') &&
-     w.includes('"x-madindz-agent"'), 'grounded/sources/agent headers');
+  ok(w.includes('"x-madindz-sources"') && !w.includes('"x-madindz-grounded"') &&
+     !w.includes('"x-madindz-agent"'), 'only sources header, no agent diagnostics');
   ok(w.includes('analytics(env, "agent_tools"'), 'agent observability');
   ok(w.includes('!platformCtx && !grounded'), 'platform context blocks semantic cache');
   ok(w.includes('filter: { device: ns }') && w.includes('env.VECTORIZE.query'),

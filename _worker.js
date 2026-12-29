@@ -711,7 +711,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "f944cf3d1399", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "5984c67cbee6", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "f9653d7efb18", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "d8acfa6b5196", "/i18n.js": "9833656beace", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4b4942f2ad69", "/madindz.css": "ec5d08448ae5", "/madindz.js": "ee12a1e572fb", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "8314c797cd85", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "85ad6a108f5d", "/studio/studio.js": "a721725a0a48", "/studio/sw.js": "a34b12d4ed31", "/tech.css": "9e25eece00ab", "/tech.js": "878a9034f442", "/today.css": "a8999a9d621f", "/today.js": "372e86a51120", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "af12dee3cf45", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "a55cab5c2275", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "48a997f38abf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "df497f491b38", "/i18n.js": "5add6e0e6429", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "6221aa55e57f", "/madindz.css": "71364b02616d", "/madindz.js": "ceb5689b04fb", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "77cb567c9e07", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "85ad6a108f5d", "/studio/studio.js": "736cf8084ae8", "/studio/sw.js": "bbd4c530ab03", "/tech.css": "9e25eece00ab", "/tech.js": "878a9034f442", "/today.css": "29db898c2bee", "/today.js": "5c1eb7ed84a0", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -774,7 +774,7 @@ async function withBackpressure(pathname, fn) {
   const cur = IN_FLIGHT.get(pathname) || 0;
   if (cur >= limit)
     return json({ error: "busy", message: "الخدمة مضغوطة شوية، عاود بعد ثواني." },
-      429, { "retry-after": "5", "x-madindz-backpressure": pathname });
+      429, { "retry-after": "5" });
   IN_FLIGHT.set(pathname, cur + 1);
   const release = () => {
     const n = (IN_FLIGHT.get(pathname) || 1) - 1;
@@ -1681,7 +1681,7 @@ async function transformSegments(env, segs, instruction) {
 }
 
 async function handleTranscribe(request, env, ctx) {
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   if (!(await rateLimit(request, env, "transcribe", 10))) return rateLimited();
   const { body, error, status } = await readBody(request, MAX_BODY_AUDIO);
   if (error) return json({ error }, status);
@@ -1740,8 +1740,6 @@ async function handleTranscribe(request, env, ctx) {
       segments, summary, corrected, translated,
       duration: (out && out.transcription_info && out.transcription_info.duration) || null,
       language: (out && out.transcription_info && out.transcription_info.language) || lang || null,
-      model: (out && out.model) || "@cf/openai/whisper-large-v3-turbo",
-      provider: transcribeProvider,
       words: (out && out.word_count) || null });
   } catch (e) {
     const quota = isQuotaError(e);
@@ -1825,14 +1823,11 @@ function routeQuestion(text) {
   const signals = [dialect, skill === "chat" ? null : skill, tool,
     search && !tool ? "search" : null].filter(Boolean).length;
   const effSkill = skill;
-  const plan = modelPlan(effSkill, text, dialect === "fusha" ? null : dialect, Boolean(tool));
+  void signals;
+  // Public classification only: model plan, token budget and internal
+  // confidence stay server-side; no client reads them.
   return { dialect: dialect || "auto", domain: effSkill, tool,
-    needs_search: search,
-    model_tier: plan.tier,
-    model_plan: { task: plan.task, tier: plan.tier, complexity: plan.complexity,
-      dialect: plan.dialect, grounded: plan.grounded },
-    max_tokens: genParams(effSkill, text, Boolean(tool)).max_tokens,
-    confidence: Math.min(0.95, 0.45 + signals * 0.15) };
+    needs_search: search };
 }
 
 function qualityScore(question, answer, hadSources) {
@@ -2373,7 +2368,7 @@ async function readBody(request, maxBytes = MAX_BODY) {
 async function handleStoryVision(request, env, ctx) {
   if (request.headers.get("origin") !== "https://studio.madindz.eu.org")
     return json({ error: "origin" }, 403);
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   if (!(await rateLimit(request, env, "story-vision", 10))) return rateLimited();
   const { body, error, status } = await readBody(request, 2_500_000);
   if (error) return json({ error }, status);
@@ -2804,7 +2799,7 @@ async function handleChat(request, env, ctx) {
   // Origin pinned to our own site (no CORS * proxy): chat/vision egress
   // to any configured provider only ever starts from madindz.eu.org.
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   const { body, error, status } = await readBody(request);
   if (error) return json({ error }, status);
   const guard = await guardSend(request, env, ctx, body, "chat", 30);
@@ -3000,9 +2995,7 @@ function workflowGate(skill, persona, text) {
             { response: sanitizeReply(hit, lastUser.content) }) +
             "\n\ndata: [DONE]\n\n",
             { headers: { "content-type": "text/event-stream; charset=utf-8",
-              "cache-control": "no-store", "x-madindz-cache": kind + "-hit",
-              "x-madindz-skill": skill, "x-madindz-intent": route.intent,
-              "x-madindz-tier": route.tier } });
+              "cache-control": "no-store" } });
         }
         cacheStoreKey = hash; cacheState = "miss";
       }
@@ -3034,9 +3027,8 @@ function workflowGate(skill, persona, text) {
       reply = fixDialect(sanitizeReply(reply, lastUser.content), replyDialect);
       analytics(env, "chat_image", skill, Date.now() - started);
       if (memoryOn) enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
-      return json({ reply, model: visionModel, provider: visionProvider, skill,
-        multimodal: { images: imageCount, mode: visionMode,
-          fallback: visionProvider.includes("fallback") } });
+      void visionModel; void visionProvider; void visionMode;
+      return json({ reply });
     }
 
     let stream = null, provider = "workers-ai", providerModel = model, triedOpenRouter = false;
@@ -3180,15 +3172,10 @@ function workflowGate(skill, persona, text) {
       headers: {
         "content-type": "text/event-stream; charset=utf-8",
         "cache-control": "no-store",
-        "x-madindz-model": providerModel,
-        "x-madindz-provider": provider,
-        "x-madindz-skill": skill, "x-madindz-task": plan.task,
-        "x-madindz-autopilot": autopilot ? "on" : "off",
-        "x-madindz-intent": route.intent, "x-madindz-tier": plan.tier,
-        "x-madindz-cache": cacheState,
-        "x-madindz-grounded": grounded ? "1" : "0",
+        // Only headers the client reads: source count for the grounded
+        // chip and the allowlisted in-app action. Provider/model/skill/
+        // tier/cache/agent diagnostics stay in server analytics.
         "x-madindz-sources": String(grounded ? Math.max(1, sourceCount) : 0),
-        "x-madindz-agent": agentTools.join(",") || "none",
         "x-madindz-bridge": encodeBridgeHeader(bridgeCmd),
       },
     });
@@ -3206,7 +3193,7 @@ function cookieValue(request, name) {
   return m ? decodeURIComponent(m[1]) : "";
 }
 async function handleTts(request, env, ctx) {
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
   if (!(await rateLimit(request, env, "tts", 30))) return rateLimited();
   const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
@@ -3244,7 +3231,7 @@ async function handleTts(request, env, ctx) {
     analytics(env, "tts", "", 0);
     if (out && typeof out.getReader === "function")
       return new Response(out, { headers: { "content-type": "audio/mpeg",
-        "cache-control": "no-store", "x-madindz-tts": TTS_MODEL,
+        "cache-control": "no-store",
         ...(ttsCookie ? { "set-cookie": ttsCookie } : {}) } });
     const bytes = out instanceof ArrayBuffer ? out
       : out && out.audio ? Uint8Array.from(atob(out.audio), c => c.charCodeAt(0)).buffer
@@ -3252,7 +3239,6 @@ async function handleTts(request, env, ctx) {
     if (!bytes) return json({ error: "tts_no_audio" }, 502);
     return new Response(bytes, { headers: {
       "content-type": "audio/mpeg", "cache-control": "no-store",
-      "x-madindz-tts": TTS_MODEL,
       ...(ttsCookie ? { "set-cookie": ttsCookie } : {}) } });
   } catch (e) {
     const quota = isQuotaError(e);
@@ -3326,7 +3312,7 @@ async function runImageModel(env, kind, prompt, size) {
 }
 async function handleImageGen(request, env, ctx) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   if (!(await rateLimit(request, env, "image-gen", 10))) return rateLimited();
   const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
   if (error) return json({ error }, status);
@@ -3348,10 +3334,8 @@ async function handleImageGen(request, env, ctx) {
       ]);
       analytics(env, "image_gen_" + kind, "image", Date.now() - started);
       audit(env, ctx, "image_gen", kind);
-      return json({ ok: true, image: img.b64, mime: img.mime,
-        model: IMAGE_MODELS[kind], kind,
-        fallback: kind !== plan.chain[0],
-        ms: Date.now() - started });
+      void started;
+      return json({ ok: true, image: img.b64, mime: img.mime });
     } catch (e) {
       lastErr = e;
       if (isQuotaError(e)) break; /* shared daily Neurons exhausted */
@@ -3661,12 +3645,10 @@ async function handleGithub(request, env, url) {
   if (sub === "status") {
     const s = await ghSession(request, env);
     return json({ configured: ghConfigured(env), connected: Boolean(s),
-      login: s ? s.login : null, vault: GH_VAULT });
+      login: s ? s.login : null });
   }
   if (!ghConfigured(env))
-    return json({ error: "setup_required",
-      hint: "Owner: create GitHub OAuth App, set GITHUB_CLIENT_ID, " +
-        "GITHUB_CLIENT_SECRET, SESSION_SECRET Worker secrets." }, 501);
+    return json({ error: "setup_required" }, 501);
   if (sub === "login") {
     if (request.method !== "GET") return methodNotAllowed("GET");
     const state = b64url(crypto.getRandomValues(new Uint8Array(24)));
@@ -3865,7 +3847,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-29T22:11:07.000Z";
+const SKILLS_BUNDLED_AT = "2026-12-29T22:26:59.000Z";
 let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
@@ -3943,17 +3925,12 @@ async function handleSkills(request, env, url) {
       try { stored = await env.CACHE.get(SKILLS_KV_KEY, "json"); } catch {}
     }
     stored = await healSkills(env, stored);
+    // Public shape is the skills themselves only: storage source, sync
+    // state, repo and secret/cache diagnostics are internal.
     if (stored && Array.isArray(stored.skills))
-      return jsonPublic(request, { ok: true, source: "kv",
-        sync: env.GITHUB_WEBHOOK_SECRET && env.CACHE
-          ? "webhook_ready" : "ready_waiting_webhook_secret",
-        updatedAt: stored.updatedAt, repo: stored.repo,
-        diagnostics: { webhookSecret: Boolean(env.GITHUB_WEBHOOK_SECRET),
-          cache: Boolean(env.CACHE) },
+      return jsonPublic(request, { ok: true,
         skills: cleanSkills(stored.skills) }, PUBLIC_CACHE.skills);
-    return jsonPublic(request, { ok: true, source: "builtin",
-      sync: env.GITHUB_WEBHOOK_SECRET ? "webhook_ready"
-        : "ready_waiting_webhook_secret",
+    return jsonPublic(request, { ok: true,
       skills: Object.entries(SKILLS).map(([id, prompt]) =>
         ({ id, title: id, persona: "general", prompt })) },
       PUBLIC_CACHE.skills);
@@ -3961,12 +3938,7 @@ async function handleSkills(request, env, url) {
   /* POST /api/skills/sync — GitHub push webhook, HMAC-verified. */
   if (request.method !== "POST") return methodNotAllowed("POST");
   if (!env.GITHUB_WEBHOOK_SECRET || !env.CACHE)
-    return json({ error: "setup_required",
-      webhookSecret: Boolean(env.GITHUB_WEBHOOK_SECRET),
-      cache: Boolean(env.CACHE),
-      hint: "Owner: set GITHUB_WEBHOOK_SECRET on the Worker serving " +
-        "/api/*, bind CACHE there, and add a push webhook to " +
-        "https://madindz.eu.org/api/skills/sync" }, 501);
+    return json({ error: "setup_required" }, 501);
   if (!(await rateLimit(request, env, "skills-sync", 30)))
     return rateLimited();
   const raw = await readLimitedText(request, 262_144);
@@ -5077,7 +5049,7 @@ async function techModelStream(env, messages, signal, onDelta) {
 }
 async function handleTech(request, env, ctx) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
-  if (!env.AI) return json({ error: "ai_binding_missing" }, 503);
+  if (!env.AI) return json({ error: "unavailable" }, 503);
   const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
   if (error) return json({ error }, status);
   const guard = await guardSend(request, env, ctx, body, "tech", 20);
@@ -5143,7 +5115,7 @@ async function handleTech(request, env, ctx) {
   });
   return new Response(bodyStream, { headers: {
     "content-type": "text/event-stream; charset=utf-8",
-    "cache-control": "no-store", "x-madindz-tech": wing + "/" + mode + "/" + lang } });
+    "cache-control": "no-store" } });
 }
 const TECH_NONCES = new Map();
 async function techHmac(env, payload) {
@@ -5367,24 +5339,17 @@ async function route(request, env, ctx) {
     // No audit/quality data here: health is public and unauthenticated,
     // and it used to leak usage counters plus run a D1 query per hit.
     // Public health is deliberately small: no model/provider/secret map.
+    // Only what the client acts on: chat/poster availability (also in
+    // /api/auth/config) and the locked bridge. Skill/persona/dialect
+    // lists and oauth/turnstile/webhook/memory configuration states
+    // are internal structure, not a public map.
     return jsonPublic(request, {
       ok: true,
-      ai: Boolean(env.AI),
-      skills: Object.keys(SKILLS),
-      personas: ["general", "code", "content", "private", "tech"],
-      dialects: ["dz", "tn", "ma", "fusha"],
       services: {
-        // Chat is only ready when AI *and* Turnstile verification are
-        // configured; ai:true alone hid the live 503 from the owner.
         chat: Boolean(env.AI && env.TURNSTILE_SECRET),
-        turnstile: Boolean(env.TURNSTILE_SECRET),
-        oauth: googleConfigured(env),
         poster: Boolean(env.CACHE && env.SESSION_SECRET),
-        webhook: Boolean(env.GITHUB_WEBHOOK_SECRET && env.CACHE),
-        memory: Boolean(env.DB),
         remote_bridge: false,
       },
-      tts: { server_langs: ["en"], arabic: "device-voice" },
     }, PUBLIC_CACHE.health);
   }
   // Unknown API paths are JSON 404, never the HTML asset fallback.

@@ -96,30 +96,30 @@ window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured
 const settings=$('sheetSettings');
 const sec=document.createElement('div');sec.id='extrasSettings';
 sec.innerHTML=`
-<p class="setsec settingsExtraTitle" data-settings-extra="memory"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</p>
-<div class="setcard settingsGroup settingsMemoryCard" data-settings-extra="memory">
+<details class="settingsFold" data-settings-extra="memory"><summary><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</summary>
+<div class="setcard settingsGroup settingsMemoryCard">
  <p class="panel noBorder">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
  <div id="memList"><p class="lead padInline">اضغط «جيب ذكرياتي» باش تشوف واش تحفظ.</p></div>
- <button type="button" class="srow" id="memLoad" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>جيب ذكرياتي</b><span id="memSource">من ذاكرتك المحفوظة إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
+ <button type="button" class="srow" id="memLoad" data-feature="memory" hidden><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>جيب ذكرياتي</b><span id="memSource">من ذاكرتك المحفوظة إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <label class="srow col"><span class="tx"><b>زيد ذكرى بيدك</b><span>نص قصير برك</span></span>
   <input id="memNew" maxlength="300" placeholder="مثال: محلي يبيع عسل طبيعي" aria-label="ذكرى جديدة"></label>
  <label class="chk padInline"><input type="checkbox" id="memConsent"> نوافق على حفظ هذا النص في الذاكرة</label>
  <button type="button" class="srow" id="memAdd" data-feature="memory"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>احفظ الذكرى</b><span>بلا موافقة ما يتحفظ والو</span></span><span class="chev" aria-hidden="true">‹</span></button>
-</div>
-<p class="setsec settingsExtraTitle" data-settings-extra="account"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> لوحة أعمالي</p>
-<div class="setcard settingsGroup settingsAccountCard" data-settings-extra="account">
+</div></details>
+<details class="settingsFold" data-settings-extra="account"><summary><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> لوحة أعمالي</summary>
+<div class="setcard settingsGroup settingsAccountCard">
  <p class="panel noBorder" id="dashState">كل واحد يشوف أعمالو برك: مهام، وسائط، ذاكرة، محادثات.</p>
  <div id="dashList"></div>
  <button type="button" class="srow" id="dashLoad" data-feature="dashboard"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="tx"><b>جيب أعمالي</b><span>أعمالك من الخادم إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
-</div>
-<p class="setsec settingsExtraTitle" data-settings-extra="account"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> حسابي والنقل بين الأجهزة</p>
-<div class="setcard settingsGroup settingsAccountCard" data-settings-extra="account">
+</div></details>
+<details class="settingsFold" data-settings-extra="account"><summary><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg> حسابي والنقل بين الأجهزة</summary>
+<div class="setcard settingsGroup settingsAccountCard">
  <p class="panel noBorder" id="accountState"></p>
  <button type="button" class="srow" id="syncExport" data-feature="transfer"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span><span class="tx"><b>صدّر كلش للنقل</b><span>محادثات + ذكريات + إعدادات، بلا صور لا فيديوهات</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <label class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M4 4h16"/></svg></span><span class="tx"><b>استورد من جهاز آخر</b><span>ملف صدّرتو من MADINDZ</span></span>
   <input type="file" id="syncImport" accept="application/json" aria-label="استورد ملف MADINDZ"></label>
-<p class="setsec settingsExtraTitle" data-settings-extra="account">بياناتك على جهازك</p>
-<div class="setcard settingsGroup" data-settings-extra="account"><p class="panel noBorder" id="usageState">بياناتك تبقى على جهازك، وتقدر تمسحها وقت ما تحب من الإعدادات.</p></div>`;
+<p class="setsec settingsExtraTitle">بياناتك على جهازك</p>
+<div class="setcard settingsGroup"><p class="panel noBorder" id="usageState">بياناتك تبقى على جهازك، وتقدر تمسحها وقت ما تحب من الإعدادات.</p></div></div></details>`;
 /* Settings Drawer order: saved memories live with Memory; work and
    account transfer live with Account, never as a scattered tail. */
 const memorySlot=$('extrasMemorySlot'),accountSlot=$('extrasAccountSlot');
@@ -167,7 +167,7 @@ function renderMems(){const box=$('memList');
       const all=validMems(load(MEM_LOCAL,[]));const it=all.find(x=>x.id===m.id);
       if(it)it.text=text;save(MEM_LOCAL,all);
       toast('✅ تبدّلت الذكرى على هذا الجهاز.');loadMems();};});}
-$('memLoad').onclick=loadMems;
+$('memLoad').onclick=loadMems;loadMems();
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
   if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
   if(!$('memConsent').checked){toast('وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}

@@ -17,7 +17,7 @@ let mode='off';
 global.fetch=async url=>{
  if(mode==='fail')throw new Error('offline');
  const body=url.includes('health')
-  ?{ok:true,services:{chat:false,turnstile:false,oauth:false,poster:false,webhook:true,memory:true}}
+  ?{ok:true,services:{chat:false,poster:false,remote_bridge:false}}
   :{ok:true,google:false,email:false,phoneOtp:false,role:'guest',chat:false,turnstile:false,poster:false};
  return{ok:true,json:async()=>body}};
 eval(core);
@@ -28,7 +28,7 @@ eval(core);
  await S.refreshTruth(true);
  ok(S.features.chat==='off'&&S.features.oauth==='off'&&S.features.poster==='off',
     'false services stay off, never claimed live');
- ok(S.features.webhook==='live','true service reported live');
+ ok(S.features.turnstile==='off'&&!('webhook' in S.features)&&!('memory' in S.features),'hidden health fields not read by client');
  ok(await S.requireTruth('poster')===false,'external poster blocked when off');
  ok(events.includes('truth'),'truth event emitted');
  mode='fail';await S.refreshTruth(true);

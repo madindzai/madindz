@@ -63,9 +63,9 @@ ok(w.includes('semcache:v3-fusha:'), 'cache v3 invalidates old');
 // Wiring: cache in chat (not story-vision), breaker, observability, fusha.
 const story = w.slice(w.indexOf('async function handleStoryVision'), w.indexOf('// MDZ_MULTIMODAL_PURE_START'));
 ok(!story.includes('semHash') && !story.includes('semCacheKey'), 'story-vision free of misplaced cache block');
-ok(w.includes('cacheStoreKey') && w.includes('"x-madindz-cache": kind + "-hit"'), 'cache lookup wired in chat');
+ok(w.includes('cacheStoreKey') && !w.includes('x-madindz-cache'), 'cache lookup wired, no cache header leak');
 ok(w.includes('providerCooldown.set("workers"') && w.includes('workers_cooling'), 'workers circuit breaker');
-ok(w.includes('"x-madindz-intent": route.intent') && w.includes('analytics(env, "route_" + route.intent'), 'observability headers + analytics');
+ok(!w.includes('x-madindz-intent') && w.includes('analytics(env, "route_" + route.intent'), 'observability in analytics, not headers');
 ok(w.includes('<think>...</think>') && w.includes('const cleanReply'), 'hidden think + sanitizer in stream');
 ok(w.includes('historySummary(cleaned)') && w.includes('dynamicPrompt(route,'), 'summary + dynamic prompt wired');
 ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump o');

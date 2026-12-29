@@ -13,7 +13,7 @@ assert(c.includes('prefers-contrast:more')&&c.includes('prefers-reduced-motion')
 assert(!hd.includes('ws://127.0.0.1')&&!w.includes('ws://127.0.0.1'));
 assert(hd.includes('Strict-Transport-Security')&&hd.includes("frame-ancestors 'none'"));
 // SEO/structure: poster h1, 404 descriptions+noindex, robots/sitemap
-assert(p.includes('<h1>Poster'));
+assert(p.includes('<h1>المنشورات'));
 assert(n.includes('name="description"')&&n.includes('noindex'));
 assert(s.includes('name="description"')&&s.includes('noindex'));
 assert(r.includes('Sitemap: https://madindz.eu.org/sitemap.xml')&&x.includes('poster.madindz.eu.org'));

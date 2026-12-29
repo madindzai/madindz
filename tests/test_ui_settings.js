@@ -37,7 +37,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
   ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','Poster','قائمة']),
+  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','المنشورات','قائمة']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
@@ -91,20 +91,22 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
      'Studio is text-video only, never broken-tool wording');
 }
 
-// One-Click reachable again, folded with optional examples/tools.
-ok(!/\.oneClick\{display:none\}/.test(css.slice(css.lastIndexOf('UI/settings audit'))), 'oneClick not hidden by audit CSS');
-ok(css.includes('.oneClick{display:flex;flex-wrap:wrap}'), 'oneClick visible');
-ok(html.includes('id="ocStart"') && html.includes('id="todayLink"'), 'oneClick actions present');
+// One entry per intent: no competing one-click/today block on first screen.
+ok(!html.includes('id="ocStart"') && !html.includes('id="todayLink"') &&
+   !html.includes('id="moreIdeas"') && !html.includes('أفكار أخرى'),
+   'no competing entries beside the four chips');
+ok(integrated.includes("if(!$('oneClick')||$('ocHost'))return"),
+   'one-click pipeline stays guarded without its dead block');
 
 
 // Simple open chat: one conversation, every field, no category wall first.
 ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.'),'five-second hero: what, where, trust');
-ok(html.includes('<details class="moreIdeas" id="moreIdeas">') && !html.includes('<details class="moreIdeas" id="moreIdeas" open'),'examples/tools folded by default');
-ok(html.indexOf('id="hero"') < html.indexOf('id="moreIdeas"') && html.indexOf('id="moreIdeas"') < html.indexOf('id="msgs"'),'chat first, optional block before messages');
+ok(!html.includes('moreIdeas'),'no folded competing block');
+ok(html.indexOf('id="hero"') < html.indexOf('id="chips"') && html.indexOf('id="chips"') < html.indexOf('id="msgs"'),'hero, chips, then messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
 ok(html.includes('النتيجة هنا'),'ready result promised in place');
 ok(css.includes('.hero{margin-top:clamp(12px,4vh,36px)'),'simple chat CSS contract');
-ok(js.includes("$('moreIdeas').style.display='none'") && js.includes("$('moreIdeas').style.display=''"),'folded block hides in chat, returns on reset');
+ok(!js.includes('moreIdeas'),'no dead folded-block wiring');
 ok(integrated.includes('مرحبا بيك وين ما كنت') && integrated.includes('Welcome, wherever you are'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
@@ -222,7 +224,7 @@ console.log('ui/settings OK', n, 'checks');
      integrated.includes("theme:['Dark','Light']"),
      'theme choices translated in Arabic French English');
   ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
-  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && html.includes('class="guideButtons"'), 'guide is how it works + terms per button');
+  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && !html.includes('class="guideButtons"') && html.includes('<details class="settingsFold"><summary>🛡 ميثاق الأمان</summary>'), 'guide short, charter folded, no per-button wall');
   ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
   ok(!js.includes('النهاري.') && !js.includes('الداكن.') &&
      !integrated.includes('النهاري.') && !integrated.includes('الداكن.'),
@@ -231,7 +233,7 @@ console.log('ui/settings OK', n, 'checks');
      js.includes("const st=$('settingsStatus');if(st){st.hidden=true;st.textContent='';}"),
      'theme switch clears toast and settings status so nothing covers buttons');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
-  ok(html.includes('>واش ننشر اليوم؟</a>'), 'today link clear button only');
+  ok(!html.includes('todayLink') && !html.includes('واش ننشر اليوم؟'), 'today entry not competing on first screen');
   ok(html.includes('class="navLbl">المحادثة</span>') && !html.includes('المحادثة <small>'), 'nav label is one clear line');
   ok((html.match(/class="sheet(?: settingsDrawer)?"[^>]*inert aria-hidden="true"/g) || []).length === 3,
     'closed sheets inert+aria-hidden while fixed nav stays outside');
@@ -303,7 +305,7 @@ console.log('ui/settings OK', n, 'checks');
   const accountPanel = panelSlice('settingsAccount');
   ok(interfacePanel.includes('data-theme-choice="dark"') &&
      interfacePanel.includes('id="settingsAssistant"') &&
-     interfacePanel.includes('id="settingsCarry"'),
+     interfacePanel.includes('id="swCarry"'),
      'interface panel holds appearance assistant and carry');
   ok(memoryPanel.includes('id="extrasMemorySlot"') &&
      accountPanel.includes('id="extrasAccountSlot"') &&
@@ -370,7 +372,7 @@ console.log('ui/settings OK', n, 'checks');
 {
   ok(html.includes('id="adaptiveSurface"') &&
      html.indexOf('id="chips"') < html.indexOf('id="adaptiveSurface"') &&
-     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="moreIdeas"'),
+     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="msgs"'),
      'one adaptive surface inside the conversation');
   ok(!html.includes('id="resultCards"') && !html.includes('افتح هنا') &&
      !html.includes('حضّر هنا') && !html.includes('مرّر لـ Studio') &&
@@ -430,7 +432,7 @@ console.log('ui/settings OK', n, 'checks');
   const gmailCss = css.slice(css.indexOf('.gmailEntry{'),
     css.indexOf('#sheetSettings{--set-blue:'));
   const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="ctx"'));
-  const folded = html.slice(html.indexOf('id="moreIdeas"'), html.indexOf('id="msgs"'));
+  const folded = html.slice(html.indexOf('id="sheetSettings"'), html.indexOf('id="settingsAccount"'));
   ok(!html.includes('id="gmailBtn"') && html.includes('id="googleBtn"') &&
      html.includes('>الدخول بـ Gmail</a>') &&
      !html.includes('koudri'),
@@ -479,17 +481,17 @@ console.log('ui/settings OK', n, 'checks');
 
 // Five seconds: hero + four pills + folded tools, little writing.
 {
-  const first = html.slice(html.indexOf('id="hero"'), html.indexOf('id="moreIdeas"'));
-  const chips = html.slice(html.indexOf('id="chips"'), html.indexOf('id="moreIdeas"'));
+  const first = html.slice(html.indexOf('id="hero"'), html.indexOf('id="msgs"'));
+  const chips = html.slice(html.indexOf('id="chips"'), html.indexOf('id="adaptiveSurface"'));
   ok((chips.match(/<button type="button" data-q=/g) || []).length === 4,
      'quick pills capped at four');
   ok(!chips.includes('<span>') && !first.includes('gmailBtn') &&
      !first.includes('resultCard'),
      'first screen: hero and pills only, no secondary writing');
-  ok(html.includes('<summary>أفكار أخرى</summary>') &&
+  ok(!html.includes('أفكار أخرى') &&
      html.indexOf('id="chips"') < html.indexOf('id="adaptiveSurface"') &&
-     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="moreIdeas"'),
-     'adaptive surface before folded optional tools');
+     html.indexOf('id="adaptiveSurface"') < html.indexOf('id="msgs"'),
+     'chips then adaptive surface, nothing competing');
   ok(!html.includes('composerHint') && !html.includes('يكبّر كلام المحادثة برك') &&
      !html.includes('الرد دائماً بلغتك ولهجتك') &&
      !integrated.includes('يكبّر كلام المحادثة برك'),
@@ -525,7 +527,7 @@ console.log('ui/settings OK', n, 'checks');
 // UI polish 28 Dec: recorded defects stay fixed.
 {
   ok(css.includes('backdrop-filter:blur(16px) saturate(1.3)'), 'glass composer');
-  ok(css.includes('.composer .btnLbl{display:none}'), 'simple icon buttons on phone');
+  ok(css.includes('.btnLbl,.composer .btnLbl{display:block!important'), 'icon+word on phone too');
   ok(!html.includes('id="heroTrust"'), 'duplicated phrase removed, example stays top');
   ok(!integrated.includes('focusEl'), 'poster no auto-focus');
   ok(integrated.includes('posterApproveRow') && css.includes('.posterApproveRow{'), 'checkbox separated');

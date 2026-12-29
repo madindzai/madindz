@@ -9,7 +9,7 @@ ok(w.includes('chat:      { max_tokens: 450'),'chat cap 450');
 ok(w.includes('g.max_tokens = 280'),'short cap 280');
 ok(w.includes('fast ? 3200 : 6500'),'history budget capped');
 ok(w.includes('semCacheKey')&&w.includes('expirationTtl: 21600'),'semantic cache 6h');
-ok(w.includes('x-madindz-cache'),'cache hit header');
+ok(!w.includes('x-madindz-cache'),'no cache header leak');
 ok(/مودباس/.test(w.slice(w.indexOf('function semCacheKey'),w.indexOf('async function handleChat'))),'personal markers excluded');
 for(const x of ['video','publier','بلونطا|كونيكسيون'])ok(w.includes(x),'franco routing '+x);
 ok(m.includes('وصل طلبك…')&&m.includes('skeleton')&&m.includes('__madindzFirstTokenMs'),'perceived speed ack+skeleton+first-token');

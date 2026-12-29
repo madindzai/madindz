@@ -134,12 +134,11 @@ function canvasMock(record){
  ok(A.ADAPTIVE_INTENTS.organize.title==='تنظيم'&&
     A.adaptiveIntentLabel('organize')==='تنظيم',
   'organize intent title and label are exactly تنظيم');
- ok(js.includes('rail.innerHTML=Object.keys(CATEGORY_EXAMPLES)')&&
-    js.includes('adaptiveIntentLabel(m)')&&
+ ok(!js.includes('categoryRail')&&
     js.includes('chip.textContent=adaptiveIntentLabel(mode)')&&
     js.includes('intent.title')&&
     js.includes('adaptiveIntentLabel(adaptiveResume.intent)'),
-  'category rail, chip, card and resume all use the same organize label source');
+  'chip, card and resume all use the same organize label source, no rail');
  ok(![html,js,integrated,extras,hybrid].some(s=>s.includes('تنظيم وقتي')),
   'no تنظيم وقتي label remains in frontend contexts');
 

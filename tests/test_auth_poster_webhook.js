@@ -76,10 +76,11 @@ function mockKv() {
     ok(d.turnstile === false && d.chat === false && d.poster === false,
       'config readiness booleans only, chat honest before trying');
     r = await call(env, '/api/health'); d = await r.json();
-    ok(d.services.chat === false && d.services.turnstile === false &&
-      d.services.oauth === false && d.services.poster === false &&
-      d.services.webhook === false,
-      'health services honest when owner config missing');
+    ok(d.services.chat === false && d.services.poster === false &&
+      d.services.remote_bridge === false &&
+      Object.keys(d.services).length === 3 && !('ai' in d) &&
+      !('skills' in d) && !('tts' in d),
+      'health slim: availability + locked bridge only');
     r = await call(env, '/api/auth/google/start');
     ok(r.status === 501 && (await r.json()).error === 'auth_not_connected',
       'google start 501 until configured');
@@ -88,8 +89,9 @@ function mockKv() {
     ok(r.status === 501, 'poster 501 until sessions configured');
     r = await call(env, '/api/skills/sync', { method: 'POST', body: '{}' });
     d = await r.json();
-    ok(r.status === 501 && d.webhookSecret === false && d.cache === false,
-      'webhook setup diagnostic booleans only');
+    ok(r.status === 501 && d.error === 'setup_required' &&
+      !('webhookSecret' in d) && !('cache' in d) && !('hint' in d),
+      'webhook setup hides secret/cache diagnostics');
 
     // Configured locally with fake values: full OAuth round trip.
     env = { CACHE: mockKv(), GOOGLE_CLIENT_ID: 'test-client',
@@ -233,13 +235,13 @@ function mockKv() {
       'webhook delivery ledger prevents replay');
     r = await call(env, '/api/skills');
     d = await r.json();
-    ok(d.source === 'kv' && d.sync === 'webhook_ready' &&
+    ok(!('source' in d) && !('sync' in d) && !('diagnostics' in d) &&
       d.skills.length === 28 &&
       d.skills.filter(x => x.mode === 'human').length === 6 &&
       d.skills[0].governance.license === 'Apache-2.0',
       'skills KV preserves human mode + governance');
-    ok(d.diagnostics.webhookSecret === true && d.diagnostics.cache === true,
-      'skills diagnostics booleans only');
+    ok(Object.keys(d).sort().join() === 'ok,skills',
+      'skills public shape is ok+skills only');
 
     // Logout revokes the server session.
     r = await post(env, '/api/auth/logout', {}, auth);
