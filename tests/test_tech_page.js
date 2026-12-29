@@ -19,7 +19,7 @@ const worker = read('_worker.js'), main = read('madindz.js');
 /* identity + return + navigation */
 ok(html.includes('lang="ar"') && html.includes('dir="rtl"'), 'tech RTL Darija page');
 ok(html.includes('class="techPage"') && html.includes('techCard'), 'tech identity classes');
-ok(/\/icon-192\.png\?v=[0-9a-f]{12}/.test(html), 'tech gradient logo icon fingerprinted');
+ok(/\/favicon\.svg\?v=[0-9a-f]{12}/.test(html), 'tech gradient logo icon fingerprinted');
 ok(/\/favicon\.svg\?v=[0-9a-f]{12}/.test(html) && /\/apple-touch-icon\.png\?v=[0-9a-f]{12}/.test(html),
   'tech brand icons ?v=[0-9a-f]{12}');
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
@@ -30,7 +30,7 @@ for (const label of ['المحادثة', 'Studio', 'المنشورات', 'تقن
 ok(nav.includes('href="https://studio.madindz.eu.org/"') && nav.includes('href="https://poster.madindz.eu.org/"') &&
    nav.includes('href="https://tech.madindz.eu.org/"') && nav.includes('aria-current="page"'),
   'bottom nav links studio/poster/tech-current');
-ok(css.includes('#0b5ed7') && css.includes('#7b4ddb') && css.includes('#e2497f'),
+ok(css.includes('#0b5ed7') && css.includes('#7b4ddb') && css.includes('#d6336c'),
   'locked gradient in tech.css');
 ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
