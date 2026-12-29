@@ -94,97 +94,45 @@
      Status/steps mirror the real request lifecycle only — no fake
      progress, approval stays locked until a device bridge exists. */
   var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
-  var planLis=document.querySelectorAll('#techPlan li');
-  function setState(cls,tx){
-    if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');
-    if(stateTx)stateTx.textContent=tx;
-  }
-  var stepNames=['اكتب المهمة','الخطة والجواب','موافقتك قبل التنفيذ'];
-  var stepAr=['١','٢','٣'];
-  function setStep(active){
-    planLis.forEach(function(li){
-      var n=+li.getAttribute('data-step');
-      li.className=n<active?'done':(n===active?'on':'');
-      if(n<active)li.setAttribute('aria-label','تمت');
-      else li.removeAttribute('aria-label');
-    });
-    /* real progress only: which of the 3 mission steps we are on,
-       never a timed/fake percentage */
-    var bar=document.getElementById('techBar'),fill=document.getElementById('techBarFill'),
-        tx=document.getElementById('techStepTx');
-    if(bar)bar.setAttribute('aria-valuenow',String(active));
-    if(fill)fill.style.width=(active/3*100)+'%';
-    if(tx)tx.textContent='الخطوة '+stepAr[active-1]+' من ٣ — '+stepNames[active-1];
-  }
-  /* safety workspace: real event log, stop, explicit approval.
-     Approval records the user's decision on the PLAN only, in this
-     page session — it calls no API and executes nothing; the device
-     bridge stays disconnected and execution stays locked. */
-  var logEl=document.getElementById('techLog');
-  function techLog(msg){
-    if(!logEl)return;
-    var li=document.createElement('li');
-    var t=document.createElement('time');
-    try{t.textContent=new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'});}
-    catch(e){t.textContent='';}
-    var span=document.createElement('span');span.textContent=msg;
-    li.appendChild(t);li.appendChild(span);
-    logEl.insertBefore(li,logEl.firstChild);
-    while(logEl.children.length>5)logEl.removeChild(logEl.lastChild);
-  }
+  var pvKind=document.getElementById('techPreviewKind'),pvState=document.getElementById('techPreviewState'),pvText=document.getElementById('techPreviewText');
+  function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;if(pvState)pvState.textContent=tx;
+    var dots=document.querySelectorAll('.techDots span');var phase=(tx==='الخطة واجدة'||tx==='وافقت')?2:(cls==='busy'?1:0);
+    dots.forEach(function(d,i){d.className=i<=phase?'on':'';});}
+  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||'مهمتك تبان هنا وانت تكتب، قبل ما تبعث حتى حرف.';}
+  if(text)text.addEventListener('input',syncPreview);
+  /* simple: one approval only, real stop, no log/checkbox/confirm.
+     Approval records the decision on the PLAN only, in this page
+     session — no API call, nothing executed, bridge disconnected. */
   var stopBtn=document.getElementById('techStop');
-  var currentEl=document.getElementById('techCurrent');
-  var agree=document.getElementById('techAgree');
   var approveBtn=document.getElementById('techApprove');
   var rejectBtn=document.getElementById('techReject');
-  var confirmBox=document.getElementById('techConfirm');
   var badge=document.getElementById('techAnswerBadge');
   var approvalNote=document.getElementById('techApprovalNote');
   var abortCtl=null,planReady=false;
   function resetApproval(){
     planReady=false;
-    if(agree){agree.checked=false;agree.disabled=true;}
     if(approveBtn)approveBtn.disabled=true;
     if(rejectBtn)rejectBtn.disabled=true;
-    if(confirmBox)confirmBox.hidden=true;
     if(badge)badge.textContent='للمراجعة';
-    if(approvalNote)approvalNote.textContent='الموافقة هنا ما تنفذ والو وحدها؛ التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان.';
+    if(approvalNote)approvalNote.textContent='موافقة وحدة برك، وما تنفذ والو: التنفيذ مقفول.';
   }
-  if(agree)agree.addEventListener('change',function(){
-    if(approveBtn)approveBtn.disabled=!(planReady&&agree.checked);
-  });
   if(approveBtn)approveBtn.addEventListener('click',function(){
-    if(!planReady||!agree||!agree.checked)return;
-    if(confirmBox){confirmBox.hidden=false;
-      var yes=document.getElementById('techConfirmYes');if(yes)yes.focus();}
-  });
-  var confirmNo=document.getElementById('techConfirmNo');
-  if(confirmNo)confirmNo.addEventListener('click',function(){
-    if(confirmBox)confirmBox.hidden=true;
-    techLog('تراجعت عن الموافقة قبل تأكيدها.');
-    if(approveBtn)approveBtn.focus();
-  });
-  var confirmYes=document.getElementById('techConfirmYes');
-  if(confirmYes)confirmYes.addEventListener('click',function(){
-    if(!planReady||!agree||!agree.checked)return;
-    if(confirmBox)confirmBox.hidden=true;
-    agree.disabled=true;approveBtn.disabled=true;rejectBtn.disabled=true;
-    if(badge)badge.textContent='وافقت على الخطة — لا تنفيذ';
-    setState('','وافقت على الخطة');
-    if(approvalNote)approvalNote.textContent='سجلنا موافقتك على الخطة هنا برك. ما تنفذ والو: التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان وتوافق على كل فعل وحدو.';
-    if(status)status.textContent='وافقت على الخطة. التنفيذ ما زال مقفول.';
-    techLog('وافقت صراحة على الخطة (بلا تنفيذ).');
+    if(!planReady)return;
+    approveBtn.disabled=true;rejectBtn.disabled=true;
+    if(badge)badge.textContent='وافقت — لا تنفيذ';
+    setState('','وافقت');
+    if(approvalNote)approvalNote.textContent='وافقت على الخطة. ما تنفذ والو: التنفيذ مقفول.';
+    if(status)status.textContent='وافقت على الخطة. التنفيذ مقفول.';
   });
   if(rejectBtn)rejectBtn.addEventListener('click',function(){
     if(!planReady)return;
-    resetApproval();setStep(1);setState('','الخطة مرفوضة');
+    resetApproval();setState('','رفضت الخطة');
     if(badge)badge.textContent='رفضت الخطة';
     if(status)status.textContent='رفضت الخطة. عدّل المهمة وعاود، ما تنفذ والو.';
-    techLog('رفضت الخطة.');
     text.focus();
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
-    if(abortCtl){abortCtl.abort();techLog('ضغطت وقّف.');}
+    if(abortCtl){abortCtl.abort();}
   });
   var techKind='';
   document.querySelectorAll('.techKind').forEach(function(chip){
@@ -193,6 +141,7 @@
       document.querySelectorAll('.techKind').forEach(function(c){c.setAttribute('aria-pressed','false');});
       techKind=was?'':chip.getAttribute('data-kind');
       if(!was)chip.setAttribute('aria-pressed','true');
+      if(pvKind)pvKind.textContent=techKind?('مهمة · '+techKind):'مهمة حرة';
       text.focus();
     });
   });
@@ -318,9 +267,7 @@
     resetApproval();
     abortCtl=('AbortController' in window)?new AbortController():null;
     if(stopBtn)stopBtn.disabled=!abortCtl;
-    if(currentEl)currentEl.textContent=(techKind?techKind+' · ':'')+clean.slice(0,80);
-    techLog('بدأت المهمة'+(techKind?' ('+techKind+')':'')+'.');
-    setStep(2);setState('busy','نجهّز الخطة…');
+    setState('busy','نجهّز الخطة…');
     status.textContent='نجهّز الجواب…';
     if(answer)answer.hidden=false;
     if(answerText)answerText.textContent='…';
@@ -330,22 +277,19 @@
       },abortCtl?abortCtl.signal:undefined);
       if(answerText)answerText.textContent=out;
       planReady=true;
-      if(agree)agree.disabled=false;
+      if(approveBtn)approveBtn.disabled=false;
       if(rejectBtn)rejectBtn.disabled=false;
-      setStep(3);setState('','الخطة واجدة');
-      status.textContent='راجع الخطة، وعلّم على الفهم قبل الموافقة. ما تنفذ والو على جهازك.';
-      techLog('وصلت الخطة، تستنى مراجعتك وموافقتك الصريحة.');
+      setState('','الخطة واجدة');
+      status.textContent='راجع الخطة، ووافق ولا ارفض. ما تنفذ والو.';
     }catch(e){
       if(e&&e.name==='AbortError'){
-        setStep(1);setState('err','توقفت بطلبك');
+        setState('err','توقفت بطلبك');
         if(answerText)answerText.textContent='وقّفت الطلب. ما تبعث والو من بعد الوقف، وطلبك بقى هنا.';
         status.textContent='توقفت المهمة بطلبك. تقدر تعدّل وتعاود.';
-        techLog('توقف طلب الجواب بطلبك، بلا إعادة محاولة.');
       }else{
-        setStep(2);setState('err','ما وصلش الجواب');
+        setState('err','ما وصلش الجواب');
         if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
         status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
-        techLog('ما وصلش الجواب، طلبك بقى محفوظ هنا.');
       }
     }finally{
       abortCtl=null;
