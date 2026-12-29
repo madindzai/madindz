@@ -9,7 +9,7 @@ assert(h.includes('class="skipLink" href="#inp"')&&c.includes('.skipLink:focus')
 assert(h.includes('id="bridgeText" aria-label='));
 assert(h.includes('id="hp"')&&h.includes('aria-hidden="true"'));
 assert(c.includes('prefers-contrast:more')&&c.includes('prefers-reduced-motion'));
-// security: no local ws in prod CSP (only dead app.js used it), headers present
+// security: no local ws in prod CSP, headers present
 assert(!hd.includes('ws://127.0.0.1')&&!w.includes('ws://127.0.0.1'));
 assert(hd.includes('Strict-Transport-Security')&&hd.includes("frame-ancestors 'none'"));
 // SEO/structure: poster h1, 404 descriptions+noindex, robots/sitemap

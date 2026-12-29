@@ -145,7 +145,7 @@ ok(integrated.includes('function posterReady()'), 'poster readiness gate');
 ok(integrated.includes('اكتب نص المنشور'), 'caption required');
 ok(integrated.includes('اكتب رقم واتساب صحيح'), 'valid WhatsApp required');
 ok(integrated.includes('الجدولة لازم تكون في المستقبل'), 'future schedule required');
-ok(integrated.includes('وافق على النشر'), 'consent required');
+ok(integrated.includes('وافق على حفظ المسودة'), 'consent required');
 ok(integrated.includes('يتحفظ على جهازك برك'), 'WhatsApp local storage explained');
 ok(integrated.includes('id="posterWaClear"'), 'WhatsApp can be erased from device');
 ok(!integrated.includes('posterModeBtn')&&integrated.includes('madindz-poster-drafts'), 'no dead publish mode, local draft saves');

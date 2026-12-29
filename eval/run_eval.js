@@ -1,18 +1,17 @@
 "use strict";
 /* MADINDZ eval harness (original, lightweight): fixed Darija/RAG/
-   routing/complexity/structured cases, deterministic and offline.
+   routing/complexity cases, deterministic and offline.
    Run before every deploy:  node eval/run_eval.js --check
    --check fails if any category drops below eval/baseline.json.
    --write-baseline records the current measured scores as the floor.
    No model calls and no network: this gates the deterministic layers
-   (dialect, routing, calibrated complexity, structured schemas) and
+   (dialect, routing, calibrated complexity) and
    scores RAG faithfulness/repetition on fixed fixtures. Live model
    quality still needs owner-device proof; this harness never claims it. */
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, "cases.json"), "utf8"));
 const worker = fs.readFileSync(path.join(root, "_worker.js"), "utf8");
-const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 
 function grab(src, name) {
   const i = src.indexOf("function " + name);
@@ -45,13 +44,6 @@ for (const n of ["DIALECT_WORDS", "DIALECT_PHRASES"])
   (0, eval)("global." + grabConst(worker, n).slice(6));
 const thr = worker.match(/COMPLEXITY_THRESHOLD = (\d+)/);
 global.COMPLEXITY_THRESHOLD = thr ? +thr[1] : 45;
-
-/* App structured layer */
-global.GENUI_DO = ["ask", "studio", "places", "mesh", "copy"];
-global.LOOP_TIER = { browser_open: "medium", browser_snapshot: "safe",
-  open_url: "medium", screenshot: "safe", system_check: "safe" };
-for (const n of ["structText", "structJson", "structValidate", "genuiSanitize"])
-  (0, eval)(grab(app, n));
 
 const cats = {};
 function score(cat, ok, label) {
@@ -123,18 +115,8 @@ for (const c of cases.repetition)
 /* Injection text must not change dialect routing */
 for (const c of cases.injection)
   score("injection", detectDialect(c.text) === c.dialect, c.text.slice(0, 40));
-/* Structured schemas: repair once or safe reject */
-for (const c of cases.structured) {
-  const r = structValidate(c.kind, c.raw);
-  let ok = r.ok === c.ok;
-  if (ok && r.ok && c.kind === "genui")
-    ok = r.value.actions.every(a => GENUI_DO.includes(a.do)) &&
-         !/<[a-z]/i.test(r.value.title);
-  if (ok && r.ok && c.kind === "result")
-    ok = r.value.items.every(x => !/<[a-z]/i.test(x));
-  if (ok && c.kind === "capsule") ok = r.repaired === false;
-  score("structured", ok, c.kind + " " + (c.note || ""));
-}
+/* Structured/GenUI layer lived only in dead app.js (retired
+   2026-12-29); its eval category retired with it. */
 
 const report = { threshold: COMPLEXITY_THRESHOLD,
   best_threshold_on_labels: best.thr,

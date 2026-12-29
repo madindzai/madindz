@@ -46,13 +46,6 @@ check("lockout after fails", b.PAIR_STATE["locked_until"] > time.monotonic()
 s = b._params_summary({"token": "123456", "resume": "secretvalue"})
 check("audit redacts token+resume", s == {"token": "***", "resume": "***"})
 
-# site UX wiring (static): already-authed, clear field, resume memory-only
-src = (ROOT / "app.js").read_text()
-for needle in ["راك مربوط أصلاً", "الرمز يخدم مرة وحدة برك",
-               "bridgeResume", "resumeRetried", "memory-only session resume"]:
-    check("site: " + needle[:24], needle in src)
-check("resume not in localStorage", "localStorage" not in src.split("bridgeResume")[0][-200:]
-      and 'setItem("mdzBridgeResume"' not in src and "mdzResume" not in src)
 print(f"pairing UX OK: {ok} checks")
 
 # --- No-code confirm pairing (owner 2026-12-18) ---
@@ -67,9 +60,8 @@ check("third decline locks", not b._confirm_pair_ok()
       and b.CONFIRM_PAIR_STATE["locked_until"] > time.monotonic())
 b._dialog = lambda *a, **k: True
 check("locked even if would approve", not b._confirm_pair_ok())
-src2 = (ROOT / "app.js").read_text(); html = (ROOT / "index.html").read_text()
-for needle in ['mode: "confirm"', "ربط حاسوبي"]:
-    check("site no-code: " + needle[:20], needle in src2 or needle in html)
+html = (ROOT / "index.html").read_text()
+check("site no-code: bridge card present", "bridgeCard" in html)
 check("live bridge demo is guarded",
       'id="bridgeCard"' in html and 'id="bridgePlanBtn"' in html
       and 'id="bridgeKill"' in html and "كل فعل وحدو" in html)

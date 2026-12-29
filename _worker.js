@@ -711,7 +711,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "e859e0d8f16c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "f2d927ebb19a", "/i18n.js": "11d96cbf29bc", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "3624b807f693", "/madindz.css": "9d4daacfa9d1", "/madindz.js": "f5f99ef4c4d3", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "8a11707ba96d", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "21c93b0e462a", "/studio/sw.js": "b873fae40868", "/tech.css": "f9b528c68b8b", "/tech.js": "1d372261e4ef", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "f944cf3d1399", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "9fa9d36fb446", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "dd580f3b63bd", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a7fae7eaa91f", "/i18n.js": "e8b1ee462e9f", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "1685be291a93", "/madindz.css": "9d4daacfa9d1", "/madindz.js": "f5f99ef4c4d3", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "692337932f73", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "99b7ee5102d9", "/studio/sw.js": "bd21f84b96ac", "/tech.css": "f9b528c68b8b", "/tech.js": "1d372261e4ef", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -4303,9 +4303,40 @@ async function handleRemoteWs(request, env, url) {
 }
 
 
+/* D1 schema: the code queries devices/memories/messages/audit, but the
+   bound databases shipped with no tables, so every memory/audit write
+   failed silently. Create-if-missing once per isolate; never drops or
+   alters existing data. schema.sql mirrors this for manual migration. */
+let d1SchemaReady = null;
+function ensureD1Schema(env) {
+  if (!env || !env.DB) return Promise.resolve(false);
+  if (!d1SchemaReady) {
+    d1SchemaReady = env.DB.batch([
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS devices(" +
+        "id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, " +
+        "last_seen INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS memories(" +
+        "id TEXT PRIMARY KEY, device_id TEXT NOT NULL, " +
+        "text TEXT NOT NULL, created_at INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE INDEX IF NOT EXISTS memories_device " +
+        "ON memories(device_id, created_at)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS messages(" +
+        "id TEXT PRIMARY KEY, device_id TEXT NOT NULL, " +
+        "role TEXT, text TEXT, created_at INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE INDEX IF NOT EXISTS messages_device " +
+        "ON messages(device_id, created_at)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS audit(" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, " +
+        "detail TEXT, created_at INTEGER NOT NULL)"),
+    ]).then(() => true).catch(() => { d1SchemaReady = null; return false; });
+  }
+  return d1SchemaReady;
+}
+
 export default {
   async fetch(request, env, ctx) {
     try {
+      await ensureD1Schema(env);
       const res = await route(request, env, ctx);
       // A 101 WebSocket upgrade must pass through untouched.
       return res.status === 101 ? res : withSecurity(res, request);
@@ -4315,9 +4346,11 @@ export default {
     }
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(cleanup(env).catch(() => {}));
+    ctx.waitUntil(ensureD1Schema(env)
+      .then(() => cleanup(env)).catch(() => {}));
   },
   async queue(batch, env) {
+    await ensureD1Schema(env);
     // Memory jobs are processed as ONE batch (single embedding/upsert/D1
     // batch) in the background: cost and latency stay off the reply path.
     const memMsgs = batch.messages.filter(m => m.body && m.body.type === "memory");
@@ -5195,14 +5228,16 @@ async function route(request, env, ctx) {
   }
   if (url.pathname.startsWith("/api/github/"))
     return handleGithub(request, env, url);
-  if (url.pathname === "/api/remote/room") {
-    if (request.method !== "POST") return methodNotAllowed("POST");
-    return handleRemoteRoom(request, env, ctx);
-  }
-  if (url.pathname === "/api/remote/ws") {
-    if (request.method !== "GET") return methodNotAllowed("GET");
-    return handleRemoteWs(request, env, url);
-  }
+  /* Remote bridge is locked: health declares remote_bridge:false, so the
+     Relay must not run for anyone. The Durable Object class and binding
+     stay in place (removing them can break DO migration); this gate
+     answers honestly before any room or socket is touched. Opening it
+     requires owner-device proof first. */
+  if (url.pathname.startsWith("/api/remote/"))
+    return json({ ok: false, error: "remote_bridge_disabled",
+      enabled: false, connected: false, remote_bridge: false,
+      executed: false,
+      hint: "الجسر عن بعد مقفل حالياً، ولم ينفذ شيء." }, 501);
   /* Manager / staff / guard contract: no proven session = guest.
      Owner-only UI stays hidden, dashboard and bridge fail closed.
      Never infer owner from a device id or a client-supplied role. */
@@ -5232,10 +5267,18 @@ async function route(request, env, ctx) {
         source: "local" },
       hint: "الخطة والمسودة جاهزتان داخل MADINDZ. لم ينفذ شيء خارجياً." });
   }
-  if (url.pathname.startsWith("/api/bridge/"))
-    return json({ ok: true, connected: false, remote_bridge: false,
-      executed: false,
-      hint: "الجسر غير مربوط بجهاز الآن، ولم ينفذ شيء." });
+  if (url.pathname.startsWith("/api/bridge/")) {
+    /* Locked bridge, honest shape: the client reads enabled/plan, so a
+       bare ok:true made the owner tab break and claim false success.
+       mode answers the state; every action refuses plainly. */
+    if (url.pathname === "/api/bridge/mode")
+      return json({ ok: true, enabled: false, connected: false,
+        remote_bridge: false, executed: false,
+        hint: "الجسر مقفل حالياً، ولم ينفذ شيء." });
+    return json({ ok: false, error: "bridge_disabled", enabled: false,
+      connected: false, remote_bridge: false, executed: false,
+      hint: "الجسر مقفل حالياً، ولم ينفذ شيء." }, 501);
+  }
   if (url.pathname === "/api/studio/mode")
     return json({ ok: true, mode: "local", executed: false,
       hint: "الاستوديو يعمل على جهازك: معاينة وتنزيل دون نشر خارجي." });

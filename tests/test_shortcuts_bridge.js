@@ -37,8 +37,8 @@ ok(/id="bridgeCard" data-bridge-only hidden/.test(html),
   'bridge card hidden by default');
 ok(!/id="settingsTabBridge"[^>]*data-owner-only/.test(html),
   'bridge no longer owner-only blanket reveal');
-ok(boot.includes("window.__madindzOwner||(window.__madindzSignedIn&&uses()>=7)||bridgeNeed"),
-  'bridge owner or registered+7 or explicit need');
+ok(/var b=false/.test(boot),
+  'bridge locked: hidden for owner/registered/explicit need alike');
 ok(boot.includes("sessionStorage.getItem('madindz-bridge-need')"),
   'explicit need session-scoped');
 ok(boot.includes('افتح تطبيق') && boot.includes('حرّك ملف') &&
@@ -83,17 +83,16 @@ ok(scenario({ uses: 9 }).bridge.every(e => e.hidden),
   'guest 7+ uses alone: bridge still hidden');
 ok(scenario({ signedIn: true, uses: 6 }).bridge.every(e => e.hidden),
   'registered under 7: bridge hidden');
-ok(scenario({ signedIn: true, uses: 7 }).bridge.every(e => !e.hidden),
-  'registered+7: bridge shown');
-ok(scenario({ owner: true }).bridge.every(e => !e.hidden),
-  'owner: bridge shown');
-ok(scenario({ need: true }).bridge.every(e => !e.hidden),
-  'explicit need session: bridge shown');
+ok(scenario({ signedIn: true, uses: 7 }).bridge.every(e => e.hidden),
+  'registered+7: bridge still locked');
+ok(scenario({ owner: true }).bridge.every(e => e.hidden),
+  'owner: bridge still locked until device proof');
+ok(scenario({ need: true }).bridge.every(e => e.hidden),
+  'explicit need session: bridge still locked');
 const typed = scenario({});
 typed.listeners.input({ target: { id: 'inp', value: 'افتح تطبيق الصور' } });
-ok(typed.bridge.every(e => !e.hidden) &&
-   typed.session['madindz-bridge-need'] === '1',
-  'typing explicit device request reveals bridge');
+ok(typed.bridge.every(e => e.hidden),
+  'typing explicit device request: bridge stays locked');
 const plain = scenario({});
 plain.listeners.input({ target: { id: 'inp', value: 'اشرح لي الكسور' } });
 ok(plain.bridge.every(e => e.hidden), 'plain question: bridge stays hidden');

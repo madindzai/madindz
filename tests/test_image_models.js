@@ -2,7 +2,6 @@
 const fs = require("fs");
 const assert = require("assert");
 const worker = fs.readFileSync(__dirname + "/../_worker.js", "utf8");
-const app = fs.readFileSync(__dirname + "/../app.js", "utf8");
 
 // Extract normalizeText + imagePlan and run them for real.
 const norm = worker.match(/function normalizeText[\s\S]*?\n}\n/)[0];
@@ -28,14 +27,5 @@ assert(!/IMAGE_MODELS = \{[^}]*klein-9b/.test(worker), "klein-9b excluded");
 assert(worker.includes('"/api/image-gen": handleImageGen'));
 assert(worker.includes("verifyTurnstile(request, env, body.turnstile)"));
 assert(worker.includes("multipart"), "klein multipart input");
-
-// Client intent: generation yes, screenshot/describe no.
-const intent = app.match(/function imageGenIntent[\s\S]*?\n}\n/)[0];
-eval(intent);
-assert.strictEqual(imageGenIntent("ارسم لي قطة في الجزائر"), true);
-assert.strictEqual(imageGenIntent("ولّد صورة بجودة عالية"), true);
-assert.strictEqual(imageGenIntent("لقطة شاشة"), false);
-assert.strictEqual(imageGenIntent("صف الصورة"), false);
-assert.strictEqual(imageGenIntent("سلام واش راك"), false);
 
 console.log("image-models OK");

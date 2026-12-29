@@ -50,7 +50,7 @@ ok(worker.includes("aiLabel: body.aiGenerated === true"), "AI label on draft");
 ok((worker.match(/rateLimit\(request, env,/g) || []).length >= 10, "rate limits wired");
 
 // No scraping/impersonation machinery anywhere in shipped code.
-const codeFiles = ["_worker.js", "integrated.js", "app.js", "madindz.js",
+const codeFiles = ["_worker.js", "integrated.js", "madindz.js",
   "poster-media.js", "studio/studio.js"];
 for (const f of codeFiles) {
   const src = read(f);

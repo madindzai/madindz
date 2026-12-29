@@ -1,7 +1,8 @@
 const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
 const s=fs.readFileSync('integrated.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-function extract(name){let i=s.indexOf('const '+name+'=');let j=s.indexOf('{',i),d=0,inS=null,esc=false;for(let k=j;k<s.length;k++){let c=s[k];if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c===inS)inS=null;continue}if(c==="'"||c==='"'||c==='`'){inS=c;continue}if(c==='{')d++;if(c==='}'){d--;if(!d)return s.slice(j,k+1)}}}
-const REMAIN=eval('('+extract('REMAIN')+')');for(const a of ['LANGX','LANGF','LANGE'])global[a]=eval(s.match(new RegExp('const '+a+'=(\\[[^;]*\\]);'))[1]);LANGX.forEach((k,i)=>{REMAIN.fr[k]=LANGF[i];REMAIN.en[k]=LANGE[i]}),EXTRA=eval('('+extract('EXTRA')+')'),T=eval('('+extract('T')+')');
+const d=fs.readFileSync('dict-main.js','utf8'); /* fr/en dict loads on demand */
+function extract(name,src){src=src||s;let i=src.indexOf('const '+name+'=');let j=src.indexOf('{',i),d=0,inS=null,esc=false;for(let k=j;k<src.length;k++){let c=src[k];if(inS){if(esc)esc=false;else if(c==='\\')esc=true;else if(c===inS)inS=null;continue}if(c==="'"||c==='"'||c==='`'){inS=c;continue}if(c==='{')d++;if(c==='}'){d--;if(!d)return src.slice(j,k+1)}}}
+const REMAIN=eval('('+extract('REMAIN',d)+')');for(const a of ['LANGX','LANGF','LANGE'])global[a]=eval(d.match(new RegExp('const '+a+'=(\\[[^;]*\\]);'))[1]);LANGX.forEach((k,i)=>{REMAIN.fr[k]=LANGF[i];REMAIN.en[k]=LANGE[i]});for(const m of d.matchAll(/Object\.assign\(REMAIN\.(fr|en),(\{[\s\S]*?\})\);/g))Object.assign(REMAIN[m[1]],eval('('+m[2]+')'));EXTRA=eval('('+extract('EXTRA')+')'),T=eval('('+extract('T')+')');
 ok(Object.keys(REMAIN.fr).every(k=>k in REMAIN.en),'every fr key has en');
 ok(Object.keys(REMAIN.en).every(k=>k in REMAIN.fr),'every en key has fr');
 for(const k of ['هاك نتيجة واجدة','بلا حساب','أعمق','سجّل صوتك','لخّص','بالدارجة','قصّر','مثال','الخطوة الجاية','محادثة جديدة','بضغطة وحدة','النشر المباشر غير متاح','متقدم — للمتمرسين برك','سجّل مجاناً','اضغط مرتين للتأكيد','جهّز الخطة','نوافق على هاد الفعل'])

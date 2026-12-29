@@ -45,7 +45,7 @@ ok(/body\.light \.msg \.acts button\.iconAct:hover/.test(css),
 const bare = (js.match(/<svg viewBox="0 0 24 24" aria-hidden="true">/g) || []).length;
 ok(bare === 5, 'only the 5 ICO svgs are bare, themed by iconAct CSS: ' + bare);
 ok(/\.icSvg\{[^}]*fill:none;stroke:currentColor/.test(css), '.icSvg themed stroke');
-for (const f of ['madindz.css', 'app.css', 'resilience.css']) {
+for (const f of ['madindz.css', 'resilience.css']) {
   const c = read(f).replace(/@media print[\s\S]*$/, '');
   ok(!/color:#000\b|color:black\b|fill:#000\b/.test(c), f + ' no black icon colour outside print');
 }

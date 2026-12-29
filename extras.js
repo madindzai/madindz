@@ -1,6 +1,6 @@
 /* MADINDZ extras (local slices): account auto-sync (registered only), conversation
    list/search/pin/archive, saved memories list/edit/delete (mock D1 via
-   /api/memory, local fallback labelled), TTS read-aloud + voice settings,
+   local memories labelled), TTS read-aloud + voice settings,
    PWA registration. Sync is automatic for Gmail-registered only (/api/sync);
    guest stays local with no sync promise; export/import is backup. */
 (()=>{const $=id=>document.getElementById(id);
@@ -129,7 +129,10 @@ if(memorySlot&&accountSlot){
   sec.querySelectorAll('[data-settings-extra="account"]').forEach(el=>accountSlot.appendChild(el));
 }else settings.appendChild(sec);
 const usageBtn=$('usageLoad');if(usageBtn)usageBtn.onclick=async()=>{let bytes=0,keys=0;try{keys=localStorage.length;for(let i=0;i<keys;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}let est='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage!=null)est=' استعمال المتصفح الكلي تقريباً '+Math.round(e.usage/1024)+'KB.'}}catch(e){}const el=$('usageState');let base='تخزين MADINDZ المحلي: '+keys+' مفتاح، تقريباً '+Math.round(bytes/1024)+'KB.'+est;if(el)el.textContent=base+' حدود مجانية: KV 1,000 كتابة/يوم، ذكاء 10,000 Neuron/يوم — الحقيقي في Cloudflare.';try{const r=await fetch('/api/usage',{credentials:'same-origin'});if(r.ok){const u=await r.json(),t=u.today||{};const ai=(t.ai_text||0)+(t.ai_fast||0)+(t.ai_vision||0)+(t.ai_embed||0)+(t.ai_other||0);if(el)el.textContent=base+' اليوم ('+u.day+'): ذكاء '+ai+' نداء، Neuron تقديري حتى '+(t.neurons_est||0)+'/10,000، كتابات KV '+(t.kv_put||0)+'/1,000. عدّادات تقريبية، الحقيقي في Cloudflare.'}}catch(e){}};
-/* memories: mock D1 via /api/memory, honest local fallback */
+/* Memories are local on this device by design; /api/sync carries them
+   for signed-in users. The old memory subroutes never existed
+   server-side (405/404) and the fallback hid that behind a success
+   toast, so no dead call is made here anymore. */
 const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */
 const cleanMemText=t=>String(t??'')
@@ -143,11 +146,8 @@ const cleanMemText=t=>String(t??'')
 const validMems=v=>Array.isArray(v)?v.filter(m=>m&&typeof m==='object'&&typeof m.text==='string'&&m.id!=null)
  .map(m=>({id:String(m.id),kind:typeof m.kind==='string'?m.kind:'note',text:cleanMemText(m.text)}))
  .filter(m=>m.text.length>=2):[];
-async function memFetch(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json();}
-async function loadMems(){try{const d=await memFetch('/api/memory');
-    memItems=validMems(Array.isArray(d)?d:d.items);memFrom='server';}
-  catch(e){memItems=validMems(load(MEM_LOCAL,[]));memFrom='local';}
-  $('memSource').textContent=memFrom==='server'?'من ذاكرتك المحفوظة':'الخادم ما جاوبش — هذي نسخة هذا الجهاز برك';
+async function loadMems(){memItems=validMems(load(MEM_LOCAL,[]));memFrom='local';
+  $('memSource').textContent='ذكريات هذا الجهاز — تتزامن مع حسابك إن دخلت بـ Gmail';
   renderMems();}
 function renderMems(){const box=$('memList');
   box.innerHTML=memItems.length?memItems.map(m=>`<div class="convRow" data-mem="${esc(m.id)}">
@@ -156,9 +156,8 @@ function renderMems(){const box=$('memList');
     <button type="button" data-mdel="${esc(m.id)}" aria-label="امسح الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')
     :'<p class="lead padInline">ما عندكش ذكريات محفوظة درك.</p>';
   box.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
-    try{await memFetch('/api/memory/'+encodeURIComponent(b.dataset.mdel),{method:'DELETE'});}
-    catch(e){save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));}
-    toast('🗑️ تمسحت الذكرى.');loadMems();});
+    save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));
+    toast('🗑️ تمسحت الذكرى من هذا الجهاز.');loadMems();});
   box.querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{
     const row=b.closest('[data-mem]'),m=memItems.find(x=>x.id===b.dataset.medit);if(!m)return;
     row.innerHTML=`<input class="memEdit" maxlength="300" value="${esc(m.text)}" aria-label="نص الذكرى">
@@ -166,22 +165,15 @@ function renderMems(){const box=$('memList');
     row.querySelector('.memCancel').onclick=renderMems;
     row.querySelector('.memSave').onclick=async()=>{const text=cleanMemText(row.querySelector('.memEdit').value);
       if(text.length<2){toast('النص فيه غير معلومات ما تتحفظش — ما تبدّل والو.');return}
-      try{await memFetch('/api/memory/'+encodeURIComponent(m.id),{method:'PATCH',
-        headers:{'content-type':'application/json'},body:JSON.stringify({text,consent:true})});}
-      catch(e){const all=validMems(load(MEM_LOCAL,[]));const it=all.find(x=>x.id===m.id);
-        if(it)it.text=text;save(MEM_LOCAL,all);}
-      toast('✅ تبدّلت الذكرى.');loadMems();};});}
+      const all=validMems(load(MEM_LOCAL,[]));const it=all.find(x=>x.id===m.id);
+      if(it)it.text=text;save(MEM_LOCAL,all);
+      toast('✅ تبدّلت الذكرى على هذا الجهاز.');loadMems();};});}
 $('memLoad').onclick=loadMems;
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
   if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
   if(!$('memConsent').checked){toast('وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}
-  try{const p=await memFetch('/api/memory/propose',{method:'POST',
-      headers:{'content-type':'application/json'},body:JSON.stringify({kind:'note',text})});
-    if(!p.ok)throw new Error(p.reason||'propose');
-    await memFetch('/api/memory/save',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({pending:p.pending,consent:true})});}
-  catch(e){const all=validMems(load(MEM_LOCAL,[]));all.push({id:uid(),kind:'note',text});save(MEM_LOCAL,all);}
-  $('memNew').value='';$('memConsent').checked=false;toast('تحفظت الذكرى — نص برك.');loadMems();};
+  const all=validMems(load(MEM_LOCAL,[]));all.push({id:uid(),kind:'note',text});save(MEM_LOCAL,all);
+  $('memNew').value='';$('memConsent').checked=false;toast('تحفظت الذكرى على هذا الجهاز — نص برك.');loadMems();};
 
 /* per-user dashboard: own jobs/media/memory/chats only (server-enforced) */
 async function loadDashboard(){const st=$('dashState'),box=$('dashList');
@@ -190,14 +182,18 @@ async function loadDashboard(){const st=$('dashState'),box=$('dashList');
   if(syncSignedIn)await syncPush();
   const r=await fetch('/api/dashboard');const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||r.status);
-  st.textContent=(d.scope.owner?'راك المالك — تشوف الكل مقنّع. ':'أعمالك برك ('+d.scope.label+'). ')+
-   'مهام '+d.counts.jobs+' · وسائط '+d.counts.media+' · ذاكرة '+d.counts.memory+' · محادثات '+d.counts.chats;
+  const scope=d.scope||{},counts=d.counts||{};
+  st.textContent=scope.owner?'راك المالك — تشوف الكل مقنّع. ':
+   ('أعمالك برك'+(scope.label?' ('+scope.label+')':'')+
+    (d.role?' · الدور: '+d.role:'')+'. ');
+  if(d.counts)st.textContent+='مهام '+(counts.jobs||0)+' · وسائط '+(counts.media||0)+
+   ' · ذاكرة '+(counts.memory||0)+' · محادثات '+(counts.chats||0);
   const row=(icon,title,sub)=>`<div class="convRow"><span class="convOpen"><b>${icon} ${esc(title)}</b><span>${esc(sub)}</span></span></div>`;
   box.innerHTML=
-   d.jobs.slice(0,10).map(j=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',j.caption||j.kind,j.status+' · '+j.ownerLabel)).join('')+
-   d.media.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>',m.kind+' · '+m.provider,m.status+' · '+m.ownerLabel)).join('')+
-   d.memory.slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg>',m.text||m.kind,m.kind)).join('')+
-   d.chats.slice(0,10).map(c=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',c.title||('محادثة · '+c.messages+' رسالة'),'محادثة')).join('')||
+   (d.jobs||[]).slice(0,10).map(j=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',j.caption||j.kind,j.status+' · '+j.ownerLabel)).join('')+
+   (d.media||[]).slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>',m.kind+' · '+m.provider,m.status+' · '+m.ownerLabel)).join('')+
+   (d.memory||[]).slice(0,10).map(m=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg>',m.text||m.kind,m.kind)).join('')+
+   (d.chats||[]).slice(0,10).map(c=>row('<svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>',c.title||('محادثة · '+c.messages+' رسالة'),'محادثة')).join('')||
    '<p class="lead padInline">ما عندكش أعمال هنا درك.</p>';
  }catch(e){st.textContent='ما قدرناش نجيبو أعمالك درك — عاود بعد شوية.';}}
 $('dashLoad').onclick=loadDashboard;

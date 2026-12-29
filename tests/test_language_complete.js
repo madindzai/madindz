@@ -45,5 +45,7 @@ ok(studio.includes('Object.assign(MDZ_UI_TEXT'),'studio full dict');
 const css=fs.readFileSync('madindz.css','utf8');
 ok(css.includes('html[dir=ltr] #sheetSettings.show{transform:none}'),'settings visible in LTR');
 const integrated=fs.readFileSync('integrated.js','utf8');
-ok(integrated.includes('Object.assign(REMAIN.fr'),'main full dict');
+ok(fs.readFileSync('dict-main.js','utf8').includes('Object.assign(REMAIN.fr'),'main full dict');
+ok(integrated.includes('ensureDict')&&integrated.includes('dict-main.js?v='),'dict loads on demand');
+ok(!integrated.includes('Object.assign(REMAIN.fr,{"'),'dict not in first load');
 console.log('language_complete',n+'/'+n,'strings',seen.size);

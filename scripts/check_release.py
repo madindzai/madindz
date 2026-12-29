@@ -8,6 +8,7 @@
 - ملفات البوابات الإجبارية غائبة (فحص الصوت، حارس الصوت، Turnstile الصامت، CODEOWNERS).
 بلا شبكة، بلا كتابة. يخدم في كل PR عبر فحص Tests المطلوب في حماية الفرع.
 """
+import base64
 import hashlib
 import json
 import pathlib
@@ -110,6 +111,56 @@ def main():
         for name, pattern in SECRET_PATTERNS:
             if pattern.search(text):
                 errors += fail(f"secret pattern {name} in {rel}")
+
+    # Manifest completeness: every file on disk must be listed.
+    # SYNC-MANIFEST.json itself is the one exception (it cannot contain
+    # its own MD5); runtime logs and caches are not shipped.
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        if rel == "SYNC-MANIFEST.json" or rel.startswith(".git/"):
+            continue
+        if rel.endswith(".log") or "__pycache__" in rel:
+            continue
+        if rel not in seen:
+            errors += fail(f"manifest incomplete: {rel} not listed")
+
+    # SRI: every local script/stylesheet in HTML must carry a sha384
+    # integrity matching the file (Turnstile is external, exempt).
+    for rel in ["index.html", "tech.html", "today.html", "404.html",
+                "privacy.html", "terms.html", "data-deletion.html",
+                "studio/index.html", "studio/404.html",
+                "poster/index.html"]:
+        page = ROOT / rel
+        if not page.is_file():
+            continue
+        text = page.read_text(encoding="utf-8", errors="ignore")
+        for tag in re.findall(r'<(?:script|link)\b[^>]*>', text):
+            ref_m = re.search(r'(?:src|href)="([^"]+)"', tag)
+            if not ref_m:
+                continue
+            ref = ref_m.group(1).split("?")[0]
+            if ref.startswith(("http://", "https://", "//", "data:")):
+                continue
+            if not ref.endswith((".js", ".css")):
+                continue
+            local = ref[1:] if ref.startswith("/") else str(
+                pathlib.PurePosixPath(rel).parent / ref)
+            if local.startswith("./"):
+                local = local[2:]
+            target = ROOT / local
+            if not target.is_file():
+                errors += fail(f"sri target missing {rel} -> {ref}")
+                continue
+            want = "sha384-" + base64.b64encode(
+                hashlib.sha384(target.read_bytes()).digest()).decode()
+            got_m = re.search(r'integrity="([^"]+)"', tag)
+            if not got_m:
+                errors += fail(f"sri missing {rel} -> {ref}")
+            elif got_m.group(1) != want:
+                errors += fail(f"sri mismatch {rel} -> {ref} "
+                               "(run scripts/sync_assets.py)")
 
     if errors:
         print(f"RELEASE_CHECK_FAIL errors={errors}")

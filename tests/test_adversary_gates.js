@@ -23,7 +23,7 @@ console.log('adversary gates OK',n,'checks');
 assert(!ig.includes('Poster / CloudDZ'),'Poster must not mix CloudDZ identity');
 
 for(const f of ['index.html','integrated.js','today.html','data-deletion.html','sitemap.xml'])
- ok(!/CloudDZ|clouddz/.test(read(f).replace(/clouddzsocial|cloud\.dzsocial/g,'')),f+' no CloudDZ identity mixing (real follow handles excepted)');
+ ok(!/CloudDZ|clouddz/i.test(read(f)),f+' no CloudDZ identity mixing');
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
 ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');
@@ -131,8 +131,7 @@ console.log('adversary gates CSP unity OK',n,'checks');
     'skill-link .md fails closed on malformed mode/governance');
   ok(parseSkillMarkdown('no frontmatter') === null,
     'skill-link .md rejects missing frontmatter');
-  ok(read('app.js').includes('mode: sk.mode === "human" ? "human" : "auto"'),
-    'local skill save preserves approval mode');
+  ok(!require('fs').existsSync('app.js'),'dead app.js retired, not shipped');
   console.log('adversary gates skill-link OK', n, 'checks');
 }
 

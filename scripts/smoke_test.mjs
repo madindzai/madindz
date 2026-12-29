@@ -212,9 +212,9 @@ for (const rel of assets) {
   }).length;
 }
 ok(Buffer.byteLength(html) <= 60_000, `html ${Buffer.byteLength(html)} <= 60000`);
-ok(rawBytes <= 500_000, `first-load raw ${rawBytes} <= 500000`);
-ok(gzipBytes <= 145_000, `first-load gzip ${gzipBytes} <= 145000`);
-ok(brotliBytes <= 120_000, `first-load brotli ${brotliBytes} <= 120000`);
+ok(rawBytes <= 410_000, `first-load raw ${rawBytes} <= 410000`);
+ok(gzipBytes <= 125_000, `first-load gzip ${gzipBytes} <= 125000`);
+ok(brotliBytes <= 105_000, `first-load brotli ${brotliBytes} <= 105000`);
 
 globalThis.fetch = realFetch;
 if (failures.length) {

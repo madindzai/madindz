@@ -47,7 +47,7 @@ ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(htm
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
 ok(worker.includes('remote_bridge: false') &&
-   worker.includes('الجسر غير مربوط بجهاز الآن، ولم ينفذ شيء.'),
+   worker.includes('الجسر مقفل حالياً، ولم ينفذ شيء.'),
   'server bridge gate unchanged fail-closed');
 ok(js.includes("/api/tech") && js.includes("/api/tech/approve"),
   'tech engine + signed approval only');

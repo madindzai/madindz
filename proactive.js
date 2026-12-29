@@ -43,19 +43,8 @@ async function artifactLink(a){const raw=new TextEncoder().encode(
   const z=await pipeBytes(raw,new CompressionStream('deflate-raw'));
   const cand='2'+b64url(z);if(cand.length<payload.length)payload=cand}}catch(e){}
  return location.origin+location.pathname+'#a='+payload}
-async function shortShareLink(a){try{const ctl=new AbortController();
-  const t=setTimeout(()=>ctl.abort(),6000);
-  const r=await fetch('/api/share',{method:'POST',signal:ctl.signal,
-   headers:{'content-type':'application/json'},
-   body:JSON.stringify({title:a.title,body:a.body,tags:a.tags,
-    turnstile:typeof window.turnstileToken==='function'?await window.turnstileToken():''})});
-  clearTimeout(t);if(!r.ok)return null;const d=await r.json();
-  return d.ok&&d.id?location.origin+location.pathname+'#s='+d.id:null}catch(e){return null}}
 async function readArtifact(){const sm=location.hash.match(/#s=([A-Za-z0-9]{8})\b/);
- if(sm){try{const r=await fetch('/api/share/'+sm[1]);
-   if(!r.ok)return{missing:true};const d=await r.json();
-   return d.ok?{title:d.title,body:d.body,tags:d.tags}:{missing:true}}
-  catch(e){return{missing:true}}}
+ if(sm)return{missing:true}; /* short links were never served */
  const m=location.hash.match(/#a=([A-Za-z0-9_-]+)/);if(!m)return null;
  try{const v=m[1];
   if(v[0]==='2'){const raw=await pipeBytes(unb64url(v.slice(1)),
@@ -98,9 +87,7 @@ function rememberService(path,idea){const clean=cleanServiceText(idea).slice(0,1
  const wilaya=(clean.match(/(?:في|ولاية)\s+([\u0600-\u06FF]{2,20})/)||[])[1]||'';
  return{path:PATHS[path]?path:'sell',idea:clean,wilaya,at:new Date().toISOString()}}
 async function saveServiceMemory(mem){try{localStorage.setItem(SERVICE_KEY,JSON.stringify(mem))}catch(e){return'none'}
- try{const r=await fetch('/api/memory/save',{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify({text:'خدمة: '+mem.idea+(mem.wilaya?' الولاية: '+mem.wilaya:''),kind:'note',consent:true})});
-  return r.ok?'server':'local'}catch(e){return'local'}}
+ return'local'} /* device-local; /api/sync carries it signed-in */
 async function forgetServiceMemory(){try{localStorage.removeItem(SERVICE_KEY)}catch(e){}
  /* Worker deletes by device/workspace only; no delete-by-text contract,
     so never claim a server deletion this button cannot prove. */}
@@ -176,9 +163,6 @@ async function runPlan(path,idea){
   pauseBtn.innerHTML=ico(state.paused?'send':'pause')+(state.paused?'كمّل':'وقّف مؤقتاً');
   audit(state.paused?'paused-by-user':'resumed-by-user')};
  card.querySelector('[data-pro-undo]').onclick=async()=>{
-  if(state.jobId){try{const r=await fetch('/api/jobs/'+encodeURIComponent(state.jobId),{method:'DELETE'});
-    audit(r.ok?'queued-job-cancelled':'cancel-failed');
-    if(r.ok){(card.querySelector('.proStatus')||{}).textContent='تلغى الطلب قبل ما يتبعث — ما تنشر والو.';return}}catch(e){audit('cancel-failed')}}
   cancelled=true;audit('draft-discarded');card.remove();
   if(window.toast)toast('تراجعت — ما تنشر والو.')};
 
@@ -232,7 +216,7 @@ async function runPlan(path,idea){
  const b3=card.querySelector('[data-pro-primary]');
  let linkPromise=null;
  const getLink=()=>linkPromise??=(async()=>
-  await shortShareLink(artifact)||await artifactLink(artifact))();
+  await artifactLink(artifact))();
  b3.innerHTML='<div class="acts">'+(path==='sell'||path==='video'
    ?'<button type="button" class="go" data-pro-publish>'+ico('check')+'وافق وانشر / جدول</button>'
    :'<button type="button" class="go" data-pro-share>'+ico('share')+'شارك النتيجة برابط</button>')+
@@ -310,5 +294,5 @@ if(/#[as]=/.test(location.hash))readArtifact().then(a=>{
  if(a)showShared(a);else welcome()});else welcome();
 window.addEventListener('hashchange',async()=>{const a=await readArtifact();
  if(a&&!document.querySelector('.proShared'))showShared(a)});
-window.MADINDZProactive={welcome,startPlan,detect,artifactLink,shortShareLink,readArtifact,compactArtifact,PATHS,serviceMemory,rememberService,cleanServiceText,forgetServiceMemory};
+window.MADINDZProactive={welcome,startPlan,detect,artifactLink,readArtifact,compactArtifact,PATHS,serviceMemory,rememberService,cleanServiceText,forgetServiceMemory};
 })();

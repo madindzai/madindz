@@ -6,7 +6,6 @@
     "complexity": 1,
     "rag": 1,
     "repetition": 1,
-    "injection": 1,
-    "structured": 1
+    "injection": 1
   }
 }
