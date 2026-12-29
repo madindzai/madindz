@@ -1,27 +1,37 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>تقني — MADINDZ</title><meta name="description" content="تقني MADINDZ: اكتب طلبك التقني، خود خطة آمنة خطوة بخطوة، والتنفيذ على جهازك ما يصرا غير بموافقتك الصريحة على كل فعل."><link rel="stylesheet" href="/tech.css?v=2026d29r"><link rel="icon" href="/favicon.ico?v=2026v" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2026v"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2026v"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2026v"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2026v"><link rel="canonical" href="https://madindz.eu.org/tech"><meta name="theme-color" content="#14112a"><meta property="og:type" content="website"><meta property="og:site_name" content="MADINDZ"><meta property="og:locale" content="ar_DZ"><meta property="og:title" content="تقني — MADINDZ"><meta property="og:description" content="اكتب طلبك التقني وخود خطة آمنة، والتنفيذ بموافقتك على كل فعل."><meta property="og:url" content="https://madindz.eu.org/tech"><meta property="og:image" content="https://madindz.eu.org/og.png?v=2026v"></head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>تقني — MADINDZ</title><meta name="description" content="تقني MADINDZ: اكتب مهمتك التقنية، خود خطة آمنة خطوة بخطوة، والتنفيذ على جهازك ما يصرا غير بموافقتك الصريحة على كل فعل."><link rel="stylesheet" href="/tech.css?v=2026d29x"><link rel="icon" href="/favicon.ico?v=2026v" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2026v"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2026v"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=2026v"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2026v"><link rel="canonical" href="https://madindz.eu.org/tech"><meta name="theme-color" content="#14112a"><meta property="og:type" content="website"><meta property="og:site_name" content="MADINDZ"><meta property="og:locale" content="ar_DZ"><meta property="og:title" content="تقني — MADINDZ"><meta property="og:description" content="اكتب مهمتك التقنية وخود خطة آمنة، والتنفيذ بموافقتك على كل فعل."><meta property="og:url" content="https://madindz.eu.org/tech"><meta property="og:image" content="https://madindz.eu.org/og.png?v=2026v"></head>
 <body class="techPage">
 <header class="techTop">
-<a class="techBrand" href="/" aria-label="MADINDZ — ارجع للمحادثة"><img src="/icon-192.png?v=2026v" alt="" width="38" height="38" decoding="async"><span class="techBrandTx"><b class="g">MADINDZ</b><small>قولها بكلامك</small></span></a>
+<a class="techBrand" href="/" aria-label="MADINDZ — ارجع للمحادثة"><img src="/icon-192.png?v=2026v" alt="" width="34" height="34" decoding="async"><span class="techBrandTx"><b class="g">MADINDZ</b><small>تقني · غرفة المهمات</small></span></a>
+<span class="techState" id="techState" role="status"><i aria-hidden="true"></i><span id="techStateTx">جاهز</span></span>
 <a class="techBack" href="/">رجوع للمحادثة</a>
 </header>
 <main class="techMain">
-<section class="techHero"><p class="techEyebrow">تقني · بحدود وموافقة</p><h1>واش حاب نصلّحو؟</h1><p>اكتب المشكلة بكلامك. الجواب هنا. التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة، والتنفيذ على جهازك ما يصرا غير بموافقتك، كل فعل بموافقتك.</p></section>
+<section class="techHero"><p class="techEyebrow">تقني · يدير المهمات بحدود وموافقة</p><h1>واش المهمة؟</h1><p>اكتبها بكلامك، تجيك خطة آمنة هنا. التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة، وكل فعل بموافقتك.</p></section>
+<ol class="techPlan" id="techPlan" aria-label="مراحل المهمة">
+<li class="on" data-step="1"><b>١</b><span>اكتب المهمة</span></li>
+<li data-step="2"><b>٢</b><span>الخطة والجواب</span></li>
+<li data-step="3"><b>٣</b><span>موافقتك قبل التنفيذ</span></li>
+</ol>
 <section class="techCard">
 <form id="techForm">
-<label for="techText">طلبك التقني</label>
+<div class="techKinds" role="group" aria-label="نوع المهمة">
+<button type="button" class="techKind" data-kind="إصلاح" aria-pressed="false">إصلاح</button>
+<button type="button" class="techKind" data-kind="شرح" aria-pressed="false">شرح</button>
+<button type="button" class="techKind" data-kind="خطة" aria-pressed="false">خطة</button>
+<button type="button" class="techKind" data-kind="فحص" aria-pressed="false">فحص</button>
+</div>
+<label for="techText">مهمتك</label>
 <div class="techTextWrap">
 <textarea id="techText" rows="4" maxlength="1200" placeholder="مثال: حاسوبي ولّى ثقيل، واش نفحص أولاً؟"></textarea>
 <button type="button" id="techMic" class="techMic" aria-pressed="false" aria-label="اكتب طلبك بصوتك بالدارجة" title="اكتب طلبك بصوتك بالدارجة"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
 </div>
 <p class="techMicNote">تقدر تكلّم بالدارجة، والنص يتحط هنا تراجعو قبل ما تبعث. ما عندنا حتى تسجيل يترفع ولا يتخزن عندنا.</p>
-<div class="techRow">
-<button type="submit" class="techGo">اطلب الجواب</button>
-</div>
+<button type="submit" class="techGo">ابدأ المهمة</button>
 <p class="techStatus" id="techStatus" role="status">الجواب يبان هنا. صلاحيات المالك مخفية ومقفولة.</p>
 <div id="techTs"></div></form>
 </section>
-<section class="techAnswer" id="techAnswer" aria-live="polite" hidden><h2>الجواب</h2><div id="techAnswerText"></div><div class="techApproval"><button type="button" id="techApprove" disabled>نوافق على الخطوة</button><button type="button" id="techReject" disabled>نرفض</button></div><p>الموافقة هنا ما تنفذ والو وحدها؛ التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان.</p></section>
+<section class="techAnswer" id="techAnswer" aria-live="polite" hidden><div class="techAnswerHead"><h2>الخطة والجواب</h2><span class="techBadge">للمراجعة</span></div><div id="techAnswerText"></div><div class="techApproval"><button type="button" id="techApprove" disabled>نوافق على الخطوة</button><button type="button" id="techReject" disabled>نرفض</button></div><p>الموافقة هنا ما تنفذ والو وحدها؛ التنفيذ يبقى مقفول حتى يرتبط الجهاز بأمان.</p></section>
 <footer class="techFoot"><a href="https://madindz.eu.org/">المساعد</a><a href="https://poster.madindz.eu.org/">Poster</a><a href="https://studio.madindz.eu.org/">Studio</a><a href="https://tech.madindz.eu.org/">تقني</a></footer></main>
 <nav class="passbar" aria-label="التنقل الرئيسي"><a href="/"><span>المحادثة</span></a><a href="/studio/"><span>Studio</span></a><a href="/#poster"><span>Poster</span></a><a href="/tech" aria-current="page" class="on"><span>قائمة · تقني</span></a></nav>
-<script src="/tech.js?v=2026d29s" defer></script>
+<script src="/tech.js?v=2026d29x" defer></script>
 </body></html>

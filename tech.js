@@ -90,6 +90,33 @@
     }
   }
   var answer=document.getElementById('techAnswer'),answerText=document.getElementById('techAnswerText');
+  /* mission room: live status pill + plan steps + task kind.
+     Status/steps mirror the real request lifecycle only — no fake
+     progress, approval stays locked until a device bridge exists. */
+  var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
+  var planLis=document.querySelectorAll('#techPlan li');
+  function setState(cls,tx){
+    if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');
+    if(stateTx)stateTx.textContent=tx;
+  }
+  function setStep(active){
+    planLis.forEach(function(li){
+      var n=+li.getAttribute('data-step');
+      li.className=n<active?'done':(n===active?'on':'');
+      if(n<active)li.setAttribute('aria-label','تمت');
+      else li.removeAttribute('aria-label');
+    });
+  }
+  var techKind='';
+  document.querySelectorAll('.techKind').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      var was=chip.getAttribute('aria-pressed')==='true';
+      document.querySelectorAll('.techKind').forEach(function(c){c.setAttribute('aria-pressed','false');});
+      techKind=was?'':chip.getAttribute('data-kind');
+      if(!was)chip.setAttribute('aria-pressed','true');
+      text.focus();
+    });
+  });
   /* tech stream parser: /api/chat streams OpenAI-style SSE
      (choices[0].delta.content) and some providers use response.
      Protocol bytes are parsed here and are NEVER shown as the answer;
@@ -183,7 +210,7 @@
     for(var attempt=0;attempt<2;attempt++){
       try{
         var tok=await token();
-        var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني: '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
+        var r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'طلب تقني'+(techKind?' ('+techKind+')':'')+': '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
         if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
         var out=await techRead(r,onText);
         if(out)return out;
@@ -203,6 +230,7 @@
     if(!clean){status.textContent='اكتب طلبك التقني أولاً.';text.focus();return;}
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
+    setStep(2);setState('busy','نجهّز الخطة…');
     status.textContent='نجهّز الجواب…';
     if(answer)answer.hidden=false;
     if(answerText)answerText.textContent='…';
@@ -211,8 +239,10 @@
         if(answerText)answerText.textContent=partial;
       });
       if(answerText)answerText.textContent=out;
+      setStep(3);setState('','الخطة واجدة');
       status.textContent='راجع الجواب. ما تنفذ والو على جهازك.';
     }catch(e){
+      setStep(2);setState('err','ما وصلش الجواب');
       if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
       status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
     }finally{
