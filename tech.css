@@ -1,7 +1,7 @@
 /* تقني — غرفة المهمات: MADINDZ identity, Bento cards, 360px first.
    Gradient/logo locked by design guard; assets separate from main load. */
 *,*::before,*::after{box-sizing:border-box}
-:root{--bg:#14112a;--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb 55%,#e2497f);--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.16);--tx:#fff;--mut:rgba(255,255,255,.78);--ok:#2fd08c;--err:#ff7a93;--nav-h:64px;--r:20px}
+:root{--bg:#14112a;--grad:linear-gradient(135deg,#0b5ed7,#7b4ddb 55%,#d6336c);--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--line:rgba(255,255,255,.16);--tx:#fff;--mut:rgba(255,255,255,.78);--ok:#2fd08c;--err:#ff7a93;--nav-h:64px;--r:20px}
 html,body{overflow-x:clip}
 body{margin:0;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.7}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(640px 340px at 88% -8%,rgba(226,73,127,.34),transparent 60%),radial-gradient(640px 420px at -12% 108%,rgba(11,94,215,.42),transparent 60%),radial-gradient(420px 260px at 50% 40%,rgba(123,77,219,.14),transparent 65%)}

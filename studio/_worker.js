@@ -25,7 +25,7 @@ const HEADERS = {
    only a correctly fingerprinted asset (?v= matches content) is
    immutable, everything else revalidates. The fingerprint map is
    stamped by scripts/sync_assets.py. */
-const FINGERPRINTS = {"/404.css": "aa3e0cb1fe88", "/apple-touch-icon.png": "42c56c44bb8a", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "78e99bcd315b", "/studio.js": "5c3db663a1f1", "/sw.js": "0cfd3c399493"};
+const FINGERPRINTS = {"/404.css": "aa3e0cb1fe88", "/apple-touch-icon.png": "42c56c44bb8a", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "78e99bcd315b", "/studio.js": "19160e42deba", "/sw.js": "e526d490e8bd"};
 function cacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html") ||

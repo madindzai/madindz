@@ -6,7 +6,7 @@ ok((h.match(/id="techApprove"/g)||[]).length===1&&h.includes('لا يُنفّذ 
 ok(j.includes('function setState')&&j.includes('syncPreview')&&j.includes("addEventListener('input',syncPreview)"),'live preview + setState defined');
 ok((j.match(/approveBtn\.addEventListener/g)||[]).length===1,'no duplicate approve listener');
 ok(j.includes('pvKind')&&j.includes('techDots'),'kind + dots sync');
-ok(c.includes('.techCanvas')&&c.includes('.techOrbit')&&c.includes('#0b5ed7')&&c.includes('#e2497f'),'elegant gradient canvas');
+ok(c.includes('.techCanvas')&&c.includes('.techOrbit')&&c.includes('#0b5ed7')&&c.includes('#d6336c'),'elegant gradient canvas');
 ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h)&&/\/tech\.js\?v=[0-9a-f]{12}/.test(h),'cache bumped');
 ok(!h.includes('koudrimustapha'),'owner private');
 console.log(`tech_canvas ${n-f}/${n}`);process.exit(f?1:0);

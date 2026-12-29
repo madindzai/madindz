@@ -42,7 +42,7 @@ ok(!code.includes('/api/bridge') && j.includes("/api/tech"),
   'no execution API, tech engine only');
 
 /* design: locked gradient, 360, tap targets, no dead clutter */
-ok(c.includes('#0b5ed7') && c.includes('#7b4ddb') && c.includes('#e2497f'),
+ok(c.includes('#0b5ed7') && c.includes('#7b4ddb') && c.includes('#d6336c'),
   'locked gradient');
 ok(c.includes('620px') && c.includes('@media(max-width:420px)') &&
    c.includes('#techText{font-size:16px}'), '360 elegant, no iOS zoom');

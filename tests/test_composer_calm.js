@@ -32,8 +32,8 @@ ok(css.includes('.turnstileBox.ts-show{max-height:96px;visibility:visible'),
 
 // Silent delete: no arm/countdown/confirm banner anywhere in the wipe path.
 const wipe = js.slice(js.indexOf('let wipeBusy=false'), js.indexOf('function eyeGreet'));
-ok(wipe.includes('wipeArmedUntil') && wipe.includes('اضغط مرة أخرى للتأكيد'),
-   'wipe handler: two-press confirmation');
+ok(!wipe.includes('اضغط مرة أخرى للتأكيد') && wipe.includes('wipeSnapshot'),
+   'wipe handler: one click with silent undo');
 ok(html.includes('اضغط مرتين للتأكيد'),
    'wipe copy says confirm');
 ok(!html.includes('id="wipeCount"'), 'no countdown chip');

@@ -6,6 +6,6 @@ ok(h.includes('>نوافق<'),'one approval');
 ok(!/[🛠🛍🎬]/.test(h),'no emoji icons');
 ok(h.includes('id="techForm"')&&h.includes('id="techText"')&&h.includes('id="techMic"'),'form kept');
 ok(c.includes('.techHero')&&c.includes('border-radius:24px'),'elegant composer card');
-ok(c.includes('#0b5ed7')&&c.includes('#e2497f'),'locked gradient');
+ok(c.includes('#0b5ed7')&&c.includes('#d6336c'),'locked gradient');
 ok(/\?v=[0-9a-f]{12}/.test(h),'cache version');
 console.log(`bridge_elegant ${n-f}/${n}`);process.exit(f?1:0);
