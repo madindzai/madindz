@@ -27,7 +27,7 @@ ok(!worker.includes('location: "https://tech.madindz.eu.org') &&
 ok(js.includes("location.hostname==='poster.madindz.eu.org'&&location.pathname==='/'") &&
    js.includes("{open:'sheetPlatform',returnTo:null}"),
    'poster host root opens Poster sheet');
-ok(html.includes('madindz.js?v=2026d29w'), 'madindz.js cache bumped');
+ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html), 'madindz.js cache bumped');
 
 // Unified login: session + oauth-state cookies shared on our subdomains
 // only, so Gmail login on main is recognised on poster/tech and a login

@@ -67,6 +67,6 @@ ok(!/جاوب بالدارجة|بالدارجة الجزائرية:/.test(w), 'n
 
 // UI Darija stays (owner scope: assistant speech only).
 ok(html.includes('واش حاب تدير؟'), 'UI Darija greeting stays');
-ok(html.includes('2026d29w'), 'cache bump n');
+ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump n');
 
 console.log('fusha_only ' + n + '/' + n);

@@ -7,7 +7,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const VERSION = '2026d28k';
+  const VERSION = 'a37eb2d032b5';
   const WORKER_URL = 'poster-image-worker.js?v=' + VERSION;
   const MAX_WIDTH = 1080;
   const MAX_BYTES = 300 * 1024;
@@ -538,8 +538,8 @@
       return button;
     };
     if (plan.mode !== 'none') add('أكّد المشاركة', actions.confirm, true);
-    add('انسخ النص', actions.copy, plan.mode === 'none');
-    if (plan.blob) add('نزّل الصورة', actions.download, false);
+    add('انسخ النص', actions.copy, plan.mode === 'none' && !plan.blob);
+    if (plan.blob) add('نزّل الصورة', actions.download, plan.mode === 'none');
     if (plan.whatsapp) add('راجع واتساب', actions.whatsapp, false);
     add('إلغاء', actions.cancel, false);
     panel.appendChild(bar);
@@ -625,13 +625,14 @@
       });
       panel.scrollIntoView && panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
-    const showShare = () => {
+    const showShare = async () => {
       const context = current();
       if (context.canShareContext === false) {
         setStatus(context.blockedMessage || 'هذا السياق ما يتحولش لمشاركة بيع — اكتب محتوى Poster بنفسك أولًا.');
         return;
       }
       plan = buildPlan(context, options.env);
+      if (!plan.blob && plan.caption && typeof context.makeBlob === 'function') { try { const blob = await context.makeBlob(); if (blob) plan = buildPlan({ ...context, blob }, options.env); } catch (_) {} }
       if (!plan.caption && !plan.blob) {
         setStatus('اكتب نص المنشور ولا حضّر صورة أولًا — ما خرج والو.');
         return;

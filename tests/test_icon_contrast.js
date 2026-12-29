@@ -49,6 +49,6 @@ for (const f of ['madindz.css', 'app.css', 'resilience.css']) {
   const c = read(f).replace(/@media print[\s\S]*$/, '');
   ok(!/color:#000\b|color:black\b|fill:#000\b/.test(c), f + ' no black icon colour outside print');
 }
-ok(html.includes('madindz.css?v=2026d29w'), 'css cache version bumped');
+ok(/madindz\.css\?v=[0-9a-f]{12}/.test(html), 'css cache version bumped');
 
 console.log('ICON_CONTRAST_OK checks=' + n);

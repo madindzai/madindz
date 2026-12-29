@@ -6,5 +6,5 @@ assert(m.includes('shrinkImage')&&m.includes('createImageBitmap')&&m.includes("t
 assert(!m.includes('f.size<=2.2*1024*1024){\nimage=await'));
 assert(m.includes("im.className='msgImg'")&&c.includes('.msgImg'));
 assert(m.includes('اقرأها واشرحها دون افتراض أنها سلعة'));
-assert(h.includes('2026d29w'));
+assert(/\?v=[0-9a-f]{12}/.test(h));
 console.log('image_capabilities 7/7');

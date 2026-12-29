@@ -211,12 +211,12 @@ const behind=(env,id)=>shown(env,id)&&env.els[id].hasAttribute('inert')&&
  ok(js.includes("on('scrim',()=>closeSheets());on('settingsClose',()=>closeSheets());")&&
     js.includes('force!==true'),
   'scrim/settings close handlers return to previous sheet, event is not force');
- ok(js.includes('wipeBusy=true;')&&!js.includes('wipeArm')&&js.includes('forgetReturn();')&&
+ ok(js.includes('wipeBusy=true;')&&js.includes('wipeArmedUntil')&&js.includes('forgetReturn();')&&
     js.includes('consentAsked=false;closeSheets(true);consentPrompt();'),
   'memory wipe forgets under-sheet context; consent prompt forces chat');
- ok(html.includes('madindz.js?v=2026d29w')&&
-    html.includes('integrated.js?v=2026d29w')&&
-    hybrid.includes('extras.js?v=2026d29w'),
+ ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /integrated\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /extras\.js\?v=[0-9a-f]{12}/.test(hybrid),
   'cache bump for PR46 sheet-return fixes');
 
  console.log('pr46 regressions OK',n,'checks');

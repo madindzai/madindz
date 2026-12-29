@@ -14,6 +14,6 @@ r.listeners.click[0](ev);ok(r.ctx.localStorage.mdzWing.includes('poster.'),'clic
 ok(typeof r.ctx.MDZHybrid.yieldMain==='function','yield helper');
 ok(!/idle\(async/.test(hybrid)&&!/loadExtras\(\).*loadProactive/s.test(hybrid.split('idle(')[1]||''),'no idle heavy islands');
 ok(css.includes('.msg{content-visibility:auto'),'CLS island messages');
-ok(html.includes('hybrid.js?v=2026d31c')&&html.includes('resilience.css?v=2026d31c')&&html.includes('boot.js?v=2026d31c'),'cache bump');
+ok(/hybrid\.js\?v=[0-9a-f]{12}/.test(html)&&/resilience\.css\?v=[0-9a-f]{12}/.test(html)&&/boot\.js\?v=[0-9a-f]{12}/.test(html),'cache bump');
 ok(!/react|next|vercel|langchain/i.test(hybrid),'no heavy framework');
 console.log(`perf_islands ${n-f}/${n}`);process.exit(f?1:0);

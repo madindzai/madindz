@@ -68,6 +68,6 @@ ok(w.includes('providerCooldown.set("workers"') && w.includes('workers_cooling')
 ok(w.includes('"x-madindz-intent": route.intent') && w.includes('analytics(env, "route_" + route.intent'), 'observability headers + analytics');
 ok(w.includes('<think>...</think>') && w.includes('const cleanReply'), 'hidden think + sanitizer in stream');
 ok(w.includes('historySummary(cleaned)') && w.includes('dynamicPrompt(route,'), 'summary + dynamic prompt wired');
-ok(html.includes('2026d29w'), 'cache bump o');
+ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump o');
 
 console.log('backend_strategies ' + n + '/' + n);

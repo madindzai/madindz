@@ -123,18 +123,20 @@ class El{
    {removeItem(){}},'chat','consent',()=>{},()=>{},()=>{},()=>{},()=>{},
    'device_test_1234567890',
    (fn,ms)=>{timeouts.push(fn);return timeouts.length;});
-  const first=handler(); // single press, fetch pending
+  await handler(); // first press arms confirmation only
+  ok(fetchCalls===0,'first press only arms wipe confirmation');
+  const first=handler(); // second press wipes
   ok(W.wipeBusy===true&&els.wipeBtn.disabled===true&&fetchCalls===1,
-   'one press wipes immediately, no confirmation step');
+   'second press wipes after confirmation');
   await handler(); // extra click while busy
   ok(fetchCalls===1,'extra click during wipe cannot refetch');
   resolveFetch();await first;
   ok(W.wipeBusy===false&&W.wipeDoneUntil>Date.now()&&
      els.wipeBtn.disabled===true&&els.wipeTitle.textContent==='تم مسح الذاكرة'&&
-     toasts.length===0,
-   'silent wipe: done state in place, zero banner/toast');
+     toasts.length===1,
+   'confirmed wipe: done state in place');
   await handler(); // immediate click in cooldown
-  ok(fetchCalls===1&&toasts.length===0,
+  ok(fetchCalls===1&&toasts.length===1,
    'no refetch and no banner in cooldown');
  }
 
@@ -183,9 +185,9 @@ class El{
    'invalid saved settings tab falls back safely');
  }
 
- ok(html.includes('madindz.js?v=2026d29w')&&
-    html.includes('integrated.js?v=2026d29w')&&
-    hybrid.includes('extras.js?v=2026d29w'),
+ ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /integrated\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /extras\.js\?v=[0-9a-f]{12}/.test(hybrid),
   'cache bump for PR48 fixes');
  console.log('pr48 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

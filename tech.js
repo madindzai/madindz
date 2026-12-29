@@ -319,7 +319,16 @@
     return techParseSse(rawAll);
   }
   /* tech stream parser end */
-  var tsId=null,tsResolve=null;
+  var tsId=null,tsResolve=null,tsScript=null;
+  function tsPrewarm(){
+    if(window.turnstile||tsScript)return;
+    tsScript=document.createElement('script');
+    tsScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    tsScript.async=true;tsScript.onerror=function(){tsScript=null;};
+    document.head.appendChild(tsScript);
+  }
+  text.addEventListener('focus',tsPrewarm);
+  text.addEventListener('input',function(){if(text.value.trim())tsPrewarm();});
   function token(signal){
     return new Promise(function(resolve){
       var done=false;
@@ -356,6 +365,19 @@
       setTimeout(function(){finish('');},8000);
     });
   }
+  function techQuality(out){
+    var s=String(out||'').trim();
+    if(s.length<20)return 'قصير';
+    if((s.match(/```/g)||[]).length%2)return 'كتلة كود غير مغلقة';
+    var blocks=techExtractCode(s).filter(function(x){return x.type==='code';});
+    for(var i=0;i<blocks.length;i++){
+      try{
+        if(blocks[i].lang==='json')JSON.parse(blocks[i].code);
+        if(blocks[i].lang==='js'||blocks[i].lang==='javascript')new Function(blocks[i].code);
+      }catch(e){return 'خطأ صياغة في الكود';}
+    }
+    return '';
+  }
   async function techAsk(clean,onText,signal){
     var lastError=null;
     for(var attempt=0;attempt<2;attempt++){
@@ -365,7 +387,10 @@
         var r=await fetch('/api/chat',{method:'POST',signal:signal,headers:{'content-type':'application/json'},body:JSON.stringify({skill:'chat',persona:'tech',messages:[{role:'user',content:'[سياق الجناح: '+(WING_CTX[techWing]||WING_CTX['عام'])+']\nمهمة تقني ('+techKind+' · '+techWing+'): '+clean}],deviceId:localStorage.getItem('madindz-device')||'tech',turnstile:tok,hp:''})});
         if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
         var out=await techRead(r,onText);
-        if(out)return out;
+        var defect=techQuality(out);
+        if(out&&!defect)return out;
+        if(out&&attempt===0&&status)status.textContent='راجعنا النتيجة ولقينا نقصاً، نطلب إصلاحها مرة واحدة…';
+        if(out)clean=clean+'\n\nأصلح النتيجة السابقة كاملة: '+defect+'. أعد التسليم كاملاً بكتل كود مغلقة وكيف يُجرّب وحدود ما لم يُختبر.';
         throw new Error('empty-answer');
       }catch(e){
         lastError=e;
@@ -399,7 +424,7 @@
       if(approveBtn)approveBtn.disabled=false;
       if(rejectBtn)rejectBtn.disabled=false;
       setState('','الكود واجد');
-      status.textContent='انسخ ولا نزّل ولا عاين الكود، ومن بعد وافق ولا ارفض.';
+      status.textContent='تحققنا من إغلاق الكود وصياغة JavaScript وJSON إن وجدت. انسخ ولا نزّل ولا عاين، ومن بعد وافق ولا ارفض.';
     }catch(e){
       if(e&&e.name==='AbortError'){
         setState('err','توقفت بطلبك');

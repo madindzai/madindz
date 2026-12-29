@@ -9,5 +9,5 @@ ok((vis.match(/مقفول/g)||[]).length===1,'locked once visible');
 ok(!j.includes("status.textContent='وافقت على الخطة. التنفيذ مقفول.'")&&j.includes('سجلنا موافقتك على النتيجة'),'approve status not repeating locked');
 ok(!vis.includes('الجواب يبان هنا'),'no redundant answer line');
 ok(c.includes('.techDots span{')&&c.includes('white-space:nowrap')&&h.includes('<span class="on">اكتب</span><span>الكود</span><span>موافقتك</span>'),'step labels separated pills');
-ok(h.includes('2026d31b'),'cache bumped');
+ok(/\?v=[0-9a-f]{12}/.test(h),'cache bumped');
 console.log(`tech_copy ${n-f}/${n}`);process.exit(f?1:0);

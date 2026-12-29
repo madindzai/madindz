@@ -11,4 +11,4 @@
   X-Permitted-Cross-Domain-Policies: none
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()
 /og.png
-  Cache-Control: public, max-age=604800, immutable
+  Cache-Control: public, max-age=0, must-revalidate

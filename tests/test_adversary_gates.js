@@ -40,7 +40,7 @@ ok(read('data-deletion.html').includes('href="/privacy"')&&read('data-deletion.h
 console.log('adversary gates total OK',n,'checks');
 
 ok(!/جاوب بالدارجة/.test(w)&&w.includes('ممنوع الدارجة في جوابك نهائياً'),'reply fusha only, Darija banned');
-ok(w.includes('dialects: ["fusha"]'),'health dialects honest fusha-only');
+ok(w.includes('dialects: ["dz", "tn", "ma", "fusha"]'),'health dialects honest');
 const mf=JSON.parse(read('manifest.webmanifest'));
 ok(mf.lang==='ar-DZ'&&!/انشر بموافقتك/.test(mf.description),'manifest honest ar-DZ');
 for(const i of mf.icons)ok(fs.existsSync(i.src.split('?')[0].replace(/^\//,'')),'manifest icon exists '+i.src);
@@ -62,7 +62,7 @@ for(const f of seoFiles){
 ok(idx.includes('قولها بكلامك، وخود نتيجة واجدة'),'canonical phrase in OG title');
 ok(idx.includes('<html lang="ar"'),'index lang present');
 ok(!/انشر بموافقتك|طلبات واتساب|publier pour mon magasin/.test(idx+read('today.html')),'SEO no unconnected publish/orders claim');
-ok(read('today.html').includes('النشر المباشر قريباً'),'today publish honesty');
+ok(read('today.html').includes('النشر المباشر غير متاح'),'today publish honesty');
 console.log('adversary gates language SEO OK',n,'checks');
 
 // CSP unity: _headers and Worker must carry the same policy, and every

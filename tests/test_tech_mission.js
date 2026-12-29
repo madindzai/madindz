@@ -13,7 +13,7 @@ ok(h.includes('ورشة البرمجة') && h.includes('واش نبرمجو؟') 
   'mission room identity');
 ok(h.includes('id="techState"') && h.includes('id="techStateTx">جاهز'),
   'live status pill starts ready');
-ok(!h.includes('techBack') && h.includes('/icon-192.png?v=2026v'),
+ok(!h.includes('techBack') && //icon\-192\.png\?v=[0-9a-f]{12}/.test(h),
   'compact header brand only, no duplicate back link');
 
 /* plan steps: write -> plan -> approval */
@@ -52,7 +52,7 @@ ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techM
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d31b') && h.includes('/tech.js?v=2026d31b'),
+ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h) && /\/tech\.js\?v=[0-9a-f]{12}/.test(h),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');

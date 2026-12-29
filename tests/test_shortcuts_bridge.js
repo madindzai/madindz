@@ -27,9 +27,9 @@ ok(css.includes('.msg .acts.hasShortcuts{flex-wrap:nowrap;overflow-x:auto'),
   'one-row shortcut rail');
 ok(css.includes('.msg .acts button.shortcutAct{min-height:44px'),
   '44px shortcut targets');
-ok(html.includes('madindz.js?v=2026d29w') &&
-   html.includes('madindz.css?v=2026d29w') &&
-   html.includes('boot.js?v=2026d31c'), 'cache bumped');
+ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html) &&
+   /madindz\.css\?v=[0-9a-f]{12}/.test(html) &&
+   /boot\.js\?v=[0-9a-f]{12}/.test(html), 'cache bumped');
 
 ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(html),
   'bridge tab hidden by default');

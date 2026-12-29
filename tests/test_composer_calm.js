@@ -32,11 +32,10 @@ ok(css.includes('.turnstileBox.ts-show{max-height:96px;visibility:visible'),
 
 // Silent delete: no arm/countdown/confirm banner anywhere in the wipe path.
 const wipe = js.slice(js.indexOf('let wipeBusy=false'), js.indexOf('function eyeGreet'));
-ok(!wipe.includes('wipeArm') && !wipe.includes('toast(') &&
-   !wipe.includes('10 ثواني') && !wipe.includes('اضغط مرة أخرى'),
-   'wipe handler: single press, zero banner/toast');
-ok(html.includes('مسح صامت — بلا تأكيد') && !html.includes('اضغط مرتين'),
-   'wipe copy says silent, no double-press');
+ok(wipe.includes('wipeArmedUntil') && wipe.includes('اضغط مرة أخرى للتأكيد'),
+   'wipe handler: two-press confirmation');
+ok(html.includes('اضغط مرتين للتأكيد'),
+   'wipe copy says confirm');
 ok(!html.includes('id="wipeCount"'), 'no countdown chip');
 ok(!integrated.includes('⚙') && integrated.includes("settings:'الإعدادات'"),
    'settings title plain, no gold gear emoji overlapping it');

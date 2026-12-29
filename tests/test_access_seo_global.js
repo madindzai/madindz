@@ -15,5 +15,5 @@ ok(!/ style="/.test(stu),'studio no inline style attrs blocked by CSP');
 for(const t of ['national','mouloudia','usma','crb','ess','jsk','harrach'])ok(stu.includes('tc-'+t)&&scss.includes('.tc-'+t+'{--c1:'),'team color '+t);
 ok(terms.includes('DMCA')&&terms.includes('counter-notice')&&terms.includes('content@madindz.eu.org'),'dmca notice path');
 ok(terms.includes('ما ندّعيوش تسجيلاً ما صراش'),'dmca registration not faked');
-ok(idx.includes('integrated.js?v=2026d29w'),'cache bump');
+ok(/integrated\.js\?v=[0-9a-f]{12}/.test(idx),'cache bump');
 console.log('access_seo_global',n+'/'+n);

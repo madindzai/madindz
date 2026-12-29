@@ -16,12 +16,12 @@ ok(!css.includes('.contextBar')&&!css.includes('.contextGroup'),
 // Reply actions: copy, retry, elegant listen icon only.
 ok(js.includes("['انسخ',false,()=>copyText(getText()),ICO.copy]")&&
    js.includes("['عاود الرد',false")&&
-   js.includes("['اسمع بصوت مصطفى',false,()=>toggleFixedVoice(),ICO.listen,"+
+   js.includes("['اسمع بصوت مصطفى',false,(ev)=>toggleFixedVoice(ev&&ev.currentTarget),ICO.listen,"+
                "{'data-listen-voice':'','aria-pressed':'false'}]"),
    'botActs = copy + retry + listen icon');
 ok(js.includes("listen:'<svg viewBox=\"0 0 24 24\""),
    'headphones listen SVG icon');
-ok(js.includes("x.setAttribute('aria-label',playing?'وقّف صوت مصطفى':'اسمع بصوت مصطفى')"),
+ok(js.includes("x.setAttribute('aria-label',on?'وقّف صوت مصطفى':'اسمع بصوت مصطفى')"),
    'listen icon aria toggles play/stop');
 ok(css.includes('.msg .acts button.iconAct{width:44px;height:44px')&&
    css.includes('stroke:currentColor')&&

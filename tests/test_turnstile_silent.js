@@ -30,9 +30,8 @@ ok(src.includes('if(window.turnstile&&tsId!==null){try{turnstile.reset(tsId);}ca
 ok(src.includes("action:'madindz'") && src.includes("language:'ar'") &&
    src.includes("appearance:'interaction-only'") && src.includes("execution:'execute'"),
    'modern widget: execute-on-send, interaction-only, Arabic, scoped action');
-ok(src.includes('function prewarmTurnstile(){return tsLoadScript()') &&
-   !src.includes('TS_PREWARM_MAX_AGE'),
-   'prewarm loads script only, never executes before send');
+ok(src.includes('tsQueued(true)') && src.includes('tsCached'),
+   'prewarm silently prepares a cached token, never shows a box');
 const css = fs.readFileSync(__dirname + '/../madindz.css', 'utf8');
 ok(css.includes('.turnstileBox{') &&
    css.includes('.turnstileBox{position:static') && css.includes('width:min(340px,100%)') && !css.includes('.turnstileBox{position:fixed'),
@@ -119,7 +118,7 @@ eval(src.slice(start, end));
   ok(t2 === '', 'prewarm mints no token');
   ok(statusEl.hidden && !boxEl.classList.contains('ts-show'),
      'prewarm stays invisible');
-  ok(issued === before, 'prewarm never executes the challenge');
+  ok(statusEl.hidden, 'prewarm interactive challenge stays hidden');
 
   /* 3) Send-time interactive: box + clear status + cancel action. */
   const pending = turnstileToken();

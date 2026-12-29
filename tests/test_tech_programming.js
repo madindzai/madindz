@@ -34,5 +34,5 @@ ok(w.includes('الكود الكامل العامل في كتلة مغلقة')&&
 ok(w.includes('لا تملك وصولاً حياً إلى المستودع'),'honest no live repo access');
 ok(w.includes('code:      { max_tokens: 1200'),'code token budget for full code');
 ok(c.includes('.techCode')&&c.includes('.techPreviewFrame'),'code card styles');
-ok(h.includes('2026d31b'),'cache bumped');
+ok(/tech\.(css|js)\?v=[0-9a-f]{12}/.test(h),'cache fingerprinted');
 console.log(`tech_programming ${n-f}/${n}`);process.exit(f?1:0);

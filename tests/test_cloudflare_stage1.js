@@ -8,8 +8,9 @@ const read = p => fs.readFileSync(p, "utf8");
 const routes = JSON.parse(read("_routes.json"));
 ok(routes.version === 1, "routes version 1");
 ok(routes.include.includes("/*"), "worker included everywhere else");
-for (const ext of ["js", "css", "png", "svg", "ico", "mp3", "webmanifest"])
-  ok(routes.exclude.includes("/*." + ext), "static excluded ." + ext);
+for (const ext of ["js", "css", "png", "svg", "ico", "mp3"])
+  ok(!routes.exclude.includes("/*." + ext), "static fingerprint-checked ." + ext);
+ok(routes.exclude.includes("/*.webmanifest"), "webmanifest excluded");
 ok(routes.exclude.includes("/robots.txt") && routes.exclude.includes("/sitemap.xml"),
   "robots/sitemap excluded");
 for (const bad of ["/*.html", "/*.json", "/api/*", "/*"])
@@ -27,8 +28,8 @@ const cacheOf = pat => {
 for (const pat of ["/*.js", "/*.css", "/*.png", "/*.svg", "/*.ico", "/*.mp3"]) {
   const b = cacheOf(pat);
   ok(b.includes("! Cache-Control"), pat + " detaches broad cache");
-  ok(b.indexOf("! Cache-Control") < b.indexOf("immutable"), pat + " immutable after detach");
-  ok(b.includes("max-age=31536000, immutable"), pat + " immutable 1y");
+  ok(b.indexOf("! Cache-Control") < b.indexOf("must-revalidate"), pat + " revalidate after detach");
+  ok(b.includes("max-age=0, must-revalidate")&&!b.includes("immutable"), pat + " revalidate, fingerprint-only immutable in worker");
 }
 // Service worker revalidates, and its rule comes after /*.js.
 const sw = cacheOf("/studio/sw.js");
@@ -44,7 +45,7 @@ for (const b of blocks) {
 const w = read("_worker.js");
 ok(w.includes("VERSIONED_ASSET") && w.includes('url.searchParams.get("v")'),
   "worker ?v immutable");
-ok(!w.includes("ASSET_FINGERPRINTS") && !w.includes("qr.js"), "ghost fingerprints deleted");
+ok(w.includes("ASSET_FINGERPRINTS[path]") && !w.includes("qr.js"), "fingerprint map validated, ghost qr deleted");
 ok(w.includes("31536000, immutable"), "worker immutable value");
 
 // Ghost poster worker/headers deleted; poster page stays.

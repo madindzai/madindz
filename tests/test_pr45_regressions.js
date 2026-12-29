@@ -169,9 +169,9 @@ class El{
     host.hidden===false&&host.innerHTML.includes('1200'),
   'resume click restores commerce idea and result visibly');
 
- ok(html.includes('madindz.js?v=2026d29w')&&
-    html.includes('integrated.js?v=2026d29w')&&
-    hybrid.includes('proactive.js?v=2026d28t'),
+ ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /integrated\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /proactive\.js\?v=[0-9a-f]{12}/.test(hybrid),
   'cache bump for PR45 fixes');
  console.log('pr45 regressions OK '+n+' checks');
 })().catch(e=>{console.error(e);process.exit(1);});

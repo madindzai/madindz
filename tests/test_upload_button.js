@@ -6,5 +6,5 @@ assert(m.includes("fileInput.addEventListener('change'")&&m.includes('pendingFil
 assert(m.includes('renderPending();syncComposer()'),'chips + composer sync');
 assert(m.includes("e.target.value=''"),'same file can be reselected');
 assert(i.includes('if(!window.__madindzPosterUpload)return;'),'poster consent handler cannot hijack chat image');
-assert(h.includes('2026d29w'));
+assert(/\?v=[0-9a-f]{12}/.test(h));
 console.log('upload_button 7/7');

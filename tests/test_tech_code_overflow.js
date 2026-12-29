@@ -23,5 +23,5 @@ ok(j.includes('techDownload(part,i,dlBtn)'),'button wired to feedback');
 // Filename alone (extension shows language), isolated direction.
 ok(j.includes("name.dir='ltr';name.textContent=techFileName(part.lang,i);"),'short isolated filename');
 ok(!j.includes("+' · '+part.lang"),'no redundant lang suffix');
-ok(h.includes('/tech.css?v=2026d31b')&&h.includes('/tech.js?v=2026d31b'),'cache bumped');
+ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h)&&/\/tech\.js\?v=[0-9a-f]{12}/.test(h),'cache bumped');
 console.log(`tech_code_overflow ${n-f}/${n}`);process.exit(f?1:0);

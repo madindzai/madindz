@@ -157,8 +157,8 @@ class El{
  ok(js.includes("intentSource:cleanMirror(d.intentSource,24)")&&
     extras.includes('intentSource:clean(d.intentSource,24)'),
   'mirror and IndexedDB both persist intent source');
- ok(html.includes('madindz.js?v=2026d29w')&&
-    html.includes('integrated.js?v=2026d29w'),
+ ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html)&&
+    /integrated\.js\?v=[0-9a-f]{12}/.test(html),
   'cache bumped for manual-category fix');
 
  console.log('pr52 regressions OK '+n+' checks');

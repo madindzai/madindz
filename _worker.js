@@ -87,6 +87,13 @@ const SKILLS = {
   mesh: "نواة وكلاء هجينة MADINDZ: فكك الطلب المركّب إلى عقد DAG (استكشاف خرائط/بحث، إنتاج سيناريو وفيديو، نظام عبر الجسر المحلي) بشروط واعتماديات، واعرض خطة قصيرة وبطاقة تأكيد آه/لا قبل أي فعل متوسط، واذكر أن الحرج ممنوع هنا ويبقى بتأكيد مزدوج على الحاسوب. لا تدّعِ تنفيذاً على الجهاز بلا جسر مربوط وتأكيد، ولا تخترع تقييمات أماكن.",
   projectideas: "أفكار مشاريع أصلية تُعرض بالفصحى البسيطة: ادرس المشكلة الحقيقية وشكاوى المستخدمين من مصدر مذكور أو قل غير مؤكد، ارسم خريطة ميزات ووظائف لا نسخة من منتج، اقترح نموذجاً أولياً أصلياً بسيطاً، خطة اختبار ومقارنة بمعايير واضحة، وزاوية تميز جزائرية (لغة الجمهور، الدفع، التوصيل، العادات المحلية) وخطة إطلاق صغيرة. ممنوع نسخ كود أو أصول أو علامة أو واجهة أي تطبيق، وممنوع ادعاء أرقام سوق بلا مصدر؛ الأفكار العامة والوظائف تُعاد صياغتها وبناؤها من الصفر.",
   proprompt: "نظام Pro Prompt مخفي لتنظيم أي مهمة قبل تنفيذها: حدّد داخلياً الدور المناسب والهدف الدقيق، واستخرج معلمات المستخدم كما هي بلا اختراع، وافصل القيود والشروط والالتزامات ومعايير القبول وشكل التسليم. تحقق قبل التنفيذ: إذا نقص عنصر يغيّر النتيجة أو السلامة اسأل سؤالاً واحداً صغيراً محدداً، وإلا أعلن افتراضاً آمناً واحداً وكمل. نفّذ بالترتيب الأقصر والأأمن، وراجع النتيجة ضد معايير القبول قبل التسليم، ثم سلّم النتيجة أولاً بلا تكرار، مع ما تم التحقق منه وحدوده والخطوة التالية عند الحاجة فقط. لا تعرض القالب الداخلي ولا تدّعِ تنفيذاً أو مصدراً أو اختباراً بلا دليل، ولا تكرر كلام المستخدم أو النتيجة.",
+  darija: "فهم الدارجة الجزائرية والتونسية والمغربية والفرانكو، والجواب بالعربية الفصحى البسيطة فقط دون تكرار أو اختراع.",
+  voice: "صوت واضح قصير: نص قابل للاستماع بالفصحى البسيطة، جمل قصيرة، دون روابط أو رموز زائدة.",
+  memory: "ذاكرة بموافقة المستخدم فقط: استعمل المحفوظ عند الحاجة، وميّز المؤكد من غير المؤكد، ولا تخترع ذكرى.",
+  studio: "أستوديو على جهاز المستخدم: صورة وفيديو قصير بمعاينة وتنزيل واضح، دون ادعاء توليد أو نشر لم يحدث.",
+  poster: "Poster مسودة منشور للمراجعة فقط: نص ووصف ووسوم وصورة محلية، والنشر الخارجي غير متاح ولا يحدث دون موافقة صاحب الحساب.",
+  bridge: "الجسر غير مربوط بجهاز الآن: اشرح الحد بصدق، ولا تدّعِ تنفيذاً على الحاسوب أو الهاتف.",
+  orchestrate: "تنسيق مهمة مركبة: افهم الهدف، خطط بخطوات قصيرة، اختر الأداة الأأمن، تحقق من النتيجة قبل قول تم، وتوقف بصدق عند غياب دليل.",
   training: "أداة التكوين: خطة تعلّم واقعية حسب المستوى والوقت، دروس قصيرة وتمارين متدرجة وقياس تقدم؛ لا وعود احتراف سريع ولا مصادر مخترعة.",
 };
 
@@ -680,6 +687,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/_worker.js": "051f07029a17", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "5a2d122d86e3", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "4ffc8009f704", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "963eb7fa7ede", "/madindz.css": "06b25f3f1921", "/madindz.js": "6a05f0a2da20", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "7d67d5835464", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "b6e17fc4d11d", "/studio/sw.js": "fd37bbf78e62", "/tech.css": "f9b528c68b8b", "/tech.js": "2ced711e5e94", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -692,7 +700,7 @@ function assetCacheControl(url) {
   // ?v= is the fingerprint: versioned static assets are immutable,
   // the same path without ?v= revalidates. _routes.json sends static
   // assets straight to Pages; this stays correct if they reach here.
-  if (VERSIONED_ASSET.test(path) && url.searchParams.get("v"))
+  if (VERSIONED_ASSET.test(path) && ASSET_FINGERPRINTS[path] && url.searchParams.get("v") === ASSET_FINGERPRINTS[path])
     return FINGERPRINT_CACHE;
   return REVALIDATE_CACHE;
 }
@@ -1793,10 +1801,12 @@ function routeQuestion(text) {
   const signals = [dialect, domain || skill, tool,
     search && !tool ? "search" : null].filter(Boolean).length;
   const effSkill = domain || skill || "chat";
+  const plan = modelPlan(effSkill, text, dialect === "fusha" ? null : dialect, Boolean(tool));
   return { dialect: dialect || "auto", domain: effSkill, tool,
     needs_search: search,
-    model_tier: pickModel(effSkill, text) === FAST_MODEL ? "fast" : "complex",
-    model_plan: modelPlan(effSkill, text, dialect === "fusha" ? null : dialect, Boolean(tool)),
+    model_tier: plan.tier,
+    model_plan: { task: plan.task, tier: plan.tier, complexity: plan.complexity,
+      dialect: plan.dialect, grounded: plan.grounded },
     max_tokens: genParams(effSkill, text, Boolean(tool)).max_tokens,
     confidence: Math.min(0.95, 0.45 + signals * 0.15) };
 }
@@ -2457,7 +2467,7 @@ const PLATFORM_KNOWLEDGE = Object.freeze([
   { id: "wings", title: "أجنحة MADINDZ",
     text: "MADINDZ مساعد ذكاء اصطناعي جزائري واحد بأجنحة: المحادثة العامة، Poster لمسودات المنشورات، Studio للصورة والفيديو القصير، وتقني لشرح الأعطال وخطط الإصلاح. الدخول موحد داخل MADINDZ، وكل مستخدم يختار ما يريد دون دور مفروض، والنتيجة الأولى متاحة دون حساب." },
   { id: "poster", title: "Poster والنشر",
-    text: "Poster يجهز مسودة منشور ووصفاً ووسوماً للمراجعة. النشر المباشر في فيسبوك وإنستغرام قريباً وليس متاحاً بعد، ولا ينشر MADINDZ ولا يرد على أي حساب دون موافقة صريحة من صاحب الحساب. أسعار الجملة خاصة ولا تظهر للزوار." },
+    text: "Poster يجهز مسودة منشور ووصفاً ووسوماً للمراجعة. النشر المباشر في فيسبوك وإنستغرام غير متاح، ولا ينشر MADINDZ ولا يرد على أي حساب دون موافقة صريحة من صاحب الحساب. أسعار الجملة خاصة ولا تظهر للزوار." },
   { id: "studio", title: "Studio",
     text: "Studio يصنع صورة وفيديو قصيراً من نص أو صور يختارها المستخدم، مع ترجمة كلمات على الفيديو وإعادة تأطير. صورة المستخدم لا ترسل إلى نموذج توليدي، والشعار صغير دون اسم MADINDZ داخل الإطارات." },
   { id: "tech", title: "تقني والموافقة",
@@ -4853,7 +4863,7 @@ async function route(request, env, ctx) {
       ai: Boolean(env.AI),
       skills: Object.keys(SKILLS),
       personas: ["general", "code", "content", "private", "tech"],
-      dialects: ["fusha"],
+      dialects: ["dz", "tn", "ma", "fusha"],
       services: {
         // Chat is only ready when AI *and* Turnstile verification are
         // configured; ai:true alone hid the live 503 from the owner.
@@ -4863,7 +4873,7 @@ async function route(request, env, ctx) {
         poster: Boolean(env.CACHE && env.SESSION_SECRET),
         webhook: Boolean(env.GITHUB_WEBHOOK_SECRET && env.CACHE),
         memory: Boolean(env.DB),
-        remote_bridge: Boolean(env.REMOTE_ROOMS),
+        remote_bridge: false,
       },
       tts: { server_langs: ["en"], arabic: "fixed-sample-only" },
     }, PUBLIC_CACHE.health);

@@ -280,7 +280,7 @@ async function main() {
   ok(workerResult.meta.engine === 'worker' && workerResult.meta.width === 1080 &&
      workerResult.meta.uploaded === false && FakeWorker.instances.at(-1).terminated,
     'worker process success, local, terminated');
-  ok(FakeWorker.instances.at(-1).url === 'poster-image-worker.js?v=2026d28k',
+  ok(/^poster-image-worker\.js\?v=[0-9a-f]{12}$/.test(FakeWorker.instances.at(-1).url),
     'worker same-origin versioned script');
   FakeWorker.mode = 'unsupported';
   const fallbackResult = await media.process('generated', { title: 'زيت زيتون' },
@@ -456,7 +456,7 @@ async function main() {
   const worker = read('_worker.js');
   ok(!html.includes('poster-media.js') && !html.includes('poster-image-worker.js'),
     'Poster media/worker lazy, not first load');
-  ok(integrated.includes("poster-media.js?v=2026d28k") &&
+  ok(/poster-media\.js\?v=[0-9a-f]{12}/.test(integrated) &&
      integrated.includes("posterProcess('generated'") &&
      integrated.includes("posterProcess('enhance'") &&
      !integrated.includes("posterProcess('clean'") &&
@@ -470,7 +470,7 @@ async function main() {
     'WhatsApp share path no longer stores number or opens directly');
   ok(headers.includes("worker-src 'self'") && worker.includes("worker-src 'self'"),
     'CSP explicitly allows same-origin worker only');
-  ok(html.includes('hybrid.js?v=2026d31c') && read('hybrid.js').includes('extras.js?v=2026d29w'),
+  ok(/hybrid\.js\?v=[0-9a-f]{12}/.test(html) && /extras\.js\?v=[0-9a-f]{12}/.test(read('hybrid.js')),
     'cache version bumped');
   const manifest = JSON.parse(read('SYNC-MANIFEST.json'));
   for (const file of ['poster-media.js', 'poster-image-worker.js',

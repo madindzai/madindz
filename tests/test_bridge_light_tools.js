@@ -110,6 +110,6 @@ ok(!/publish|send|pay/.test(js.slice(js.indexOf('runBridge'),
   js.indexOf('runBridge') + 900)), 'client executor has no external action');
 ok(tech.includes("get('goal')") && !tech.includes('form.submit'),
   'tech goal prefilled for review, never auto-submitted');
-ok(html.includes('2026d29w'), 'cache bump q');
+ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump q');
 
 console.log('BRIDGE_LIGHT_TOOLS_OK checks=' + n);

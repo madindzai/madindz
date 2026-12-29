@@ -19,9 +19,9 @@ const worker = read('_worker.js'), main = read('madindz.js');
 /* identity + return + navigation */
 ok(html.includes('lang="ar"') && html.includes('dir="rtl"'), 'tech RTL Darija page');
 ok(html.includes('class="techPage"') && html.includes('techCard'), 'tech identity classes');
-ok(html.includes('/icon-192.png?v=2026v'), 'tech gradient logo icon ?v=2026v');
-ok(html.includes('/favicon.svg?v=2026v') && html.includes('/apple-touch-icon.png?v=2026v'),
-  'tech brand icons ?v=2026v');
+ok(/\/icon-192\.png\?v=[0-9a-f]{12}/.test(html), 'tech gradient logo icon fingerprinted');
+ok(/\/favicon\.svg\?v=[0-9a-f]{12}/.test(html) && /\/apple-touch-icon\.png\?v=[0-9a-f]{12}/.test(html),
+  'tech brand icons ?v=[0-9a-f]{12}');
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
 ok(!html.includes('techBack') && !html.includes('techFoot'), 'no duplicate nav links (owner compact)');
 const nav = html.slice(html.indexOf('class="passbar"'));
@@ -36,7 +36,7 @@ ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
 ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d31b') && html.includes('/tech.js?v=2026d31b'),
+ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(html) && /\/tech\.js\?v=[0-9a-f]{12}/.test(html),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */

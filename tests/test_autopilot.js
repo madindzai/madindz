@@ -19,5 +19,5 @@ assert(w.includes('fallback: off, normal chat continues'));
 assert(w.includes('"applan:"')&&w.includes('"autopilot:" + deviceId')&&w.includes('expirationTtl: 3600'));
 // Languages parity for the new row
 assert(i.includes('Pilote automatique')&&i.includes("'Autopilot','Prepares only"));
-assert(h.includes('2026d29w'));
+assert(/\?v=[0-9a-f]{12}/.test(h));
 console.log('autopilot 12/12');

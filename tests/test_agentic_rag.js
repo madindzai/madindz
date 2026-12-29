@@ -27,7 +27,7 @@ vm.runInNewContext(
 
 // Platform retrieval: relevant wing first, general questions untouched.
 const poster = ctx.retrievePlatformKnowledge('هل ينشر Poster مباشرة في فيسبوك؟');
-ok(poster.length && poster[0].id === 'poster' && /قريباً/.test(poster[0].text),
+ok(poster.length && poster[0].id === 'poster' && /غير متاح/.test(poster[0].text),
   'poster knowledge retrieved, direct publish honestly soon');
 const priv = ctx.retrievePlatformKnowledge('ما هي خصوصية الذاكرة في الموقع؟');
 ok(priv.length && priv[0].id === 'privacy' && /Cloudflare/.test(priv[0].text),
@@ -116,7 +116,7 @@ ok(ctx.PLATFORM_KNOWLEDGE.every(k => !/واش|علاش|بزاف|درك|خويا/
   ok(css.includes('.groundedChip') &&
      css.indexOf('.groundedChip') < css.indexOf('body.light'),
     'chip CSS before light section');
-  ok(html.includes('2026d29w'), 'cache bump p');
+  ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump p');
 
   console.log('agentic_rag ' + n + '/' + n);
 })().catch(e => { console.error(e); process.exit(1); });

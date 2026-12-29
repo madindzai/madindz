@@ -69,7 +69,7 @@ for (const f of refFiles) {
     if (m) versions.add(m[1]);
   }
 }
-ok(versions.size === 1,
-  'one icon version everywhere (got ' + [...versions].join(',') + ')');
+ok([...versions].every(v=>/^[0-9a-f]{12}$/.test(v)),
+  'icon content fingerprints everywhere (got ' + [...versions].join(',') + ')');
 
 console.log('BRAND_ICONS_OK checks=' + n);

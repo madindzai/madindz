@@ -17,5 +17,5 @@ ok(ctx.bad('لاباس خويا، نقدر نعاونك تكتب إعلان لخ
 ok(!ctx.bad('أستطيع مساعدتك في كتابة إعلان واضح لمنتجك، وشرح أي موضوع بالعربية الفصحى، وقراءة صورة ترفعها لاستخراج النص منها بدقة.','fusha'),'clean fusha passes');
 ok(w.includes('gateChecked')&&w.includes('suppress = true'),'buffered prefix gate wired');
 ok(w.includes('أعد من الصفر')&&w.includes('aiRun(env, TEXT_MODEL'),'strong retry once');
-ok(h.includes('2026d29w'),'cache bump');
+ok(/\?v=[0-9a-f]{12}/.test(h),'cache bump');
 console.log('assistant_quality '+n+'/'+n);

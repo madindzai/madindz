@@ -59,7 +59,7 @@ eval(core);
     'one store, simulation truth, draft delete');
  ok(!integrated.includes('madindz-oneclick-draft'),'legacy draft storage retired');
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
-    html.includes('madindz.js?v=2026d29w'),'draft bar visible + cache bump');
+    /madindz\.js\?v=[0-9a-f]{12}/.test(html),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
  ok(!js.includes('speechSynthesis'),'fixed voice untouched');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
@@ -74,7 +74,7 @@ eval(core);
   'expired schedule blocked with new date proposed');
  ok(res.includes('const saved=safeGet()')&&res.includes("inp.dataset.fromDraft='1'")&&
     !js.includes('hasOld'),'input draft restored after reload even with old chat');
- ok(html.includes('id="regForm" hidden novalidate')&&html.includes('id="otpForm" hidden novalidate')&&
+ ok(html.includes('id="regForm" hidden novalidate aria-hidden="true"')&&html.includes('id="otpForm" hidden novalidate')&&
     !html.includes('id="regEmail" type="email" required')&&
     html.includes('data-href="/api/auth/google/start" aria-disabled="true"')&&
     auth.includes('reg.hidden=!c.email')&&auth.includes('otpF.hidden=!c.phoneOtp'),

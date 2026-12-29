@@ -1,8 +1,8 @@
 const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
 const idx=fs.readFileSync('index.html','utf8'),today=fs.readFileSync('today.html','utf8'),integ=fs.readFileSync('integrated.js','utf8'),poster=fs.readFileSync('poster/index.html','utf8'),worker=fs.readFileSync('_worker.js','utf8');
-ok(today.includes('النشر المباشر قريباً'),'today soon');
-ok(idx.includes('نشر فيسبوك/إنستغرام — قريباً'),'poster card soon visible');
-ok(/data-feature="poster\.fb-ig" disabled/.test(idx),'fb-ig disabled');
+ok(today.includes('النشر المباشر غير متاح'),'today publish unavailable');
+ok(!idx.includes('نشر فيسبوك/إنستغرام — قريباً'),'dead publish promise hidden');
+ok(!idx.includes('data-feature="poster.fb-ig"'),'fb-ig dead action hidden');
 ok(integ.includes("'poster.fb-ig':{state:'soon'"),'registry soon');
 ok(!idx.includes('وان-كليك')&&!integ.includes('وان-كليك'),'no one-click jargon');
 ok(idx.includes('بضغطة وحدة'),'plain one tap');

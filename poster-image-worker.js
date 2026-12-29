@@ -171,7 +171,7 @@ async function generatedPoster(payload) {
     ctx.fillText(String(payload.icon || '🛍️'), 540, 330);
 
     const title = String(payload.title || 'منتجنا الجديد').replace(/\s*(?:…|\.\.\.)\s*$/, '').trim();
-    let titleSize = 84;
+    let titleSize = title.length <= 42 ? 108 : 84;
     let titleLines = [];
     do {
       ctx.font = '800 ' + titleSize + 'px sans-serif';
@@ -179,7 +179,7 @@ async function generatedPoster(payload) {
       if (titleLines.length <= 6 && titleLines.every(line => ctx.measureText(line).width <= 900)) break;
       titleSize -= 6;
     } while (titleSize > 30);
-    let y = titleLines.length > 4 ? 420 : titleLines.length > 2 ? 460 : 520;
+    let y = 640 - (titleLines.length - 1) * (titleSize + 20) / 2;
     const lineHeight = titleSize + 20;
     ctx.fillStyle = '#fff';
     for (const line of titleLines) {
