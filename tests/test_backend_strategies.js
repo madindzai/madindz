@@ -25,13 +25,13 @@ ok(greet.intent === 'greeting' && greet.tier === 'fast' && greet.prompt === 'sma
 const gp = ctx.dynamicPrompt(greet, 'SKILL', 'PERSONA', 'dz');
 ok(gp.length < 320 && gp.includes('الفصحى البسيطة فقط') && gp.includes('ممنوع الدارجة'), 'greeting prompt two lines fusha');
 const ident = ctx.intentRoute('chat', 'واش دير انت؟');
-ok(ident.intent === 'identity' && ident.prompt === 'small' && ident.tier === 'complex', 'identity small strong');
+ok(ident.intent === 'identity' && ident.prompt === 'small' && ident.tier === 'fast', 'identity small fast');
 const amb = ctx.intentRoute('chat', 'تقني');
 ok(amb.intent === 'ambiguous' && amb.tier === 'fast', 'ambiguous keyword fast');
 ok(ctx.dynamicPrompt(amb, '', '', 'dz').includes('سؤالاً واحداً فقط'), 'ambiguous asks one question');
 const write = ctx.intentRoute('chat', 'اكتب لي إعلاناً وحلّل السوق وقارن الأسعار');
-ok(write.tier === 'complex' && write.think === true && write.prompt === 'full', 'write/analyze strong think');
-ok(ctx.intentRoute('chat', 'ما هي عاصمة الجزائر؟').tier === 'complex', 'short factual stays 70b primary');
+ok(write.think === true && write.prompt === 'full', 'analyze thinks, tier by complexity');
+ok(ctx.intentRoute('chat', 'ما هي عاصمة الجزائر؟').tier === 'fast', 'simple score fast, not forced complex');
 ok(ctx.pickModel('chat', 'سلام') === 'FAST8' && ctx.pickModel('chat', 'واش ندير باش نبيع أكثر؟') === 'TEXT70', 'pickModel follows route');
 const full = ctx.dynamicPrompt(write, 'SKILLX', 'PERSONAX', 'dz');
 ok(full.startsWith(ctx.SYSTEM) && full.indexOf('SKILLX') < full.indexOf('PERSONAX'), 'prefix order stable first');

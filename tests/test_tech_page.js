@@ -46,8 +46,8 @@ ok(html.includes('الموافقة على النتيجة برك'), 'one approval
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
-ok(worker.includes('bridge_not_connected') &&
-   worker.includes('الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو.'),
+ok(worker.includes('remote_bridge: false') &&
+   worker.includes('الجسر غير مربوط بجهاز الآن، ولم ينفذ شيء.'),
   'server bridge gate unchanged fail-closed');
 ok(js.includes("/api/chat") && js.includes("persona:'tech'"),
   'execute hands draft to chat only');

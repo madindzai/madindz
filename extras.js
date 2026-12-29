@@ -73,17 +73,24 @@ $('newChat').addEventListener('click',()=>{syncActive();
   activeId='';localStorage.removeItem(ACTIVE_KEY);},true);
 renderConvs();
 
-/* ---------- fixed MADINDZ voice only ----------
-   Generic browser reading is removed: no pitch, no generic voice picker,
-   and no reply read-aloud until the fixed-voice clone is proven. The
-   approved sample in index.html is the only voice identity shown. */
+/* Reply read-aloud uses the device Arabic voice so the result is
+   heard now; the approved sample stays a sample, never a fake clone. */
 const VOICE_KEY='madindz-voice-prefs';
 let vp={auto:false};
 save(VOICE_KEY,vp);
 let speaking=false;
-function stopSpeak(){speaking=false;}
-window.MADINDZSpeak=()=>false;
-window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured(){return false}};
+function stopSpeak(){speaking=false;if('speechSynthesis' in window)speechSynthesis.cancel();}
+window.MADINDZSpeak=(text)=>{
+ if(!('speechSynthesis' in window))return false;
+ const clean=String(text||'').replace(/```[\s\S]*?```/g,' ').replace(/[#>*_`\[\]()]/g,' ').replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim().slice(0,1200);
+ if(!clean)return false;
+ const u=new SpeechSynthesisUtterance(clean);
+ u.lang=/[\u0600-\u06FF]/.test(clean)?'ar-DZ':'fr-FR';
+ const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+ if(vs.length)u.voice=vs.find(v=>/dz|ma|tn/i.test(v.lang))||vs[0];
+ u.onend=u.onerror=()=>{speaking=false};
+ speaking=true;speechSynthesis.cancel();speechSynthesis.speak(u);return true;};
+window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured(){return 'speechSynthesis' in window}};
 
 /* ---------- settings injections: voice, memories, account ---------- */
 const settings=$('sheetSettings');

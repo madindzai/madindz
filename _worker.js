@@ -204,8 +204,20 @@ function detectDialect(text) {
 }
 function detectSkillIntent(text) {
   const s = normalizeText(text);
+  // One clear path: the most specific deliverable wins before generic
+  // write/explain/code words can steal the request.
+  if (/افتح حاسوبي|تحكم في حاسوبي|نفذ.*(علي|في) (حاسوبي|جهازي|الهاتف)|جسر.*(حاسوب|جهاز|هاتف)|remote bridge|windows bridge/.test(s)) return "bridge";
+  if (/نواه وكلاء|وكلاء هجين|نسق.*(ادوات|وكلاء|مهارات|خرائط|فيديو|نظام)|تنسيق.*(ادوات|وكلاء)|mesh|dag/.test(s)) return "mesh";
+  if (/عقل مدبر|خطط.*نفذ.*تحقق|قسم المهمه|مهمه مركبه|نفذها خطوه خطوه|orchestrate|react loop/.test(s)) return "orchestrate";
+  if (/بوستر|poster|منشور.*(محل|محلي|بيع|تجاره|فيسبوك|انستغرام)|حضر.*منشور|مسوده منشور/.test(s)) return "poster";
+  if (/استوديو|ستوديو|studio|مونتاج|عدل.*فيديو|قص.*فيديو|اصنع.*فيديو|دير.*فيديو/.test(s) &&
+      !/(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|(فيديو|ريلز).*اعلان|سيناريو|storyboard/.test(s)) return "studio";
+  if (/اقرا.*بصوت|اسمعني صوت|تكلم بصوت|صوتك|قارئ صوتي|voice over|text to speech|\btts\b/.test(s)) return "voice";
+  if (/تتذكر|تتفكر|تفكر|ذاكرتك|واش قلت لك|احفظ.*(عني|عليا)|انس.*(عني|عليا)|memory/.test(s)) return "memory";
+  if (/بالدارجه|دارجه جزائريه|جاوب.*دارجه|اشرح.*دارجه|معني.*بالدارجه/.test(s)) return "darija";
+  if (/نظم.*(طلبي|الطلب|مهمتي|المهمه).*قبل التنفيذ|برومبت|prompt/.test(s)) return "proprompt";
   if (/pro ?prompt|برومبت احترافي|قالب مهمه|نظم مهمتي|شروط التسليم|معايير القبول/.test(s)) return "proprompt";
-  if (/مخرج سينمائي|سينمائي|storyboard|فيديو من (3|ثلاث|تلاته) (صور|تصاور)|(3|ثلاث|تلاته) (صور|تصاور).*(فيديو|ريلز|reels)|(فيديو|ريلز|reels).*(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|مونتاج.*(صور|تصاور|ريلز)/.test(s)) return "cinematic";
+  if (/مخرج سينمائي|سينمائي|storyboard|سيناريو.*(فيديو|ريلز|reels)|(فيديو|ريلز|reels).*اعلان|اعلان.*(فيديو|ريلز|reels)|فيديو من (3|ثلاث|تلاته) (صور|تصاور)|(3|ثلاث|تلاته) (صور|تصاور).*(فيديو|ريلز|reels)|(فيديو|ريلز|reels).*(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|مونتاج.*(صور|تصاور|ريلز)/.test(s)) return "cinematic";
   if (/افكار مشاريع|فكره مشروع|مشروع جديد|دراسه مشروع|خريطه ميزات|نموذج اولي|شكاوي المستخدمين|زاويه تميز|replica[- ]?skill|project ideas/.test(s)) return "projectideas";
   if (/اربط.*(اداه|خدمه|api)|ربط اداه|tool ?connect|connect.*tool/.test(s)) return "toolconnect";
   if (/ابحث.*مهار|اكتشف.*مهار|find[- ]?skills|قيم.*مهار/.test(s)) return "findskills";
@@ -278,7 +290,7 @@ function detectDomain(text) {
     ["medical", [[/اعراض|الم في|عندي الم|الم شديد|وجع|حمي|صداع|سعال|تشخيص|\bمرض\b|maladie/, 3], [/طبيب|دواء|صحتي|medecin|sante/, 1]]],
     ["admin", [[/طلب خطي|طلب اداري|طلب.*رسمي|تصريح شرفي|وثائق اداريه|ملف اداري|استماره|شهاده اداريه|مقاطعه|قياده|بطاقه التعريف|شهاده الميلاد|شهاده الاقامه|عقد الازدياد/, 3], [/اكتب.*طلب|طلب.*(بلديه|اداره|سكن|منحه|عمل)|رساله رسميه|وثائق/, 2], [/اداره|بلديه|ولايه|administration/, 1]]],
     ["bac", [[/بكالوريا|\bbac\b|للباك|الباك(?![\u0600-\u06FF])|حضرني.*باك|مراجعه.*باك|امتحان.*باك|امتحان.*جهوي|امتحان.*وطني|درس.*(فلسفه|رياضيات|فيزياء)/, 3], [/شعبه|ثالثه ثانوي|تصحيح تمرين|حل تمرين|تمارين.*(رياضيات|فيزياء|علوم|فلسفه)|ملخص.*(درس|ماده)/, 2], [/امتحان|مراجعه|تمرين|رياضيات|فيزياء/, 1]]],
-    ["training", [[/تكوين|دوره تدريبيه|\bformation\b/, 3], [/دوره (في|لتعلم|تعليميه)|اريد تعلم|حاب نتعلم|نتعلم/, 2], [/تعلم|دوره|مهاره|\bcours\b/, 1]]],
+    ["training", [[/تكوين|دوره تدريبيه|\bformation\b/, 3], [/دوره (في|لتعلم|تعليميه)|اريد تعلم|حاب نتعلم|نتعلم|علمني|علميني|خطه تكوين|خطه تعلم|تعلم.*في (شهر|اسبوع|يوم)/, 2], [/تعلم|دوره|مهاره|\bcours\b/, 1]]],
   ];
   let best = null, bestScore = 0;
   for (const [domain, pats] of rules) {
@@ -288,6 +300,17 @@ function detectDomain(text) {
   }
   // A single weak generic word (درس/صحة/علوم...) is not a domain.
   return bestScore >= 2 ? best : null;
+}
+
+// Single skill path for route + chat: specific intent wins; a domain
+// (teacher/jobs/admin/bac/medical/training) wins over generic verbs.
+function resolveSkill(text) {
+  const intent = detectSkillIntent(text);
+  const domain = detectDomain(text);
+  const generic = ["write", "explain", "summarize", "translate", "code", "chat"];
+  if (intent && !generic.includes(intent)) return intent;
+  if (domain) return domain;
+  return intent || "chat";
 }
 
 // OpenRouter free-model routing by skill (only active when secrets are set).
@@ -387,9 +410,10 @@ function modelPlan(skill, text, dialect, grounded) {
   else if (arabic && ["chat", "write", "explain", "translate", "cinematic", "design"].includes(skill)) task = "darija";
   else if (["write", "explain", "translate", "summarize"].includes(skill)) task = skill;
   const complexity = complexityScore(skill, t, grounded);
-  // Owner 28 Dec late: llama-3.3-70b is the primary understanding model;
-  // the fast 8B serves pure greetings only, everything else is complex.
-  const tier = intentRoute(skill, t).tier;
+  // One decision: the calibrated complexity band chooses the tier.
+  // Simple score -> fast, complex score -> strong. No second layer
+  // may force complex onto a simple request.
+  const tier = complexity.band === "complex" ? "complex" : "fast";
   const chain = tier === "fast"
     ? ["workers-fast", "workers-70b", "groq", "gemini", "openrouter", "nvidia", "sambanova"]
     : ["workers-70b", "openrouter", "gemini", "groq", "nvidia", "sambanova", "workers-fast"];
@@ -441,8 +465,7 @@ function isGreetingOnly(text) {
   return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|أهلا|مرحبا|واش راك|واش راكم|لاباس|كيفاش راك|كيف راك|hi|hello|bonjour|salut)( خويا| اخويا| صديقي| يا صديقي)?$/.test(s);
 }
 function pickModel(skill, text, grounded) {
-  // llama-3.3-70b primary for understanding; fast 8B only where the
-  // intent route proves the job tiny (greeting / ambiguous keyword).
+  // Same calibrated band as route/chat: simple -> fast, complex -> 70B.
   return intentRoute(skill, text).tier === "fast" ? FAST_MODEL : TEXT_MODEL;
 }
 // Pure greeting/thanks/farewell/origin: no memory recall, no tools, no
@@ -513,17 +536,18 @@ function intentRoute(skill, text, opts = {}) {
   if (isGreetingOnly(t))
     return { intent: "greeting", tier: "fast", prompt: "small", think: false };
   if (isSimpleChat(t))
-    return { intent: "simple", tier: "complex", prompt: "small", think: false };
+    return { intent: "simple", tier: "fast", prompt: "small", think: false };
   if (CAP_Q.test(normalizeText(t)) && !opts.image)
-    return { intent: "identity", tier: "complex", prompt: "small", think: false };
+    return { intent: "identity", tier: "fast", prompt: "small", think: false };
   if (skill === "chat" && words.length <= 2 && !opts.deep && !opts.shortcut && !opts.image)
     return { intent: "ambiguous", tier: "fast", prompt: "small", think: false };
-  const strong = opts.deep || ["code","bac","medical","teacher","write",
-    "explain","summarize","translate","design","cinematic"].includes(skill) ||
-    /اكتب|خطط|لخص|برمج|حلل|قارن|اشرح|ترجم|write|plan|summar|explain|analys|écris|explique/i.test(t) ||
-    t.length > 160;
-  return { intent: strong ? "complex" : "chat", tier: "complex",
-    prompt: "full", think: Boolean(strong) };
+  const band = complexityScore(skill, t, opts.grounded).band;
+  const strong = Boolean(opts.deep) || band === "complex";
+  const think = strong ||
+    /حلل|قارن|برهن|استنتج|analyse|compare|démontr/i.test(t);
+  return { intent: strong ? "complex" : "chat",
+    tier: strong ? "complex" : "fast",
+    prompt: "full", think };
 }
 // Dynamic prompt injection: greeting/identity/ambiguous get two lines,
 // never the full system; full keeps the stable prefix first (MASTER ->
@@ -687,7 +711,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/_worker.js": "051f07029a17", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "5a2d122d86e3", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "4ffc8009f704", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "963eb7fa7ede", "/madindz.css": "06b25f3f1921", "/madindz.js": "6a05f0a2da20", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "7d67d5835464", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "b6e17fc4d11d", "/studio/sw.js": "fd37bbf78e62", "/tech.css": "f9b528c68b8b", "/tech.js": "2ced711e5e94", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/_worker.js": "21dba5607d21", "/app.css": "e356ef1ceb36", "/app.js": "a295e0cc3018", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "22ae6f9602d8", "/capsule/capsule.js": "083446815d76", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "96092710a80d", "/extras.js": "c6073cb87a38", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "4ffc8009f704", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4362d06d57cf", "/madindz.css": "06b25f3f1921", "/madindz.js": "6fc3a94a9847", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "805d5826200d", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "b6e17fc4d11d", "/studio/sw.js": "fd37bbf78e62", "/tech.css": "f9b528c68b8b", "/tech.js": "2ced711e5e94", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -1791,16 +1815,16 @@ async function handleIngest(request, env, ctx) {
 
 function routeQuestion(text) {
   const dialect = wantsFusha(text) ? "fusha" : detectDialect(text);
-  const intent = detectSkillIntent(text);
-  const domain = intent === "cinematic" ? null : detectDomain(text);
-  const skill = domain ? null : intent;
+  const effSkill0 = resolveSkill(text);
+  const domain = effSkill0 === "chat" ? null : effSkill0;
+  const skill = effSkill0;
   const tool = detectTool(text);
   const search = needsSearch(text);
   // Count distinct signals: skill intent counts, and search does not
   // double-count when a tool already covers the live-data need.
-  const signals = [dialect, domain || skill, tool,
+  const signals = [dialect, skill === "chat" ? null : skill, tool,
     search && !tool ? "search" : null].filter(Boolean).length;
-  const effSkill = domain || skill || "chat";
+  const effSkill = skill;
   const plan = modelPlan(effSkill, text, dialect === "fusha" ? null : dialect, Boolean(tool));
   return { dialect: dialect || "auto", domain: effSkill, tool,
     needs_search: search,
@@ -2818,16 +2842,15 @@ async function handleChat(request, env, ctx) {
   const workspace = validWorkspace(body.workspace);
   if (!workspace) return json({ error: "workspace" }, 400);
   const lastUser = cleaned[cleaned.length - 1];
-  const intent = lastUser ? detectSkillIntent(lastUser.content) : null;
+  const resolved = lastUser ? resolveSkill(lastUser.content) : "chat";
   const domain = lastUser ? detectDomain(lastUser.content) : null;
-  if (intent === "proprompt" &&
-      ["general", "private", "code", "content", "tech"].includes(persona)) skill = "proprompt";
-  else if (intent === "cinematic" &&
-      ["general", "private", "content"].includes(persona)) skill = "cinematic";
-  else if (lastUser && (persona === "general" || persona === "private") && ["chat", "write", "explain"].includes(skill)) {
-    if (domain) skill = domain;
-    else if (skill === "chat") skill = intent || "chat";
-  }
+  if (["general", "private"].includes(persona)) skill = resolved;
+  else if (persona === "content" &&
+      ["cinematic", "studio", "poster", "write", "image"].includes(resolved))
+    skill = resolved;
+  else if (["code", "tech"].includes(persona) &&
+      ["code", "design", "proprompt", "orchestrate"].includes(resolved))
+    skill = resolved;
   if (persona === "admin" && domain === "jobs") skill = "jobs";
   if (persona === "teacher" && domain === "bac") skill = "bac";
   let memoryOn = false; // set in the parallel enrichment below
@@ -4598,7 +4621,11 @@ function cleanPhone(v) {
 }
 async function handlePoster(request, env, url) {
   const sub = url.pathname.replace("/api/poster/", "");
-  if (["publish", "dispatch", "mode"].includes(sub) &&
+  if (sub === "mode")
+    return json({ ok: true, mode: "local_draft", published: false,
+      externalConnected: false, localDraft: true,
+      hint: "المسودة تتحفظ على جهازك أو داخل MADINDZ بعد الدخول. النشر الخارجي غير مربوط." });
+  if (["publish", "dispatch"].includes(sub) &&
       PLATFORM_POLICY.externalPublish ===
         "official_api_only_fail_closed")
     return json({ error: "feature_not_connected", published: false,
@@ -4802,9 +4829,31 @@ async function route(request, env, ctx) {
     return handleSync(request, env);
   if (url.pathname.startsWith("/api/poster/"))
     return handlePoster(request, env, url);
+  if (url.pathname === "/api/agent/orchestrate") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+    if (!(await rateLimit(request, env, "orchestrate", 60)))
+      return rateLimited();
+    const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+    if (error) return json({ error }, status);
+    const text = String(body.text || body.idea || "").trim().slice(0, 1000);
+    if (!text) return json({ error: "empty" }, 400);
+    const skill = resolveSkill(text);
+    const clean = text.replace(/\s+/g, " ").slice(0, 240);
+    return json({ ok: true, skill, executed: false,
+      plan: ["فهم الهدف", "اختيار المهارة الأأمن: " + skill,
+        "تحضير النتيجة داخل MADINDZ", "مراجعة النتيجة قبل أي تنفيذ خارجي"],
+      copywriter: { caption: clean, hashtags: ["#الجزائر", "#MADINDZ"],
+        source: "local" },
+      hint: "الخطة والمسودة جاهزتان داخل MADINDZ. لم ينفذ شيء خارجياً." });
+  }
   if (url.pathname.startsWith("/api/bridge/"))
-    return json({ error: "bridge_not_connected",
-      hint: "الجسر ما هوش مربوط بجهاز درك — ما تنفذ والو." }, 501);
+    return json({ ok: true, connected: false, remote_bridge: false,
+      executed: false,
+      hint: "الجسر غير مربوط بجهاز الآن، ولم ينفذ شيء." });
+  if (url.pathname === "/api/studio/mode")
+    return json({ ok: true, mode: "local", executed: false,
+      hint: "الاستوديو يعمل على جهازك: معاينة وتنزيل دون نشر خارجي." });
   if (url.pathname.startsWith("/api/studio/") ||
       url.pathname.startsWith("/api/media/") ||
       url.pathname.startsWith("/api/agent/") ||
@@ -4812,8 +4861,8 @@ async function route(request, env, ctx) {
       url.pathname.startsWith("/api/events/") ||
       url.pathname === "/api/approval/token" ||
       url.pathname === "/api/share" || url.pathname.startsWith("/api/share/"))
-    return json({ error: "feature_not_connected",
-      hint: "هذي الميزة ما هيش مربوطة درك — ما تنفذ والو." }, 501);
+    return json({ error: "not_found",
+      hint: "هذا المسار غير موجود." }, 404);
   if (url.pathname === "/api/feature") return handleFeature(request, env, url);
   if (url.pathname === "/api/skills" || url.pathname === "/api/skills/sync")
     return handleSkills(request, env, url);
@@ -4875,7 +4924,7 @@ async function route(request, env, ctx) {
         memory: Boolean(env.DB),
         remote_bridge: false,
       },
-      tts: { server_langs: ["en"], arabic: "fixed-sample-only" },
+      tts: { server_langs: ["en"], arabic: "device-voice" },
     }, PUBLIC_CACHE.health);
   }
   // Unknown API paths are JSON 404, never the HTML asset fallback.

@@ -17,7 +17,7 @@ const css = read('madindz.css'), js = read('madindz.js'), html = read('index.htm
 /* the two owner-seen actions exist with labels */
 ok(js.includes("['انسخ',false") && js.includes('ICO.copy'), 'copy action present');
 ok(js.includes("['عاود الرد',false") && js.includes('ICO.retry'), 'retry action present');
-ok(js.includes("['اسمع بصوت مصطفى',false") && js.includes('ICO.listen'), 'listen action present');
+ok(js.includes("['اسمع الرد',false") && js.includes('ICO.listen'), 'listen action present');
 ok(js.includes("b.setAttribute('aria-label',label)"), 'icon buttons keep aria-label');
 ok(js.includes('b.title=label'), 'icon buttons keep title');
 

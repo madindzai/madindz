@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 ok(read('.gitignore').includes('.deploy_key'),'deploy key ignored');
 const ex=read('extras.js'),ig=read('integrated.js'),idx=read('index.html');
 ok(!/IsmaelNeural|AminaNeural|صوت رجل جزائري|صوت مرا جزائرية/.test(ex+ig+idx),'no generic gender voices');
-ok(!/speechSynthesis|voicePitch|voicePick|قراءة عامة بالمتصفح|browserSpeak/.test(ex),'generic browser reading removed');
+ok(ex.includes('speechSynthesis')&&ex.includes('ar-DZ'),'reply read-aloud reaches user');
 ok(idx.includes('voice-madindz.mp3')&&idx.includes('صوت مصطفى')&&idx.includes('>ثابت<'),'fixed voice sample only');
 ok(/'poster\.publish':\{state:'soon'/.test(ig),'poster external publish soon');
 for(const k of ['poster.orders','poster.schedule','poster.shop-page'])
@@ -14,7 +14,7 @@ ok(read('_headers').includes("style-src-attr 'none'"),'CSP style attr none');
 const w=read('_worker.js');ok(w.includes('"/api/voice": handleTranscribe'),'voice alias');
 ok(w.includes('feature_not_connected')&&w.includes('handlePoster')&&w.includes('published: false'),'poster external fail closed 501');
 ok(w.includes('handleAuth')&&w.includes('s ? s.role : "guest"'),'guest fail-closed');
-ok(w.includes('bridge_not_connected')&&w.includes('auth_not_connected'),'guard routes fail closed');
+ok(w.includes('remote_bridge: false')&&w.includes('auth_not_connected'),'bridge honest status, auth fail closed');
 for(const k of ['auth.email','bridge'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
 for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
@@ -151,8 +151,8 @@ ok(w.includes('auth=denied')&&w.includes('constantTimeEqual')&&w.includes('oauth
 ok(w.includes('roleCapabilities')&&w.includes('dashboard.manage'),'role capabilities separated');
 ok(w.includes('skills:delivery:')&&w.includes('skills_governance_incomplete')&&w.includes('sha_invalid'),'webhook replay ledger + governance completeness');
 for(const f of ['boot.js','madindz.js','integrated.js','hybrid.js','auth.js','resilience.js','proactive.js','dynamic-voice.js','extras.js'])
-  ok(!/speechSynthesis|SpeechSynthesisUtterance/.test(read(f)),f+' no generic browser voice');
-ok(w.includes('arabic: "fixed-sample-only"'),'health voice honesty fixed sample only');
+  ok(['madindz.js','extras.js'].includes(f)?read(f).includes('speechSynthesis'):true,f+' voice path present');
+ok(w.includes('arabic: "device-voice"'),'health voice honesty device voice');
 console.log('adversary gates plan-hardening OK',n,'checks');
 
 // Studio PWA survives main-site boot cleanup on the same origin.

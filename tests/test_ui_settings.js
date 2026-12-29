@@ -148,7 +148,7 @@ ok(integrated.includes('الجدولة لازم تكون في المستقبل')
 ok(integrated.includes('وافق على النشر'), 'consent required');
 ok(integrated.includes('يتحفظ على جهازك برك'), 'WhatsApp local storage explained');
 ok(integrated.includes('id="posterWaClear"'), 'WhatsApp can be erased from device');
-ok(integrated.includes("confirm('تفعيل النشر الحقيقي؟"), 'live mode needs explicit confirmation');
+ok(!integrated.includes('posterModeBtn')&&integrated.includes('madindz-poster-drafts'), 'no dead publish mode, local draft saves');
 ok(integrated.includes('const missing=posterReady();'), 'publish revalidates before sending');
 
 // Turnstile silent by default: nothing shown unless a tap is truly
@@ -182,7 +182,7 @@ ok(integrated.includes('data-tool-panel=\"studio.text-video\"'),'text-video pane
 for(const dead of ['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video','async function montage','async function editVideo','async function cleanPhoto','async function quoteCard','window.MADINDZStudio=','STUDIO_FORMATS','async function studioJob'])
   ok(!html.includes(dead)&&!integrated.includes(dead),'old studio tool gone: '+dead);
 ok(css.includes('.tile .featureState{align-self:flex-start;width:fit-content'),'beta badge compact');
-ok(integrated.indexOf('id=\"posterCaption\"')<integrated.indexOf('id=\"posterWa\"')&&integrated.indexOf('id=\"posterWa\"')<integrated.indexOf('id=\"posterWhen\"')&&integrated.indexOf('id=\"posterWhen\"')<integrated.indexOf('id=\"posterModeBtn\"'),'poster form order');
+ok(integrated.indexOf('id=\"posterCaption\"')<integrated.indexOf('id=\"posterWa\"')&&integrated.indexOf('id=\"posterWa\"')<integrated.indexOf('id=\"posterWhen\"')&&integrated.indexOf('id=\"posterWhen\"')<integrated.indexOf('id=\"posterPublish\"')&&!integrated.includes('posterModeBtn'),'poster form order, no dead publish promise');
 console.log('ui/settings OK', n, 'checks');
 
 // Light Mode palette + spacing + single visible navigation (dark untouched).

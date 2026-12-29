@@ -61,7 +61,7 @@ eval(core);
  ok(html.includes('id="draftBar"')&&html.includes('id="draftDelete"')&&
     /madindz\.js\?v=[0-9a-f]{12}/.test(html),'draft bar visible + cache bump');
  ok(auth.includes('MADINDZState.refreshTruth'),'auth shares truth core, no duplicate config fetch');
- ok(!js.includes('speechSynthesis'),'fixed voice untouched');
+ ok(js.includes('speechSynthesis')&&js.includes('voice-madindz.mp3'),'reply voice + sample both present');
  ok(js.includes('__madindzSendTried')&&!auth.includes('turnstileStatus'),
   'verification banner only after send attempt');
  ok(!js.includes("$('chips').style.display='none';$('moreIdeas').style.display='none';\n  let lastQ"),

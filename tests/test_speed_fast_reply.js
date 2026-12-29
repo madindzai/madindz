@@ -71,8 +71,8 @@ ok(w.includes('const [withinLimit, verdict] = await Promise.all(['),
 ok(w.includes('ctx.waitUntil(put)'), 'memory cache put non-blocking');
 ok(w.includes('const [genNs, genAll] = await Promise.all(['),
   'memory generations parallel');
-ok((w.match(/detectSkillIntent\(lastUser\.content\)/g) || []).length === 1,
-  'skill intent detected once');
+ok((w.match(/resolveSkill\(lastUser\.content\)/g) || []).length === 1,
+  'skill resolved once, one path');
 ok((w.match(/detectDomain\(lastUser\.content\)/g) || []).length === 1,
   'domain detected once');
 

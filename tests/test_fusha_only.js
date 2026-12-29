@@ -45,14 +45,14 @@ ok(ctx.fixDialect('واش حاب درك؟', 'fusha').includes('ماذا') &&
 // Model: 70B primary understanding, fast greetings only.
 ok(ctx.pickModel('chat', 'سلام') === 'FAST8', 'greeting fast');
 ok(ctx.pickModel('chat', 'واش راك؟') === 'FAST8', 'darija greeting fast');
-ok(ctx.pickModel('chat', 'شكرا') === 'TEXT70', 'thanks not greeting -> 70b');
+ok(ctx.pickModel('chat', 'شكرا') === 'FAST8', 'simple thanks fast');
 ok(ctx.pickModel('chat', 'واش ندير باش نبيع أكثر؟') === 'TEXT70', 'short question 70b');
-ok(ctx.pickModel('chat', 'ما هي عاصمة الجزائر؟') === 'TEXT70', 'factual 70b');
+ok(ctx.pickModel('chat', 'ما هي عاصمة الجزائر؟') === 'FAST8', 'simple factual fast');
 const plan = ctx.modelPlan('chat', 'واش ندير باش نبيع أكثر؟', 'dz', false);
 ok(plan.tier === 'complex' && plan.chain[0] === 'workers-70b', '70b first in chain');
 ok(ctx.modelPlan('chat', 'سلام', 'dz', false).tier === 'fast', 'greeting plan fast');
 ok(!w.includes('openrouter-via-ai-gateway'), 'openrouter no longer primary');
-ok(w.includes('llama-3.3-70b on Workers AI is primary'), '70b primary wired');
+ok(w.includes('complex score -> strong'), 'tier follows complexity band');
 
 // No Darija leak paths: shortcut, capabilities, safe fallback, old cache.
 ok(w.includes('darija:"إعادة صياغة:') && w.includes('ممنوع الدارجة نهائياً'),

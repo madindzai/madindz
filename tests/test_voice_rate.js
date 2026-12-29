@@ -78,7 +78,7 @@ ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
  ok(env.duration.textContent==='المدة الأصلية 0:18، عند 1.25× حوالي 0:15'&&env.api.voiceDurationLabel()==='0:15',
   'displayed duration note explains original and 1.25x');
  env.api.toggleFixedVoice();
- ok(env.context.getAttribute('aria-label')==='اسمع بصوت مصطفى'&&
+ ok(env.context.getAttribute('aria-label')==='اسمع الرد'&&
     env.context.getAttribute('aria-pressed')==='false',
   'reply listen icon is icon-only with honest aria label');
  // Changing speed updates both existing players and persists in prefs.

@@ -256,16 +256,13 @@ async function runPlan(path,idea){
   try{const when=copy.bestTime?new Date(copy.bestTime):window.MADINDZOneClick.bestTime();
    const draft={caption:copy.caption+'\n'+tags,scheduleAt:when.toISOString(),
      language:localStorage.getItem('madindz-lang')||'ar',source:'madindz-proactive'};
-   draft.approvalToken=await window.madindzApprovalToken(draft);
-   const r=await fetch('/api/poster/dispatch',{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify(draft)});
-   const d=await r.json().catch(()=>({}));
-   if(!r.ok)throw new Error(d.error||('poster-'+r.status));
-   state.jobId=d.jobId||d.id||null;audit('publish-approved-'+(d.status||'scheduled'));
-   status.textContent=d.sandbox?'وضع اختبار: تجربة ناجحة، ما تنشر والو وما تجدول والو. فعّل النشر الحقيقي من Poster.'
-    :d.status==='queued'?'تحفظ الطلب في الطابور — يتبعث وحدو، وتقدر تتراجع من Poster.':'تجدولت بموافقتك.';
-   pub.innerHTML=ico('check')+(d.sandbox?'تجربة برك':'تجدولت');
-   if(d.sandbox)pub.disabled=false;}
+   const k='madindz-poster-drafts';
+   const list=JSON.parse(localStorage.getItem(k)||'[]');
+   list.unshift({...draft,id:'local-'+Date.now(),published:false,createdAt:new Date().toISOString()});
+   localStorage.setItem(k,JSON.stringify(list.slice(0,50)));
+   audit('draft-saved-local');
+   status.textContent='تحفظت المسودة على جهازك بموافقتك — ما تنشر والو برا.';
+   pub.innerHTML=ico('check')+'تحفظت';}
   catch(e){pub.disabled=false;audit('publish-failed-retry-available');
 
    status.textContent=/not-configured/.test(e.message)
