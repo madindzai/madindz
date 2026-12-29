@@ -1,7 +1,7 @@
 /* تقني page: identity + honest handoff only.
    No execution here: the local bridge is not connected (server
-   /api/bridge/* fail-closed 501 bridge_not_connected). «نفّذ» saves the
-   request as a chat draft the user reviews and sends themselves. */
+   /api/bridge/* fail-closed 501 bridge_not_connected). «جهّز الخطة» asks for a plan only;
+   approval records the decision in-page and executes nothing. */
 (function () {
   'use strict';
   try {
@@ -29,7 +29,7 @@
   /* Microphone (owner 28 Dec 2026: «مكاش ميكروفون»): same browser
      speech-recognition pattern as main chat (madindz.js), ar-DZ.
      Permission only on tap; recognised text lands in the box for
-     review before نفّذ — never auto-submits, and no audio is
+     review before جهّز الخطة — never auto-submits, and no audio is
      uploaded to or stored by us (conversion is the browser's). */
   var mic = document.getElementById('techMic');
   if (mic) {
@@ -63,7 +63,7 @@
       rec.onend = function () {
         stopMic();
         if (heard && status)
-          status.textContent = 'ولّى صوتك نص — راجعو، ومن بعد اضغط «نفّذ».';
+          status.textContent = 'ولّى صوتك نص — راجعو، ومن بعد اضغط «جهّز الخطة».';
       };
       rec.onerror = function (e) {
         stopMic();
@@ -94,11 +94,11 @@
      Status/steps mirror the real request lifecycle only — no fake
      progress, approval stays locked until a device bridge exists. */
   var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
-  var pvKind=document.getElementById('techPreviewKind'),pvState=document.getElementById('techPreviewState'),pvText=document.getElementById('techPreviewText');
-  function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;if(pvState)pvState.textContent=tx;
+  var pvKind=document.getElementById('techPreviewKind'),pvText=document.getElementById('techPreviewText');
+  function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;
     var dots=document.querySelectorAll('.techDots span');var phase=(tx==='الخطة واجدة'||tx==='وافقت')?2:(cls==='busy'?1:0);
     dots.forEach(function(d,i){d.className=i<=phase?'on':'';});}
-  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||'مهمتك تبان هنا وانت تكتب، قبل ما تبعث حتى حرف.';}
+  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||'اكتب، ومهمتك تبان هنا.';}
   if(text)text.addEventListener('input',syncPreview);
   /* simple: one approval only, real stop, no log/checkbox/confirm.
      Approval records the decision on the PLAN only, in this page
@@ -114,21 +114,20 @@
     if(approveBtn)approveBtn.disabled=true;
     if(rejectBtn)rejectBtn.disabled=true;
     if(badge)badge.textContent='للمراجعة';
-    if(approvalNote)approvalNote.textContent='موافقة وحدة برك، وما تنفذ والو: التنفيذ مقفول.';
+    if(approvalNote)approvalNote.textContent='الموافقة على الخطة برك — التنفيذ على الجهاز ما زال مقفول.';
   }
   if(approveBtn)approveBtn.addEventListener('click',function(){
     if(!planReady)return;
     approveBtn.disabled=true;rejectBtn.disabled=true;
-    if(badge)badge.textContent='وافقت — لا تنفيذ';
+    if(badge)badge.textContent='وافقت';
     setState('','وافقت');
-    if(approvalNote)approvalNote.textContent='وافقت على الخطة. ما تنفذ والو: التنفيذ مقفول.';
-    if(status)status.textContent='وافقت على الخطة. التنفيذ مقفول.';
+    if(status)status.textContent='سجلنا موافقتك على الخطة.';
   });
   if(rejectBtn)rejectBtn.addEventListener('click',function(){
     if(!planReady)return;
     resetApproval();setState('','رفضت الخطة');
     if(badge)badge.textContent='رفضت الخطة';
-    if(status)status.textContent='رفضت الخطة. عدّل المهمة وعاود، ما تنفذ والو.';
+    if(status)status.textContent='عدّل المهمة وعاود.';
     text.focus();
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
@@ -280,7 +279,7 @@
       if(approveBtn)approveBtn.disabled=false;
       if(rejectBtn)rejectBtn.disabled=false;
       setState('','الخطة واجدة');
-      status.textContent='راجع الخطة، ووافق ولا ارفض. ما تنفذ والو.';
+      status.textContent='راجع الخطة، ووافق ولا ارفض.';
     }catch(e){
       if(e&&e.name==='AbortError'){
         setState('err','توقفت بطلبك');
@@ -289,7 +288,7 @@
       }else{
         setState('err','ما وصلش الجواب');
         if(answerText)answerText.textContent='ما قدرناش نجيبو الجواب درك. طلبك بقى هنا، عاود جرّب.';
-        status.textContent='التنفيذ على جهازك ما زال ما وجدش، بصح نشرحلك خطوة بخطوة.';
+        status.textContent='عاود جرّب بعد شوية.';
       }
     }finally{
       abortCtl=null;
