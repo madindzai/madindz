@@ -60,4 +60,12 @@ ok(worker.includes('remote_bridge: false'), 'remote_bridge false');
 ok(!/ai-sdk|ToolLoopAgent|webcontainer|pyodide/i.test(worker + js),
   'no AI SDK / WebContainers / Pyodide now');
 
+/* Poster isolation: its failure never stops tech or other skills */
+ok(worker.includes('mode: "local_draft"') && worker.includes('localDraft: true'),
+  'poster guest local draft result');
+ok(worker.includes('externalPublish') && worker.includes('published: false'),
+  'poster external publish fail-closed, isolated');
+ok(worker.includes('url.pathname === "/api/tech"') &&
+   worker.includes('url.pathname.startsWith("/api/poster/")'),
+  'tech and poster routes separate');
 console.log(`TECH_ENGINE_OK checks=${n}`);
