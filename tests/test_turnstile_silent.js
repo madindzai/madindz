@@ -61,8 +61,8 @@ ok(guard.indexOf('honeypotTripped(body)') <
    guard.indexOf('rateLimit(request, env, bucket, limit)') <
    guard.indexOf('verifyTurnstileDetailed('),
    'order: honeypot -> rate limit -> Turnstile, cheapest first');
-ok(src.includes('وصلنا بزاف طلبات في وقت قصير. هاد الحد يحمي حسابك والخدمة المجانية — فكرتك محفوظة هنا، استنى شوية وعاود.') &&
-   worker.includes('وصلنا بزاف طلبات في وقت قصير. هاد الحد يحمي حسابك والخدمة المجانية — فكرتك محفوظة هنا، استنى شوية وعاود.'),
+ok(src.includes('طلبات كثيرة في وقت قصير. فكرتك محفوظة هنا، انتظر قليلاً وحاول مجدداً.') &&
+   worker.includes('طلبات كثيرة في وقت قصير. فكرتك محفوظة هنا، انتظر قليلاً وحاول مجدداً.'),
    'rate-limit copy short and reassuring, same in UI and Worker');
 
 /* Fake DOM: status region + box + buttons. */

@@ -12,7 +12,7 @@ for (const gone of ['techAgree','techConfirm','techLog','techControl','techPlan'
   ok(!h.includes(gone) && !j.includes(gone), 'removed: ' + gone);
 ok((h.match(/id="techApprove"/g) || []).length === 1 &&
    (h.match(/>نوافق</g) || []).length === 1, 'exactly one approval button');
-ok(h.includes('الموافقة على النتيجة فقط، والتنفيذ على الجهاز ما زال مقفلاً'), 'one honest line');
+ok(h.includes('لا يُنفّذ شيء على جهازك من هذه الصفحة'), 'one honest line');
 ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');
 ok(h.includes('يبقى النص عندك حتى ترسله'), 'privacy one simple line');

@@ -1,7 +1,7 @@
 const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
 const h=fs.readFileSync('tech.html','utf8'),c=fs.readFileSync('tech.css','utf8');
 ok(h.includes('ماذا نبرمج؟')&&h.includes('ورشة البرمجة'),'mission greeting');
-ok(h.includes('الموافقة على النتيجة فقط'),'approval clear');
+ok(h.includes('لا يُنفّذ شيء على جهازك'),'approval clear');
 ok(h.includes('>نوافق<'),'one approval');
 ok(!/[🛠🛍🎬]/.test(h),'no emoji icons');
 ok(h.includes('id="techForm"')&&h.includes('id="techText"')&&h.includes('id="techMic"'),'form kept');

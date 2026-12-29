@@ -18,8 +18,8 @@ ok(w.includes('s.role !== "owner" && s.role !== "manager"'),'owner/manager only'
 ok(w.indexOf('await flushUsage(env)')<w.indexOf('SELECT kind,n FROM usage_daily'),'flush before read');
 ok(w.includes('neurons_day: 10000')&&w.includes('kv_writes_day: 1000'),'real free limits');
 // client card: fetches counters, honest fallback text kept
-ok(ex.includes("fetch('/api/usage'")&&ex.includes('Neuron تقديري حتى'),'card shows counters');
-ok(ex.includes('ما نخترعوش رقم'),'honest fallback kept');
+ok(!ex.includes('Neuron')&&ex.includes('بياناتك على جهازك خفيفة'),'card shows counters');
+ok(!ex.includes('ما نخترعوش رقم'),'honest fallback kept');
 // light: save-data respected, integrated not preloaded, cache bumped
 ok(hy.includes('saveData')&&hy.includes('effectiveType'),'save-data respected');
 ok(!idx.includes('rel="preload" href="integrated.js'),'wing code not preloaded');

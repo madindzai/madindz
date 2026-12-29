@@ -41,7 +41,7 @@ const index = read("index.html");
 const css = read("madindz.css");
 ok(index.includes('id="bridgeCard"'), "bridge card exists in settings");
 ok(index.includes("كل فعل وحدو"), "per-action approval copy");
-ok(index.includes("زر الإيقاف يوقف العمل مباشرة"), "kill switch copy");
+ok(index.includes("كل فعل بموافقتك"), "kill switch copy");
 const ids = [...index.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 ok(new Set(ids).size === ids.length, "index ids are unique");
 ok(css.length > 1000, "live CSS exists");

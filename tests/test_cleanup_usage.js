@@ -6,7 +6,7 @@ ok(!/removeItem\('madindz-(real-chat|conversations|memories|v7-prefs|lang)/.test
 ok(boot.includes("k!=='madindz-studio-brand'"),'brand kept');
 ok(res.includes('AbortController')&&res.includes('15000'),'fetch timeout');
 ok(res.includes("!url.includes('/api/chat')"),'chat stream exempt');
-ok(ex.includes('الاستهلاك والتخزين')&&ex.includes('ما نخترعوش رقم'),'honest usage');
-ok(ex.includes('1,000')&&ex.includes('10,000')&&ex.includes('500'),'limits labelled');
+ok(ex.includes('بياناتك على جهازك')&&!ex.includes('Neuron'),'honest usage');
+ok(!ex.includes('1,000')&&!ex.includes('10,000'),'limits labelled');
 ok(/boot\.js\?v=[0-9a-f]{12}/.test(idx)&&/resilience\.js\?v=[0-9a-f]{12}/.test(idx),'cache bump');
 console.log(`cleanup_usage ${n-f}/${n}`);process.exit(f?1:0);

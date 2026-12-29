@@ -118,9 +118,8 @@ sec.innerHTML=`
  <button type="button" class="srow" id="syncExport" data-feature="transfer"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg></span><span class="tx"><b>صدّر كلش للنقل</b><span>محادثات + ذكريات + إعدادات، بلا صور لا فيديوهات</span></span><span class="chev" aria-hidden="true">‹</span></button>
  <label class="srow"><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M4 4h16"/></svg></span><span class="tx"><b>استورد من جهاز آخر</b><span>ملف صدّرتو من MADINDZ</span></span>
   <input type="file" id="syncImport" accept="application/json" aria-label="استورد ملف MADINDZ"></label>
-<p class="setsec settingsExtraTitle" data-settings-extra="account">الاستهلاك والتخزين</p>
-<div class="setcard settingsGroup" data-settings-extra="account"><p class="panel noBorder" id="usageState">حدود مجانية تقريبية: كتابات KV حتى 1,000/يوم، ذكاء حتى 10,000 Neuron/يوم، بناء حتى 500/شهر. الاستهلاك الحقيقي يتشاف في Cloudflare، ما نخترعوش رقم هنا.</p><button type="button" class="srow" id="usageLoad"><span class="tx"><b>قيس تخزين هذا الجهاز</b><span>محلي برك، بلا مسح بياناتك</span></span><span class="chev" aria-hidden="true">‹</span></button></div>
-</div>`;
+<p class="setsec settingsExtraTitle" data-settings-extra="account">بياناتك على جهازك</p>
+<div class="setcard settingsGroup" data-settings-extra="account"><p class="panel noBorder" id="usageState">بياناتك تبقى على جهازك، وتقدر تمسحها وقت ما تحب من الإعدادات.</p></div>`;
 /* Settings Drawer order: saved memories live with Memory; work and
    account transfer live with Account, never as a scattered tail. */
 const memorySlot=$('extrasMemorySlot'),accountSlot=$('extrasAccountSlot');
@@ -128,7 +127,7 @@ if(memorySlot&&accountSlot){
   sec.querySelectorAll('[data-settings-extra="memory"]').forEach(el=>memorySlot.appendChild(el));
   sec.querySelectorAll('[data-settings-extra="account"]').forEach(el=>accountSlot.appendChild(el));
 }else settings.appendChild(sec);
-const usageBtn=$('usageLoad');if(usageBtn)usageBtn.onclick=async()=>{let bytes=0,keys=0;try{keys=localStorage.length;for(let i=0;i<keys;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}let est='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.usage!=null)est=' استعمال المتصفح الكلي تقريباً '+Math.round(e.usage/1024)+'KB.'}}catch(e){}const el=$('usageState');let base='تخزين MADINDZ المحلي: '+keys+' مفتاح، تقريباً '+Math.round(bytes/1024)+'KB.'+est;if(el)el.textContent=base+' حدود مجانية: KV 1,000 كتابة/يوم، ذكاء 10,000 Neuron/يوم — الحقيقي في Cloudflare.';try{const r=await fetch('/api/usage',{credentials:'same-origin'});if(r.ok){const u=await r.json(),t=u.today||{};const ai=(t.ai_text||0)+(t.ai_fast||0)+(t.ai_vision||0)+(t.ai_embed||0)+(t.ai_other||0);if(el)el.textContent=base+' اليوم ('+u.day+'): ذكاء '+ai+' نداء، Neuron تقديري حتى '+(t.neurons_est||0)+'/10,000، كتابات KV '+(t.kv_put||0)+'/1,000. عدّادات تقريبية، الحقيقي في Cloudflare.'}}catch(e){}};
+const usageBtn=$('usageLoad');if(usageBtn)usageBtn.onclick=()=>{const el=$('usageState');if(el)el.textContent='بياناتك على جهازك خفيفة، وتقدر تمسحها وقت ما تحب من الإعدادات.'};
 /* Memories are local on this device by design; /api/sync carries them
    for signed-in users. The old memory subroutes never existed
    server-side (405/404) and the fallback hid that behind a success

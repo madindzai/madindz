@@ -309,7 +309,7 @@ console.log('ui/settings OK', n, 'checks');
      accountPanel.includes('id="extrasAccountSlot"') &&
      accountPanel.includes('كيف يخدم وشروط الاستخدام'),
      'memory/account extras and guide live in their own tabs');
-  ok(html.includes('id="settingsTabBridge"') && html.includes('data-bridge-only hidden>الجسر</button>') &&
+  ok(html.includes('id="settingsTabBridge"') && html.includes('data-bridge-only hidden>المساعد الآلي في جهازك</button>') &&
      bridgePanel.includes('id="bridgeCard" data-bridge-only hidden'),
      'bridge tab and card only for owner/registered+7/explicit need');
   ok(js.includes('function selectSettingsTab(targetId,focusTab=false)') &&
@@ -328,9 +328,9 @@ console.log('ui/settings OK', n, 'checks');
      drawerCss.includes('#sheetSettings .settingsNav{position:sticky;top:12px') &&
      drawerCss.includes('overflow-x:auto'),
      'settings tab bar stays reachable and hidden panels stay hidden');
-  ok(integrated.includes("tabs:['الواجهة','الصوت','الذاكرة','الجسر','الحساب']") &&
-     integrated.includes("tabs:['Interface','Voix','Mémoire','Pont','Compte']") &&
-     integrated.includes("tabs:['Interface','Voice','Memory','Bridge','Account']"),
+  ok(integrated.includes("tabs:['الواجهة','الصوت','الذاكرة','المساعد الآلي في جهازك','الحساب']") &&
+     integrated.includes("tabs:['Interface','Voix','Mémoire','Assistant sur ton appareil','Compte']") &&
+     integrated.includes("tabs:['Interface','Voice','Memory','Assistant on your device','Account']"),
      'settings tabs translated in Arabic French English');
   ok(html.includes('id="extrasMemorySlot"') && html.includes('id="extrasAccountSlot"'), 'extras have drawer slots');
   ok(extras.includes("data-settings-extra=\"memory\"") && extras.includes("data-settings-extra=\"account\"") &&

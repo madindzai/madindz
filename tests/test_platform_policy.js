@@ -71,12 +71,12 @@ for (const phrase of ["ميثاق الأمان", "رسمي برك", "موافق�
   ok((index.split(phrase).length - 1) >= 1, "charter once: " + phrase);
 ok(css.includes(".safetyCharter{"), "charter style");
 // Guardrail refusals explain the reason in Darija (client + server).
-for (const phrase of ["وقفنا الحارس: موافقتك شرط قبل أي نشر",
-  "وقفنا حد المعدل", "يحمي حسابك والخدمة المجانية", "كملت حصة اليوم المجانية",
-  "ما هوش مربوط بالطريق الرسمي"])
+for (const phrase of ["علّم خانة الموافقة أولاً",
+  "طلبات كثيرة في وقت قصير", "كملت تجارب اليوم",
+  "المسودة محفوظة هنا، ما تنشر والو"])
   ok(integrated.includes(phrase), "poster guardrail: " + phrase);
-for (const phrase of ["وقفنا الحارس: موافقتك شرط",
-  "هاد الحد يحمي حسابك والخدمة المجانية", "بالطريق الرسمي درك"])
+for (const phrase of ["طلبات كثيرة في وقت قصير",
+  "فكرتك محفوظة هنا"])
   ok(worker.includes(phrase), "worker guardrail: " + phrase);
 // Settings tabs: one panel at a time, hidden panels never stack.
 for (const id of ["settingsVoice", "settingsMemory", "settingsBridge",

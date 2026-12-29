@@ -21,7 +21,7 @@ function draw(title){
  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
  x.font='800 72px Arial';x.fillText(title.slice(0,42),540,900,920);
  x.font='42px Arial';x.fillText('MADINDZ · بالدارجة الجزائرية',540,1010,920);
- x.font='36px Arial';x.fillText('راجع، وافق، ومن بعد انشر بنفسك',540,1090,920);
+ x.font='36px Arial';x.fillText('',540,1090,920);
  return cv;}
 $('make').onclick=()=>{
  const idea=($('idea').value||'').trim();

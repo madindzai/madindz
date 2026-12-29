@@ -59,7 +59,7 @@ ok(w.includes('darija:"إعادة صياغة:') && w.includes('ممنوع الد
   'darija shortcut rewrites to fusha');
 ok(w.includes('بماذا تريد أن تبدأ؟') && !w.includes('واش حاب يبدا بيه'),
   'capabilities end fusha');
-ok(w.includes('عذراً، تعذر جميع مزودي الذكاء'), 'local safe fusha');
+ok(w.includes('تعذّر إتمام الرد الآن'), 'local safe fusha');
 ok(w.includes('semcache:v3-fusha:'), 'old Darija semantic cache invalidated');
 ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'),
   'arabic/franco/dialects all fusha-filtered');

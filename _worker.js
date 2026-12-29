@@ -694,7 +694,7 @@ function methodNotAllowed(allow) {
   return json({ error: "method" }, 405, { allow });
 }
 const RATE_LIMIT_MESSAGE =
-  "وصلنا بزاف طلبات في وقت قصير. هاد الحد يحمي حسابك والخدمة المجانية — فكرتك محفوظة هنا، استنى شوية وعاود.";
+  "طلبات كثيرة في وقت قصير. فكرتك محفوظة هنا، انتظر قليلاً وحاول مجدداً.";
 function rateLimited() {
   return json({ error: "rate_limited", message: RATE_LIMIT_MESSAGE },
     429, { "retry-after": "60" });
@@ -711,7 +711,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "f944cf3d1399", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "9e0379e7cd81", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "dd580f3b63bd", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a7fae7eaa91f", "/i18n.js": "ac709259e215", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "a673fc0e7455", "/madindz.css": "ec5d08448ae5", "/madindz.js": "f5f99ef4c4d3", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "692337932f73", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1311756e9bf2", "/studio/studio.js": "14f74d7e0b5d", "/studio/sw.js": "b4327ce4d5a3", "/tech.css": "f9b528c68b8b", "/tech.js": "1d372261e4ef", "/today.css": "a8999a9d621f", "/today.js": "abe329a90b89", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "f7281470bf05", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "f944cf3d1399", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "5984c67cbee6", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "f9653d7efb18", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "d8acfa6b5196", "/i18n.js": "9833656beace", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4b4942f2ad69", "/madindz.css": "ec5d08448ae5", "/madindz.js": "ee12a1e572fb", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "f8057c8a6b51", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "8314c797cd85", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "85ad6a108f5d", "/studio/studio.js": "a721725a0a48", "/studio/sw.js": "a34b12d4ed31", "/tech.css": "9e25eece00ab", "/tech.js": "878a9034f442", "/today.css": "a8999a9d621f", "/today.js": "372e86a51120", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -1974,8 +1974,8 @@ function providerStatus(env) {
 // Last-resort local reply: service continuity without inventing an
 // answer. The UI stays alive and the user can retry or use a task.
 function localSafeText() {
-  return "عذراً، تعذر جميع مزودي الذكاء في هذه اللحظة، لكن الخدمة لم تتوقف. " +
-    "حاول بعد قليل، أو جرّب مهمة جاهزة من البطاقات. لن أخترع جواباً دون نموذج أو مصدر.";
+  return "تعذّر إتمام الرد الآن. " +
+    "حاول بعد قليل، أو جرّب مهمة جاهزة من البطاقات.";
 }
 function localSafeStream() {
   const body = "data: " + JSON.stringify(
@@ -3360,7 +3360,7 @@ async function handleImageGen(request, env, ctx) {
   const quota = isQuotaError(lastErr);
   return json({ error: quota ? "quota" : "image_error",
     reply: quota
-      ? "انتهت حصة الصور المجانية اليومية، حاول غداً."
+      ? "تعذّر توليد صورة جديدة اليوم، حاول غداً.."
       : "لم نستطع توليد الصورة الآن، حاول بعد قليل." },
     quota ? 429 : 502);
 }
@@ -3420,7 +3420,7 @@ async function handleStudioBg(request, env, ctx) {
     const quota = isQuotaError(e);
     return json({ error: quota ? "quota" : "bg_error",
       reply: quota
-        ? "حصة الخلفية المجانية اليومية كملت، عاود غدوة — البوستر المرسوم بقى."
+        ? "تعذّر توليد خلفية جديدة اليوم. البوستر المرسوم جاهز كما هو. — البوستر المرسوم بقى."
         : "ما قدرناش نولّدو الخلفية درك — البوستر المرسوم بقى." },
       quota ? 429 : 502);
   }
@@ -3865,7 +3865,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-29T21:52:13.000Z";
+const SKILLS_BUNDLED_AT = "2026-12-29T22:11:07.000Z";
 let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
@@ -5269,7 +5269,7 @@ async function route(request, env, ctx) {
     return json({ ok: false, error: "remote_bridge_disabled",
       enabled: false, connected: false, remote_bridge: false,
       executed: false,
-      hint: "الجسر عن بعد مقفل حالياً، ولم ينفذ شيء." }, 501);
+      hint: "المساعد الآلي في جهازك لا يعمل بعد، ولم يُنفذ شيء." }, 501);
   /* Manager / staff / guard contract: no proven session = guest.
      Owner-only UI stays hidden, dashboard and bridge fail closed.
      Never infer owner from a device id or a client-supplied role. */
@@ -5306,10 +5306,10 @@ async function route(request, env, ctx) {
     if (url.pathname === "/api/bridge/mode")
       return json({ ok: true, enabled: false, connected: false,
         remote_bridge: false, executed: false,
-        hint: "الجسر مقفل حالياً، ولم ينفذ شيء." });
+        hint: "المساعد الآلي في جهازك لا يعمل بعد، ولم يُنفذ شيء." });
     return json({ ok: false, error: "bridge_disabled", enabled: false,
       connected: false, remote_bridge: false, executed: false,
-      hint: "الجسر مقفل حالياً، ولم ينفذ شيء." }, 501);
+      hint: "المساعد الآلي في جهازك لا يعمل بعد، ولم يُنفذ شيء." }, 501);
   }
   if (url.pathname === "/api/studio/mode")
     return json({ ok: true, mode: "local", executed: false,

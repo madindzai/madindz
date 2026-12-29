@@ -510,6 +510,9 @@
       .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[removed]')
       .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [removed]');
     if(!clean){status.textContent=tt('writeFirst');text.focus();return;}
+    /* One writing box: kind and destination are inferred, not chosen. */
+    techKind=/أصلح|إصلاح|صحّح|خطأ|fix|corrige|erreur/i.test(clean)?'fix':/راجع|مراجعة|review|relis/i.test(clean)?'review':/افحص|فحص|check|vérifie/i.test(clean)?'check':'build';
+    techWing=/poster|منشور/i.test(clean)?'poster':/studio|فيديو|صورة/i.test(clean)?'studio':'general';
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
     resetApproval();
@@ -517,7 +520,7 @@
       wing:techWing,mode:techKind,lang:techLang,text:clean,result:'',approval:'pending',at:Date.now()};
     techSave();
     abortCtl=('AbortController' in window)?new AbortController():null;
-    if(stopBtn)stopBtn.disabled=!abortCtl;
+    if(stopBtn){stopBtn.disabled=!abortCtl;stopBtn.hidden=!abortCtl;}
     setState('busy',tt('building'),1);
     status.textContent=tt('buildingStatus');
     if(answer)answer.hidden=false;
@@ -549,7 +552,7 @@
       }
     }finally{
       abortCtl=null;
-      if(stopBtn)stopBtn.disabled=true;
+      if(stopBtn){stopBtn.disabled=true;stopBtn.hidden=true;}
       if(submit)submit.disabled=false;
     }
   });

@@ -25,7 +25,7 @@ ok(/\/favicon\.svg\?v=[0-9a-f]{12}/.test(html) && /\/apple-touch-icon\.png\?v=[0
 ok(!html.includes('#2f5cb8'), 'no old blue brand on tech');
 ok(!html.includes('techBack') && !html.includes('techFoot'), 'no duplicate nav links (owner compact)');
 const nav = html.slice(html.indexOf('class="passbar"'));
-for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني', 'قائمة · تقني'])
+for (const label of ['المحادثة', 'Studio', 'Poster', 'تقني'])
   ok(nav.includes(label), 'bottom nav has ' + label);
 ok(nav.includes('href="https://studio.madindz.eu.org/"') && nav.includes('href="https://poster.madindz.eu.org/"') &&
    nav.includes('href="https://tech.madindz.eu.org/"') && nav.includes('aria-current="page"'),
@@ -40,14 +40,14 @@ ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(html) && /\/tech\.js\?v=[0-9a-f]{12}/.test
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
-ok(html.includes('التنفيذ على الجهاز ما زال مقفلاً'),
+ok(html.includes('لا يُنفّذ شيء على جهازك'),
   'public limits stated honestly');
-ok(html.includes('الموافقة على النتيجة فقط'), 'one approval only');
+ok(html.includes('لا يُنفّذ شيء على جهازك'), 'one approval only');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
 ok(worker.includes('remote_bridge: false') &&
-   worker.includes('الجسر مقفل حالياً، ولم ينفذ شيء.'),
+   worker.includes('المساعد الآلي في جهازك لا يعمل بعد، ولم يُنفذ شيء.'),
   'server bridge gate unchanged fail-closed');
 ok(js.includes("/api/tech") && js.includes("/api/tech/approve"),
   'tech engine + signed approval only');

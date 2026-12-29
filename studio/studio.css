@@ -252,7 +252,7 @@ summary{display:flex;align-items:center;min-height:48px}
    quick picks, result preview and instant share. Bento card, 48px+. */
 .selfieTeams,.selfieStyles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
 .selfieStyles button{min-height:48px;font-size:16px;font-weight:700;border-radius:99px;padding:10px 16px}
-.selfieTeams button{width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;padding:6px;display:grid;place-items:center}
+.selfieTeams button{width:64px;min-width:44px;min-height:64px;border-radius:18px;padding:6px;display:grid;place-items:center;gap:2px}.selfieTeams button small{font-size:10px;line-height:1.2;text-align:center}
 .teamIcon{width:30px;height:30px;border-radius:50%;background:linear-gradient(90deg,var(--c1) 50%,var(--c2) 50%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
 .selfieTeams button.selected{outline:3px solid var(--accent,#7b4ddb);outline-offset:2px}
 .selfieRow{display:grid;gap:8px;margin-top:12px}

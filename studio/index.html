@@ -41,13 +41,13 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=1311756e9bf2" integrity="sha384-cvLBpjxQYBZZ2vAEuHLzvi4q2QSngI3+TuTup7rzVvqGGlCmfFKy8F0NGLOMS2yX" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=85ad6a108f5d" integrity="sha384-HvLrTj1Yrpl5qp0XVlkY5jXH6Ca5djdW8pBjzlz/DmzZ1fMHneIN3PCvqBeOaXKG" crossorigin="anonymous">
 <meta name="twitter:title" content="Studio — فيديوك يبقى عندك"><meta name="twitter:description" content="ميزة داخل MADINDZ للصور والفيديو: خدم على جهازك، راجع النتيجة، ونزّلها."><meta name="twitter:image" content="https://studio.madindz.eu.org/og.png?v=af79b1dbbe97"></head>
 <body>
 <main>
   <header class="topbar">
     <div class="brand"><span class="mark">MDZ</span>
-      <span><h1>Studio — فيديو من نص برك</h1><small>على جهازك، بلا رفع وبلا تسجيل</small></span>
+      <span><h1>Studio — صورة وفيديو</h1><small>على جهازك، بلا رفع وبلا تسجيل</small></span>
     </div>
     <nav class="actions" aria-label="التنقل">
       <label class="langPick"><span aria-hidden="true">🌐</span><select id="langSelect" aria-label="اللغة · Langue · Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
@@ -89,16 +89,16 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
 
 <section class="card" id="selfieCard" data-tool-panel="selfie">
-    <h2 class="step"><span class="badge">📸</span> بوستر سالفي</h2>
+    <h2 class="step"><span class="badge">📸</span> صورتك مع فريقك</h2>
     <p class="hint">صورة مع فريقك: صوّر سالفي، خيّر لون فريقك، والبوستر يجهز وحدو على جهازك بلا رفع.</p>
     <div class="selfieTeams" role="group" aria-label="خيّر فريقك">
-      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true" aria-label="المنتخب الوطني" title="المنتخب الوطني"><span class="teamIcon tc-national" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="mouloudia" aria-pressed="false" aria-label="مولودية الجزائر" title="مولودية الجزائر"><span class="teamIcon tc-mouloudia" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="usma" aria-pressed="false" aria-label="اتحاد العاصمة" title="اتحاد العاصمة"><span class="teamIcon tc-usma" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="crb" aria-pressed="false" aria-label="شباب بلوزداد" title="شباب بلوزداد"><span class="teamIcon tc-crb" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="ess" aria-pressed="false" aria-label="وفاق سطيف" title="وفاق سطيف"><span class="teamIcon tc-ess" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="jsk" aria-pressed="false" aria-label="شبيبة القبائل" title="شبيبة القبائل"><span class="teamIcon tc-jsk" aria-hidden="true"></span></button>
-      <button type="button" data-selfie-team="harrach" aria-pressed="false" aria-label="اتحاد الحراش" title="اتحاد الحراش"><span class="teamIcon tc-harrach" aria-hidden="true"></span></button>
+      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true" aria-label="المنتخب الوطني" title="المنتخب الوطني"><span class="teamIcon tc-national" aria-hidden="true"></span><small>المنتخب الوطني</small></button>
+      <button type="button" data-selfie-team="mouloudia" aria-pressed="false" aria-label="مولودية الجزائر" title="مولودية الجزائر"><span class="teamIcon tc-mouloudia" aria-hidden="true"></span><small>مولودية الجزائر</small></button>
+      <button type="button" data-selfie-team="usma" aria-pressed="false" aria-label="اتحاد العاصمة" title="اتحاد العاصمة"><span class="teamIcon tc-usma" aria-hidden="true"></span><small>اتحاد العاصمة</small></button>
+      <button type="button" data-selfie-team="crb" aria-pressed="false" aria-label="شباب بلوزداد" title="شباب بلوزداد"><span class="teamIcon tc-crb" aria-hidden="true"></span><small>شباب بلوزداد</small></button>
+      <button type="button" data-selfie-team="ess" aria-pressed="false" aria-label="وفاق سطيف" title="وفاق سطيف"><span class="teamIcon tc-ess" aria-hidden="true"></span><small>وفاق سطيف</small></button>
+      <button type="button" data-selfie-team="jsk" aria-pressed="false" aria-label="شبيبة القبائل" title="شبيبة القبائل"><span class="teamIcon tc-jsk" aria-hidden="true"></span><small>شبيبة القبائل</small></button>
+      <button type="button" data-selfie-team="harrach" aria-pressed="false" aria-label="اتحاد الحراش" title="اتحاد الحراش"><span class="teamIcon tc-harrach" aria-hidden="true"></span><small>اتحاد الحراش</small></button>
     </div>
     <div class="selfieStyles" role="group" aria-label="خيّر الأسلوب">
       <button type="button" class="selected" data-selfie-style="fire" aria-pressed="true">ملحمي ناري 🔥</button>
@@ -112,10 +112,10 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <p class="hint" id="selfieStatus" role="status" aria-live="polite">اضغط الزر، صوّر، والبوستر يجهز وحدو على جهازك.</p>
       <canvas id="selfieCanvas" width="1080" height="1920" hidden aria-label="معاينة بوستر السالفي"></canvas>
       <div class="selfieActions" id="selfieActions" hidden>
-        <button type="button" id="selfieBg">خلفية أقوى ✨</button>
+        <button type="button" id="selfieBg">خلفية ملعب ✨</button>
         <button type="button" id="selfieDownload">⬇ نزّل الصورة</button>
         <button type="button" id="selfieShare">شارك الصورة</button>
-        <div class="selfieShareRow">
+        <div class="selfieShareRow" hidden>
           <button type="button" class="waShare" data-selfie-share="WhatsApp">WhatsApp</button>
           <button type="button" data-selfie-share="Instagram">Instagram</button>
           <button type="button" data-selfie-share="Facebook">Facebook</button>
@@ -126,7 +126,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 
   <section class="card" id="reframeCard" data-tool-panel="reframe" hidden>
     <h2 class="step"><span class="badge">↕</span> حوّل فيديو أفقي لعمودي</h2>
-    <p class="hint">فيديو أفقي حتى 60 ثانية يولي عمودي 9:16 بلا رفع، الحجم وحدو ما يرفضش.</p>
+    <p class="hint">فيديو أفقي حتى دقيقة واحدة يصير عمودياً للهاتف، على جهازك.</p>
     <div class="reframeRow">
       <label class="reframePick">📱 اختر فيديو أفقي<input type="file" id="reframeFile" accept="video/*" hidden></label>
       <button type="button" id="reframeCancel" hidden>وقّف التحويل</button>
@@ -197,7 +197,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <div class="resultActions" id="resultActions">
         <a id="download" class="downloadBtn" download="madindz-text-video.mp4">⬇ نزّل الفيديو</a>
         <button type="button" id="shareBtn" hidden>شارك النتيجة</button>
-        <div class="sharePlatforms" id="sharePlatforms" hidden>
+        <div class="sharePlatforms" hidden id="sharePlatforms" hidden>
           <button type="button" data-share-platform="TikTok">TikTok</button>
           <button type="button" data-share-platform="Reels">Reels</button>
           <button type="button" class="waShare" data-share-platform="WhatsApp">WhatsApp</button>
@@ -216,6 +216,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
   </section>
 <footer class="wingFoot" aria-label="أجنحة MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a><a href="https://poster.madindz.eu.org/">Poster</a><a href="https://studio.madindz.eu.org/" aria-current="page">Studio</a><a href="https://tech.madindz.eu.org/">تقني</a><a href="https://madindz.eu.org/privacy">الخصوصية</a><a href="https://madindz.eu.org/terms">الشروط</a></footer>
 </main>
-<script defer src="studio.js?v=14f74d7e0b5d" integrity="sha384-+A4RZKOMThcTn5axOM8X8KatPulcWx9YXqAUdahfFKfJjSvRVTefRkpr0zDpXF5l" crossorigin="anonymous"></script>
+<script defer src="studio.js?v=a721725a0a48" integrity="sha384-4563RK4HipsLiieVfOjrfj1QrJMcLq6J4wd0NvDIMPN3Npt1sUcDX3b+oO2q2PPF" crossorigin="anonymous"></script>
 </body>
 </html>

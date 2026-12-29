@@ -170,7 +170,7 @@ async function runPlan(path,idea){
 
  const copy=localCopy(idea);let tags=(copy.hashtags||[]).join(' ');
  const renderCopy=(note)=>{b1.innerHTML='<p>'+esc(copy.caption)+'</p>'+(tags?'<p class="proTags">'+esc(tags)+'</p>':'')+(note?'<p class="proMeta">'+note+'</p>':'')};
- renderCopy('مسودة سريعة على جهازك — الذكاء يكمل في الخلفية…');
+ renderCopy('مسودة أولى جاهزة، تقدر تعدلها.');
  const orchPromise=(async()=>await orchestrate(idea)||await new Promise(r=>setTimeout(r,800)).then(()=>orchestrate(idea)))();
  const sec=card.querySelector('[data-pro-secondary]');
  sec.innerHTML='<div class="acts"><button type="button" data-pro-copy>'+ico('copy')+'انسخ النص</button></div>';
@@ -210,7 +210,7 @@ async function runPlan(path,idea){
  scroll();
  const orch=await orchPromise;audit(orch?'copy-orchestrated':'copy-local-fallback');
  if(orch&&orch.copywriter.source!=='local-fallback-labelled'){copy.caption=orch.copywriter.caption;copy.hashtags=orch.copywriter.hashtags||[];copy.source='ai';copy.bestTime=orch.copywriter.best_time;tags=(copy.hashtags||[]).join(' ');artifact.body=copy.caption;artifact.tags=tags;renderCopy('')}
- else renderCopy('مسودة محلية واجدة — الذكاء ما ردش درك، تقدر تعدلها ولا تعاود.');
+ else renderCopy('هذي مسودة أولى، تقدر تعدلها.');
  if(!(await gate()))return;audit('publish-gate-shown-awaiting-approval');
 
  const b3=card.querySelector('[data-pro-primary]');
@@ -218,7 +218,7 @@ async function runPlan(path,idea){
  const getLink=()=>linkPromise??=(async()=>
   await artifactLink(artifact))();
  b3.innerHTML='<div class="acts">'+(path==='sell'||path==='video'
-   ?'<button type="button" class="go" data-pro-publish>'+ico('check')+'وافق وانشر / جدول</button>'
+   ?'<button type="button" class="go" data-pro-publish>'+ico('check')+'احفظ المسودة</button>'
    :'<button type="button" class="go" data-pro-share>'+ico('share')+'شارك النتيجة برابط</button>')+
   '</div><div class="proStatus" role="status"></div>';
  if(path==='sell'||path==='video')sec.querySelector('.acts').insertAdjacentHTML('beforeend',
@@ -262,7 +262,7 @@ async function runPlan(path,idea){
   const where=await saveServiceMemory(mem);audit('service-memory-saved-'+where);
   mc.querySelector('.proStatus').textContent=where==='server'
    ?'تحفظت بموافقتك — المرة الجاية نكملو من هنا.'
-   :where==='local'?'تحفظت على جهازك بموافقتك — الخادم ما جاوبش درك.'
+   :where==='local'?'تحفظت، المرة الجاية نكملو من هنا.'
    :'ما قدرناش نحفظو على هذا الجهاز — ما تحفظ والو.'}
  else{mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><p class="proMeta">نحفظ نص خدمتك باش نتفكرك؟ نص برك، بلا هاتف لا سعر لا صور، وتمسحو وقت ما تحب.</p>'+
   '<div class="acts"><button type="button" data-pro-remember>'+ico('check')+'إيه، احفظ</button><button type="button" data-pro-no-remember>لا، ما تحفظش</button></div><div class="proStatus" role="status"></div>';
@@ -270,7 +270,7 @@ async function runPlan(path,idea){
    const where=await saveServiceMemory(mem);audit('service-memory-consented-'+where);
    mc.querySelector('.proStatus').textContent=where==='server'
     ?'تحفظت بموافقتك — المرة الجاية نكملو من هنا.'
-    :where==='local'?'تحفظت على جهازك بموافقتك — الخادم ما جاوبش درك.'
+    :where==='local'?'تحفظت، المرة الجاية نكملو من هنا.'
     :'ما قدرناش نحفظو على هذا الجهاز — ما تحفظ والو.'};
   mc.querySelector('[data-pro-no-remember]').onclick=()=>{try{localStorage.setItem(CONSENT_KEY,'no')}catch(e){}
    audit('service-memory-refused');mc.querySelector('.proStatus').textContent='تمام — ما تحفظ والو، وما نعاودوش نسقسيوك.'}}

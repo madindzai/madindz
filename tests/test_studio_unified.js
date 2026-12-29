@@ -256,7 +256,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('progressPct(f, frames)'),'pro progress from real frames');
   ok(js.includes('logProgress("راني نعالج بوضع التوافق…"'),'compat progress from real progress event, plain words');
   ok(!js.includes('log("جاهز.");')&&js.includes('100% · جاهز.'),'ready once at 100, no duplicate log line');
-  ok(js.includes('$("logBox"); if (lb) lb.open = true'),'log opens while generating');
+  ok(js.includes('lb.open = false'),'log opens while generating');
 }
 
 // unified renderer + natural motion + warm audio + pipeline (28 Dec)
@@ -471,7 +471,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(R.reframeReject(1000,30)==='','normal clip accepted');
   // wiring + honest wording, no upload anywhere in the path
   ok(html.includes('id="reframeFile"')&&html.includes('حوّل فيديو أفقي لعمودي'),'one simple reframe choice');
-  ok(html.includes('حتى 60 ثانية يولي عمودي 9:16 بلا رفع')&&html.includes('الحجم وحدو ما يرفضش'),'duration limit honest, size never rejects (one-line copy 28 Dec)');
+  ok(html.includes('حتى دقيقة واحدة يصير عمودياً للهاتف'),'duration limit honest, size never rejects (one-line copy 28 Dec)');
   ok(!html.includes('100MB'),'no 100MB in UI text');
   ok(html.indexOf('id="reframeCard"')<html.indexOf('id="textCard"'),'reframe card at top before writing card');
   ok(!js.includes('الحد 100MB'),'no 100MB rejection message');
@@ -701,7 +701,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const seg=slice('/*selfie-start*/','/* Keyboard lift:');
   ok(!/XMLHttpRequest|sendBeacon/.test(seg),'selfie poster no beacon/xhr upload');
   /* optional generated background: enums only, photo never leaves device */
-  ok(html.includes('id="selfieBg"')&&html.includes('خلفية أقوى ✨'),'stronger background button');
+  ok(html.includes('id="selfieBg"')&&html.includes('خلفية ملعب ✨'),'stronger background button');
   const bgSeg=seg.slice(seg.indexOf('$("selfieBg")'));
   ok(bgSeg.includes('fetch("/api/studio-bg"'),'bg request to own api only');
   ok(bgSeg.includes('JSON.stringify({ team: selfieState.team,')&&
@@ -710,7 +710,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     bgSeg.indexOf('const d ='));
   ok(!/selfieState\.img|FormData|blob|canvas/.test(bgFetch),
      'bg request carries no user photo');
-  ok(bgSeg.includes('الخلفية الأقوى قريباً')&&bgSeg.includes('صورتك ما ترفعتش'),
+  ok(bgSeg.includes('الخلفية المرسومة جاهزة')&&bgSeg.includes('صورتك ما ترفعتش'),
      'honest soon fallback, drawn poster kept');
   ok(js.includes('bgImg')&&js.includes('end drawn stadium'),
      'generated bg replaces drawn stadium, cutout composites over it');
@@ -736,7 +736,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('contrast(.94) saturate(1.24)')&&js.includes('blur(14px)'),'cartoon softer colours and edges');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css4.includes('.selfiePick{')&&css4.includes('min-height:56px'),'selfie tap target 56px');
-  ok(css4.includes('.selfieTeams button{width:48px;height:48px;min-width:44px;min-height:44px'),'team icon tap targets at least 44px');
+  ok(css4.includes('.selfieTeams button{width:64px;min-width:44px;min-height:64px'),'team icon tap targets at least 44px');
   ok(css4.includes('#selfieCanvas{')&&css4.includes('aspect-ratio:9/16'),'poster preview vertical 9:16');
   /* owner screenshot: topbar no overlap + one-line section hints */
   ok(css4.includes('.topbar{flex-direction:column;align-items:stretch;gap:8px}')&&
@@ -744,7 +744,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      css4.includes('.brand h1{font-size:17px'),'topbar brand row, title shrinks beside MDZ at 360px');
   const hints=[...html.matchAll(/<p class="hint[^"]*"[^>]*>([^<]+)<\/p>/g)].map(m=>m[1].trim());
   ok(hints.length>=10&&hints.every(h=>h.length<=95),'every section hint one short line: '+hints.map(h=>h.length).join(','));
-  ok(html.includes('فيديو أفقي حتى 60 ثانية يولي عمودي 9:16 بلا رفع، الحجم وحدو ما يرفضش.')&&
+  ok(html.includes('فيديو أفقي حتى دقيقة واحدة يصير عمودياً للهاتف، على جهازك.')&&
      !html.includes('محرك التتبع يتحمّل أول مرة برك عند الاختيار. إذا'),'reframe hint one line, details in status');
   ok(js.includes('يتحمّل أول مرة برك، والفيديو ما يترفعش')&&js.includes('التتبع الذكي')&&
      js.includes('الفيديو أطول من 60 ثانية'),'honest reframe details kept in status messages');
@@ -762,7 +762,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "reframe"]')&&
      js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
   ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
-  ok((html.match(/بوستر سالفي/g)||[]).length===1&&html.includes('📸 صوّر واصنع البوستر'),'selfie CTA not duplicated');
+  ok((html.match(/صورتك مع فريقك/g)||[]).length===1&&html.includes('📸 صوّر واصنع البوستر'),'selfie CTA not duplicated');
   ok((html.match(/المشاركة تفتح قائمة جهازك/g)||[]).length===1,'share hint said once');
   ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
   for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])

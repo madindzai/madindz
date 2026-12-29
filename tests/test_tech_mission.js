@@ -30,10 +30,10 @@ ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
   'kind toggles and is sent with the request');
 
 /* honesty + locked approval + owner privacy unchanged */
-ok(h.includes('التنفيذ على الجهاز ما زال مقفلاً'),
+ok(h.includes('لا يُنفّذ شيء على جهازك'),
   'honest limits kept');
 ok(h.includes('id="techApprove" disabled') && h.includes('id="techReject" disabled') &&
-   h.includes('التنفيذ على الجهاز ما زال مقفلاً'), 'approval stays locked');
+   h.includes('لا يُنفّذ شيء على جهازك'), 'approval stays locked');
 ok(!h.includes('koudrimustapha'),
   'owner powers private');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(h), 'no execution claim');

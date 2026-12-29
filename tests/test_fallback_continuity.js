@@ -63,7 +63,7 @@ const st = providerStatus(env);
 ok(st.workers === "active" && st.openrouter === "active" &&
    st.groq === "active" && st.gemini === "active" &&
    st.nvidia === "ready_waiting_secret_or_allow", "status per provider");
-ok(localSafeText().includes("لم تتوقف"), "local safe fusha, no invention");
+ok(localSafeText().includes("تعذّر إتمام الرد"), "local safe fusha, no invention");
 
 const plan = { tier: "fast",
   chain: ["workers-fast", "groq", "gemini", "openrouter", "nvidia", "sambanova"] };
@@ -109,7 +109,7 @@ const fail = status => ({ ok: false, status, body: null,
 
   // All fail -> local safe stream still answers (UI never falls).
   const txt = await new Response(localSafeStream()).text();
-  ok(txt.includes("لم تتوقف") && txt.includes("[DONE]"),
+  ok(txt.includes("تعذّر إتمام الرد") && txt.includes("[DONE]"),
      "all-fail local safe stream");
 
   // aiRun: gateway failure -> one direct retry without gateway option;
