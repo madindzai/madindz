@@ -68,4 +68,5 @@ for (const tag of tags) {
 }
 ok(sri >= 8, "main page SRI coverage " + sri);
 
+ok(worker.includes('healSkills') && worker.includes('SKILLS_BUNDLED_AT'), 'skills self-heal when webhook silent');
 console.log("api contracts OK:", n);

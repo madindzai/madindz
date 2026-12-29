@@ -16,6 +16,7 @@ It rewrites, in dependency order:
 check_release.py verifies all four without writing.
 """
 import base64
+from datetime import datetime, timezone
 import hashlib
 import json
 import pathlib
@@ -205,7 +206,17 @@ def sync_manifest():
     return len(files)
 
 
+def stamp_skills():
+    w = ROOT / "_worker.js"
+    t = w.read_text()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    t2 = re.sub(r'const SKILLS_BUNDLED_AT = "[^"]+";',
+                f'const SKILLS_BUNDLED_AT = "{now}";', t)
+    if t2 != t:
+        w.write_text(t2)
+
 def main():
+    stamp_skills()
     sync_loaders()
     paths = asset_paths()
     mapping = sync_worker_map(paths)

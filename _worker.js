@@ -3862,6 +3862,37 @@ async function handleSkillLink(request, env, url) {
    (owner/repo) + OFFICIAL_SKILLS_PATH (default skills.json). Until the
    secret exists sync answers setup_required; GET serves KV or builtin. */
 const SKILLS_KV_KEY = "skills:official";
+/* Stamped by scripts/sync_assets.py at release time. If KV skills are
+   older than the bundled release, GET /api/skills self-heals from the
+   public repo file, so a silent webhook can never serve stale skills. */
+const SKILLS_BUNDLED_AT = "2026-12-29T20:26:21.000Z";
+let skillsHealAt = 0;
+async function healSkills(env, stored) {
+  if (!env.CACHE) return stored;
+  const stale = !stored || !stored.updatedAt ||
+    stored.updatedAt < SKILLS_BUNDLED_AT;
+  if (!stale || Date.now() - skillsHealAt < 60000) return stored;
+  skillsHealAt = Date.now();
+  try {
+    const repo = env.OFFICIAL_SKILLS_REPO || "madindzai/madindz";
+    const r = await fetchTimeout("https://raw.githubusercontent.com/" +
+      repo + "/main/skills.json", {}, 8000);
+    if (!r || !r.ok) return stored;
+    const text = await readLimitedText(r, 131_072);
+    if (text === null) return stored;
+    const skills = cleanSkills(JSON.parse(text));
+    const human = new Set(skills.filter(sk => sk.mode === "human")
+      .map(sk => sk.id));
+    const requiredHuman = ["findskills", "mesh", "toolconnect", "memory",
+      "poster", "bridge"];
+    if (skills.length < 28 || requiredHuman.some(id => !human.has(id)))
+      return stored;
+    const fresh = { skills, repo, sha: "self-heal",
+      updatedAt: new Date().toISOString() };
+    await kvPut(env, SKILLS_KV_KEY, JSON.stringify(fresh));
+    return fresh;
+  } catch { return stored; }
+}
 function cleanSkills(raw) {
   const list = Array.isArray(raw) ? raw
     : Array.isArray(raw && raw.skills) ? raw.skills : [];
@@ -3911,6 +3942,7 @@ async function handleSkills(request, env, url) {
     if (env.CACHE) {
       try { stored = await env.CACHE.get(SKILLS_KV_KEY, "json"); } catch {}
     }
+    stored = await healSkills(env, stored);
     if (stored && Array.isArray(stored.skills))
       return jsonPublic(request, { ok: true, source: "kv",
         sync: env.GITHUB_WEBHOOK_SECRET && env.CACHE
