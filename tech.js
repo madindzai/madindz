@@ -200,12 +200,14 @@
       ta.remove();
     }
   }
-  function techDownload(block,i){
+  function techDownload(block,i,btn){
     var blob=new Blob([block.code],{type:'text/plain;charset=utf-8'});
     var url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=techFileName(block.lang,i);
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    a.href=url;a.download=techFileName(block.lang,i);a.rel='noopener';
+    a.style.display='none';document.body.appendChild(a);a.click();
+    if(btn){var t=btn.textContent;btn.textContent='بدا التنزيل ✓';
+      setTimeout(function(){btn.textContent=t;},2000);}
+    setTimeout(function(){a.remove();URL.revokeObjectURL(url);},30000);
   }
   function techRenderAnswer(out){
     if(!answerText)return;
@@ -225,7 +227,7 @@
       var card=document.createElement('div');card.className='techCode';
       var head=document.createElement('div');head.className='techCodeHead';
       var name=document.createElement('span');
-      name.textContent=techFileName(part.lang,i)+' · '+part.lang;
+      name.dir='ltr';name.textContent=techFileName(part.lang,i);
       head.appendChild(name);
       var tools=document.createElement('div');tools.className='techCodeTools';
       var copyBtn=document.createElement('button');copyBtn.type='button';
@@ -234,7 +236,7 @@
       tools.appendChild(copyBtn);
       var dlBtn=document.createElement('button');dlBtn.type='button';
       dlBtn.textContent='نزّل';
-      dlBtn.addEventListener('click',function(){techDownload(part,i);});
+      dlBtn.addEventListener('click',function(){techDownload(part,i,dlBtn);});
       tools.appendChild(dlBtn);
       var frame=null;
       if(techPreviewDoc(part)){
