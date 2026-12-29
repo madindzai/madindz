@@ -36,13 +36,13 @@ ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
 ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d30b') && html.includes('/tech.js?v=2026d30b'),
+ok(html.includes('/tech.css?v=2026d30c') && html.includes('/tech.js?v=2026d30c'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
-ok(html.includes('ما يتنفذ والو على جهازك بلا موافقتك'),
+ok(html.includes('التنفيذ على الجهاز ما زال مقفول'),
   'public limits stated honestly');
-ok(html.includes('موافقة وحدة برك'), 'one approval only');
+ok(html.includes('الموافقة على الخطة برك'), 'one approval only');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */
@@ -75,7 +75,7 @@ ok(js.includes('ولّى صوتك نص — راجعو') && js.includes('راني
 ok(!jsCode.includes('requestSubmit') && !jsCode.includes('form.submit') &&
    !jsCode.includes('getUserMedia') && !jsCode.includes('MediaRecorder'),
   'mic never auto-submits, no audio capture/upload by us');
-ok(html.includes('خصوصيتك بسيطة'),
+ok(html.includes('النص يبقى عندك حتى تبعثو'),
   'privacy one line, mic note duplication removed');
 
 console.log(`TECH_PAGE_OK checks=${n}`);

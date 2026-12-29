@@ -84,6 +84,6 @@ ok(techClean('{"reply":"مغلف نظيف","bridge_command":{"action":"open_tech
   ok(js.includes('window.turnstile.reset(tsId)') &&
      js.includes('window.turnstile.execute(tsId)'),
     'retry gets a fresh Turnstile token');
-  ok(html.includes('/tech.js?v=2026d30b'), 'tech.js cache bumped');
+  ok(html.includes('/tech.js?v=2026d30c'), 'tech.js cache bumped');
   console.log(`tech_sse ${n}/${n}`);
 })().catch(e => { console.error(e); process.exit(1); });

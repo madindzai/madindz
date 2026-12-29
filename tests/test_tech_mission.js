@@ -9,7 +9,7 @@ const h = fs.readFileSync('tech.html', 'utf8'),
       j = fs.readFileSync('tech.js', 'utf8');
 
 /* mission identity + compact header */
-ok(h.includes('غرفة المهمات') && h.includes('واش المهمة؟') && h.includes('ابدأ المهمة'),
+ok(h.includes('غرفة المهمات') && h.includes('واش المهمة؟') && h.includes('جهّز الخطة'),
   'mission room identity');
 ok(h.includes('id="techState"') && h.includes('id="techStateTx">جاهز'),
   'live status pill starts ready');
@@ -30,10 +30,10 @@ ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
   'kind toggles and is sent with the request');
 
 /* honesty + locked approval + owner privacy unchanged */
-ok(h.includes('ما يتنفذ والو على جهازك بلا موافقتك'),
+ok(h.includes('التنفيذ على الجهاز ما زال مقفول'),
   'honest limits kept');
 ok(h.includes('id="techApprove" disabled') && h.includes('id="techReject" disabled') &&
-   h.includes('التنفيذ مقفول'), 'approval stays locked');
+   h.includes('التنفيذ على الجهاز ما زال مقفول'), 'approval stays locked');
 ok(!h.includes('koudrimustapha'),
   'owner powers private');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(h), 'no execution claim');
@@ -52,7 +52,7 @@ ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techM
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d30b') && h.includes('/tech.js?v=2026d30b'),
+ok(h.includes('/tech.css?v=2026d30c') && h.includes('/tech.js?v=2026d30c'),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');
