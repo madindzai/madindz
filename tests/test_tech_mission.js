@@ -56,7 +56,7 @@ ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techM
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d29x') && h.includes('/tech.js?v=2026d29x'),
+ok(h.includes('/tech.css?v=2026d29y') && h.includes('/tech.js?v=2026d29y'),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');
