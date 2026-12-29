@@ -36,7 +36,7 @@ ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
 ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d31a') && html.includes('/tech.js?v=2026d31a'),
+ok(html.includes('/tech.css?v=2026d31b') && html.includes('/tech.js?v=2026d31b'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */

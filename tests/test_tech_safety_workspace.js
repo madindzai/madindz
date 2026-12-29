@@ -17,7 +17,7 @@ ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');
 ok(h.includes('النص يبقى عندك حتى تبعثو'), 'privacy one simple line');
 ok(!h.includes('koudrimustapha'), 'owner private');
-ok(h.includes('/tech.css?v=2026d31a') && h.includes('/tech.js?v=2026d31a'), 'cache bumped');
+ok(h.includes('/tech.css?v=2026d31b') && h.includes('/tech.js?v=2026d31b'), 'cache bumped');
 ok(!c.includes('.techControl') && !c.includes('.techPlan') && !c.includes('.techAgree'), 'dead styles removed');
 const code = j.replace(/\/\*[\s\S]*?\*\//g, '');
 ok(!code.includes('/api/bridge') && j.includes("persona:'tech'"), 'no execution API');

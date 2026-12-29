@@ -12,6 +12,6 @@ ok(!h.includes('techMicNote')&&!h.includes('techEyebrow'),'duplicate notes remov
 ok(h.includes('class="techSr" for="techText"'),'label kept for screen readers');
 ok(c.includes('.techCanvas{')&&c.includes('padding:8px')&&c.includes('-webkit-line-clamp:2'),'canvas slim, preview clamped');
 ok(c.includes('.techKind{min-height:44px')&&c.includes('width:48px;height:48px'),'tap targets kept');
-ok(h.includes('/tech.css?v=2026d31a')&&h.includes('/tech.js?v=2026d31a'),'cache bumped');
+ok(h.includes('/tech.css?v=2026d31b')&&h.includes('/tech.js?v=2026d31b'),'cache bumped');
 ok(!c.includes('.techFoot')&&!c.includes('.techBack'),'dead duplicate styles removed');
 console.log(`tech_compact ${n-f}/${n}`);process.exit(f?1:0);
