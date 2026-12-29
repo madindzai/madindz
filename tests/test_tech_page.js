@@ -36,13 +36,13 @@ ok(css.includes('body.light') && js.includes('madindz-v7-prefs'),
   'tech follows main dark/light choice');
 ok(css.includes('repeat(4,minmax(0,1fr))'),
   'five small bottom icons, tap targets kept');
-ok(html.includes('/tech.css?v=2026d30c') && html.includes('/tech.js?v=2026d30c'),
+ok(html.includes('/tech.css?v=2026d31a') && html.includes('/tech.js?v=2026d31a'),
   'tech assets separate from main first load');
 
 /* honest limits, no new capability claims */
 ok(html.includes('التنفيذ على الجهاز ما زال مقفول'),
   'public limits stated honestly');
-ok(html.includes('الموافقة على الخطة برك'), 'one approval only');
+ok(html.includes('الموافقة على النتيجة برك'), 'one approval only');
 ok(!/يتنفذ تلقائياً|تنفيذ فوري|تحكم كامل/.test(html), 'no execution capability claim');
 
 /* gate unchanged: server bridge fail-closed, client draft-only */

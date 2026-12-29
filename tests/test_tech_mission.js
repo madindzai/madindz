@@ -9,7 +9,7 @@ const h = fs.readFileSync('tech.html', 'utf8'),
       j = fs.readFileSync('tech.js', 'utf8');
 
 /* mission identity + compact header */
-ok(h.includes('غرفة المهمات') && h.includes('واش المهمة؟') && h.includes('جهّز الخطة'),
+ok(h.includes('ورشة البرمجة') && h.includes('واش نبرمجو؟') && h.includes('ابنِ الكود'),
   'mission room identity');
 ok(h.includes('id="techState"') && h.includes('id="techStateTx">جاهز'),
   'live status pill starts ready');
@@ -20,10 +20,10 @@ ok(!h.includes('techBack') && h.includes('/icon-192.png?v=2026v'),
 ok(!h.includes('id="techPlan"') && !h.includes('data-step=') &&
    !j.includes('setStep'), 'no step repetition (owner: simplify)');
 ok(j.includes("setState('busy'") && j.includes("setState('err'") &&
-   j.includes('الخطة واجدة'), 'status mirrors busy/error/done, no fake progress');
+   j.includes('الكود واجد'), 'status mirrors busy/error/done, no fake progress');
 
 /* task kinds reach the request, optional */
-for (const k of ['إصلاح', 'شرح', 'خطة', 'فحص'])
+for (const k of ['برمجة', 'إصلاح', 'مراجعة', 'فحص'])
   ok(h.includes('data-kind="' + k + '"'), 'kind chip ' + k);
 ok((h.match(/aria-pressed="false"/g) || []).length >= 4, 'chips start unpressed');
 ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
@@ -52,7 +52,7 @@ ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techM
   'dead styles removed');
 ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
-ok(h.includes('/tech.css?v=2026d30c') && h.includes('/tech.js?v=2026d30c'),
+ok(h.includes('/tech.css?v=2026d31a') && h.includes('/tech.js?v=2026d31a'),
   'cache bumped');
 ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 5,
   'nav المحادثة/Studio/Poster/قائمة·تقني');

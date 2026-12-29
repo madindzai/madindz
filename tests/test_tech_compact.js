@@ -7,11 +7,11 @@ ok(!h.includes('techFoot')&&!h.includes('techBack')&&!h.includes('رجوع لل�
 ok((h.match(/class="passbar"/g)||[]).length===1,'exactly one nav');
 for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','https://studio.madindz.eu.org/','https://tech.madindz.eu.org/'])
   ok(h.includes('href="'+u+'"'),'wing link once in nav '+u);
-ok(h.includes('rows="2"')&&c.includes('min-height:68px'),'composer short, not half phone');
+ok(h.includes('rows="3"')&&c.includes('min-height:68px'),'composer compact for code paste, not half phone');
 ok(!h.includes('techMicNote')&&!h.includes('techEyebrow'),'duplicate notes removed');
 ok(h.includes('class="techSr" for="techText"'),'label kept for screen readers');
 ok(c.includes('.techCanvas{')&&c.includes('padding:8px')&&c.includes('-webkit-line-clamp:2'),'canvas slim, preview clamped');
 ok(c.includes('.techKind{min-height:44px')&&c.includes('width:48px;height:48px'),'tap targets kept');
-ok(h.includes('/tech.css?v=2026d30c')&&h.includes('/tech.js?v=2026d30c'),'cache bumped');
+ok(h.includes('/tech.css?v=2026d31a')&&h.includes('/tech.js?v=2026d31a'),'cache bumped');
 ok(!c.includes('.techFoot')&&!c.includes('.techBack'),'dead duplicate styles removed');
 console.log(`tech_compact ${n-f}/${n}`);process.exit(f?1:0);

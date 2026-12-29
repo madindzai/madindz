@@ -12,12 +12,12 @@ for (const gone of ['techAgree','techConfirm','techLog','techControl','techPlan'
   ok(!h.includes(gone) && !j.includes(gone), 'removed: ' + gone);
 ok((h.match(/id="techApprove"/g) || []).length === 1 &&
    (h.match(/>نوافق</g) || []).length === 1, 'exactly one approval button');
-ok(h.includes('الموافقة على الخطة برك — التنفيذ على الجهاز ما زال مقفول'), 'one honest line');
+ok(h.includes('الموافقة على النتيجة برك — التنفيذ على الجهاز ما زال مقفول'), 'one honest line');
 ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');
 ok(h.includes('النص يبقى عندك حتى تبعثو'), 'privacy one simple line');
 ok(!h.includes('koudrimustapha'), 'owner private');
-ok(h.includes('/tech.css?v=2026d30c') && h.includes('/tech.js?v=2026d30c'), 'cache bumped');
+ok(h.includes('/tech.css?v=2026d31a') && h.includes('/tech.js?v=2026d31a'), 'cache bumped');
 ok(!c.includes('.techControl') && !c.includes('.techPlan') && !c.includes('.techAgree'), 'dead styles removed');
 const code = j.replace(/\/\*[\s\S]*?\*\//g, '');
 ok(!code.includes('/api/bridge') && j.includes("persona:'tech'"), 'no execution API');

@@ -2,11 +2,11 @@ const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('
 const h=fs.readFileSync('tech.html','utf8'),c=fs.readFileSync('tech.css','utf8'),j=fs.readFileSync('tech.js','utf8');
 ok(h.includes('techCanvas')&&h.includes('techPreviewText')&&h.includes('لوحة المهمة الحية'),'mission canvas preview');
 ok(h.includes('النص يبقى عندك حتى تبعثو'),'simple privacy');
-ok((h.match(/id="techApprove"/g)||[]).length===1&&h.includes('الموافقة على الخطة برك'),'one approval');
+ok((h.match(/id="techApprove"/g)||[]).length===1&&h.includes('الموافقة على النتيجة برك'),'one approval');
 ok(j.includes('function setState')&&j.includes('syncPreview')&&j.includes("addEventListener('input',syncPreview)"),'live preview + setState defined');
 ok((j.match(/approveBtn\.addEventListener/g)||[]).length===1,'no duplicate approve listener');
 ok(j.includes('pvKind')&&j.includes('techDots'),'kind + dots sync');
 ok(c.includes('.techCanvas')&&c.includes('.techOrbit')&&c.includes('#0b5ed7')&&c.includes('#e2497f'),'elegant gradient canvas');
-ok(h.includes('/tech.css?v=2026d30c')&&h.includes('/tech.js?v=2026d30c'),'cache bumped');
+ok(h.includes('/tech.css?v=2026d31a')&&h.includes('/tech.js?v=2026d31a'),'cache bumped');
 ok(!h.includes('koudrimustapha'),'owner private');
 console.log(`tech_canvas ${n-f}/${n}`);process.exit(f?1:0);
