@@ -41,7 +41,8 @@ ok(js.includes("frame.setAttribute('sandbox','allow-scripts')") &&
 ok(js.includes("default-src \\'none\\'"), 'sandbox CSP blocks network');
 ok(js.includes('madindzTechConsole') && js.includes('ev.source!==frame.contentWindow'),
   'console capture from frame only');
-ok(js.includes('انتهت مهلة الفحص المعزول'), 'sandbox timeout kills frame');
+ok(js.includes('window.removeEventListener') && js.includes('autoPreview'),
+  'preview stays open; only console listener expires');
 
 /* server-signed approval, one-time nonce, no browser secret */
 ok(worker.includes('handleTechApprove') && worker.includes('handleTechVerify'),

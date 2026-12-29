@@ -4792,6 +4792,42 @@ const TECH_MODES = {
   check: "فحص: اختبر المنطق والحالات الحدية ذهنياً بخطوات صريحة، واذكر ما لم يُختبر فعلاً.",
 };
 const TECH_MAX_STEPS = 2, TECH_DEADLINE_MS = 55000;
+/* tech single-file language start: pure helpers, tested directly.
+   One UI language governs explanation, steps, limits and progress.
+   A page request always leaves as ONE complete .html file. */
+const TECH_TEXT = {
+  ar: { name: "العربية الفصحى الصحيحة", progress: "نبني النتيجة…",
+    repairProgress: "وجدنا نقصاً، نصلحه مرة واحدة…",
+    htmlExplain: "هذه صفحة HTML واحدة كاملة، فيها العنوان والزر والتنسيق داخل الملف نفسه.",
+    generic: "هذه النتيجة كاملة في الكود التالي.",
+    trial: "للتجربة: عاين النتيجة هنا، أو نزّل الملف وافتحه في المتصفح.",
+    limits: "المعاينة معزولة بلا شبكة، والتنفيذ على الجهاز ما زال مقفلاً.",
+    title: "صفحة MADINDZ", heading: "مرحباً بك", button: "ابدأ" },
+  fr: { name: "le français", progress: "Nous construisons le résultat…",
+    repairProgress: "Un manque a été trouvé, nous le corrigeons une fois…",
+    htmlExplain: "Voici une seule page HTML complète, avec le titre, le bouton et le style dans le même fichier.",
+    generic: "Voici le résultat complet dans le code ci-dessous.",
+    trial: "Pour essayer : prévisualisez le résultat ici, ou téléchargez le fichier et ouvrez-le dans le navigateur.",
+    limits: "L'aperçu est isolé sans réseau, et l'exécution sur l'appareil reste verrouillée.",
+    title: "Page MADINDZ", heading: "Bienvenue", button: "Commencer" },
+  en: { name: "English", progress: "Building the result…",
+    repairProgress: "A gap was found; fixing it once…",
+    htmlExplain: "Here is one complete HTML page, with the heading, button and styling inside the same file.",
+    generic: "Here is the complete result in the code below.",
+    trial: "To try it: preview the result here, or download the file and open it in a browser.",
+    limits: "The preview is isolated with no network, and execution on the device remains locked.",
+    title: "MADINDZ page", heading: "Welcome", button: "Start" },
+};
+function techLang(value) {
+  return Object.hasOwn(TECH_TEXT, value) ? value : "ar";
+}
+function techWantsHtml(text, mode) {
+  const t = String(text || "");
+  if (/ملفات\s+منفصلة|fichiers\s+s[ée]par[ée]s|separate\s+files/i.test(t))
+    return false;
+  return /\bhtml\b|صفحة\s*(?:ويب|html)|page\s*(?:web|html)|web\s*page|landing\s*page/i.test(t) ||
+    /(?:صفحة|page)[\s\S]{0,60}(?:عنوان|زر|titre|bouton|title|button|heading)/i.test(t);
+}
 function techBlocks(text) {
   const blocks = [], re = /```([A-Za-z0-9+#.-]*)\s*\n([\s\S]*?)(?:```|$)/g;
   let m;
@@ -4800,30 +4836,142 @@ function techBlocks(text) {
       code: m[2].replace(/\n$/, "") });
   return blocks;
 }
-function techDefect(text) {
-  const s = String(text || "").trim();
-  if (s.length < 20) return "قصير";
-  if ((s.match(/```/g) || []).length % 2) return "كتلة كود غير مغلقة";
-  for (const b of techBlocks(s)) {
-    if (b.lang === "json") {
-      try { JSON.parse(b.code); } catch { return "خطأ صياغة JSON"; }
-    }
+function techProse(text) {
+  return String(text || "").replace(/```[\s\S]*?(?:```|$)/g, " ")
+    .replace(/`[^`]*`/g, " ").replace(/https?:\/\/\S+/g, " ");
+}
+function techLanguageDefect(text, lang) {
+  const prose = techProse(text)
+    .replace(/\b(?:MADINDZ|Poster|Studio|HTML|CSS|JavaScript|JS|API|JSON)\b/gi, " ");
+  const arabic = (prose.match(/[\u0600-\u06FF]/g) || []).length;
+  const latin = (prose.match(/[A-Za-zÀ-ÿ]{2,}/g) || []).length;
+  if (lang !== "ar" && arabic >= 4) return "language";
+  if (lang === "ar" && latin >= 10 && arabic < 24) return "language";
+  return "";
+}
+function techDuplicateDefect(text) {
+  const seen = new Set();
+  for (const part of techProse(text).split(/\n{2,}|(?<=[.!؟])\s+/)) {
+    const key = part.replace(/\s+/g, " ").trim().toLowerCase();
+    if (key.length < 28) continue;
+    if (seen.has(key)) return "duplicate";
+    seen.add(key);
   }
   return "";
 }
-function techStructured(text, wing, mode) {
-  const s = String(text || "").trim();
-  const blocks = techBlocks(s);
-  const firstFence = s.indexOf("```");
-  const explanation = (firstFence > 0 ? s.slice(0, firstFence) : s)
-    .trim().slice(0, 2000);
-  const after = blocks.length
-    ? s.slice(s.lastIndexOf("```") + 3).trim() : "";
-  const plan = after.split(/\n+/).map(x => x.replace(/^[-*\d.)\s]+/, "").trim())
-    .filter(x => x.length > 3).slice(0, 8);
-  return { explanation, code: blocks, plan, wing, mode,
-    verified: !techDefect(s), executed: false, remote_bridge: false };
+function techEscapeHtml(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+function techHtmlCode(out, text, lang) {
+  const tx = TECH_TEXT[lang], blocks = techBlocks(out);
+  let html = (blocks.find(b => b.lang === "html" || b.lang === "htm") || {}).code || "";
+  const css = blocks.filter(b => b.lang === "css").map(b => b.code).join("\n");
+  const scripts = [];
+  for (const b of blocks.filter(b => b.lang === "js" || b.lang === "javascript")) {
+    const generated = b.code.match(/`([\s\S]*?<html[\s\S]*?)`/i);
+    if (generated && !html) {
+      html = generated[1]
+        .replace(/\$\{[^}]*title[^}]*\}/gi, techEscapeHtml(tx.title))
+        .replace(/\$\{[^}]*content[^}]*\}/gi,
+          "<h1>" + techEscapeHtml(tx.heading) + "</h1><button type=\"button\">" +
+          techEscapeHtml(tx.button) + "</button>")
+        .replace(/\$\{[^}]+\}/g, "");
+    } else if (!/<html/i.test(b.code)) scripts.push(b.code);
+  }
+  if (!/<html[\s>]/i.test(html)) {
+    const quoted = String(text || "").match(/[«"]([^«»"]{2,60})[»"]/);
+    const heading = quoted ? quoted[1].trim() : tx.heading;
+    html = "<!DOCTYPE html>\n<html lang=\"" + lang + "\" dir=\"" +
+      (lang === "ar" ? "rtl" : "ltr") + "\">\n<head>\n<meta charset=\"utf-8\">\n" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" +
+      techEscapeHtml(tx.title) + "</title>\n</head>\n<body>\n<main>\n<h1>" +
+      techEscapeHtml(heading) + "</h1>\n<button type=\"button\">" +
+      techEscapeHtml(tx.button) + "</button>\n</main>\n</body>\n</html>";
+  }
+  html = html.replace(/<link\b[^>]*rel=["']?stylesheet[^>]*>/gi, "")
+    .replace(/<script\b[^>]*\bsrc=["'][^"']*["'][^>]*>\s*<\/script>/gi, "");
+  if (!/<!DOCTYPE html>/i.test(html)) html = "<!DOCTYPE html>\n" + html.trim();
+  html = html.replace(/<html\b[^>]*>/i,
+    "<html lang=\"" + lang + "\" dir=\"" + (lang === "ar" ? "rtl" : "ltr") + "\">");
+  if (!/<head[\s>]/i.test(html))
+    html = html.replace(/(<html\b[^>]*>)/i, "$1\n<head></head>");
+  if (!/<meta[^>]+charset/i.test(html))
+    html = html.replace(/<head([^>]*)>/i, "<head$1>\n<meta charset=\"utf-8\">");
+  if (!/<meta[^>]+viewport/i.test(html))
+    html = html.replace(/<head([^>]*)>/i,
+      "<head$1>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
+  if (!/<title[\s>]/i.test(html))
+    html = html.replace(/<\/head>/i,
+      "<title>" + techEscapeHtml(tx.title) + "</title>\n</head>");
+  const style = (css || "body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#14112a;color:#fff}main{text-align:center;padding:24px}button{border:0;border-radius:999px;padding:12px 28px;font:inherit;font-weight:700;cursor:pointer}")
+    .replace(/<\/style/gi, "<\\/style");
+  if (css || !/<style[\s>]/i.test(html))
+    html = html.replace(/<\/head>/i, "<style>\n" + style + "\n</style>\n</head>");
+  if (!/<body[\s>]/i.test(html))
+    html = html.replace(/<\/html>/i, "<body></body>\n</html>");
+  if (!/<h1[\s>]/i.test(html))
+    html = html.replace(/<body([^>]*)>/i,
+      "<body$1>\n<main><h1>" + techEscapeHtml(tx.heading) + "</h1></main>");
+  if (/زر|bouton|button/i.test(String(text || "")) && !/<button[\s>]/i.test(html))
+    html = html.replace(/<\/body>/i,
+      "<button type=\"button\">" + techEscapeHtml(tx.button) + "</button>\n</body>");
+  if (scripts.length)
+    html = html.replace(/<\/body>/i, "<script>\n" +
+      scripts.join("\n").replace(/<\/script/gi, "<\\/script") +
+      "\n</script>\n</body>");
+  if (!/<\/body>/i.test(html)) html += "\n</body>";
+  if (!/<\/html>/i.test(html)) html += "\n</html>";
+  return html.trim();
+}
+function techNormalize(out, text, lang, mode) {
+  const tx = TECH_TEXT[lang];
+  const clean = String(out || "").replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
+  if (techWantsHtml(text, mode)) {
+    return tx.htmlExplain + "\n\n```html\n" + techHtmlCode(clean, text, lang) +
+      "\n```\n\n" + tx.trial + "\n\n" + tx.limits;
+  }
+  if (techLanguageDefect(clean, lang)) {
+    const blocks = techBlocks(clean);
+    const code = blocks.map(b => "```" + b.lang + "\n" + b.code + "\n```").join("\n\n");
+    return tx.generic + (code ? "\n\n" + code : "") +
+      "\n\n" + tx.trial + "\n\n" + tx.limits;
+  }
+  const seen = new Set();
+  return clean.split(/(```[\s\S]*?(?:```|$))/g).map(seg => {
+    if (seg.startsWith("```")) return seg;
+    return seg.split(/\n{2,}/).filter(para => {
+      const key = para.replace(/\s+/g, " ").trim().toLowerCase();
+      if (key.length < 28) return true;
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).join("\n\n");
+  }).join("").replace(/\n{3,}/g, "\n\n").trim();
+}
+function techDefect(text, request, lang, mode) {
+  const s = String(text || "").trim();
+  if (s.length < 20) return "short";
+  if ((s.match(/```/g) || []).length % 2) return "unclosed-code";
+  for (const b of techBlocks(s)) {
+    if (b.lang === "json") {
+      try { JSON.parse(b.code); } catch { return "json-syntax"; }
+    }
+  }
+  if (techWantsHtml(request, mode)) {
+    const blocks = techBlocks(s);
+    if (blocks.length !== 1 || !/^(html|htm)$/.test(blocks[0].lang) ||
+        !/<!DOCTYPE html>/i.test(blocks[0].code) ||
+        !/<html[\s>]/i.test(blocks[0].code) ||
+        !/<head[\s>]/i.test(blocks[0].code) ||
+        !/<body[\s>]/i.test(blocks[0].code) ||
+        !/<h1[\s>]/i.test(blocks[0].code) ||
+        (/زر|bouton|button/i.test(String(request || "")) &&
+         !/<button[\s>]/i.test(blocks[0].code)))
+      return "single-html";
+  }
+  return techLanguageDefect(s, lang) || techDuplicateDefect(s);
+}
+/* tech single-file language end */
 async function techModelStream(env, messages, signal, onDelta) {
   const stream = await aiRun(env, TEXT_MODEL,
     { messages, max_tokens: 1600, temperature: 0.25, top_p: 0.85,
@@ -4871,13 +5019,18 @@ async function handleTech(request, env, ctx) {
   if (guard) return guard;
   const wing = Object.hasOwn(TECH_WINGS, body.wing) ? body.wing : "general";
   const mode = Object.hasOwn(TECH_MODES, body.mode) ? body.mode : "build";
+  const lang = techLang(body.lang);
   const text = String(body.text || "").trim().slice(0, 6000);
   if (!text) return json({ error: "empty" }, 400);
   const taskId = /^[a-zA-Z0-9_-]{8,64}$/.test(String(body.taskId || ""))
     ? String(body.taskId) : crypto.randomUUID();
   const system = PERSONAS.tech.prompt + "\n" + TECH_WINGS[wing] + "\n" +
     TECH_MODES[mode] +
-    "\nالتسليم بالفصحى البسيطة: شرح قصير، ثم الكود الكامل في كتلة مغلقة، ثم خطوات التجربة والحدود. لا تنفيذ على جهاز المستخدم.";
+    "\nلغة التسليم الوحيدة: " + TECH_TEXT[lang].name +
+    ". الشرح وخطوات التجربة والحدود وتعليقات الكود بهذه اللغة فقط، بلا أي لغة أخرى وبلا تكرار. شرح قصير صحيح، ثم الكود الكامل في كتلة مغلقة، ثم خطوات التجربة والحدود الصادقة. لا تنفيذ على جهاز المستخدم." +
+    (techWantsHtml(text, mode)
+      ? "\nطلب صفحة: سلّم ملف HTML واحداً فقط في كتلة html واحدة كاملة تبدأ بـ <!DOCTYPE html>، وفيه العنوان والزر و<style> و<script> داخل الملف نفسه. ممنوع ملف CSS أو JavaScript منفصل، وممنوع JavaScript يولّد الصفحة."
+      : "");
   const enc = new TextEncoder();
   const started = Date.now();
   const bodyStream = new ReadableStream({
@@ -4892,23 +5045,27 @@ async function handleTech(request, env, ctx) {
           if (Date.now() - started > TECH_DEADLINE_MS)
             throw new Error("deadline");
           send("progress", { step, wing, mode, taskId,
-            message: step === 1 ? "نبني النتيجة…" : "وجدنا نقصاً، نصلحه مرة واحدة…" });
+            message: step === 1 ? TECH_TEXT[lang].progress : TECH_TEXT[lang].repairProgress });
           out = await techModelStream(env, [
             { role: "system", content: system },
             { role: "user", content: prompt },
           ], request.signal, piece => send("delta", { text: piece }));
-          out = sanitizeReply(out, text);
-          const defect = techDefect(out);
+          out = out.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
+          const defect = techDefect(out, text, lang, mode);
           if (!defect) break;
           const fingerprint = await sha256(defect + ":" + out.slice(0, 200));
           if (seenFailures.has(fingerprint) || step === TECH_MAX_STEPS) break;
           seenFailures.add(fingerprint);
-          prompt = text + "\n\nأصلح النتيجة السابقة كاملة: " + defect +
-            ". أعد التسليم كاملاً بكتل كود مغلقة وخطوات تجربة وحدود ما لم يُختبر.\n\n" +
-            out.slice(0, 3000);
+          prompt = text + "\n\nأصلح النتيجة السابقة كاملة. العيب: " + defect +
+            ". أعد التسليم كاملاً بلغة " + TECH_TEXT[lang].name +
+            " فقط، بلا تكرار، وبكتل كود مغلقة وخطوات تجربة وحدود صادقة." +
+            (techWantsHtml(text, mode)
+              ? " ملف HTML واحد فقط، فيه كل شيء، بلا CSS أو JavaScript منفصل."
+              : "") + "\n\n" + out.slice(0, 3000);
         }
         if (!out.trim()) throw new Error("empty");
-        send("final", { taskId, result: techStructured(out, wing, mode),
+        out = techNormalize(out, text, lang, mode);
+        send("final", { taskId, result: techStructured(out, wing, mode, lang),
           text: out });
       } catch (e) {
         send("error", { taskId,
@@ -4921,7 +5078,7 @@ async function handleTech(request, env, ctx) {
   });
   return new Response(bodyStream, { headers: {
     "content-type": "text/event-stream; charset=utf-8",
-    "cache-control": "no-store", "x-madindz-tech": wing + "/" + mode } });
+    "cache-control": "no-store", "x-madindz-tech": wing + "/" + mode + "/" + lang } });
 }
 const TECH_NONCES = new Map();
 async function techHmac(env, payload) {

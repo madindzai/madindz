@@ -14,6 +14,22 @@
     }
   } catch (e) { /* dark default stays */ }
 
+  /* One language source: stored/UI language governs every dynamic
+     string and is sent to /api/tech, so the result cannot return in
+     another language under translated buttons. */
+  var techLang='ar';
+  try{
+    var qLang=new URLSearchParams(location.search).get('lang');
+    var savedLang=qLang||localStorage.getItem('madindz-lang')||'ar';
+    techLang=['ar','fr','en'].indexOf(savedLang)>=0?savedLang:'ar';
+  }catch(e){}
+  var TECH_UI={
+    ar:{micOff:'الميكروفون غير متاح هنا، اكتب طلبك.',micDone:'أصبح صوتك نصاً، راجعه ثم اضغط «ابنِ الكود».',micDenied:'الميكروفون غير متاح هنا: اسمح به من قفل العنوان في المتصفح ثم حاول مجدداً، أو اكتب طلبك.',micRetry:'لم أسمعك جيداً، قرّب الميكروفون وحاول مجدداً، أو اكتب طلبك.',micLabel:'اكتب طلبك بصوتك',micStop:'أستمع إليك، اضغط للإيقاف',micLive:'أستمع إليك… تحدث، واضغط مرة أخرى للإيقاف.',writeHere:'اكتب، وستظهر مهمتك هنا.',ready:'جاهز',building:'نبرمج…',buildingStatus:'نبني النتيجة…',codeReady:'الكود جاهز',approved:'وافقت',rejected:'رفضت النتيجة',stopped:'توقفت بطلبك',noAnswer:'لم يصل الجواب',review:'للمراجعة',approvalNote:'الموافقة على النتيجة فقط، والتنفيذ على الجهاز ما زال مقفلاً.',restored:'استرجعنا آخر مهمة من جهازك.',approveOk:'سجلنا موافقتك الموقعة على النتيجة. التنفيذ على الجهاز ما زال مقفلاً.',approveFail:'لم تصل الموافقة الموقعة، حاول مجدداً.',editRetry:'عدّل المهمة وحاول مجدداً.',mission:'مهمة',build:'برمجة',fix:'إصلاح',reviewMode:'مراجعة',check:'فحص',copy:'انسخ',download:'نزّل',preview:'عاين',copied:'تم النسخ ✓',downloaded:'بدأ التنزيل ✓',previewTitle:'معاينة آمنة للكود',previewSample:'نص مثال لمعاينة التنسيق.',previewHeading:'معاينة',previewButton:'زر',console:'الفحص المعزول: ',error:'خطأ',writeFirst:'اكتب مهمة البرمجة أولاً.',readyStatus:'تحققنا من إغلاق الكود وصياغته. انسخ أو نزّل أو عاين، ثم وافق أو ارفض.',stoppedSaved:'أوقفت المهمة وحفظنا ما وصل على جهازك.',stoppedStatus:'توقفت المهمة بطلبك. عدّل وحاول مجدداً.',failed:'لم نستطع جلب الجواب الآن. بقي طلبك هنا، حاول مجدداً.',retryLater:'حاول مجدداً بعد قليل.'},
+    fr:{micOff:'Micro indisponible ici, écrivez votre demande.',micDone:'Votre voix est devenue texte, relisez puis appuyez sur « Construire le code ».',micDenied:'Micro indisponible ici : autorisez-le depuis le cadenas du navigateur, ou écrivez votre demande.',micRetry:'Je ne vous ai pas bien entendu, rapprochez le micro ou écrivez votre demande.',micLabel:'Écrire votre demande à la voix',micStop:'Je vous écoute, appuyez pour arrêter',micLive:'Je vous écoute… parlez, puis appuyez encore pour arrêter.',writeHere:'Écrivez, votre tâche apparaîtra ici.',ready:'Prêt',building:'Programmation…',buildingStatus:'Nous construisons le résultat…',codeReady:'Code prêt',approved:'Approuvé',rejected:'Résultat refusé',stopped:'Arrêté à votre demande',noAnswer:'Réponse non reçue',review:'À relire',approvalNote:"L'approbation porte sur le résultat uniquement, et l'exécution sur l'appareil reste verrouillée.",restored:'Dernière tâche récupérée depuis votre appareil.',approveOk:"Votre approbation signée est enregistrée. L'exécution sur l'appareil reste verrouillée.",approveFail:"L'approbation signée n'est pas arrivée, réessayez.",editRetry:'Modifiez la tâche et réessayez.',mission:'Tâche',build:'Programmation',fix:'Correction',reviewMode:'Relecture',check:'Vérification',copy:'Copier',download:'Télécharger',preview:'Aperçu',copied:'Copié ✓',downloaded:'Téléchargement commencé ✓',previewTitle:'Aperçu sécurisé du code',previewSample:'Texte exemple pour prévisualiser le style.',previewHeading:'Aperçu',previewButton:'Bouton',console:'Contrôle isolé : ',error:'Erreur',writeFirst:"Écrivez d'abord la tâche de programmation.",readyStatus:'Code vérifié. Copiez, téléchargez ou prévisualisez, puis approuvez ou refusez.',stoppedSaved:'Tâche arrêtée et partie reçue enregistrée sur votre appareil.',stoppedStatus:'Tâche arrêtée à votre demande. Modifiez et réessayez.',failed:'Impossible de recevoir la réponse maintenant. Votre demande est conservée, réessayez.',retryLater:'Réessayez dans un instant.'},
+    en:{micOff:'Microphone unavailable here; type your request.',micDone:'Your voice is now text; review it, then press “Build the code”.',micDenied:'Microphone unavailable here: allow it from the browser address lock, or type your request.',micRetry:'I did not hear you clearly; move closer or type your request.',micLabel:'Type your request by voice',micStop:'Listening; press to stop',micLive:'Listening… speak, then press again to stop.',writeHere:'Type, and your task will appear here.',ready:'Ready',building:'Programming…',buildingStatus:'Building the result…',codeReady:'Code ready',approved:'Approved',rejected:'Result rejected',stopped:'Stopped at your request',noAnswer:'No answer received',review:'For review',approvalNote:'Approval covers the result only; execution on the device remains locked.',restored:'Your last task was restored from this device.',approveOk:'Your signed approval is recorded. Execution on the device remains locked.',approveFail:'The signed approval did not arrive; try again.',editRetry:'Edit the task and try again.',mission:'Task',build:'Programming',fix:'Fix',reviewMode:'Review',check:'Check',copy:'Copy',download:'Download',preview:'Preview',copied:'Copied ✓',downloaded:'Download started ✓',previewTitle:'Safe code preview',previewSample:'Sample text to preview the styling.',previewHeading:'Preview',previewButton:'Button',console:'Isolated check: ',error:'Error',writeFirst:'Write the programming task first.',readyStatus:'Code checked. Copy, download or preview it, then approve or reject.',stoppedSaved:'Task stopped; what arrived is saved on your device.',stoppedStatus:'Task stopped at your request. Edit and try again.',failed:'Could not get the answer now. Your request is kept; try again.',retryLater:'Try again in a moment.'}
+  };
+  function tt(k){return (TECH_UI[techLang]&&TECH_UI[techLang][k])||TECH_UI.ar[k]||k;}
+
   document.querySelectorAll('[data-open-sheet]').forEach(function (a) {
     a.addEventListener('click', function () {
       try { sessionStorage.setItem('madindz-open-sheet', a.dataset.openSheet); } catch (e) {}
@@ -37,12 +53,12 @@
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       mic.addEventListener('click', function () {
-        if (status) status.textContent = 'الميكروفون غير متاح هنا، اكتب طلبك.';
+        if (status) status.textContent = tt('micOff');
         text.focus();
       });
     } else {
       var rec = new SR();
-      rec.lang = 'ar-DZ';
+      rec.lang = techLang==='fr'?'fr-FR':techLang==='en'?'en-US':'ar-DZ';
       rec.interimResults = true;
       rec.continuous = false;
       var live = false, base = '', heard = false;
@@ -50,7 +66,7 @@
         live = false;
         mic.classList.remove('live');
         mic.setAttribute('aria-pressed', 'false');
-        mic.setAttribute('aria-label', 'اكتب طلبك بصوتك');
+        mic.setAttribute('aria-label', tt('micLabel'));
       };
       rec.onresult = function (e) {
         var interim = '', final = '';
@@ -64,14 +80,14 @@
       rec.onend = function () {
         stopMic();
         if (heard && status)
-          status.textContent = 'أصبح صوتك نصاً، راجعه ثم اضغط «ابنِ الكود».';
+          status.textContent = tt('micDone');
       };
       rec.onerror = function (e) {
         stopMic();
         if (status) status.textContent =
           e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')
-            ? 'الميكروفون غير متاح هنا: اسمح به من قفل العنوان في المتصفح ثم حاول مجدداً، أو اكتب طلبك.'
-            : 'لم أسمعك جيداً، قرّب الميكروفون وحاول مجدداً، أو اكتب طلبك.';
+            ? tt('micDenied')
+            : tt('micRetry');
       };
       mic.addEventListener('click', function () {
         if (live) { try { rec.stop(); } catch (e) { stopMic(); } return; }
@@ -80,12 +96,12 @@
         live = true;
         mic.classList.add('live');
         mic.setAttribute('aria-pressed', 'true');
-        mic.setAttribute('aria-label', 'أستمع إليك، اضغط للإيقاف');
+        mic.setAttribute('aria-label', tt('micStop'));
         if (status) status.textContent =
-          'أستمع إليك… تحدث، واضغط مرة أخرى للإيقاف.';
+          tt('micLive');
         try { rec.start(); } catch (e) {
           stopMic();
-          if (status) status.textContent = 'الميكروفون غير متاح هنا، اكتب طلبك.';
+          if (status) status.textContent = tt('micOff');
         }
       });
     }
@@ -96,10 +112,10 @@
      progress, approval stays locked until a device bridge exists. */
   var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
   var pvKind=document.getElementById('techPreviewKind'),pvText=document.getElementById('techPreviewText');
-  function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;
-    var dots=document.querySelectorAll('.techDots span');var phase=(tx==='الكود جاهز'||tx==='وافقت')?2:(cls==='busy'?1:0);
+  function setState(cls,tx,phase){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;
+    var dots=document.querySelectorAll('.techDots span');if(phase==null)phase=cls==='busy'?1:0;
     dots.forEach(function(d,i){d.className=i<=phase?'on':'';});}
-  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||'اكتب، وستظهر مهمتك هنا.';}
+  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||tt('writeHere');}
   if(text)text.addEventListener('input',syncPreview);
   /* simple: one approval only, real stop, no log/checkbox/confirm.
      Approval records the decision on the PLAN only, in this page
@@ -114,13 +130,13 @@
     planReady=false;
     if(approveBtn)approveBtn.disabled=true;
     if(rejectBtn)rejectBtn.disabled=true;
-    if(badge)badge.textContent='للمراجعة';
-    if(approvalNote)approvalNote.textContent='الموافقة على النتيجة فقط، والتنفيذ على الجهاز ما زال مقفلاً.';
+    if(badge)badge.textContent=tt('review');
+    if(approvalNote)approvalNote.textContent=tt('approvalNote');
   }
   /* Guest memory: tasks, code and approval state stay in IndexedDB on
      this device, no account. Export is the existing download button;
      pushing to Poster/Studio happens only on explicit approval. */
-  var techTask={id:'',wing:'madindz',mode:'build',text:'',result:'',approval:'pending',at:0};
+  var techTask={id:'',wing:'madindz',mode:'build',lang:techLang,text:'',result:'',approval:'pending',at:0};
   function techDb(){return new Promise(function(resolve){
     try{
       var req=indexedDB.open('madindz-tech',1);
@@ -144,14 +160,14 @@
         var req=db.transaction('tasks','readonly').objectStore('tasks').getAll();
         req.onsuccess=function(){
           var rows=(req.result||[]).sort(function(a,b){return b.at-a.at;});
-          if(rows[0]&&rows[0].result&&!text.value){
+          if(rows[0]&&rows[0].result&&!text.value&&(rows[0].lang===techLang||(!rows[0].lang&&techLang==='ar'))){
             techTask=rows[0];text.value=rows[0].text||'';
             if(answer)answer.hidden=false;
             techRenderAnswer(rows[0].result);
             planReady=true;
             if(approveBtn)approveBtn.disabled=false;
             if(rejectBtn)rejectBtn.disabled=false;
-            if(status)status.textContent='استرجعنا آخر مهمة من جهازك.';
+            if(status)status.textContent=tt('restored');
             syncPreview();
           }
         };
@@ -174,30 +190,30 @@
       var j=await r.json().catch(function(){return {};});
       if(!r.ok||!j.ok)throw new Error('approve');
       techTask.approval='approved';techTask.approvalSig=j.sig;techSave();
-      if(badge)badge.textContent='وافقت';
-      setState('','وافقت');
-      if(status)status.textContent='سجلنا موافقتك الموقعة على النتيجة. التنفيذ على الجهاز ما زال مقفلاً.';
+      if(badge)badge.textContent=tt('approved');
+      setState('',tt('approved'),2);
+      if(status)status.textContent=tt('approveOk');
       if(techTask.wing==='poster'||techTask.wing==='studio'){
         var host=techTask.wing==='poster'?'https://poster.madindz.eu.org/':'https://studio.madindz.eu.org/';
         window.open(host+'?goal='+encodeURIComponent((techTask.text||'').slice(0,200)),'_blank','noopener');
       }
     }catch(e){
       approveBtn.disabled=false;rejectBtn.disabled=false;
-      if(status)status.textContent='لم تصل الموافقة الموقعة، حاول مجدداً.';
+      if(status)status.textContent=tt('approveFail');
     }
   });
   if(rejectBtn)rejectBtn.addEventListener('click',function(){
     if(!planReady)return;
-    techTask.approval='rejected';techSave();resetApproval();setState('','رفضت النتيجة');
-    if(badge)badge.textContent='رفضت النتيجة';
-    if(status)status.textContent='عدّل المهمة وحاول مجدداً.';
+    techTask.approval='rejected';techSave();resetApproval();setState('',tt('rejected'));
+    if(badge)badge.textContent=tt('rejected');
+    if(status)status.textContent=tt('editRetry');
     text.focus();
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
     if(abortCtl){abortCtl.abort();}
   });
   var techKind='build';
-  if(pvKind)pvKind.textContent='مهمة · برمجة';
+  if(pvKind)pvKind.textContent=tt('mission')+' · '+tt('build');
   var techWing='madindz';
   document.querySelectorAll('.techWing').forEach(function(chip){
     chip.addEventListener('click',function(){
@@ -212,7 +228,7 @@
       document.querySelectorAll('.techKind:not(.techWing)').forEach(function(c){c.setAttribute('aria-pressed','false');});
       techKind=chip.getAttribute('data-kind');
       chip.setAttribute('aria-pressed','true');
-      if(pvKind)pvKind.textContent='مهمة · '+({build:'برمجة',fix:'إصلاح',review:'مراجعة',check:'فحص'}[techKind]||'برمجة');
+      if(pvKind)pvKind.textContent=tt('mission')+' · '+tt(techKind==='review'?'reviewMode':techKind);
       text.focus();
     });
   });
@@ -237,18 +253,18 @@
   function techPreviewDoc(block){
     if(!block||!block.code)return '';
     var csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:">';
-    var hook='<script>window.addEventListener("error",function(e){parent.postMessage({madindzTechConsole:String(e.message||"خطأ")},"*");});["log","error","warn"].forEach(function(k){var f=console[k];console[k]=function(){parent.postMessage({madindzTechConsole:[].join.call(arguments," ")},"*");if(f)f.apply(console,arguments);};});<\/script>';
+    var hook='<script>window.addEventListener("error",function(e){parent.postMessage({madindzTechConsole:String(e.message||"error")},"*");});["log","error","warn"].forEach(function(k){var f=console[k];console[k]=function(){parent.postMessage({madindzTechConsole:[].join.call(arguments," ")},"*");if(f)f.apply(console,arguments);};});<\/script>';
     if(block.lang==='html'||block.lang==='htm')
       return block.code.replace(/<head([^>]*)>/i,'<head$1>'+csp+hook)
         .replace(/^(?!.*<head)/i,csp+hook);
-    if(block.lang==='css')return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'+csp+'<style>'+block.code.replace(/<\/style/gi,'<\\/style')+'</style></head><body><h1>معاينة</h1><p>نص مثال لمعاينة التنسيق.</p><button>زر</button></body></html>';
+    if(block.lang==='css')return '<!DOCTYPE html><html lang="'+techLang+'" dir="'+(techLang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8">'+csp+'<style>'+block.code.replace(/<\/style/gi,'<\\/style')+'</style></head><body><h1>'+tt('previewHeading')+'</h1><p>'+tt('previewSample')+'</p><button>'+tt('previewButton')+'</button></body></html>';
     if(block.lang==='js'||block.lang==='javascript')
-      return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"></head><body><pre id="out"></pre><script>var o=document.getElementById("out");console.log=function(){o.textContent+=[].join.call(arguments," ")+"\\n";};try{'+block.code.replace(/<\/script/gi,'<\\/script')+'}catch(e){o.textContent+="خطأ: "+e.message;}<\/script></body></html>';
+      return '<!DOCTYPE html><html lang="'+techLang+'" dir="'+(techLang==='ar'?'rtl':'ltr')+'"><head><meta charset="utf-8"></head><body><pre id="out"></pre><script>var o=document.getElementById("out");console.log=function(){o.textContent+=[].join.call(arguments," ")+"\\n";};try{'+block.code.replace(/<\/script/gi,'<\\/script')+'}catch(e){o.textContent+=e.message;}<\/script></body></html>';
     return '';
   }
   /* tech code tools end */
   function techCopy(code,btn){
-    function done(){if(btn){var t=btn.textContent;btn.textContent='تم النسخ ✓';setTimeout(function(){btn.textContent=t;},1600);}}
+    function done(){if(btn){var t=btn.textContent;btn.textContent=tt('copied');setTimeout(function(){btn.textContent=t;},1600);}}
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(code).then(done,function(){fallback();});
     else fallback();
@@ -265,7 +281,7 @@
     var url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=techFileName(block.lang,i);a.rel='noopener';
     a.style.display='none';document.body.appendChild(a);a.click();
-    if(btn){var t=btn.textContent;btn.textContent='بدأ التنزيل ✓';
+    if(btn){var t=btn.textContent;btn.textContent=tt('downloaded');
       setTimeout(function(){btn.textContent=t;},2000);}
     setTimeout(function(){a.remove();URL.revokeObjectURL(url);},30000);
   }
@@ -278,7 +294,7 @@
         part.text.split(/\n{2,}/).forEach(function(para){
           if(!para.trim())return;
           var el=document.createElement('div');
-          el.className='techProse';el.textContent=para.trim();
+          el.className='techProse';el.dir=techLang==='ar'?'rtl':'ltr';el.textContent=para.trim();
           answerText.appendChild(el);
         });
         return;
@@ -291,17 +307,17 @@
       head.appendChild(name);
       var tools=document.createElement('div');tools.className='techCodeTools';
       var copyBtn=document.createElement('button');copyBtn.type='button';
-      copyBtn.textContent='انسخ';
+      copyBtn.textContent=tt('copy');
       copyBtn.addEventListener('click',function(){techCopy(part.code,copyBtn);});
       tools.appendChild(copyBtn);
       var dlBtn=document.createElement('button');dlBtn.type='button';
-      dlBtn.textContent='نزّل';
+      dlBtn.textContent=tt('download');
       dlBtn.addEventListener('click',function(){techDownload(part,i,dlBtn);});
       tools.appendChild(dlBtn);
       var frame=null;
       if(techPreviewDoc(part)){
         var pvBtn=document.createElement('button');pvBtn.type='button';
-        pvBtn.textContent='عاين';pvBtn.setAttribute('aria-expanded','false');
+        pvBtn.textContent=tt('preview');pvBtn.setAttribute('aria-expanded','false');
         pvBtn.addEventListener('click',function(){
           if(frame){frame.remove();frame=null;
             pvBtn.setAttribute('aria-expanded','false');return;}
@@ -309,30 +325,29 @@
           frame.className='techPreviewFrame';
           frame.setAttribute('sandbox','allow-scripts');
           frame.setAttribute('referrerpolicy','no-referrer');
-          frame.title='معاينة آمنة للكود';
+          frame.title=tt('previewTitle');
           frame.srcdoc=techPreviewDoc(part);
           card.appendChild(frame);
           pvBtn.setAttribute('aria-expanded','true');
           var onMsg=function(ev){
             if(ev.source!==frame.contentWindow)return;
             if(ev.data&&typeof ev.data.madindzTechConsole==='string'&&status)
-              status.textContent='الفحص المعزول: '+ev.data.madindzTechConsole.slice(0,200);
+              status.textContent=tt('console')+ev.data.madindzTechConsole.slice(0,200);
           };
           window.addEventListener('message',onMsg);
           setTimeout(function(){
             window.removeEventListener('message',onMsg);
-            if(frame){frame.remove();frame=null;
-              pvBtn.setAttribute('aria-expanded','false');
-              if(status)status.textContent='انتهت مهلة الفحص المعزول وأغلقناه.';}
           },8000);
         });
         tools.appendChild(pvBtn);
       }
       head.appendChild(tools);card.appendChild(head);
+      if(part.lang==='html'||part.lang==='htm')card.dataset.autoPreview='1';
       var pre=document.createElement('pre');pre.dir='ltr';
       var codeEl=document.createElement('code');codeEl.textContent=part.code;
       pre.appendChild(codeEl);card.appendChild(pre);
       answerText.appendChild(card);
+      if(card.dataset.autoPreview){var autoBtn=tools.querySelector('button:last-child');if(autoBtn)autoBtn.click();}
     });
     if(!answerText.children.length)answerText.textContent=out;
   }
@@ -418,7 +433,7 @@
             return;
           }
           tsId=window.turnstile.render('#techTs',{
-            sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:'ar',
+            sitekey:'0x4AAAAAAGzCIG4gfYKCul8Q',size:'flexible',language:techLang,
             action:'madindz',execution:'execute',appearance:'interaction-only',
             callback:function(t){if(tsResolve)tsResolve(t||'');},
             'error-callback':function(){if(tsResolve)tsResolve('');},
@@ -439,14 +454,14 @@
   }
   function techQuality(out){
     var s=String(out||'').trim();
-    if(s.length<20)return 'قصير';
-    if((s.match(/```/g)||[]).length%2)return 'كتلة كود غير مغلقة';
+    if(s.length<20)return 'short';
+    if((s.match(/```/g)||[]).length%2)return 'unclosed-code';
     var blocks=techExtractCode(s).filter(function(x){return x.type==='code';});
     for(var i=0;i<blocks.length;i++){
       try{
         if(blocks[i].lang==='json')JSON.parse(blocks[i].code);
         if(blocks[i].lang==='js'||blocks[i].lang==='javascript')new Function(blocks[i].code);
-      }catch(e){return 'خطأ صياغة في الكود';}
+      }catch(e){return 'code-syntax';}
     }
     return '';
   }
@@ -455,7 +470,7 @@
     if(signal&&signal.aborted)throw new DOMException('stopped','AbortError');
     var r=await fetch('/api/tech',{method:'POST',signal:signal,
       headers:{'content-type':'application/json'},
-      body:JSON.stringify({wing:techWing,mode:techKind,text:clean,
+      body:JSON.stringify({wing:techWing,mode:techKind,lang:techLang,text:clean,
         taskId:techTask.id,turnstile:tok,hp:''})});
     if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
     if(!r.body||!r.body.getReader)throw new Error('no-stream');
@@ -492,26 +507,25 @@
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();
     var clean=String(text.value||'').trim().slice(0,6000)
-      .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[رقم محذوف]')
-      .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [محذوف]');
-    if(!clean){status.textContent='اكتب مهمة البرمجة أولاً.';text.focus();return;}
+      .replace(/(\+213|00213|0)(5|6|7)(?:[ .-]?\d){8}/g,'[removed]')
+      .replace(/(token|secret|password|api[-_ ]?key)\s*[:=]\s*\S+/gi,'$1: [removed]');
+    if(!clean){status.textContent=tt('writeFirst');text.focus();return;}
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
     resetApproval();
     techTask={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'tech-'+Date.now(),
-      wing:techWing,mode:techKind,text:clean,result:'',approval:'pending',at:Date.now()};
+      wing:techWing,mode:techKind,lang:techLang,text:clean,result:'',approval:'pending',at:Date.now()};
     techSave();
     abortCtl=('AbortController' in window)?new AbortController():null;
     if(stopBtn)stopBtn.disabled=!abortCtl;
-    setState('busy','نبرمج…');
-    status.textContent='نبني النتيجة…';
+    setState('busy',tt('building'),1);
+    status.textContent=tt('buildingStatus');
     if(answer)answer.hidden=false;
-    if(answerText)answerText.textContent='…';
+    if(answerText)answerText.textContent=tt('buildingStatus');
     var partial='';
     try{
       var out=await techAsk(clean,function(p){
         partial=p;
-        if(answerText)answerText.textContent=p;
         techTask.result=p;techSave();
       },abortCtl?abortCtl.signal:undefined);
       techTask.result=out;techSave();
@@ -519,19 +533,19 @@
       planReady=true;
       if(approveBtn)approveBtn.disabled=false;
       if(rejectBtn)rejectBtn.disabled=false;
-      setState('','الكود جاهز');
-      status.textContent='تحققنا من إغلاق الكود وصياغته. انسخ أو نزّل أو عاين، ثم وافق أو ارفض.';
+      setState('',tt('codeReady'),2);
+      status.textContent=tt('readyStatus');
     }catch(e){
       var kept=(e&&e.partial)||partial;
       if(kept){techTask.result=kept;techSave();}
       if(e&&e.name==='AbortError'){
-        setState('err','توقفت بطلبك');
-        if(answerText)answerText.textContent=kept||'أوقفت الطلب، وبقي طلبك هنا.';
-        status.textContent=kept?'أوقفت المهمة وحفظنا ما وصل على جهازك.':'توقفت المهمة بطلبك. عدّل وحاول مجدداً.';
+        setState('err',tt('stopped'));
+        if(answerText)answerText.textContent=tt('stopped');
+        status.textContent=kept?tt('stoppedSaved'):tt('stoppedStatus');
       }else{
-        setState('err','لم يصل الجواب');
-        if(answerText)answerText.textContent=kept||'لم نستطع جلب الجواب الآن. بقي طلبك هنا، حاول مجدداً.';
-        status.textContent='حاول مجدداً بعد قليل.';
+        setState('err',tt('noAnswer'));
+        if(answerText)answerText.textContent=tt('failed');
+        status.textContent=tt('retryLater');
       }
     }finally{
       abortCtl=null;

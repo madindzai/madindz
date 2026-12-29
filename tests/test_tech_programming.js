@@ -3,7 +3,7 @@ const h=fs.readFileSync('tech.html','utf8'),j=fs.readFileSync('tech.js','utf8'),
       c=fs.readFileSync('tech.css','utf8'),w=fs.readFileSync('_worker.js','utf8');
 // Behavioural: run the real pure helpers from tech.js.
 const seg=j.split('/* tech code tools:')[1].split('*/').slice(1).join('*/').split('/* tech code tools end */')[0];
-const api=new Function(seg+';return{techExtractCode,techFileName,techPreviewDoc};')();
+const api=new Function("var techLang='ar';function tt(k){return {previewHeading:'معاينة',previewSample:'نص مثال',previewButton:'زر'}[k]||k;}"+seg+';return{techExtractCode,techFileName,techPreviewDoc};')();
 const ans='الهدف واضح.\n\n```html\n<button id="b">انسخ</button>\n```\n\nجرّب الزر.\n\n```js\nconsole.log("سلام");\n```';
 const parts=api.techExtractCode(ans);
 ok(parts.length===4&&parts[1].lang==='html'&&parts[3].lang==='js','extracts prose+code in order');

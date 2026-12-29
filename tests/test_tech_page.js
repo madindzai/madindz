@@ -65,8 +65,8 @@ ok(css.includes('.techMic{') && css.includes('width:48px;height:48px') &&
    css.includes('.techMic.live') && css.includes('stroke:currentColor'),
   'mic 48px target, live state, themed icon dark+light');
 ok(js.includes('window.SpeechRecognition || window.webkitSpeechRecognition') &&
-   js.includes("rec.lang = 'ar-DZ'") && js.includes('rec.interimResults = true'),
-  'same browser speech recognition as main chat, ar-DZ');
+   js.includes("techLang==='fr'?'fr-FR'")&&js.includes("'ar-DZ'") && js.includes('rec.interimResults = true'),
+  'speech recognition follows UI language, ar-DZ for Arabic');
 ok(js.includes('الميكروفون غير متاح هنا، اكتب طلبك.') &&
    js.includes('not-allowed'),
   'honest Fusha message when unsupported/denied');

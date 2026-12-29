@@ -15,7 +15,7 @@ ok(c.includes('direction:ltr;unicode-bidi:isolate'),'code LTR-isolated in RTL pa
 // Download: delayed cleanup (instant remove/revoke can cancel on
 // Android) + honest started feedback, never a saved claim.
 ok(j.includes('function techDownload(block,i,btn)'),'download takes button');
-ok(j.includes("btn.textContent='بدأ التنزيل ✓'"),'honest started feedback');
+ok(j.includes("btn.textContent=tt('downloaded')")&&j.includes("downloaded:'بدأ التنزيل ✓'"),'honest started feedback');
 ok(!j.includes('تنزّل ✓'),'no fake saved claim');
 ok(j.includes('},30000);'),'anchor+blob kept 30s');
 ok(j.includes("a.rel='noopener'")&&j.includes('a.download=techFileName'),'real download anchor');
