@@ -315,3 +315,5 @@ summary{display:flex;align-items:center;min-height:48px}
   .selfieTeams button small{font-size:11px}
   .langPick>span{display:none}
  }
+
+.back{flex:0 1 auto!important;padding:10px 16px;min-height:44px}

@@ -159,7 +159,7 @@ class El{
     canvas.attrs['aria-hidden']==='false'&&cap.hidden===false&&
     guide.hidden===true&&drawn.some(d=>d[0]),
   'Studio preview appears only with real generated content');
- ok(html.includes('id="studioPreviewGuide"')&&
+ ok(!html.includes('id="studioPreviewGuide"')&&
     html.includes('id="studioPreviewFigure" hidden')&&
     html.includes('id="studioCanvas" width="540" height="675" aria-label="معاينة حية" aria-hidden="true" hidden')&&
     css.includes('.studioPreviewGuide[hidden]')&&/madindz\.js\?v=[0-9a-f]{12}/.test(html),

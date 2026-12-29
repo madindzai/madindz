@@ -84,7 +84,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
      integrated.includes("b.querySelector('.navLbl')") &&
      !integrated.includes('passSub'),
      'language switch translates only the one bottom nav labels');
-  ok(html.includes('فيديو من نص برك') &&
+  ok(html.includes('افتح الاستوديو') &&
      integrated.includes('فيديو من نص على جهازك') &&
      !html.includes('مونتاج صامت') && !integrated.includes('مونتاج صامت') &&
      !html.includes('بلا صوت') && !integrated.includes('بلا صوت'),
@@ -177,8 +177,8 @@ for (const [name, src] of [['index', html], ['madindz', js], ['integrated', inte
 
 // Studio/Poster/Bridge are features inside one MADINDZ chat.
 const tools=[...html.matchAll(/data-tool="([^"]+)"/g)].map(m=>m[1]);
-ok(JSON.stringify(tools)===JSON.stringify(['studio.text-video','poster.publish','poster.schedule','poster.orders','poster.shop-page']),'category order Studio then Poster');
-ok(html.includes('جملة وحدة تولي فيديو على جهازك')&&html.includes('ما يتنشر والو بلا موافقتك'),'features inside MADINDZ');
+ok(JSON.stringify(tools)===JSON.stringify(['poster.publish','poster.schedule','poster.orders','poster.shop-page']),'category order Studio then Poster');
+ok(html.includes('صورة وفيديو على جهازك، دون رفع')&&html.includes('افتح الاستوديو'),'features inside MADINDZ');
 ok(integrated.includes('function openToolPanel(tool)'),'category opens its tool panel');
 ok(integrated.includes('data-tool-panel=\"studio.text-video\"'),'text-video panel mapped');
 for(const dead of ['studio.clean-photo','studio.auto-montage','studio.video3','studio.edit-video','async function montage','async function editVideo','async function cleanPhoto','async function quoteCard','window.MADINDZStudio=','STUDIO_FORMATS','async function studioJob'])

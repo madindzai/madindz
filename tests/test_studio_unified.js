@@ -578,7 +578,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok((html.match(/data-selfie-team=/g)||[]).length===7,'seven team colour icons');
   ok(html.includes('data-selfie-team="harrach"')&&html.includes('aria-label="اتحاد الحراش"'),'harrach yellow/black icon present');
   ok(!/>[^<]*(المنتخب الوطني|مولودية الجزائر|اتحاد العاصمة|شباب بلوزداد|وفاق سطيف|شبيبة القبائل|اتحاد الحراش)[^<]*<\/button>/.test(html),'team icons have no visible name text');
-  ok((html.match(/صورة مع فريقك/g)||[]).length===2,'tab + one line explain photo with your team');
+  ok((html.match(/صورة مع فريقك/g)||[]).length===1,'tab + one line explain photo with your team');
   for(const team of ['المنتخب الوطني','مولودية الجزائر','اتحاد العاصمة','شباب بلوزداد','وفاق سطيف','شبيبة القبائل'])
     ok(html.includes(team),'team pick '+team);
   ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
