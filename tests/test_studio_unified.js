@@ -292,7 +292,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      js.includes('main thread frames'),'worker frames with honest fallback');
   const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
   ok(integrated.includes('بطاقة الاعتماد')&&integrated.includes('تعديل النص')&&
-     integrated.includes('موافق، اصنع الفيديو 🎬'),'approval card edit + approve');
+     integrated.includes('موافق، اصنع الفيديو'),'approval card edit + approve');
   ok(integrated.includes('autostart:true')&&integrated.includes('?autostart=1'),
     'approval autostarts studio');
   ok(integrated.includes('studioCorrectText'),'local honest correction');
@@ -537,11 +537,11 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   const vMatch=html.match(/studio\.js\?v=([0-9a-f]{12})/);
   ok(!!vMatch&&sw.includes('madindz-studio-'+vMatch[1]),'sw cache version tied to studio.js hash');
-  ok(sw.includes('cache.addAll(SHELL)')&&sw.includes('"./index.html"')&&sw.includes('"./studio.js"'),'sw precaches shell for offline');
+  ok(sw.includes('Promise.allSettled(SHELL.map')&&sw.includes('"./index.html"')&&sw.includes('"./studio.js"'),'sw precaches shell for offline');
   ok(sw.includes('Network-first')&&sw.includes('caches.match("./index.html")'),'shell network-first, offline fallback, updates fresh');
   ok(sw.includes('key.startsWith("madindz-studio-") && key !== CACHE'),'old caches deleted on activate');
   ok(sw.includes('url.origin !== self.location.origin')&&sw.includes('req.method !== "GET"'),'sw never intercepts cross-origin or non-GET');
-  ok(js.includes('navigator.serviceWorker.register("sw.js")'),'sw registered guarded');
+  ok(js.includes('navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })'),'sw registered guarded');
 }
 
 { /* Poster eye-catch: backlight + glowing smoke + trico layers, first
@@ -574,7 +574,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      on-device Canvas composition, instant share, no official crests */
   ok(html.indexOf('id="selfieCard"')<html.indexOf('id="reframeCard"'),'selfie card at the top');
   ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*" capture="user"'),'one selfie button opens camera/photo');
-  ok(html.includes('📸 صوّر واصنع البوستر'),'selfie button label, not duplicated heading');
+  ok(html.includes('صوّر واصنع البوستر'),'selfie button label, not duplicated heading');
   ok((html.match(/data-selfie-team=/g)||[]).length===7,'seven team colour icons');
   ok(html.includes('data-selfie-team="harrach"')&&html.includes('aria-label="اتحاد الحراش"'),'harrach yellow/black icon present');
   ok(!/>[^<]*(المنتخب الوطني|مولودية الجزائر|اتحاد العاصمة|شباب بلوزداد|وفاق سطيف|شبيبة القبائل|اتحاد الحراش)[^<]*<\/button>/.test(html),'team icons have no visible name text');
@@ -582,7 +582,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   for(const team of ['المنتخب الوطني','مولودية الجزائر','اتحاد العاصمة','شباب بلوزداد','وفاق سطيف','شبيبة القبائل'])
     ok(html.includes(team),'team pick '+team);
   ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
-  for(const st of ['ملحمي ناري 🔥','أسطوري سينمائي ⚡','وسط المدرجات 🏟️','عالم خيالي 🌌'])
+  for(const st of ['ملحمي ناري ','أسطوري سينمائي ','وسط المدرجات ','عالم خيالي '])
     ok(html.includes(st),'style pick '+st);
   for(const plat of ['WhatsApp','Instagram','Facebook'])
     ok(html.includes('data-selfie-share="'+plat+'"'),'selfie share '+plat);
@@ -701,7 +701,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const seg=slice('/*selfie-start*/','/* Keyboard lift:');
   ok(!/XMLHttpRequest|sendBeacon/.test(seg),'selfie poster no beacon/xhr upload');
   /* optional generated background: enums only, photo never leaves device */
-  ok(html.includes('id="selfieBg"')&&html.includes('خلفية ملعب ✨'),'stronger background button');
+  ok(html.includes('id="selfieBg"')&&html.includes('خلفية ملعب '),'stronger background button');
   const bgSeg=seg.slice(seg.indexOf('$("selfieBg")'));
   ok(bgSeg.includes('fetch("/api/studio-bg"'),'bg request to own api only');
   ok(bgSeg.includes('JSON.stringify({ team: selfieState.team,')&&
@@ -731,7 +731,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
   ok(js.includes('data-selfie-share')&&js.includes('shareResult(b.dataset.selfieShare)'),'instant platform share wired');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
-  ok(html.includes('id="selfieLook"')&&html.includes('🎨 كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
+  ok(html.includes('id="selfieLook"')&&html.includes('كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
   ok(js.includes('وجهك يبقى حقيقي')&&js.includes('never claimed to become a cartoon'),'cartoon honest: poster grade only, face stays real');
   ok(js.includes('contrast(.94) saturate(1.24)')&&js.includes('blur(14px)'),'cartoon softer colours and edges');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
@@ -751,8 +751,8 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 }
 {
   /* owner UI list 28 Dec 2026: tabs, no duplicates, plain engine words */
-  ok((html.match(/data-tool-tab=/g)||[]).length===3&&html.includes('📸 صورة مع فريقك')&&
-     html.includes('🎬 فيديو من نص')&&html.includes('↕️ تحويل فيديو'),'three tool tabs on top');
+  ok((html.match(/data-tool-tab=/g)||[]).length===3&&html.includes('صورة مع فريقك')&&
+     html.includes('فيديو من نص')&&html.includes('↕️ تحويل فيديو'),'three tool tabs on top');
   ok((html.match(/data-tool-panel="video"/g)||[]).length===4&&
      (html.match(/data-tool-panel="selfie"/g)||[]).length===1&&
      (html.match(/data-tool-panel="reframe"/g)||[]).length===1,'panels grouped per tool');
@@ -762,7 +762,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "reframe"]')&&
      js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
   ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
-  ok((html.match(/صورتك مع فريقك/g)||[]).length===1&&html.includes('📸 صوّر واصنع البوستر'),'selfie CTA not duplicated');
+  ok((html.match(/صورتك مع فريقك/g)||[]).length===1&&html.includes('صوّر واصنع البوستر'),'selfie CTA not duplicated');
   ok((html.match(/المشاركة تفتح قائمة جهازك/g)||[]).length===1,'share hint said once');
   ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
   for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])

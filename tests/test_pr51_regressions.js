@@ -174,7 +174,7 @@ function canvasMock(record){
  carry();
  ok(textOf(carryEls.carryStudio).includes(exact),
   'carry summary keeps exact manual text with spaces and punctuation');
- ok(js.includes("adaptiveEsc(adaptiveIdea||'ارمِ صورة السلعة"),
+ ok(js.includes("adaptiveEsc(adaptiveIdea||'ارفع صورة السلعة"),
   'merchant card summary shows exact idea, not a punctuation-stripped subject');
 
  // 4) Live preview draws the exact manual text (words/punctuation intact).

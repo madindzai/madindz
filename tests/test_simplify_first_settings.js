@@ -80,7 +80,7 @@ ok(!extras.includes('data-settings-extra="memory">\n <p class="panel'),
 const guide = html.slice(html.indexOf('id="panelGuide"'),
                          html.indexOf('id="extrasAccountSlot"'));
 ok(!guide.includes('guideButtons'), 'no per-button explanation wall');
-ok(guide.includes('<details class="settingsFold"><summary>🛡 ميثاق الأمان</summary>'),
+ok(guide.includes('<details class="settingsFold"><summary>ميثاق الأمان</summary>'),
    'safety charter folded inside the guide');
 ok(guide.includes('href="/terms"') && guide.includes('href="/privacy"') &&
    guide.includes('href="/data-deletion"'), 'legal links kept');

@@ -19,6 +19,23 @@ const HEADERS = {
   "referrer-policy": "no-referrer",
   "permissions-policy": "microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()",
 };
+
+/* Returning-user freshness: HTML and the service worker always
+   revalidate, so a new release is seen without a forced refresh;
+   only a correctly fingerprinted asset (?v= matches content) is
+   immutable, everything else revalidates. The fingerprint map is
+   stamped by scripts/sync_assets.py. */
+const FINGERPRINTS = {"/404.css": "aa3e0cb1fe88", "/apple-touch-icon.png": "42c56c44bb8a", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "2d58ce0130b2", "/studio.js": "24d1b51d4418", "/sw.js": "8911dff09510"};
+function cacheControl(url) {
+  const path = url.pathname;
+  if (path === "/" || path.endsWith("/") || path.endsWith(".html") ||
+      path === "/sw.js" || path.endsWith(".webmanifest"))
+    return "public, max-age=0, must-revalidate";
+  if (/\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/.test(path) &&
+      FINGERPRINTS[path] && url.searchParams.get("v") === FINGERPRINTS[path])
+    return "public, max-age=31536000, immutable";
+  return "public, max-age=0, must-revalidate";
+}
 export default {
   async fetch(request, env) {
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -31,6 +48,7 @@ export default {
     const h = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
     h.delete("access-control-allow-origin");
+    h.set("cache-control", cacheControl(new URL(request.url)));
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
 };

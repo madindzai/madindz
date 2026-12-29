@@ -47,14 +47,14 @@ for(const f of ['robots.txt','sitemap.xml','manifest.webmanifest'])
 (async()=>{
  const worker=(await import(path.join(__dirname,'..','_worker.js'))).default;
  const index=read('index.html');
- const env={ASSETS:{fetch:async()=>new Response(index,{headers:{'content-type':'text/html; charset=utf-8'}})}};
+ const env={ASSETS:{fetch:async(req)=>new Response(new URL(req.url).pathname.includes('poster')?read('poster/index.html'):index,{headers:{'content-type':'text/html; charset=utf-8'}})}};
  const ctx={waitUntil(){}};
  const poster=await worker.fetch(new Request('https://poster.madindz.eu.org/'),env,ctx);
  const ph=await poster.text();
- ok(ph.includes('<title>Poster — MADINDZ'),'poster host title');
+ ok(ph.includes('<title>المنشورات — MADINDZ'),'poster host title');
  ok(ph.includes('<link rel="canonical" href="https://poster.madindz.eu.org/">'),'poster host canonical');
- ok(ph.includes('property="og:url" content="https://poster.madindz.eu.org/"'),'poster host og:url');
- ok(ph.includes('hreflang="fr" href="https://poster.madindz.eu.org/?lang=fr"'),'poster host hreflang');
+ ok(ph.includes('href="https://madindz.eu.org/#poster"'),'poster screen opens posts');
+ ok(!ph.includes('class="composer"'),'poster host is not chat shell');
  const main=await worker.fetch(new Request('https://madindz.eu.org/'),env,ctx);
  const mh=await main.text();
  ok(mh.includes('<link rel="canonical" href="https://madindz.eu.org/">'),'main canonical untouched');

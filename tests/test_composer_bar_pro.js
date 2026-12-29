@@ -5,7 +5,8 @@ const fs=require('fs');const r=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m)}};
 const html=r('index.html'),css=r('madindz.css'),dm=r('dict-main.js'),i18n=r('i18n.js');
 const pro=css.slice(css.indexOf('Composer Bar pro'));
-ok(pro.includes('.composer #inp{order:-1;flex:1 1 100%'),'writing field full row first');
+ok(css.includes('.composer .row{flex-wrap:nowrap'),'one compact row, no second long row');
+ok(html.includes('id="plusBtn"')&&html.includes('id="composerMenu"'),'plus opens organized actions');
 ok(pro.includes('.composer .row{flex-wrap:wrap'),'actions wrap, never squeeze');
 ok(pro.includes('flex-direction:row')&&pro.includes('border-radius:999px'),'icon+word pills');
 ok(pro.includes('overflow:visible;text-overflow:clip'),'labels never clipped');
@@ -15,7 +16,9 @@ ok(html.includes('>جواب أعمق</span>')&&html.includes('aria-pressed="fals
 ok(pro.includes('#deepBtn[aria-pressed="true"]')&&pro.includes('linear-gradient(135deg,#0B5ED7,#7B4DDB'),'deep pressed identity gradient');
 ok(pro.includes('content:" ✓"'),'deep on-state check visible');
 ok(pro.includes('#voiceMode'),'voice-mode button fits the action row');
-ok(pro.includes('#send,.composer #stop{margin-inline-start:auto}'),'send anchored at row end both directions');
+ok(css.includes('html[dir=ltr] .composer #send{transform:none}'),'send text never mirrored');
+ok(css.includes('html[dir=ltr] .composer #send .icSvg{transform:scaleX(-1)}'),'only send icon flips');
+ok(css.includes('.plusDot'),'deep state dot on plus');
 for(const d of [dm,i18n]){
  ok(d.includes('"جواب أعمق":"Réponse précise"')&&d.includes('"جواب أعمق":"Deeper answer"'),'deep label fr/en');
  ok(d.includes('"ارفع":"Joindre"')&&d.includes('"سجّل صوتك":"Dicter"'),'short fr labels, no clip');
@@ -39,3 +42,11 @@ ok(nf.includes('box-sizing:border-box'),'404 border-box');
 ok(pages.includes('min-height:44px'),'legal links touch 44');
 ok(poster.includes('min-height:48px'),'poster page links touch 48');
 console.log(`squeeze_hunt ${n-bad}/${n}`);process.exit(bad?1:0);
+
+// Owner screenshot 2026-12-30: one language, compact bar, poster host.
+const worker=r('_worker.js'),main=r('madindz.js'),boot=r('boot.js');
+ok(worker.includes('uiLang !== "ar" ? uiLang'),'UI language governs answer');
+ok(main.includes('Brouillon gardé'),'draft bar fr');
+ok(worker.includes('wing.pathname = "/poster/index.html"'),'poster host serves poster screen');
+ok(boot.includes('composerMenu')&&boot.includes('aria-expanded'),'plus menu toggles');
+ok(css.includes('header{padding-top:calc(8px + env(safe-area-inset-top))'),'header not clipped at top');

@@ -37,7 +37,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
   ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetStudio','sheetPlatform']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','Studio','المنشورات','قائمة']),
+  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','الاستوديو','المنشورات','قائمة']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
@@ -224,7 +224,7 @@ console.log('ui/settings OK', n, 'checks');
      integrated.includes("theme:['Dark','Light']"),
      'theme choices translated in Arabic French English');
   ok(!html.includes('class="badge"') && !integrated.includes("badge:'بيتا'"), 'leftover hero badge removed');
-  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && !html.includes('class="guideButtons"') && html.includes('<details class="settingsFold"><summary>🛡 ميثاق الأمان</summary>'), 'guide short, charter folded, no per-button wall');
+  ok(html.includes('كيف يخدم وشروط الاستخدام') && html.includes('زر واضح وخلاص.') && !html.includes('class="guideButtons"') && html.includes('<details class="settingsFold"><summary>ميثاق الأمان</summary>'), 'guide short, charter folded, no per-button wall');
   ok(!html.includes('البيتا بصراحة') && !html.includes('data-feature-note="poster.fb-ig"'), 'guide has no leftover notes or dots');
   ok(!js.includes('النهاري.') && !js.includes('الداكن.') &&
      !integrated.includes('النهاري.') && !integrated.includes('الداكن.'),

@@ -28,14 +28,14 @@ function syncActive(){if(document.hidden)return;
     c.title=(msgs.find(m=>m.role==='user')?.content||'محادثة').slice(0,60);save(CONV_KEY,convs);renderConvs();}}
 setInterval(syncActive,2500);
 const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openChats';
-btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true">📚</span><span class="btnLbl">محادثاتي</span>';btn.classList.add('labeled');
+btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true"></span><span class="btnLbl">محادثاتي</span>';btn.classList.add('labeled');
 $('newChat').before(btn);
 const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';
 sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
 sheet.innerHTML=`<div class="gripwrap" data-grip><div class="grip"></div></div>
-<h3 id="chatsTitle">📚 محادثاتي</h3>
+<h3 id="chatsTitle">محادثاتي</h3>
 <p class="lead">المسجل بـ Gmail تتزامن محادثاتو وحدها بين أجهزتو. الضيف محلي على هذا الجهاز برك.</p>
-<label class="srch">🔍 <input id="convSearch" type="search" placeholder="ابحث في محادثاتك…" aria-label="ابحث في محادثاتك"></label>
+<label class="srch"><input id="convSearch" type="search" placeholder="ابحث في محادثاتك…" aria-label="ابحث في محادثاتك"></label>
 <label class="chk"><input type="checkbox" id="showArchived"> بيّن المؤرشفة</label>
 <div id="convList"></div>
 `;
@@ -47,20 +47,20 @@ function renderConvs(){const list=$('convList');if(!list)return;
     c.msgs.some(m=>String(m.content).toLowerCase().includes(q))))
     .sort((a,b)=>(b.pinned-a.pinned)||(b.updated-a.updated));
   list.innerHTML=items.length?items.map(c=>`<div class="convRow${c.id===activeId?' active':''}" data-id="${esc(c.id)}">
-    <button type="button" class="convOpen" data-open="${esc(c.id)}"><b>${c.pinned?'📌 ':''}${esc(c.title||'محادثة')}</b>
+    <button type="button" class="convOpen" data-open="${esc(c.id)}"><b>${c.pinned?'':''}${esc(c.title||'محادثة')}</b>
     <span>${c.msgs.length} رسالة${c.archived?' · مؤرشفة':''}</span></button>
-    <button type="button" data-pin="${esc(c.id)}" aria-label="ثبّت ولا نحّي التثبيت">${c.pinned?'📌':'📍'}</button>
-    <button type="button" data-arch="${esc(c.id)}" aria-label="أرشف ولا رجّع">${c.archived?'↩️':'🗄️'}</button>
-    <button type="button" data-del="${esc(c.id)}" aria-label="امسح المحادثة">🗑️</button></div>`).join('')
+    <button type="button" data-pin="${esc(c.id)}" aria-label="ثبّت ولا نحّي التثبيت">${c.pinned?'':''}</button>
+    <button type="button" data-arch="${esc(c.id)}" aria-label="أرشف ولا رجّع">${c.archived?'↩️':''}</button>
+    <button type="button" data-del="${esc(c.id)}" aria-label="امسح المحادثة"></button></div>`).join('')
     :'<p class="lead">ما عندكش محادثات هنا درك — ابدأ وحدة وترجع تلقاها.</p>';
   list.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openConv(b.dataset.open));
   list.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{const c=convs.find(x=>x.id===b.dataset.pin);
     if(c){c.pinned=!c.pinned;save(CONV_KEY,convs);renderConvs();}});
   list.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{const c=convs.find(x=>x.id===b.dataset.arch);
     if(c){c.archived=!c.archived;save(CONV_KEY,convs);renderConvs();
-      toast(c.archived?'🗄️ تأرشفت — ترجعها من «بيّن المؤرشفة».':'↩️ رجعت للقائمة.');}});
+      toast(c.archived?'تأرشفت — ترجعها من «بيّن المؤرشفة».':'↩️ رجعت للقائمة.');}});
   list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{convs=convs.filter(x=>x.id!==b.dataset.del);
-    save(CONV_KEY,convs);renderConvs();toast('🗑️ تمسحت المحادثة من هذا الجهاز.');});}
+    save(CONV_KEY,convs);renderConvs();toast('تمسحت المحادثة من هذا الجهاز.');});}
 function openConv(id){const c=convs.find(x=>x.id===id);if(!c)return;syncActive();
   activeId=id;localStorage.setItem(ACTIVE_KEY,id);
   save('madindz-real-chat-v1',{msgs:c.msgs,lastIdea:c.title||'',savedAt:Date.now()});
@@ -156,7 +156,7 @@ function renderMems(){const box=$('memList');
     :'<p class="lead padInline">ما عندكش ذكريات محفوظة درك.</p>';
   box.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
     save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));
-    toast('🗑️ تمسحت الذكرى من هذا الجهاز.');loadMems();});
+    toast('تمسحت الذكرى من هذا الجهاز.');loadMems();});
   box.querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{
     const row=b.closest('[data-mem]'),m=memItems.find(x=>x.id===b.dataset.medit);if(!m)return;
     row.innerHTML=`<input class="memEdit" maxlength="300" value="${esc(m.text)}" aria-label="نص الذكرى">
@@ -166,7 +166,7 @@ function renderMems(){const box=$('memList');
       if(text.length<2){toast('النص فيه غير معلومات ما تتحفظش — ما تبدّل والو.');return}
       const all=validMems(load(MEM_LOCAL,[]));const it=all.find(x=>x.id===m.id);
       if(it)it.text=text;save(MEM_LOCAL,all);
-      toast('✅ تبدّلت الذكرى على هذا الجهاز.');loadMems();};});}
+      toast('تبدّلت الذكرى على هذا الجهاز.');loadMems();};});}
 $('memLoad').onclick=loadMems;loadMems();
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
   if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}

@@ -1,7 +1,7 @@
 const fs=require('fs');const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('madindz.css','utf8'),j=fs.readFileSync('integrated.js','utf8');
 let n=0;const ok=(cnd,m)=>{if(!cnd)throw new Error(m);n++};
 const head=h.slice(h.indexOf('<header>'),h.indexOf('</header>'));
-ok(head.includes('icon-192.png'),'logo kept');
+ok(head.includes('favicon.svg?v='),'logo kept');
 ok(head.includes('id="brandTitle">هاك نتيجة واجدة<'),'title');
 ok(head.includes('id="brandSub">بلا حساب<'),'sub under title');
 ok(head.indexOf('brandTitle')<head.indexOf('brandSub'),'order');

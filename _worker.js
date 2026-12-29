@@ -708,10 +708,10 @@ const PUBLIC_CACHE = {
   skills: "public, max-age=0, s-maxage=0, must-revalidate",
   feature: "public, max-age=0, s-maxage=0, must-revalidate",
 };
-const HTML_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=60, stale-if-error=86400";
+const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "36c77c639ffc", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "af12dee3cf45", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "523d885f90ec", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "48a997f38abf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "df497f491b38", "/i18n.js": "5e8a2e769e48", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "dd20855680c0", "/madindz.css": "87906d25a634", "/madindz.js": "ceb5689b04fb", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "a6ed22365278", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2e9bbfc3a00d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "2d58ce0130b2", "/studio/studio.js": "e47f1616d4de", "/studio/sw.js": "5abb57c4aae1", "/tech.css": "2e79fa2f5d08", "/tech.js": "878a9034f442", "/today.css": "22de27866fec", "/today.js": "5c1eb7ed84a0", "/voice-madindz.mp3": "4407fb3729a0"};
+const ASSET_FINGERPRINTS = {"/404.css": "36c77c639ffc", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "a06f4e7e7389", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "96ab455a904e", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "3c2caee5fb36", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "f899b1f45118", "/i18n.js": "67b2182dce27", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4b26d2f25267", "/madindz.css": "d9f0e73d6b1a", "/madindz.js": "67c9e6a0c26b", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "a6ed22365278", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "27f0363f85ca", "/studio/404.css": "aa3e0cb1fe88", "/studio/_worker.js": "2da6de42945a", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "2d58ce0130b2", "/studio/studio.js": "24d1b51d4418", "/studio/sw.js": "8911dff09510", "/tech.css": "2e79fa2f5d08", "/tech.js": "c361707c2393", "/today.css": "e8e6ce7cca01", "/today.js": "5c1eb7ed84a0", "/voice-madindz.mp3": "4407fb3729a0"};
 const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
@@ -2870,14 +2870,20 @@ function workflowGate(skill, persona, text) {
   if (persona === "tech" || /تقني|حاسوبي|ويندوز|windows|\bpc\b|bug|بلونطا|كونيكسيون/.test(t)) return WORKFLOW_GATES.tech;
   return "";
 }
-  const userLang = lastUser ? detectLanguage(lastUser.content) : "fusha";
+  /* One complete language on screen: the chosen UI language governs
+     the answer too (Darija input is understood, answered in the UI
+     language); Arabic UI keeps dialect detection + fusha reply. */
+  const uiLang = ["ar", "fr", "en"].includes(body.language) ? body.language
+    : ["fr", "en"].includes(body.replyLanguage) ? body.replyLanguage : "ar";
+  const userLang = uiLang !== "ar" ? uiLang
+    : lastUser ? detectLanguage(lastUser.content) : "fusha";
   const route = intentRoute(skill, lastUser ? lastUser.content : "",
     { deep, shortcut: Boolean(shortcut), image: Boolean(body.image) });
   let system = dynamicPrompt(route, SKILLS[skill], PERSONAS[persona].prompt, userLang);
   if (route.prompt === "full" && !simple && lastUser) { const gate = workflowGate(skill, persona, lastUser.content); if (gate) system += "\n" + gate; }
   if (route.think || deep) system += "\nحلّل قصد المستخدم باختصار داخل <think>...</think>، ثم اكتب الرد النهائي المنظم فقط خارج الوسم.";
   if (shortcut) system += "\n" + shortcut;
-  if (deep) system += "\nوضع أعمق (بطلب المستخدم، زر واحد): تحقق من كل رقم واسم وتاريخ قبل كتابته، قارن بديلين على الأقل، ثم أجب بالفصحى البسيطة: خلاصة، لماذا، مثال قريب، خطوة واحدة. المجهول قل إنه مجهول. دون حشو ودون تكرار.";
+  if (deep) system += "\nوضع أعمق (بطلب المستخدم، زر واحد): تحقق من كل رقم واسم وتاريخ قبل كتابته، قارن بديلين على الأقل، ثم أجب بلغة الواجهة: خلاصة، لماذا، مثال قريب، خطوة واحدة. المجهول قل إنه مجهول. دون حشو ودون تكرار.";
   // Memory RAG and tools are independent: run in parallel, not serially
   // (each can cost an embedding/tool fetch before first token). The
   // pause check rides inside the memory branch so its KV hop overlaps
@@ -3847,7 +3853,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-29T22:50:14.000Z";
+const SKILLS_BUNDLED_AT = "2026-12-29T23:06:35.000Z";
 let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
@@ -5367,39 +5373,12 @@ async function route(request, env, ctx) {
     wing.pathname = "/tech.html";
     return fetchAsset(new Request(wing, request), env);
   }
-  /* Poster host serves the same app shell; rewrite only the head metadata
-     so crawlers/shares see Poster identity + its own canonical instead of
-     a duplicate of the main assistant (old-metadata confusion). */
+  /* Poster host serves the Poster screen itself: domain, title and
+     screen agree; the chat shell is never shown under this host. */
   if (url.pathname === "/" && url.hostname === "poster.madindz.eu.org") {
-    const res = await fetchAsset(request, env);
-    if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html"))
-      return res;
-    let html = await res.text();
-    const headEnd = html.indexOf("</head>");
-    if (headEnd > 0) {
-      let head = html.slice(0, headEnd)
-        .replace(/<title>[^<]*<\/title>/,
-          "<title>Poster — MADINDZ | منشورات محلك بالدارجة الجزائرية</title>")
-        .replace(/(<meta name="description" content=")[^"]*(")/,
-          "$1Poster داخل MADINDZ: حضّر منشور محلك بالدارجة الجزائرية، راجعو ووافق عليه قبل أي نشر.$2")
-        .replace(/(<link rel="canonical" href=")[^"]*(")/,
-          "$1https://poster.madindz.eu.org/$2")
-        .replace(/(<link rel="alternate" hreflang="[^"]*" href=")https:\/\/madindz\.eu\.org\//g,
-          "$1https://poster.madindz.eu.org/")
-        .replace(/(<meta property="og:title" content=")[^"]*(")/,
-          "$1Poster — MADINDZ$2")
-        .replace(/(<meta property="og:description" content=")[^"]*(")/,
-          "$1منشور محلك بالدارجة الجزائرية، يتحضّر وتراجعو وتوافق عليه قبل النشر.$2")
-        .replace(/(<meta property="og:url" content=")[^"]*(")/,
-          "$1https://poster.madindz.eu.org/$2")
-        .replace(/(<meta name="twitter:title" content=")[^"]*(")/,
-          "$1Poster — MADINDZ$2");
-      html = head + html.slice(headEnd);
-    }
-    const h = new Headers(res.headers);
-    h.delete("content-length"); h.delete("etag"); h.set("vary", "Host");
-    return new Response(request.method === "HEAD" ? null : html,
-      { status: res.status, headers: h });
+    const wing = new URL(request.url);
+    wing.pathname = "/poster/index.html";
+    return fetchAsset(new Request(wing, request), env);
   }
   return fetchAsset(request, env);
 }

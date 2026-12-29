@@ -173,6 +173,18 @@ def sync_studio_sw():
     sw.write_text(text, encoding="utf-8")
 
 
+def sync_studio_worker_map(mapping):
+    w = ROOT / "studio" / "_worker.js"
+    if not w.is_file():
+        return
+    sub = {k[len("/studio"):]: v for k, v in mapping.items()
+           if k.startswith("/studio/") and k != "/studio/_worker.js"}
+    text = w.read_text(encoding="utf-8")
+    text = re.sub(r"const FINGERPRINTS = \{[^}]*\};",
+                  "const FINGERPRINTS = " + json.dumps(sub, sort_keys=True) + ";",
+                  text, count=1)
+    w.write_text(text, encoding="utf-8")
+
 def sync_manifest():
     files = []
     for p in sorted(ROOT.rglob("*")):
@@ -224,6 +236,8 @@ def main():
     paths = asset_paths()
     sync_studio_sw()
     mapping = sync_worker_map(paths)
+    sync_studio_worker_map(mapping)
+    mapping = sync_worker_map(asset_paths())
     sync_html(mapping)
     count = sync_manifest()
     print(f"SYNC_ASSETS_OK fingerprints={len(mapping)} manifest_files={count}")

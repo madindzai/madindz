@@ -272,7 +272,7 @@
       var ta=document.createElement('textarea');ta.value=code;
       ta.style.position='fixed';ta.style.opacity='0';
       document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');done();}catch(e){}
+      try{if(document.execCommand('copy'))done();else if(window.MADINDZToast)MADINDZToast('تعذّر النسخ الآن');}catch(e){if(window.MADINDZToast)MADINDZToast('تعذّر النسخ الآن')}
       ta.remove();
     }
   }

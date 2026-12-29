@@ -37,7 +37,7 @@ ok(L('') === 'fusha', 'empty defaults fusha');
 ok(ctx.languageLine('franco').includes('الفصحى البسيطة فقط') && ctx.languageLine('franco').includes('ممنوع الدارجة'), 'franco understood, answered fusha');
 ok(ctx.languageLine('fr').includes('français'), 'french line');
 ok(ctx.languageLine('en').includes('English'), 'english line');
-ok(w.includes('const userLang = lastUser ? detectLanguage(lastUser.content) : "fusha";'),
+ok(w.includes('uiLang !== "ar" ? uiLang'),
   'handleChat wires detectLanguage');
 ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'), 'arabic/franco replies fusha-filtered');
 

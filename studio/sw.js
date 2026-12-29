@@ -6,7 +6,7 @@
    cache-first. Cross-origin engine downloads (FFmpeg/MediaPipe CDN)
    are never intercepted or cached here — the browser HTTP cache owns
    them, and no user media ever passes through this worker. */
-const CACHE = "madindz-studio-e47f1616d4de";
+const CACHE = "madindz-studio-24d1b51d4418";
 const SHELL = [
   "./",
   "./index.html",
@@ -22,7 +22,9 @@ const SHELL = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL))
+      /* One missing shell file must not fail the whole install and
+         strand the returning user on the previous worker. */
+      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });

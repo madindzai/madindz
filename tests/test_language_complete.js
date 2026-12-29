@@ -62,7 +62,7 @@ ok(Object.keys(REMAIN.fr).every(k=>REMAIN.fr[k]===DICT.fr[k]&&REMAIN.en[k]===DIC
 const studioPairs=JSON.parse(studio.match(/Object\.assign\(MDZ_UI_TEXT,(\{[\s\S]*?\})\);\nObject\.assign\(MDZ_UI_TEXT,\{"،"/)[1]);
 ok(Object.keys(REMAIN.fr).every(k=>studioPairs[k]&&studioPairs[k][0]===REMAIN.fr[k]&&studioPairs[k][1]===REMAIN.en[k]),'studio dict == main dict');
 // French must not be English in disguise; dangerous mistranslation fixed.
-const sameOk=new Set(['WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','✨ Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija ✓','Annaba','MADINDZ — Tech','Menu · Tech','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
+const sameOk=new Set(['Studio','WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija','Annaba','MADINDZ — Tech','Menu · Tech','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
 for(const k of Object.keys(REMAIN.fr))
   ok(REMAIN.fr[k]!==REMAIN.en[k]||sameOk.has(REMAIN.fr[k]),'fr not english: '+k+' => '+REMAIN.fr[k]);
 ok(REMAIN.fr['اضغط مرتين للتأكيد']==='Appuie deux fois pour confirmer','wipe confirm fr honest');
