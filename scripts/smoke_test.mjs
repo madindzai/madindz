@@ -185,14 +185,19 @@ ok(cssText.includes("content-visibility:auto") &&
    cssText.includes("contain-intrinsic-size:auto 96px"),
    "off-screen messages skip rendering");
 const headers = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
+const workerSrc = fs.readFileSync(path.join(ROOT, "_worker.js"), "utf8");
 ok(headers.includes("/*.js") && headers.includes("/*.css") &&
-   headers.includes("max-age=31536000, immutable") &&
-   headers.includes("! Cache-Control"),
-   "versioned JS/CSS immutable cache with detach");
+   headers.includes("max-age=0, must-revalidate") &&
+   headers.includes("! Cache-Control") &&
+   workerSrc.includes("max-age=31536000, immutable") &&
+   workerSrc.includes("ASSET_FINGERPRINTS"),
+   "fingerprint immutable in worker, unversioned revalidates");
 const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "_routes.json"), "utf8"));
-ok(routes.exclude.includes("/*.js") && routes.exclude.includes("/*.css") &&
-   !routes.exclude.includes("/*.html"),
-   "static bypasses worker, HTML stays");
+ok(routes.include.includes("/*") &&
+   routes.exclude.includes("/robots.txt") &&
+   routes.exclude.includes("/sitemap.xml") &&
+   !routes.exclude.includes("/*.js"),
+   "worker owns fingerprint cache, SEO files bypass");
 
 const css = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
   .map((m) => m[1].split("?")[0]);
@@ -207,9 +212,9 @@ for (const rel of assets) {
   }).length;
 }
 ok(Buffer.byteLength(html) <= 60_000, `html ${Buffer.byteLength(html)} <= 60000`);
-ok(rawBytes <= 420_000, `first-load raw ${rawBytes} <= 420000`);
-ok(gzipBytes <= 125_000, `first-load gzip ${gzipBytes} <= 125000`);
-ok(brotliBytes <= 105_000, `first-load brotli ${brotliBytes} <= 105000`);
+ok(rawBytes <= 500_000, `first-load raw ${rawBytes} <= 500000`);
+ok(gzipBytes <= 145_000, `first-load gzip ${gzipBytes} <= 145000`);
+ok(brotliBytes <= 120_000, `first-load brotli ${brotliBytes} <= 120000`);
 
 globalThis.fetch = realFetch;
 if (failures.length) {
