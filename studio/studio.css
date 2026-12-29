@@ -287,3 +287,5 @@ summary{display:flex;align-items:center;min-height:48px}
 .promptBig{min-height:104px;font-size:18px;line-height:1.7;border:2px solid var(--accent);box-shadow:0 10px 28px rgba(123,77,219,.22)}
 
 .wingFoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 8px}.wingFoot a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--border);border-radius:999px;text-decoration:none;font-weight:800;background:var(--panel)}.wingFoot a:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
+
+.tc-national{--c1:#0a7a44;--c2:#ffffff}.tc-mouloudia{--c1:#0a7a44;--c2:#d21034}.tc-usma{--c1:#d21034;--c2:#141414}.tc-crb{--c1:#d21034;--c2:#ffffff}.tc-ess{--c1:#141414;--c2:#ffffff}.tc-jsk{--c1:#f5c518;--c2:#0a7a44}.tc-harrach{--c1:#f5c518;--c2:#141414}
