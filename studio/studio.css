@@ -85,7 +85,6 @@ input[type=text],textarea{border-radius:var(--r-md);padding:12px 16px}
 .flowSteps li.done{color:var(--text)}
 .flowSteps li.done b{background:#1d7a4f;color:#fff;border-color:#1d7a4f}
 .flowHint{margin:12px 0 0;text-align:center}
-#step2.autoOnly #cmdHint,#step2.autoOnly .row:has(#cmd){display:none}
 #fixBtn{width:100%;margin-top:10px;min-height:52px;font-weight:800;border-color:var(--accent2)}
 .logCard details summary{cursor:pointer;font-weight:800}
 .logCard #log{margin-top:12px}
@@ -199,10 +198,6 @@ summary{display:flex;align-items:center;min-height:48px}
 .sceneFields input{min-height:48px;font-size:16px}
 .textStyles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px}
 .styleThumb{width:36px;height:64px;border-radius:8px;border:1px solid var(--border);background:#0b1226}
-.sharePlatforms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
-.sharePlatforms button{min-height:48px!important;font-size:15px!important}
-.sharePlatforms .waShare{background:#25d366;border-color:#25d366;color:#062b16}
-.shareHint{grid-column:1/-1;margin:0;text-align:center}
 
 /* Phone defects fix (28 Dec 2026, owner screenshots): sticky topbar was
    covering style buttons, preview too tall, fields under keyboard. */
@@ -262,9 +257,6 @@ summary{display:flex;align-items:center;min-height:48px}
 .selfieActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .selfieActions button{min-height:52px;font-size:16px;font-weight:800;border-radius:14px}
 #selfieDownload{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);border-color:transparent;color:#fff}
-.selfieShareRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;grid-column:1/-1}
-.selfieShareRow button{min-height:48px;font-size:15px}
-.selfieShareRow .waShare{background:#25d366;border-color:#25d366;color:#062b16}
 .selfieActions .hint{grid-column:1/-1;text-align:center}
 
 /* Owner screenshot fix (28 Dec 2026): sticky topbar overlapped MDZ/title
@@ -294,7 +286,6 @@ summary{display:flex;align-items:center;min-height:48px}
     platform buttons fit their names, buttons stop inheriting 1.8. */
  html{scroll-padding-top:150px}
  button,.downloadBtn{line-height:1.4}
- .selfieShareRow button,.sharePlatforms button{padding-inline:4px}
  .selfieActions button{padding-inline:8px;line-height:1.35}
  #selfieShare{grid-column:1/-1}
  .langPick select{min-height:44px;max-width:none}

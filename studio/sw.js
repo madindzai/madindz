@@ -6,17 +6,14 @@
    cache-first. Cross-origin engine downloads (FFmpeg/MediaPipe CDN)
    are never intercepted or cached here — the browser HTTP cache owns
    them, and no user media ever passes through this worker. */
-const CACHE = "madindz-studio-65f3c38a474e";const SHELL = [
+const CACHE = "madindz-studio-128642def1b9";const SHELL = [
   "./",
   "./index.html",
   "./studio.css",
   "./studio.js",
   "./manifest.webmanifest",
   "./favicon.svg",
-  "./apple-touch-icon.png",
   "./icon-192.png",
-  "./icon-512.png",
-  "./maskable-512.png",
 ];
 self.addEventListener("install", event => {
   event.waitUntil(

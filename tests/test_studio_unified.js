@@ -24,13 +24,13 @@ for(const r of new Set(refs)) ok(ids.includes(r),'js ref exists in html: '+r);
 ok((html.match(/data-text-style=/g)||[]).length===6,'text style picker auto+5');
 ok(html.includes('شرح يوصل للهدف'),'explainer style in UI');
 ok(html.includes('id="textPrompt"')&&html.includes('id="textPreview"'),'text prompt + preview');
-ok(js.includes('function runTextVideo')&&js.includes('drawTextScene')&&js.includes('textMusicWAV'),'text generator wired');
+ok(js.includes('function runTextVideo')&&js.includes('drawTextScene')&&js.includes('textAudioPCM'),'text generator wired');
 ok(js.includes('OfflineAudioContext')&&js.includes('textvoice.wav'),'music generated mathematically, no audio files');
 ok(js.includes('function proEncodeTextVideo')&&js.includes('VideoEncoder')&&js.includes('AudioEncoder'),'pro webcodecs engine wired');
 ok(js.includes('function muxMP4')&&!js.includes('mp4-muxer'),'own mp4 muxer, no external lib');
 ok(js.includes('pro engine fallback to ffmpeg'),'pro failure falls back to ffmpeg');
 ok(js.includes('Kinetic typography')&&js.includes('Light particles')&&js.includes('smart top progress'),'kinetic words + particles + progress');
-ok(!/textMusicWAV[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing');
+ok(!/textAudioPCM[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing');
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileFramesPlan','async function runTextVideo')
@@ -57,7 +57,7 @@ ok(exTopic.length===4&&exTopic.every(x=>x.includes('\n')),'bare topic still fram
 ok(!js.includes('fillText("MADINDZ"'),'no MADINDZ word drawn in frames');
 ok(js.includes('function drawBrandMark(x)')&&js.includes('drawBrandMark(x);'),'brand mark wired into drawTextScene');
 {
-  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','/* Music composed mathematically');
   const D=new Function(drawCode+';return{drawTextScene};')();
   for(const style of ['manuscript','cards','wave','info','explain']){
     for(const anim of [null,{t:.5,g:.5,n:style==='explain'?4:3}]){
@@ -198,7 +198,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 }
 // interactive captions: active word coloured + bigger, follows scene time
 {
-  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','/* Music composed mathematically');
   const D=new Function(drawCode+';return{drawTextScene,setBrand:(n,sh)=>{brandIdentity.name=n;brandIdentity.show=sh;}};')();
   const draw=(style,t)=>{
     const texts=[];let lastScale=1;const grad={addColorStop(){}};
@@ -245,7 +245,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(api.loadBrandIdentity(store).name===''&&!store.m[api.BRAND_KEY],'identity cleared from device');
   ok(html.includes('id="brandName"')&&html.includes('id="brandShow"')&&html.includes('id="brandClear"'),'identity field+toggle+clear in UI');
   ok(js.includes('loadBrandIdentity(localStorage)')&&js.includes('clearBrandIdentity(localStorage)'),'identity localStorage only');
-  ok(js.includes('نفس الحركة والترجمة كلمة بكلمة'),'same captions both engines');
+  ok(fs.readFileSync(path.join(root,'dict-studio.js'),'utf8').includes('نفس الحركة والترجمة كلمة بكلمة'),'same captions both engines');
 }
 // processing log: real percentage + clear bar, ends on جاهز
 {
@@ -267,7 +267,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('drawFrame(cv, previewBlend'),'preview same renderer');
   ok(js.includes('compileFramesPlan')&&js.includes('"-framerate"')&&
      js.includes('f%04d.jpg'),'ffmpeg compresses animated frame sequence');
-  ok(!js.includes('textSceneJPEG(scenes[i]'),'ffmpeg no longer still scenes');
+  ok(!js.includes('textSceneJPEG'),'dead still-scene path deleted');
   ok(api.easeOutCubic(0)===0&&api.easeOutCubic(1)===1&&api.easeOutCubic(.5)>.5,
     'easeOutCubic natural');
   ok(api.easeOutBack(1)===1&&api.easeOutBack(.7)>1,'easeOutBack overshoot');
@@ -409,7 +409,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     'worker frames get split+pulse, identical to main thread');
   ok(js.includes('pulseScale(pulse)'),'keyword visual breathes with pulse');
   // drawn proof: split moves captions to lower half, off stays centred
-  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','async function textSceneJPEG');
+  const drawCode=slice('function textKeyword','/*textgen-end*/')+slice('function textSeedRand','/* Music composed mathematically');
   const D=new Function(drawCode+';return{drawTextScene};')();
   const draw=(style,opts,pulse)=>{
     const texts=[];const grad={addColorStop(){}};let ty=0;

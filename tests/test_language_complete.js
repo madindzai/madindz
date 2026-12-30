@@ -41,7 +41,9 @@ for(const f of ['tech.html','today.html','privacy.html','terms.html','data-delet
 ok(i18n.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"),'i18n dir switch');
 const studio=fs.readFileSync('studio/studio.js','utf8');
 ok(studio.includes("documentElement.dir = MDZ_LANG"),'studio dir switch');
-ok(studio.includes('Object.assign(MDZ_UI_TEXT'),'studio full dict');
+ok(fs.readFileSync('studio/dict-studio.js','utf8').includes('Object.assign(window.MDZ_UI_TEXT_DATA'),'studio full dict');
+ok(studio.includes('mdzEnsureDict')&&studio.includes('dict-studio.js?v='),'studio dict loads on demand');
+ok(!studio.includes('const MDZ_UI_TEXT = {"'),'studio dict not in first load');
 const css=fs.readFileSync('madindz.css','utf8');
 ok(css.includes('html[dir=ltr] #sheetSettings.show{transform:none}'),'settings visible in LTR');
 const integrated=fs.readFileSync('integrated.js','utf8');
@@ -59,7 +61,8 @@ const dm=fs.readFileSync('dict-main.js','utf8');
 const REMAIN=JSON.parse(dm.match(/const REMAIN=(\{[\s\S]*\});\nwindow\.__MDZ_DICT/)[1]);
 ok(Object.keys(REMAIN.fr).length===Object.keys(DICT.fr).length,'dict-main/i18n same size');
 ok(Object.keys(REMAIN.fr).every(k=>REMAIN.fr[k]===DICT.fr[k]&&REMAIN.en[k]===DICT.en[k]),'dict-main == i18n values');
-const studioPairs=JSON.parse(studio.match(/Object\.assign\(MDZ_UI_TEXT,(\{[\s\S]*?\})\);\nObject\.assign\(MDZ_UI_TEXT,\{"،"/)[1]);
+const studioDict=fs.readFileSync('studio/dict-studio.js','utf8');
+const studioPairs=JSON.parse(studioDict.match(/Object\.assign\(window\.MDZ_UI_TEXT_DATA,(\{[\s\S]*?\})\);\nObject\.assign\(window\.MDZ_UI_TEXT_DATA,\{"،"/)[1]);
 ok(Object.keys(REMAIN.fr).every(k=>studioPairs[k]&&studioPairs[k][0]===REMAIN.fr[k]&&studioPairs[k][1]===REMAIN.en[k]),'studio dict == main dict');
 // French must not be English in disguise; dangerous mistranslation fixed.
 const sameOk=new Set(['Studio','WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija','Annaba','MADINDZ — Tech','Menu · Tech','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
