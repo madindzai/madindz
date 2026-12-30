@@ -2663,7 +2663,9 @@ async function visionFallback(env, prompt, imageDataUri, budget) {
   if (!(budget && budget.aborted) && providerReady(env, groq) &&
       (providerCooldown.get("groq") || 0) <= Date.now()) {
     try {
-      const model = env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";
+      // Groq catalog (checked 30 Dec 2026): the only vision model is
+      // qwen/qwen3.8-27b; the old llama-4-scout id 404s silently.
+      const model = env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
       const res = await fetchTimeout(groq.url, { method: "POST",
         headers: { "content-type": "application/json",
           "authorization": "Bearer " + env[groq.key] },
@@ -4837,7 +4839,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T04:45:28.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T04:47:40.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

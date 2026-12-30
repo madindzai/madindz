@@ -29,7 +29,7 @@ eval('const VISION_MODEL="@cf/meta/llama-3.2-11b-vision-instruct",VISION_MODEL2=
   ok(out2.provider==='workers-ai-scout'&&out2.reply.includes('Scout'),'scout fallback');
   const scout=calls.find(c=>c.model.includes('scout'));
   ok(scout.inputs.messages[0].content[1].image_url.url.startsWith('data:image/jpeg'),'scout image_url data uri');
-  ok(w.includes('meta-llama/llama-4-scout-17b-16e-instruct'),'groq vision fallback');
+  ok(w.includes('env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b"'),'groq vision fallback is catalog model');
   ok(w.indexOf('groq-vision-fallback')<w.indexOf('openrouter-vision-fallback'),'groq before openrouter');
   ok(w.includes('الصورة أمامك الآن'),'compact vision prompt, no full system');
   ok(!/return system\+"\\n"\+SKILLS\.image/.test(w),'vision prompt not full system');
