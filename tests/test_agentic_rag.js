@@ -87,8 +87,8 @@ ok(ctx.PLATFORM_KNOWLEDGE.every(k => !/واش|علاش|بزاف|درك|خويا/
     'general question plans no tools');
 
   // Grounded citations gate.
-  ok(ctx.groundingLine(2).includes('[منصة 1]') &&
-     ctx.groundingLine(2).includes('لا أملك معلومة مؤكدة'),
+  ok(ctx.groundingLine(2).includes('بعلامتها كما هي') &&
+     ctx.groundingLine(2).includes('غير مؤكدة'),
     'grounding line demands citations, admits unknown');
   ok(ctx.groundingLine(0) === '', 'no sources, no grounding line');
   const uncited = 'ينشر Poster مباشرة في فيسبوك وإنستغرام منذ اليوم دون أي مراجعة من صاحب الحساب إطلاقاً.';

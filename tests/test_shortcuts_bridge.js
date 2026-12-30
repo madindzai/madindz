@@ -6,7 +6,7 @@ const ok = (c, m) => { n++; if (!c) { f++; console.log('FAIL', m); } };
 const html = r('index.html'), js = r('madindz.js'), boot = r('boot.js'),
   worker = r('_worker.js'), css = r('madindz.css');
 
-for (const [kind, label] of [['summarize','لخّص'],['darija','بالدارجة'],
+for (const [kind, label] of [['summarize','لخّص'],['darija','ببساطة'],
   ['shorter','قصّر'],['example','مثال'],['next','الخطوة الجاية']]) {
   ok(js.includes(`['${kind}','${label}']`), 'shortcut ' + kind);
   ok(worker.includes(kind + ':"'), 'worker instruction ' + kind);

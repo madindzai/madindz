@@ -15,7 +15,7 @@ ok(sys.includes('مساعد ذكاء اصطناعي جزائري'), 'SYSTEM Alge
 ok(sys.includes('ممنوع الدارجة في جوابك نهائياً'), 'SYSTEM fusha-only, Darija banned');
 for (const word of ['افهم الدارجة','الفصحى البسيطة فقط'])
   ok(sys.includes(word), 'SYSTEM Algerian marker ' + word);
-for (const bad of ['ممنوع خلط اللهجات'])
+for (const bad of ['ممنوع الدارجة في جوابك نهائياً'])
   ok(sys.includes(bad), 'SYSTEM bans marker ' + bad);
 ok(sys.includes('ممنوع خلط'), 'no dialect mixing');
 ok(sys.includes('لا تدّعِ أنك إنسان أو من بلد'), 'never claim person/country origin');
@@ -23,14 +23,14 @@ ok(sys.includes('أنا MADINDZ، مساعد ذكاء اصطناعي جزائر�
 
 // Anti-hallucination: unknown stated, one clarifying question, plain correction.
 ok(sys.includes('لا أعرف/غير مؤكد'), 'unknown stated honestly in fusha');
-ok(sys.includes('وسؤال واحد'), 'one clarifying question');
-ok(sys.includes('لا اختراع اسم/تاريخ/سعر/رقم'),
+ok(sys.includes('سؤالاً واحداً'), 'one clarifying question');
+ok(sys.includes('لا تخترع اسماً أو تاريخاً أو سعراً أو رقماً'),
    'never invent names/dates/prices/facts');
 ok(sys.includes('فاعترف وصحح'), 'correct own error plainly');
 
 // Personas/skills that ride on SYSTEM carry the same default.
-ok(w.includes('الجواب بالفصحى البسيطة فقط'), 'general persona fusha-only');
-ok(w.includes('تُعرض بالفصحى البسيطة: ادرس المشكلة'), 'projectideas fusha');
+ok(w.includes('في العربية أجب بالفصحى البسيطة فقط'), 'general persona fusha-only');
+ok(w.includes('أفكار مشاريع أصلية: مشكلة حقيقية'), 'projectideas fusha');
 ok(w.includes('لا تقل إنك من المغرب') && w.includes('لا تقل إنك من مصر'),
    'ma/eg guides keep Algerian identity');
 

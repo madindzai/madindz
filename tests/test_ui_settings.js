@@ -145,7 +145,7 @@ ok(integrated.includes('id="posterPublish" disabled'), 'poster publish starts di
 ok(integrated.includes('function posterReady()'), 'poster readiness gate');
 ok(integrated.includes('اكتب نص المنشور'), 'caption required');
 ok(integrated.includes('اكتب رقم واتساب صحيح'), 'valid WhatsApp required');
-ok(integrated.includes('الجدولة لازم تكون في المستقبل'), 'future schedule required');
+ok(integrated.includes('اختر وقتاً في المستقبل'), 'future schedule required');
 ok(integrated.includes('وافق على حفظ المسودة'), 'consent required');
 ok(integrated.includes('يتحفظ على جهازك برك'), 'WhatsApp local storage explained');
 ok(integrated.includes('id="posterWaClear"'), 'WhatsApp can be erased from device');
@@ -439,7 +439,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(html.includes('data-feature="auth.google"') &&
      html.includes('data-href="/api/auth/google/start"'),
      'Gmail entry uses the official auth start route');
-  ok(html.includes('الحساب غير للحفظ والمزامنة'),
+  ok(html.includes('الحساب للحفظ والمزامنة بين أجهزتك فقط'),
      'honest Gmail-live state next to the button');
   ok(!/type="password"/i.test(html), 'no password field anywhere on the site');
   ok(integrated.includes("'auth.google':{state:'live'") &&

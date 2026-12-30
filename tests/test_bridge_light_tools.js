@@ -83,7 +83,7 @@ ok(back.title === 'تخفيض الهواتف', 'bridge header round-trips Arabic
 ok(ctx.encodeBridgeHeader(null) === 'none', 'no command header none');
 ok(w.includes('"x-madindz-bridge": encodeBridgeHeader(bridgeCmd)'),
   'worker sends bridge header');
-ok(w.includes('لا تدّعِ النشر'), 'model told draft only, no publish claim');
+ok(w.includes('المسودة جاهزة للمراجعة والموافقة'), 'model told draft only, no publish claim');
 
 // Hybrid search: typo/dialect query still finds the wing (trigram leg).
 ok(ctx.retrievePlatformKnowledge('هل ينشر بوستر مباشرة؟')[0].id ===

@@ -28,10 +28,10 @@ ok(j.includes('wing:techWing')&&j.includes('mode:techKind'),'wing+mode sent, ser
 for(const k of['build','fix','review','check'])ok(h.includes('data-kind="'+k+'"'),'kind '+k);
 ok(h.includes('maxlength="6000"')&&j.includes('.slice(0,6000)'),'code paste fits');
 // Server persona: real programmer, anti-hallucination, full code.
-ok(w.includes('مبرمج حقيقي يبني ويصلح كود أجنحة MADINDZ وPoster وStudio'),'tech persona is wing programmer');
-ok(w.includes('ممنوع اختراع ملف أو دالة أو سطر موجود'),'no invented files/functions');
-ok(w.includes('الكود الكامل العامل في كتلة مغلقة')&&w.includes('لا مقتطف ولا سطر واحد'),'full code, not one line');
-ok(w.includes('لا تملك وصولاً حياً إلى المستودع'),'honest no live repo access');
+ok(w.includes('تقني MADINDZ: ابنِ وأصلح وراجع كود MADINDZ والمنشورات والاستوديو'),'tech persona is wing programmer');
+ok(w.includes('فلا تخترع ملفاً أو دالة'),'no invented files/functions');
+ok(w.includes('كوداً كاملاً مغلقاً'),'full code, not one line');
+ok(w.includes('لا وصول حياً للمستودع'),'honest no live repo access');
 ok(w.includes('code:      { max_tokens: 1600'),'code token budget for full code');
 ok(c.includes('.techCode')&&c.includes('.techPreviewFrame'),'code card styles');
 ok(/tech\.(css|js)\?v=[0-9a-f]{12}/.test(h),'cache fingerprinted');

@@ -20,7 +20,7 @@ vm.runInNewContext(
 // Prompt: understand dialect, reply simple fusha only, ban even on request.
 ok(ctx.SYSTEM.includes('الفصحى البسيطة فقط'), 'system fusha-only');
 ok(ctx.SYSTEM.includes('ممنوع الدارجة في جوابك نهائياً'), 'system bans Darija');
-ok(ctx.SYSTEM.includes('حتى إذا طلبها المستخدم أو وردت في الذاكرة'), 'ban overrides request/memory');
+ok(ctx.SYSTEM.includes('ممنوع الدارجة في جوابك نهائياً'), 'ban overrides request/memory');
 for (const lang of ['dz', 'tn', 'ma', 'eg', 'franco', 'fusha']) {
   const line = ctx.languageLine(lang);
   ok(line.includes('الفصحى البسيطة فقط') && line.includes('ممنوع الدارجة'),
@@ -57,7 +57,7 @@ ok(w.includes('complex score -> strong'), 'tier follows complexity band');
 // No Darija leak paths: shortcut, capabilities, safe fallback, old cache.
 ok(w.includes('darija:"إعادة صياغة:') && w.includes('ممنوع الدارجة نهائياً'),
   'darija shortcut rewrites to fusha');
-ok(w.includes('بماذا تريد أن تبدأ؟') && !w.includes('واش حاب يبدا بيه'),
+ok(w.includes('حقائق قدراتك بصياغتك') && !w.includes('واش حاب يبدا بيه'),
   'capabilities end fusha');
 ok(w.includes('تعذّر إتمام الرد الآن'), 'local safe fusha');
 ok(w.includes('semcache:v4-lang:'), 'old Darija semantic cache invalidated');

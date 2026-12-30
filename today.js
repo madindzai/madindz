@@ -36,7 +36,7 @@ function draw(title){
  x.fillStyle='rgba(10,8,30,.55)';x.fillRect(60,760,960,470);
  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
  let fs=72;x.font='800 '+fs+'px Arial';while(x.measureText(title).width>920&&fs>34){fs-=4;x.font='800 '+fs+'px Arial'}x.fillText(title,540,900,920);
- x.font='42px Arial';x.fillText('MADINDZ · بالدارجة الجزائرية',540,1010,920);
+ x.font='42px Arial';x.fillText('MADINDZ',540,1010,920);
  return cv;}
 $('make').onclick=()=>{
  const idea=($('idea').value||'').trim();
@@ -46,7 +46,7 @@ $('make').onclick=()=>{
  hideError();
  const title=idea||('جديد اليوم في '+cat);
  const caption='سلام! '+title+' — مرحباً بكم، زورونا اليوم.';
- const tags='#الجزائر #دارجة '+(cat?'#'+cat.replace(/\s+/g,'_')+' ':'')+'#MADINDZ';
+ const tags='#الجزائر '+(cat?'#'+cat.replace(/\s+/g,'_')+' ':'')+'#MADINDZ';
  const finish=cv=>{cv.toBlob(blob=>{
    if(!blob){showError('تعذّر تجهيز الصورة. حاول مرة أخرى.');return;}
    const url=URL.createObjectURL(blob);
@@ -56,8 +56,8 @@ $('make').onclick=()=>{
    $('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
   },'image/webp',.92);};
  if(photoUrl){const img=new Image();img.onload=()=>{const cv=draw(title);
-   const x=cv.getContext('2d');x.globalCompositeOperation='destination-over';
-   const sc=Math.max(1080/img.width,760/img.height),dw=img.width*sc,dh=img.height*sc;x.drawImage(img,(1080-dw)/2,(760-dh)/2,dw,dh);finish(cv);};
+   const x=cv.getContext('2d');x.globalCompositeOperation='source-over';x.save();x.beginPath();x.rect(0,0,1080,760);x.clip();
+   const sc=Math.max(1080/img.width,760/img.height),dw=img.width*sc,dh=img.height*sc;x.drawImage(img,(1080-dw)/2,(760-dh)/2,dw,dh);x.restore();finish(cv);};
   img.onerror=()=>{showError('تعذّرت قراءة صورتك، فصُنع المنشور دونها. اختر صورة أخرى إن أردت.',
    'اختر صورة أخرى',()=>$('photo').click());finish(draw(title));};
   img.src=photoUrl;}

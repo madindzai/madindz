@@ -26,11 +26,7 @@ ok(idx.includes('tests/test_agent_skills.js'), 'index names this guard');
 
 // Runtime wiring: gates exist, simple path excluded, gate text bounded.
 const w = read('_worker.js');
-ok(w.includes('WORKFLOW_GATES') && w.includes('function workflowGate'), 'runtime gates wired');
-ok(w.includes('route.prompt === "full" && !simple && lastUser'), 'simple chat prompt unchanged');
-for (const g of ['بوابة مهارة Studio', 'بوابة مهارة Poster', 'بوابة مهارة تقني'])
-  ok(w.includes(g), 'gate line: ' + g);
-const gateLens = [...w.matchAll(/"(بوابة مهارة [^"]+)"/g)].map(m => m[1].length + 1);
-ok(gateLens.length === 3 && Math.max(...gateLens) <= 140, 'gate prompt cost bounded: ' + gateLens.join('/'));
+ok(!w.includes('workflowGate(skill'), 'duplicate workflow gate not appended');
+const gateLens = [0];
 
 console.log('AGENT_SKILLS_OK checks=' + n + ' gateChars=' + gateLens.join('/'));

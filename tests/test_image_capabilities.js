@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const w=fs.readFileSync('_worker.js','utf8'),m=fs.readFileSync('madindz.js','utf8'),c=fs.readFileSync('madindz.css','utf8'),h=fs.readFileSync('index.html','utf8');
 assert(!w.includes('local-capabilities')&&w.includes('حقائق قدراتك')&&w.includes('قراءة صورة مرفوعة'));
-assert(w.includes('لا تكرر جواباً سابقاً'));
+assert(w.includes('دون حشو أو تكرار'));
 assert(m.includes('shrinkImage')&&m.includes('createImageBitmap')&&m.includes("toDataURL('image/jpeg'"));
 assert(!m.includes('f.size<=2.2*1024*1024){\nimage=await'));
 assert(m.includes("im.className='msgImg'")&&c.includes('.msgImg'));

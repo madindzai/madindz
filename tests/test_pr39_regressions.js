@@ -83,7 +83,7 @@ class El{
   pEls.posterContextNotice.hidden===false&&pEls.posterTools.dataset.commerce==='0',
   'health Poster: no share text, empty time, honest context notice');
  ok(pEls.posterWhen.dataset.suggestedWhen&&pEls.posterWhenSuggestion.hidden===false&&
-  pEls.posterWhenSuggestionText.textContent.includes('ما تعبّاش'),
+  pEls.posterWhenSuggestionText.textContent.includes('لا يُملأ'),
   'suggested time shown separately, not filled');
  currentIdea=examples.merchant;currentMode='merchant';
  P.prefillPosterFields();

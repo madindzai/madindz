@@ -41,7 +41,7 @@
   var mode = document.getElementById('techMode');
   var status = document.getElementById('techStatus');
   if (!form || !text) return;
-  try { var g = new URLSearchParams(location.search).get('goal'); if (g && !text.value) text.value = g.slice(0, 600); } catch (e) {}
+  try { var g = new URLSearchParams(location.search).get('goal'); if (g && !text.value) text.value = g.slice(0, 600); if (!text.value) text.value = localStorage.getItem('madindz-tech-draft') || ''; text.addEventListener('input', function(){ try { localStorage.setItem('madindz-tech-draft', text.value); } catch(e){} }); } catch (e) {}
 
   /* Microphone (owner 28 Dec 2026: «مكاش ميكروفون»): same browser
      speech-recognition pattern as main chat (madindz.js), ar-DZ.
@@ -472,7 +472,7 @@
       headers:{'content-type':'application/json'},
       body:JSON.stringify({wing:techWing,mode:techKind,lang:techLang,text:clean,
         taskId:techTask.id,turnstile:tok,hp:''})});
-    if(!r.ok){try{await r.text();}catch(e){}throw new Error('http '+r.status);}
+    if(!r.ok){var eb='';try{eb=(await r.json()).error||'';}catch(e){}var he=new Error('http '+r.status);he.status=r.status;he.code=eb;throw he;}
     if(!r.body||!r.body.getReader)throw new Error('no-stream');
     var reader=r.body.getReader(),dec=new TextDecoder(),buf='',out='',finalText='';
     function handle(block){

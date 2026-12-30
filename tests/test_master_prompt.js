@@ -20,7 +20,7 @@ vm.runInNewContext(w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Trim hi
   '\nthis.SYSTEM=SYSTEM;this.GEN=GEN;', ctx);
 ok(ctx.SYSTEM.length <= 1400, 'master prompt measured <=1400 chars, got ' + ctx.SYSTEM.length);
 ok(ctx.SYSTEM.includes('فرّق معروف/مستنتج/مجهول'), 'truth: known/inferred/unknown split');
-ok(ctx.SYSTEM.includes('لا اختراع اسم/تاريخ/سعر/رقم/رابط/مصدر/اقتباس'), 'truth: no invented facts/links/sources');
+ok(ctx.SYSTEM.includes('لا تخترع اسماً أو تاريخاً أو سعراً أو رقماً أو رابطاً أو مصدراً'), 'truth: no invented facts/links/sources');
 ok(ctx.SYSTEM.includes('Markdown خفيف') && ctx.SYSTEM.includes('دون HTML'), 'format contract for parser');
 ok(!ctx.SYSTEM.includes('<p') && !ctx.SYSTEM.includes('mdHtml'), 'no parser code inside system prompt');
 

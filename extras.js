@@ -251,10 +251,10 @@ $('syncExport').onclick=()=>{syncActive();
   toast('تصدّر كلش — بلا صور لا فيديوهات.');};
 $('syncImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());
-    if(d.app!=='MADINDZ'||!Array.isArray(d.conversations))throw new Error('bad');
-    syncMerge({conversations:d.conversations,memories:d.memories||[]});
-    syncSoon();toast('استوردنا بياناتك — المحادثات في.');}
-  catch(err){toast('الملف ماشي تاع MADINDZ — ما استوردنا والو.');}
+    if(d.app!=='MADINDZ'||(!Array.isArray(d.conversations)&&!Array.isArray(d.conversation)))throw new Error('bad');const convs=Array.isArray(d.conversations)?d.conversations:(d.conversation.length?[{id:'import-'+Date.now(),title:'محادثة مستوردة',messages:d.conversation,updatedAt:Date.now()}]:[]);
+    syncMerge({conversations:convs,memories:d.memories||[]});
+    syncSoon();toast('استوردنا بياناتك: '+convs.length+' محادثة و'+(d.memories||[]).length+' ذكرى. افتح محادثاتي لتراها.');}
+  catch(err){toast('هذا الملف ليس من MADINDZ، فلم نستورد شيئاً.');}
   e.target.value='';};
 
 /* No service worker (22 Dec owner phone: dead-image trap). boot.js
