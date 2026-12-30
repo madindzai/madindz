@@ -38,7 +38,7 @@ ok(terms.indexOf("لم يتأكد لدينا بعد") >
 // Provider transparency kept, folded.
 const prov = privacy.slice(privacy.indexOf("لمن يريد التفاصيل"));
 for (const p of ["Cloudflare Workers AI", "Google Gemini", "OpenRouter",
-    "SambaNova", "Tavily", "SerpApi"])
+    "SambaNova", "Tavily", "Google Custom Search"])
   ok(prov.includes(p), "privacy provider kept folded: " + p);
 ok(!privacy.slice(0, privacy.indexOf("لمن يريد التفاصيل"))
     .includes("Cloudflare"), "providers not on the plain face");

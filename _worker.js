@@ -134,6 +134,11 @@ function schoolIntent(text) {
   // research / graduation thesis = research pack, same complete rule.
   const lecture = /(محاضره|محاضرات|\bcours magistral\b|\blecture\b)/.test(s);
   const research = /(بحث جامعي|مذكره تخرج|مذكره ماستر|مذكره ليسانس|بحث تخرج|projet de fin|memoire de|thesis|research paper)/.test(s);
+  // Fitness exercises are training, never school («تمارين في الدار
+  // بلا معدات» routed bac): only a subject/level makes them school.
+  if (exercises && !exam && !lesson && !lecture && !research &&
+      /(في الدار|منزليه|رياضيه|عضلات|بطن|كارديو|لياقه|ضغط|سكوات|بلانك|جسم|وزن الجسم)/.test(s) &&
+      !SCHOOL_SUBJECT.test(s) && !SCHOOL_LEVEL.test(s)) return null;
   if (!exam && !lesson && !exercises && !lecture && !research) return null;
   const subject = SCHOOL_SUBJECT.test(s);
   const level = SCHOOL_LEVEL.test(s);
@@ -444,8 +449,8 @@ const PERSONAS = {
 // surrounding distinctive words (دابا/بغيت vs راك/درك) decide.
 const DIALECT_WORDS = {
   dz: ["واش","راك","راكم","راني","درك","مليح","صحيت","مكاش","مكانش","ماكاش","برك","غدوه","كيفاه","علاه","حاب","حابين","رايح","نروح","wach","rak","rani","dork","mlih","sahit","makach","kifah","3lah","hab"],
-  tn: ["شنحوالك","شنحوال","برشا","برشه","توا","يزي","عيشك","يعيشك","شنيه","شنوه","باللهي","نحب","باهي","ياسر","مريقل","هكا","chneya","chnahwelek","barcha","tawa","yezzi","3aychek","nheb","bellehi","behi","yaser"],
-  eg: ["ازيك","عايز","عايزه","كده","اوي","دلوقتي","علشان","عشان","ازاي","ايه","ليه","كويس","حاضر يا","عامل ايه"],
+  tn: ["شنحوالك","شنحوال","برشا","برشه","توا","يزي","عيشك","يعيشك","شنيه","شنوه","باللهي","باهي","ياسر","مريقل","هكا","chneya","chnahwelek","barcha","tawa","yezzi","3aychek","nheb","bellehi","behi","yaser"],
+  eg: ["ازيك","عايز","عايزه","كده","اوي","دلوقتي","علشان","عشان","ازاي","ليه","كويس","حاضر يا","عامل ايه"],
   ma: ["دابا","شنو","اشنو","بغيت","بغيتي","بغينا","مابغيتش","مزيان","مزيانه","واخا","صافي","دغيا","خاصني","خصني","خاصك","خصك","غادي","غاديه","فين","ماكاينش","مكاينش","هادشي","هادا","كيداير","كيدايره","كيدايرين","عافاك","بالزاف","صايب","خصو","خاصو","ديال","ديالي","باش","حيت","لاش","امتى","فوقاش","daba","chno","chnou","achno","mzyan","bghit","khassni","ghadi","fin","wakha","safi","dghya","makaynch","hadchi","kidayer","kidayr","kayn","kayna","khdma","khedma","chi","3afak","dyal","bach","hit","imta"],
 };
 // Greeting/fixed phrases discriminate where single words are shared.
@@ -688,12 +693,12 @@ function detectSkillIntent(text) {
   if (/استوديو|ستوديو|studio|مونتاج|عدل.*فيديو|قص.*فيديو|اصنع.*فيديو|دير.*فيديو/.test(s) &&
       !/(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|(فيديو|ريلز).*اعلان|سيناريو|storyboard/.test(s)) return "studio";
   if (/اقرا.*بصوت|اسمعني صوت|تكلم بصوت|صوتك|قارئ صوتي|voice over|text to speech|\btts\b/.test(s)) return "voice";
-  if (/تتذكر|تتفكر|تفكر|ذاكرتك|واش قلت لك|احفظ.*(عني|عليا)|انس.*(عني|عليا)|memory/.test(s)) return "memory";
+  if (/تتذكر|تتفكر|تفكر|ذاكرتك|ذاكرتي|واش قلت لك|واش تعرف (عليا|عني)|تعرف عليا|تذكر بلي|احفظ بلي|احفظ.*(عني|عليا)|امسح ذاكرتي|انس.*(عني|عليا)|memory/.test(s)) return "memory";
   if (/بالدارجه|دارجه جزائريه|جاوب.*دارجه|اشرح.*دارجه|معني.*بالدارجه/.test(s)) return "darija";
   if (/نظم.*(طلبي|الطلب|مهمتي|المهمه).*قبل التنفيذ|(اكتب|اصنع|جهز|حضر).{0,20}(برومبت|prompt)/.test(s)) return "proprompt";
   if (/pro ?prompt|برومبت احترافي|قالب مهمه|نظم مهمتي|شروط التسليم|معايير القبول/.test(s)) return "proprompt";
   if (/مخرج سينمائي|سينمائي|storyboard|سيناريو.*(فيديو|ريلز|reels)|(فيديو|ريلز|reels).*اعلان|اعلان.*(فيديو|ريلز|reels)|فيديو من (3|ثلاث|تلاته) (صور|تصاور)|(3|ثلاث|تلاته) (صور|تصاور).*(فيديو|ريلز|reels)|(فيديو|ريلز|reels).*(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|مونتاج.*(صور|تصاور|ريلز)/.test(s)) return "cinematic";
-  if (/افكار مشاريع|فكره مشروع|مشروع جديد|دراسه مشروع|خريطه ميزات|نموذج اولي|شكاوي المستخدمين|زاويه تميز|replica[- ]?skill|project ideas/.test(s)) return "projectideas";
+  if (/افكار مشاريع|افكار مشروع|فكره مشروع|مشروع (جديد|صغير)|اعطيني افكار|دراسه مشروع|خريطه ميزات|نموذج اولي|شكاوي المستخدمين|زاويه تميز|replica[- ]?skill|project ideas/.test(s)) return "projectideas";
   if (/اربط.*(اداه|خدمه|api)|ربط اداه|tool ?connect|connect.*tool/.test(s)) return "toolconnect";
   if (/ابحث.*مهار|اكتشف.*مهار|find[- ]?skills|قيم.*مهار/.test(s)) return "findskills";
   // Compound requests: the final deliverable decides the skill, so
@@ -705,7 +710,7 @@ function detectSkillIntent(text) {
   if (/صمم.*(واجهه|صفحه|موقع|لوحه)|تصميم (واجهه|صفحه|موقع)|frontend design|حسن (تصميم|شكل|مظهر).{0,30}(صفحه|موقع|واجهه|تطبيق)/.test(s)) return "design";
   // Image generation (not describing an attached/screenshot image).
   if (!/لقطه|صوره الشاشه|صف الصوره|حلل الصوره/.test(s) &&
-      /(^|\s)(ارسم|رسم لي|draw)(\s|$)|((ولد|اصنع|انشئ|اعمل|دير|generate|create).{0,24}(صوره|رسم|image|picture))/.test(s))
+      /(^|\s)(ارسم|ارسملي|ارسم لي|draw)(\s|$)|((ولد|اصنع|انشئ|اعمل|دير|صمم|generate|create).{0,24}(صوره|رسم|شعار|لوغو|logo|image|picture))/.test(s))
     return "image";
   // Places need an activity or explicit search, never "وين راك" alone.
   if (/(وين|فين|اين).{0,30}(نلقي|نلقا|كاين|يوجد)|ابحث عن مكان|دلني علي|اقرب (صيدليه|مطعم|محل|ورشه|طبيب|سوق|مقهي|فندق|مدرسه|مستشفي|عياده)|(?<![\u0600-\u06FF])(صيدليه|مطعم|محل|ورشه|طبيب|سوق|مقهي|فندق|مدرسه|مستشفي|عياده)(?![\u0600-\u06FF]).{0,20}(قريب|قريبه|قرب|حدايا|بجانبي)/.test(s))
@@ -721,7 +726,8 @@ function detectSkillIntent(text) {
   // A bare noun is a statement, not an order: «المنشور تاع البارح
   // عجبني» is chat. Writing needs a verb or a request marker.
   if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
-  if (/(دير|اعمل|اكتب|جهز|حضر|صاوب|حاب|بغيت|نحب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
+  if (/هاشتاغ|hashtag/.test(s)) return "write";
+  if (/(اعطيني|عطيني|دير|اعمل|اكتب|جهز|حضر|صاوب|حاب|بغيت|نحب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
       /\bun titre\b|\ba title\b/i.test(s)) return "write";
   if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b|\b(?:kteb|aktab)\b/.test(s) ||
       /(حاب|بغيت|نحب|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
@@ -773,8 +779,8 @@ function detectDomain(text) {
     // «التحميل» contains «حمي»: fever needs a word boundary, or every
     // download-links ask routes to the medical skill.
     ["medical", [[/اعراض|الم في|عندي الم|الم شديد|وجع|(^|\s)(الحمي|حمي)(\s|$)|صداع|سعال|تشخيص|\bمرض\b|maladie/, 3], [/طبيب|دواء|صحتي|medecin|sante/, 1]]],
-    ["admin", [[/طلب خطي|طلب اداري|طلب.*رسمي|تصريح شرفي|وثائق اداريه|ملف اداري|استماره|شهاده اداريه|مقاطعه|قياده|بطاقه التعريف|شهاده الميلاد|شهاده الاقامه|عقد الازدياد/, 3], [/اكتب.*طلب|طلب.*(بلديه|اداره|سكن|منحه|عمل)|رساله رسميه|وثائق/, 2], [/اداره|بلديه|ولايه|administration/, 1]]],
-    ["bac", [[/بكالوريا|\bbac\b|للباك|الباك(?![\u0600-\u06FF])|حضرني.*باك|مراجعه.*باك|امتحان.*باك|امتحان.*جهوي|امتحان.*وطني|درس.*(فلسفه|رياضيات|فيزياء)/, 3], [/(فرض|فروض|اختبار|اختبارات|امتحان|تقويم).*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|رياضيات|فيزياء|علوم|فرنسيه|انجليزيه|عربيه|تاريخ|جغرافيا|فلسفه)|درس.*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|الفصل|فصل)/, 3], [/عندي باك|شعبه|ثالثه ثانوي|تصحيح تمرين|حل تمرين|تمارين.*(رياضيات|فيزياء|علوم|فلسفه)|ملخص.*(درس|ماده)/, 2], [/امتحان|مراجعه|تمرين|رياضيات|فيزياء/, 1]]],
+    ["admin", [[/جواز السفر|سجل تجاري|رخصه سياقه|رخصه السياقه|طلب خطي|طلب اداري|طلب.*رسمي|تصريح شرفي|وثائق اداريه|ملف اداري|استماره|شهاده اداريه|مقاطعه|قياده|بطاقه التعريف|شهاده الميلاد|شهاده الاقامه|عقد الازدياد/, 3], [/اكتب.*طلب|طلب.*(بلديه|اداره|سكن|منحه|عمل)|رساله رسميه|وثائق/, 2], [/اداره|بلديه|ولايه|administration/, 1]]],
+    ["bac", [[/بكالوريا|\bbac\b|للباك|الباك(?![\u0600-\u06FF])|حضرني.*باك|مراجعه.*باك|امتحان.*باك|امتحان.*جهوي|امتحان.*وطني|درس.*(فلسفه|رياضيات|فيزياء)/, 3], [/(فرض|فروض|اختبار|اختبارات|امتحان|تقويم).*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|رياضيات|فيزياء|علوم|فرنسيه|انجليزيه|عربيه|تاريخ|جغرافيا|فلسفه)|درس.*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|الفصل|فصل)/, 3], [/عندي باك|شعبه|ثالثه ثانوي|اعراب|جدول الضرب|حل معادله|تصحيح تمرين|حل تمرين|تمارين.*(رياضيات|فيزياء|علوم|فلسفه)|ملخص.*(درس|ماده)/, 2], [/امتحان|مراجعه|تمرين|رياضيات|فيزياء/, 1]]],
     ["training", [[/تكوين|دوره تدريبيه|\bformation\b/, 3], [/دوره (في|لتعلم|تعليميه)|اريد تعلم|حاب نتعلم|نتعلم|علمني|علميني|خطه تكوين|خطه تعلم|تعلم.*في (شهر|اسبوع|يوم)/, 2], [/تعلم|دوره|مهاره|\bcours\b/, 1]]],
   ];
   let best = null, bestScore = 0;
@@ -1362,7 +1368,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "3e2c35baf3f0", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "5b1dd108e1b3", "/i18n.js": "a77e2ccffe06", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "3c971421f27c", "/madindz.css": "8c07dd7fc8bd", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "4a64d73af520", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "c9505f95eebd", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "75001226669d", "/studio/sw.js": "2203c84044d1", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "bdc72060eb0f", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "47ae8f234e11", "/i18n.js": "013846d2fcc5", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "8b90769baabd", "/madindz.css": "8c07dd7fc8bd", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "a51fffd5b9b1", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "a17768b962b9", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "8224bdec39c6", "/studio/sw.js": "7d5e182014e1", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1992,6 +1998,10 @@ function needsSearch(text) {
     // never a guessed answer («شكون ربح الماتش البارح؟»).
     /(شكون|من|واش|شنو).{0,25}(ربح|فاز|خسر).{0,25}(البارح|اليوم|الماتش|المباراه)/.test(s) ||
     /(واش|شنو|اشنو).{0,15}(صرا|وقع|حدث).{0,20}(اليوم|البارح|درك|الان)/.test(s) ||
+    // Currency conversion and booking prices move: never from memory.
+    /(حول|حوّل|صرف).{0,30}(دولار|يورو|اورو|دينار|درهم|جنيه)|سعر الصرف|صرف (الدولار|اليورو)/.test(s) ||
+    /(احجز|حجز|ارخص).{0,30}(طياره|طائره|فندق|تذكره|رحله|vol|hotel|billet|flight)/.test(s) ||
+    /(من هو|شكون|من هي).{0,20}(رئيس|وزير|مدرب|والي|مدير عام)/.test(s) ||
     /اخر.{0,15}(نتيجه|خبر|تطور|مباراه)/.test(s) ||
     /نتيجه.{0,15}(الماتش|المباراه)/.test(s);
 }
@@ -2197,9 +2207,13 @@ function placeIntent(text) {
   const s = normalizeText(raw);
   if (!raw || /اكتب|حرر|اشرح|ترجم|لخص|برمج|كود|اعلان|منشور|سكريبت|قصيده|رساله/.test(s))
     return null;
+  // «عنوان فيديو» is a title, never an address on a map.
+  if (/عنوان (فيديو|منشور|مقال|قصه|كتاب|فيلم|اغنيه|يوتيوب)/.test(s)) return null;
   // Digital/product/job asks are web search, never a map place:
   // «أفضل ألعاب وروابط Play Store» and «ابحث عن وظائف» went to OSM.
   if (schoolIntent(raw)) return null;
+  if (/(ارخص|سعر|اسعار|حجز|احجز).{0,25}(فندق|طياره|طائره|تذكره|رحله)/.test(s) &&
+      !/خريطه|قريب من|قريبه من/.test(s)) return null;
   if (/العاب|تطبيقات|روابط|تحميل|وظائف|عروض عمل|منتجات|افلام|play store|app store|للبيع|نشري/.test(s) &&
       !/خريطه|عنوان|قريب من|قريبه من|\bmap\b|adresse/.test(s))
     return null;
@@ -2336,7 +2350,11 @@ function detectTool(text) {
   if (/قران|(^|\s)(ايه|سوره)(\s|$)|تفسير\s+(ايه|سوره|القران)|\bquran\b|\bcoran\b/.test(s)) return "quran";
   if (/اخبار|خبر عاجل|\bnews\b|actualite|actualité/.test(s) ||
       /(منشور|بوستر|poster).{0,30}(ذالك|ذلك|هذا|هاد|الخبر|نشرو|انشره|انشرها)/.test(s)) return "news";
-  if (placeIntent(text) || /(^|\s)(اين|وين|فين)(\s|$)|خريطه|عنوان|قريب من|\bmap\b|adresse|où/.test(s)) return "osm";
+  if (/(طريق|مسافه|كيفاش نوصل|كيف اصل|directions).{0,40}(من|الي|الى|ل)(\s|$)/.test(s) ||
+      /طريق من .+ (الي|الى|ل) /.test(s)) return "osm";
+  if (placeIntent(text) || /(^|\s)(اين|وين|فين)(\s|$)|خريطه|قريب من|\bmap\b|adresse|où/.test(s) ||
+      (/عنوان/.test(s) && !/عنوان (فيديو|منشور|مقال|قصه|كتاب|فيلم|اغنيه)/.test(s) &&
+       /(محل|مطعم|صيدليه|فندق|مدرسه|مستشفي|عياده|ورشه|سوق|مقهي|المكان|البلديه|الاداره)/.test(s))) return "osm";
   return null;
 }
 const SURAHS = {"الفاتحه":1,"البقره":2,"ال عمران":3,"النساء":4,"المائده":5,"الانعام":6,"الاعراف":7,"الانفال":8,"التوبه":9,"يونس":10,"هود":11,"يوسف":12,"الرعد":13,"ابراهيم":14,"الحجر":15,"النحل":16,"الاسراء":17,"الكهف":18,"مريم":19,"طه":20,"الانبياء":21,"الحج":22,"المؤمنون":23,"النور":24,"الفرقان":25,"الشعراء":26,"النمل":27,"القصص":28,"العنكبوت":29,"الروم":30,"لقمان":31,"السجده":32,"الاحزاب":33,"سبا":34,"فاطر":35,"يس":36,"الصافات":37,"ص":38,"الزمر":39,"غافر":40,"فصلت":41,"الشوري":42,"الزخرف":43,"الدخان":44,"الجاثيه":45,"الاحقاف":46,"محمد":47,"الفتح":48,"الحجرات":49,"ق":50,"الذاريات":51,"الطور":52,"النجم":53,"القمر":54,"الرحمن":55,"الواقعه":56,"الحديد":57,"المجادله":58,"الحشر":59,"الممتحنه":60,"الصف":61,"الجمعه":62,"المنافقون":63,"التغابن":64,"الطلاق":65,"التحريم":66,"الملك":67,"القلم":68,"الحاقه":69,"المعارج":70,"نوح":71,"الجن":72,"المزمل":73,"المدثر":74,"القيامه":75,"الانسان":76,"المرسلات":77,"النبا":78,"النازعات":79,"عبس":80,"التكوير":81,"الانفطار":82,"المطففين":83,"الانشقاق":84,"البروج":85,"الطارق":86,"الاعلي":87,"الغاشيه":88,"الفجر":89,"البلد":90,"الشمس":91,"الليل":92,"الضحي":93,"الشرح":94,"التين":95,"العلق":96,"القدر":97,"البينه":98,"الزلزله":99,"العاديات":100,"القارعه":101,"التكاثر":102,"العصر":103,"الهمزه":104,"الفيل":105,"قريش":106,"الماعون":107,"الكوثر":108,"الكافرون":109,"النصر":110,"المسد":111,"الاخلاص":112,"الفلق":113,"الناس":114};
@@ -5422,7 +5440,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T08:16:16.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T08:30:16.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
