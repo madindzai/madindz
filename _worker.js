@@ -1976,9 +1976,11 @@ function analytics(env, event, skill, ms) {
    $0.011 per 1k neurons). Never content, never per-user; the real neuron
    figure stays Cloudflare's. Counting must never break a request. */
 let usageTableReady=false;
+let usageFlushScheduled=false;
 const usagePending={};
 function usageDay(){return new Date().toISOString().slice(0,10)}
 async function flushUsage(env){
+  usageFlushScheduled=false;
   const kinds=Object.keys(usagePending);
   if(!env||!env.DB||!kinds.length)return;
   const batch=kinds.map(k=>[k,usagePending[k]]);
@@ -1987,17 +1989,18 @@ async function flushUsage(env){
     if(!usageTableReady){await env.DB.prepare(
       "CREATE TABLE IF NOT EXISTS usage_daily(day TEXT,kind TEXT,"+
       "n INTEGER,PRIMARY KEY(day,kind))").run();usageTableReady=true}
-    for(const[kind,n]of batch)
-      await env.DB.prepare("INSERT INTO usage_daily VALUES(?,?,?) "+
+    await env.DB.batch(batch.map(([kind,n])=>
+      env.DB.prepare("INSERT INTO usage_daily VALUES(?,?,?) "+
         "ON CONFLICT(day,kind) DO UPDATE SET n=n+excluded.n")
-        .bind(usageDay(),kind,n).run();
+        .bind(usageDay(),kind,n)));
   }catch{for(const[kind,n]of batch)usagePending[kind]=(usagePending[kind]||0)+n}
 }
 function bumpUsage(env,kind,ctx,amount){
   if(!env||!env.DB)return;
   usagePending[kind]=(usagePending[kind]||0)+
     Math.max(1,Math.round(amount||1));
-  if(ctx&&ctx.waitUntil)ctx.waitUntil(flushUsage(env));
+  if(ctx&&ctx.waitUntil&&!usageFlushScheduled){
+    usageFlushScheduled=true;ctx.waitUntil(flushUsage(env));}
 }
 function kvPut(env,key,value,opts){
   bumpUsage(env,"kv_put",null,1);
@@ -6118,7 +6121,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T13:39:42.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T13:45:08.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -6620,10 +6623,19 @@ function ensureD1Schema(env) {
   return d1SchemaReady;
 }
 
+/* D1 schema is awaited only on paths that read/write D1 in-request.
+   HTML, health, route and static fallthrough never wait on D1 (the
+   tables already exist in production; a fresh preview isolate still
+   creates them in the background via waitUntil on API paths). */
+const D1_PATHS = new Set(["/api/chat", "/api/memory", "/api/sync",
+  "/api/chats/sync", "/api/usage", "/api/autopilot", "/api/ingest"]);
 export default {
   async fetch(request, env, ctx) {
     try {
-      await ensureD1Schema(env);
+      const pathname = new URL(request.url).pathname;
+      if (D1_PATHS.has(pathname)) await ensureD1Schema(env);
+      else if (pathname.startsWith("/api/") && ctx && ctx.waitUntil)
+        ctx.waitUntil(ensureD1Schema(env));
       const res = await route(request, env, ctx);
       // A 101 WebSocket upgrade must pass through untouched.
       return res.status === 101 ? res : withSecurity(res, request);

@@ -4,8 +4,35 @@
   "/*"
  ],
  "exclude": [
-  "/robots.txt",
-  "/sitemap.xml",
-  "/*.webmanifest"
+  "/*.js",
+  "/*/*.js",
+  "/*.css",
+  "/*/*.css",
+  "/*.png",
+  "/*/*.png",
+  "/*.jpg",
+  "/*/*.jpg",
+  "/*.jpeg",
+  "/*/*.jpeg",
+  "/*.webp",
+  "/*/*.webp",
+  "/*.svg",
+  "/*/*.svg",
+  "/*.ico",
+  "/*/*.ico",
+  "/*.mp3",
+  "/*/*.mp3",
+  "/*.woff2",
+  "/*/*.woff2",
+  "/*.json",
+  "/*/*.json",
+  "/*.zip",
+  "/*/*.zip",
+  "/*.txt",
+  "/*/*.txt",
+  "/*.xml",
+  "/*/*.xml",
+  "/*.webmanifest",
+  "/*/*.webmanifest"
  ]
 }
