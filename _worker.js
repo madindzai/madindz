@@ -1545,7 +1545,7 @@ function prepareHistory(cleaned, fast) {
 // intent routing fast/strong, sliding-window summary, exact/semantic
 // cache, prefix-stable order, circuit breaker, eval/observability.
 // Reply language stays simple fusha only (fr/en users in kind).
-const CAP_Q = /امكانيات|إمكانيات|قدراتك|واش تقدر تدير|وش تقدر تدير|انت واش تدير|أنت واش تدير|واش دير انت|واش تدير هنا|شنو تقدر|ماذا تستطيع|من انت|شكون انت|حدودك|واش ما تقدرش|كيفاش تخدم|wach tqder|tes capacites|tes limites|que peux-tu|what can you do|who are you|your limits/i;
+const CAP_Q = /امكانيات|إمكانيات|قدراتك|واش تقدر تدير|وش تقدر تدير|انت واش تدير|أنت واش تدير|واش دير انت|واش تدير هنا|واش تدير تقنيا|شنو تقدر|ماذا تستطيع|من انت|شكون انت|حدودك|واش ما تقدرش|كيفاش تخدم|wach tqder|tes capacites|tes limites|que peux-tu|what can you do|who are you|your limits/i;
 function intentRoute(skill, text, opts = {}) {
   const t = String(text || "");
   const words = normalizeText(t).replace(/^\[[^\]]*\]\s*/, "")
@@ -1871,7 +1871,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "6a6f3ffa0b41", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "6ca9b9ba2842", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "fc2842b215c3", "/i18n-dict.js": "fcd2a1f6abb9", "/i18n.js": "1778647681ce", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "28ed8d320eac", "/madindz.css": "af368eed4d3c", "/madindz.js": "937e13922e32", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d180e8bd5809", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f11bc490c985", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d24822dac29a", "/studio/sw.js": "135a42111f67", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "6a6f3ffa0b41", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "fcd2a1f6abb9", "/i18n.js": "1778647681ce", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "28ed8d320eac", "/madindz.css": "559b7277ee56", "/madindz.js": "56b5f6fc8d67", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d180e8bd5809", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f11bc490c985", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d24822dac29a", "/studio/sw.js": "135a42111f67", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -5067,7 +5067,7 @@ function capabilityAnswer(text, lang) {
   const t = normalizeText(String(text || ""));
   if (t.length > 160) return "";
   const probe = /هل تقدر|تقدر|يمكنك|تستطيع|tu peux|pouvez-vous|can you|could you/.test(t);
-  const general = /قدراتك|امكانياتك|واش تقدر تدير|وش تقدر تدير|شنو تقدر|ماذا تستطيع|انت واش تدير|واش دير انت|واش تدير هنا|من انت|شكون انت|حدودك|واش ما تقدرش|ما تقدرش تدير|تغلط|كيفاش تخدم|كيف تعمل|wach tqder|tes capacites|que peux-tu|what can you do|who are you|your limits|tes limites/.test(t);
+  const general = /قدراتك|امكانياتك|واش تقدر تدير|وش تقدر تدير|شنو تقدر|ماذا تستطيع|انت واش تدير|واش دير انت|واش تدير هنا|واش تدير تقنيا|قدراتك التقنيه|من انت|شكون انت|حدودك|واش ما تقدرش|ما تقدرش تدير|تغلط|كيفاش تخدم|كيف تعمل|wach tqder|tes capacites|que peux-tu|what can you do|who are you|your limits|tes limites/.test(t);
   const L = (ar, fr, en) => lang === "fr" ? fr : lang === "en" ? en : ar;
   if (probe && /تنشر|نشر|فيسبوك|انستغرام|واتساب|تبعث|ترسل|publier|facebook|instagram|whatsapp|publish|post|send/.test(t))
     return L("لا أنشر ولا أرسل بنفسي إلى أي حساب. أجهّز لك المنشور أو الرسالة جاهزة للنسخ، وأنت تنشرها بنفسك.",
@@ -5098,14 +5098,17 @@ function capabilityAnswer(text, lang) {
   return L(
     "أنا MADINDZ، مساعد ذكاء اصطناعي جزائري. اكتب أو تكلّم بالدارجة أو الفرنسية أو الإنجليزية، وتأخذ النتيجة جاهزة.\n" +
     "**أقدر:** كتابة وترجمة وشرح وتلخيص، دروس واختبارات، CV وطلبات إدارية، صيانة بسلامة أولاً، بحث بروابط موثوقة ومصدر ووقت، قراءة صورة مرفوعة، حساب دقيق، وبرمجة داخل المحادثة.\n" +
+    "**تقنياً:** كتابة كود وإصلاحه ومراجعته وشرح أخطائه، صفحة HTML كاملة بمعاينة ونسخ وتنزيل، APIs وقواعد بيانات، أمن حسابات ومواقع، وتشخيص هاتف وحاسوب وشبكة خطوة بخطوة.\n" +
     "**حدودي:** قد أخطئ، فتحقق من المهم؛ المعلومة الحديثة بمصدر أو أقول غير مؤكد؛ لا أنشر ولا أدفع ولا أتحكم في جهازك، وذاكرتك على جهازك وتمسحها وقت ما تحب.\n" +
     "جرّب: «وجدلي طلب خطي» أو «احسب 1234×56».",
     "Je suis MADINDZ, un assistant IA algérien. Écris ou parle en darija, français ou anglais, et reçois le résultat prêt.\n" +
     "**Je peux :** écrire, traduire, expliquer, résumer, leçons et examens, CV et demandes administratives, dépannage en sécurité d'abord, recherche avec liens fiables, source et heure, lire une image jointe, calcul exact, et programmer dans la discussion.\n" +
+    "**Techniquement :** écrire, corriger et relire du code, expliquer les erreurs, page HTML complète avec aperçu, copie et téléchargement, APIs et bases de données, sécurité des comptes et sites, diagnostic téléphone, ordinateur et réseau pas à pas.\n" +
     "**Mes limites :** je peux me tromper, vérifie l'important ; l'actualité avec source ou je dis incertain ; je ne publie, ne paie ni ne contrôle ton appareil, et ta mémoire reste sur ton appareil, effaçable à tout moment.\n" +
     "Essaie : « prépare une demande écrite » ou « calcule 1234×56 ».",
     "I am MADINDZ, an Algerian AI assistant. Write or speak in Darija, French or English, and get the ready result.\n" +
     "**I can:** write, translate, explain and summarize, lessons and exams, CVs and admin requests, safety-first repairs, search with trusted links, source and time, read an uploaded image, exact calculation, and code inside the chat.\n" +
+    "**Technically:** write, fix and review code, explain errors, a complete HTML page with preview, copy and download, APIs and databases, account and website security, and step-by-step phone, computer and network diagnosis.\n" +
     "**My limits:** I can be wrong, so verify what matters; current facts with a source or I say uncertain; I do not publish, pay or control your device, and your memory stays on your device, deletable anytime.\n" +
     "Try: \"prepare a written request\" or \"calculate 1234×56\".");
 }
@@ -6472,7 +6475,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T14:26:48.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T14:55:38.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

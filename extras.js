@@ -454,7 +454,7 @@ res.ok?toast(L3('وصل بلاغك — يتصلح.','Signalement reçu — il se
 
 /* Feedback loop (Google PAIR lesson): one tap, vote only — no content
    leaves the device; down gives a way forward (regenerate/report). */
-window.__mdzVote=(v,ev)=>{const row=ev.currentTarget.closest('.acts');
+window.__mdzVote=(v,ev)=>{const btn=(ev&&ev.currentTarget)||ev;const row=btn&&btn.closest?btn.closest('.acts'):null;
 if(!row||row.dataset.voted)return;row.dataset.voted='1';
 row.querySelectorAll('[data-vote]').forEach(b=>{b.disabled=true;
 b.setAttribute('aria-pressed',String(b.dataset.vote===v))});

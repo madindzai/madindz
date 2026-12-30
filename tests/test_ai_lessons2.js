@@ -63,4 +63,8 @@ ok(client.includes("function userActs(q)"), "user edit helper");
 ok(client.includes("setActs(meD,userActs(shown))"), "live user edit");
 ok(client.includes("setActs(ud,userActs(m.content))"), "restored user edit");
 ok(client.includes("inp.value=q"), "edit refills composer, no auto-send");
+ok(cap("واش تقدر تدير؟", "ar").includes("تقنياً") && cap("واش تقدر تدير؟", "ar").includes("HTML"), "technical capabilities in answer");
+ok(cap("واش تدير تقنياً؟", "ar").includes("تقنياً"), "technical question answered");
+ok(cap("que peux-tu faire ?", "fr").includes("Techniquement"), "fr technical");
+ok(cap("what can you do?", "en").includes("Technically"), "en technical");
 console.log("test_ai_lessons2 " + n + "/" + n);

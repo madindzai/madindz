@@ -52,6 +52,12 @@ ok(client.includes("'/api/feedback'"), "feedback endpoint called");
 ok(client.includes("JSON.stringify({vote:v})"), "vote only, no content");
 ok(client.includes("data-vote") && client.includes("aria-pressed"),
    "vote once state");
+ok(client.includes("voteAct") && client.includes("actLbl"), "vote word visible beside thumb, not icon alone");
+const css = fs.readFileSync(path.join(root, "madindz.css"), "utf8");
+ok(css.includes("button.iconAct.voteAct{width:auto"), "vote pill sizes to its word");
+ok(client.includes("const btn=ev&&ev.currentTarget") && client.includes("__mdzVote(v,btn)"),
+  "vote button captured before async extras load (currentTarget dies after dispatch)");
+ok(client.includes("classList.toggle('voted'"), "vote changes visibly on touch at once");
 ok(client.includes("ICO.up") && client.includes("ICO.down"), "thumb icons");
 ok(w.includes('"/api/feedback": handleFeedback'), "server endpoint exists");
 for (const f of ["dict-main.js", "i18n-dict.js"]) {
