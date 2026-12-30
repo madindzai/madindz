@@ -2,9 +2,9 @@ const fs=require('fs'),path=require('path');
 const js=fs.readFileSync(path.join(__dirname,'..','studio','studio.js'),'utf8');
 const worker=fs.readFileSync(path.join(__dirname,'..','_worker.js'),'utf8');
 let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m);}};
-for(const s of ['drawSelfieAtmosphere','tifo mosaic','scarf wave','flare smoke','drawSelfieForeground','Depth sandwich','drawSelfieScarf','Fan scarf over'])
+for(const s of ['drawSelfieAtmosphere','tifo mosaic','scarf wave','flare smoke','Only the strong'])
   ok(js.includes(s),'layer '+s);
-ok(js.includes('never the face'),'confetti never covers face');
+ok(!js.includes('drawSelfieScarf')&&!js.includes('drawSelfieForeground'),'nothing drawn over the person, background only');
 ok(js.includes('No copied photo, no text, no official crest'),'original abstraction honest');
 const slice=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b));
 const S=new Function(slice('/*selfie-start*/','/*selfie-end*/')+

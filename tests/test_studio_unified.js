@@ -588,21 +588,13 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(Object.keys(S.SELFIE_TEAMS).length===7&&Object.keys(S.SELFIE_STYLES).length===4,'team/style tables complete');
   ok(S.selfieTeam('usma').c1==='#d21034'&&S.selfieTeam('usma').c2==='#141414','usma red/black');
   ok(S.selfieTeam('jsk').c1==='#f5c518'&&S.selfieTeam('national').c1==='#006233','jsk yellow, national flag green');
-  /* real-kit code data: every team distinct pattern/sleeves/collar */
-  const kits=Object.values(S.SELFIE_TEAMS).map(t=>t.kit);
-  ok(kits.every(k=>k&&k.base&&k.pattern&&k.sleeves&&k.collar&&k.smoke),'every team carries real-kit data');
-  ok(S.SELFIE_TEAMS.national.kit.pattern==='solid'&&S.SELFIE_TEAMS.national.kit.base==='#f6f8f4'&&S.SELFIE_TEAMS.national.kit.collar==='crew','national white solid green trim crew');
-  ok(S.SELFIE_TEAMS.mouloudia.kit.pattern==='stripes'&&S.SELFIE_TEAMS.mouloudia.kit.stripe==='#d21034','mouloudia green/red stripes');
-  ok(S.SELFIE_TEAMS.usma.kit.stripe==='#141414'&&S.SELFIE_TEAMS.usma.kit.sleeves==='#141414','usma red/black stripes black sleeves');
-  ok(S.SELFIE_TEAMS.crb.kit.pattern==='solid'&&S.SELFIE_TEAMS.crb.kit.sleeves==='#ffffff','crb solid red white sleeves');
-  ok(S.SELFIE_TEAMS.ess.kit.stripeW<S.SELFIE_TEAMS.harrach.kit.stripeW,'ess thin stripes vs harrach wide stripes');
-  ok(S.SELFIE_TEAMS.jsk.kit.pattern==='hoop'&&S.SELFIE_TEAMS.jsk.kit.sleeves==='#0a7a44','jsk yellow green sleeves hoop');
-  ok(new Set(kits.map(k=>k.pattern+'/'+k.base+'/'+k.sleeves+'/'+k.collar)).size===7,'all seven kits visually distinct, not just colour swap');
-  ok(js.includes('Real-kit patterns as code data')&&js.includes('no emblems, no copied images'),'kit research encoded, no copied logos/images');
+  /* owner 30 Dec 2026: drawn shirt removed for good, colours only */
+  ok(Object.values(S.SELFIE_TEAMS).every(t=>!('kit' in t)&&t.c1&&t.c2&&t.glow&&t.accent),'no kit/shirt data, team colours only');
+  ok(js.includes('drawn shirt removed')&&js.includes('own clothes'),'no-shirt rule encoded');
   ok(S.selfieTeam('harrach').c1==='#f5c518'&&S.selfieTeam('harrach').c2==='#141414'&&S.selfieTeam('harrach').label==='اتحاد الحراش','harrach yellow/black, name stays on poster');
   ok(S.selfieTeam('nope')===S.SELFIE_TEAMS.national&&S.selfieStyle('__proto__')===S.SELFIE_STYLES.fire,'unknown keys fall back safely');
   const prompt=S.selfiePrompt('crb','galaxy');
-  ok(prompt.includes('#d21034')&&prompt.includes('nebula')&&prompt.includes('no crest')&&prompt.includes('real face unchanged'),'strong internal template for any team');
+  ok(prompt.includes('#d21034')&&prompt.includes('nebula')&&prompt.includes('no drawn shirt')&&prompt.includes('real face unchanged'),'strong internal template for any team');
   const prompt27=S.selfiePrompt('usma','cinematic');
   ok(prompt27.includes('clean neon')&&prompt27.includes('tifo mosaic')&&prompt27.includes('2027 sports advertising')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, real tifo atmosphere, no old cinema terms');
   ok(prompt27.indexOf('one football supporter')<prompt27.indexOf('packed night stadium')&&prompt27.indexOf('packed night stadium')<prompt27.indexOf('low angle')&&prompt27.indexOf('low angle')<prompt27.indexOf('2027 sports advertising'),'prompt order: subject > environment > camera/light > style');
@@ -631,27 +623,26 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('drawSelfieGrade')&&js.includes('soft-light')&&js.includes('unified fine grain'),'one 2027 grade + grain over both layers');
   ok(js.includes('drawSelfieGeneratedBg')&&js.includes('blur(18px)'),'generated bg blurred depth base, sharp centre');
   ok(js.includes('selfieSampleStats(src, crop)'),'person light sampled on device only');
-  ok(js.includes('Fabric folds following the torso'),'jersey fold shading, not flat');
   /* owner real-photo defects: integrated torso, halved halo, rich stadium */
   const body=S.selfieBodyLayout({x:.4,y:.12,w:.2,h:.15},
     S.selfieFaceCrop(1200,1600,1020,1256,{x:.4,y:.12,w:.2,h:.15}),
     1200,1600,30,352,1020,1256);
-  ok(body.shoulderW>=620&&body.shoulderW<=950&&body.torsoW<body.shoulderW&&body.collarHalf>=105,'trico torso follows real shoulder width');
-  ok(body.neckY>352&&body.shoulderY>body.neckY&&body.bottom===1812,'collar at neck, torso to poster bottom, no gap');
+  ok(body.shoulderW>=620&&body.shoulderW<=950&&body.torsoW<body.shoulderW&&body.collarHalf>=105,'layout follows real shoulder width');
+  ok(body.neckY>352&&body.shoulderY>body.neckY&&body.bottom===1812,'neck line measured, person to poster bottom');
   const bodyNoFace=S.selfieBodyLayout(null,null,0,0,30,352,1020,1256);
   ok(bodyNoFace.shoulderW===860&&bodyNoFace.cx===540,'no-face honest body estimate');
-  ok(js.includes('selfiePersonLayer')&&js.includes('jacket cut below the neckline')&&js.includes('destination-out'),'person mask cut below neckline, jacket replaced by trico');
-  ok(js.includes('Integrated trico torso')&&js.includes('collar touching'),'integrated trico, collar meets neck');
+  ok(js.includes('selfiePersonLayer')&&js.includes('whole person kept in their own clothes')&&!js.includes('destination-out'),'whole person kept, nothing cut below neck');
+  ok(js.includes('Person untouched')&&!js.toLowerCase().includes('jersey'),'no drawn shirt anywhere in studio code');
   ok(!js.includes('tiered arcs')&&!js.includes('ellipse(540, 900'),'no cartoon stadium arcs');
   ok(js.includes('Clean modern poster')&&js.includes('two-tone team field')&&!js.includes('LED ribbon')&&!js.includes('mowing stripes'),'clean poster: two-tone field, no clip-art stadium');
   ok(!js.includes('Glowing smoke columns')&&!js.includes('spark streaks')&&js.includes('huge behind the person'),'no smoke/sparks clutter, big team typography');
-  ok(js.includes('Side stadium light on the face')&&js.includes('Fabric weave'),'side face light + fabric weave, no photorealism claim');
+  ok(js.includes('Side stadium light on the face'),'side face light, no photorealism claim');
   ok(!js.includes('t.glow, .34')&&js.includes('t.glow + ",.17)"'),'backlight halo halved');
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
   ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
   const fc=S.selfieFaceCrop(3000,4000,908,1164,{x:.4,y:.12,w:.2,h:.15});
-  ok(fc.face&&fc.w<3000*.6&&Math.abs((fc.x+fc.w/2)-1500)<2&&fc.y>=0&&fc.y+fc.h<=4000,'face crop zooms head+shoulders, centred on face');
+  ok(fc.face&&fc.w>=3000*.66&&Math.abs((fc.x+fc.w/2)-1500)<2&&fc.y>=0&&fc.y+fc.h<=4000,'whole-person crop, centred on face, body fully shown');
   ok(!S.selfieFaceCrop(3000,4000,908,1164,null).face,'no face honest centre crop');
   ok(js.includes('selfieDetectFace')&&js.includes('loadMediaPipeFace()')&&js.includes('ركزنا على وجهك'),'lazy face detect wired with honest status');
   // draw proof with mock ctx: photo drawn, team name, identity, no MADINDZ word
@@ -672,7 +663,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     ok(texts.includes(S.SELFIE_TEAMS[team].label),team+' name on poster');
     ok(texts.includes('@fan'),team+' saved identity capsule on poster');
     ok(!texts.some(t=>t.includes('MADINDZ')),team+' no MADINDZ word in poster');
-    ok(fills.includes(S.SELFIE_TEAMS[team].c1),team+' trico colour drawn');
+    ok(fills.includes(S.SELFIE_TEAMS[team].c1),team+' background colour drawn');
   }
   { /* cutout path: person over stadium, rim draws + main draw */
     const texts=[],images=[];

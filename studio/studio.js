@@ -3023,35 +3023,24 @@ $("reframeGo").onclick = () => {
    generative AI claim, no upload, no official club logos): the user's
    real face stays untouched inside a drawn night-stadium poster with
    backlight, glowing smoke and sparks in the chosen team's colours,
-   a striped trico drawn below the photo, saved identity capsule and
+   the real person in their own clothes (no drawn shirt, owner
+   30 Dec 2026), saved identity capsule and
    the small logo only. Internal strong template for any team:
    2027 sports-ad vertical portrait, packed night stadium, clean
    neon team-colour backlight, modern volumetric haze + sparks,
-   striped/solid trico in team colours with no official crest,
+   team-colour atmosphere only, no drawn shirt or crest,
    real face unchanged, 2027 ad sharpness, small logo. */
 /*selfie-start*/
 const SELFIE_TEAMS = {
-  /* Real-kit patterns as code data (researched 28 Dec 2026 from
-     public kit references; colours/pattern/collar/sleeves only —
-     no emblems, no copied images). Each team reads differently:
-     national white solid green trim, Mouloudia green/red stripes,
-     USMA red/black stripes, CRB solid red white shoulders, ESS
-     thin black/white stripes, JSK yellow green sleeves+hoop,
-     Harrach wide yellow/black stripes. */
-  national:  { label: "المنتخب الوطني", c1: "#006233", c2: "#ffffff", glow: "16,185,129", accent: "#d21034",
-    kit: { base: "#f6f8f4", pattern: "solid", stripe: "#006233", sleeves: "#f6f8f4", collar: "crew", trim: "#006233", smoke: "16,185,129" } },
-  mouloudia: { label: "مولودية الجزائر", c1: "#0a7a44", c2: "#d21034", glow: "16,185,129", accent: "#d21034",
-    kit: { base: "#0a7a44", pattern: "stripes", stripe: "#d21034", stripeW: .16, sleeves: "#0a7a44", collar: "v", trim: "#d21034", smoke: "16,185,129" } },
-  usma:      { label: "اتحاد العاصمة", c1: "#d21034", c2: "#141414", glow: "226,73,127", accent: "#141414",
-    kit: { base: "#c8102e", pattern: "stripes", stripe: "#141414", stripeW: .20, sleeves: "#141414", collar: "crew", trim: "#141414", smoke: "226,40,60" } },
-  crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff",
-    kit: { base: "#cf102d", pattern: "solid", stripe: "#ffffff", sleeves: "#ffffff", collar: "v", trim: "#ffffff", smoke: "226,40,60" } },
-  ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff",
-    kit: { base: "#f2f2f2", pattern: "stripes", stripe: "#141414", stripeW: .11, sleeves: "#141414", collar: "v", trim: "#141414", smoke: "200,210,230" } },
-  jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44",
-    kit: { base: "#f7c500", pattern: "hoop", stripe: "#0a7a44", sleeves: "#0a7a44", collar: "crew", trim: "#0a7a44", smoke: "245,197,24" } },
-  harrach:   { label: "اتحاد الحراش", c1: "#f5c518", c2: "#141414", glow: "245,197,24", accent: "#141414",
-    kit: { base: "#f7c500", pattern: "stripes", stripe: "#141414", stripeW: .24, sleeves: "#141414", collar: "v", trim: "#141414", smoke: "245,180,24" } },
+  /* Team colours only (owner 30 Dec 2026: drawn shirt removed
+     for good; the real person keeps their own clothes). */
+  national:  { label: "المنتخب الوطني", c1: "#006233", c2: "#ffffff", glow: "16,185,129", accent: "#d21034" },
+  mouloudia: { label: "مولودية الجزائر", c1: "#0a7a44", c2: "#d21034", glow: "16,185,129", accent: "#d21034" },
+  usma:      { label: "اتحاد العاصمة", c1: "#d21034", c2: "#141414", glow: "226,73,127", accent: "#141414" },
+  crb:       { label: "شباب بلوزداد", c1: "#d21034", c2: "#ffffff", glow: "226,73,127", accent: "#ffffff" },
+  ess:       { label: "وفاق سطيف", c1: "#141414", c2: "#ffffff", glow: "255,255,255", accent: "#ffffff" },
+  jsk:       { label: "شبيبة القبائل", c1: "#f5c518", c2: "#0a7a44", glow: "245,197,24", accent: "#0a7a44" },
+  harrach:   { label: "اتحاد الحراش", c1: "#f5c518", c2: "#141414", glow: "245,197,24", accent: "#141414" },
 };
 const SELFIE_STYLES = {
   fire:      { label: "ملحمي ناري", smoke: "255,110,40", sparks: 110, rays: .5 },
@@ -3076,8 +3065,10 @@ function selfiePrompt(teamKey, styleKey){
     cinematic: "distant crowd scarves overhead, geometric tifo mosaic, coloured flare smoke and confetti",
     stands: "packed stands and plain colour flags",
     galaxy: "starfield sky and purple nebula haze" }[styleKey] || "volumetric haze";
-  return "one football supporter in a striped " + t.c1 + " and " + t.c2 +
-    " jersey with no crest, real face unchanged, head and shoulders; " +
+  return "one football supporter exactly as photographed, only the " +
+    "background in " + t.c1 + " and " + t.c2 + " team colours, " +
+    "no drawn shirt, real face unchanged, " +
+    "head and shoulders; " +
     "packed night stadium, " + mood + "; vertical 9:16 poster framing, " +
     "low angle, strong backlight halo in team colours, clean neon " +
     "lighting; modern 2027 sports advertising style, small logo at top";
@@ -3092,25 +3083,26 @@ function selfieCoverCrop(iw, ih, tw, th, focusY){
   return { x, y, w, h };
 }
 function selfieFaceCrop(iw, ih, tw, th, box){
-  /* Head-and-shoulders crop around a detected face (normalized box).
-     No box -> honest centre cover crop. Face centre sits ~32% from
-     the top so head + shoulders fill the frame, never the whole photo. */
+  /* Whole-person crop around a detected face (owner 30 Dec 2026:
+     whoever photographs himself appears complete). Wide frame, face
+     centre ~26% from the top, body and own clothes fully shown.
+     No box -> honest centre cover crop. */
   if (!box || !(box.w > 0) || !(box.h > 0))
     return selfieCoverCrop(iw, ih, tw, th, .30);
   iw = Math.max(1, iw || 1); ih = Math.max(1, ih || 1);
   const aspect = tw / th;
-  let w = Math.min(iw, Math.max(box.w * iw * 2.7, iw * .34));
+  let w = Math.min(iw, Math.max(box.w * iw * 3.8, iw * .66));
   let h = w / aspect;
   if (h > ih) { h = ih; w = h * aspect; }
   const cx = (box.x + box.w / 2) * iw, cy = (box.y + box.h / 2) * ih;
   const x = Math.max(0, Math.min(iw - w, cx - w / 2));
-  const y = Math.max(0, Math.min(ih - h, cy - h * .32));
+  const y = Math.max(0, Math.min(ih - h, cy - h * .26));
   return { x, y, w, h, face: true };
 }
 function selfieBodyLayout(faceBox, crop, iw, ih, px, py, pw, ph){
   /* Integrated lower body geometry from the real face: neck line,
-     shoulder width and collar follow the person, so the trico is a
-     torso (not a flat sticker over the jacket). No face -> honest
+     shoulder width and collar follow the person, so the background frames the
+     real person. No face -> honest
      head-and-shoulders estimate. All values in poster pixels. */
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   let neckY=py+ph*.66, shoulderW=860, collarHalf=150, cx=540;
@@ -3127,9 +3119,9 @@ function selfieBodyLayout(faceBox, crop, iw, ih, px, py, pw, ph){
     torsoW:shoulderW*.90, collarHalf, vDepth:158, bottom:1812 };
 }
 function selfiePersonLayer(src,crop,pw,ph,filter,body,px,py){
-  /* Person mask layer with the jacket cut below the neckline: the
-     trico torso replaces it, collar meets the neck with no gap.
-     Returns null without a document (tests) -> direct-draw fallback. */
+  /* Person mask layer, whole person kept in their own clothes
+     (owner 30 Dec 2026: no drawn shirt, nothing cut below the
+     neck). Returns null without a document (tests). */
   try{
     if(typeof document==="undefined")return null;
     const c=document.createElement("canvas");
@@ -3152,14 +3144,6 @@ function selfiePersonLayer(src,crop,pw,ph,filter,body,px,py){
     top.addColorStop(1,"rgba(255,255,255,0)");
     g.fillStyle=top;g.fillRect(0,0,pw,ph*.55);
     g.globalCompositeOperation="source-over";
-    const lx=body.cx-body.shoulderW/2-px, rx=body.cx+body.shoulderW/2-px;
-    const sy=body.shoulderY-py, ny=body.neckY-py;
-    g.globalCompositeOperation="destination-out";
-    g.beginPath();
-    g.moveTo(lx-30,sy+26);
-    g.quadraticCurveTo(body.cx-px-body.collarHalf,ny+34,body.cx-px,ny+58);
-    g.quadraticCurveTo(body.cx-px+body.collarHalf,ny+34,rx+30,sy+26);
-    g.lineTo(rx+30,ph);g.lineTo(lx-30,ph);g.closePath();g.fill();
     return c;
   }catch(e){return null;}
 }
@@ -3475,62 +3459,6 @@ function drawSelfieAtmosphere(x,W,H,t,st,rnd,styleKey){
   }
   x.globalAlpha=1;x.restore();
 }
-function drawSelfieForeground(x,W,H,t,st,rnd){
-  /* Depth sandwich: confetti + low smoke in front, below the face,
-     so person and stadium read as one real photograph. */
-  x.save();
-  for(const fx of[60,1020])for(let i=0;i<9;i++){
-    const fy=1760-i*52,fr=90+i*22;
-    const sm=x.createRadialGradient(fx,fy,0,fx,fy,fr);
-    sm.addColorStop(0,"rgba("+t.glow+","+(.13-i*.011)+")");
-    sm.addColorStop(1,"rgba("+t.glow+",0)");
-    x.fillStyle=sm;x.beginPath();x.arc(fx,fy,fr,0,6.29);x.fill();
-  }
-  const cols=[t.c1,t.c2,t.accent,"#ffffff"];
-  for(let i=0;i<90;i++){
-    const cx=rnd()*W,cy=980+rnd()*880;
-    if(cx>330&&cx<750&&cy<1250)continue; /* never the face */
-    x.save();x.translate(cx,cy);x.rotate(rnd()*3.14);
-    x.globalAlpha=.35+rnd()*.55;x.fillStyle=cols[i%4];
-    x.fillRect(-7,-2.5,14,5);x.restore();
-  }
-  x.globalAlpha=1;x.restore();
-}
-function drawSelfieScarf(x,t,body,jy){
-  /* Fan scarf over the trico: striped tails + fringe + fold shading,
-     team colours only, no crest or text. One strong image recolours
-     to every team. */
-  const jx=body.cx;
-  for(const side of[-1,1]){
-    const x0=jx+side*58,x1=jx+side*202,lo=Math.min(x0,x1),
-      hi=Math.max(x0,x1),top=jy+118,bot=jy+592;
-    const tail=()=>{x.beginPath();x.moveTo(lo,top);
-      x.quadraticCurveTo(jx+side*150,top+210,lo+8,bot);
-      x.lineTo(hi-8,bot);
-      x.quadraticCurveTo(jx+side*196,top+210,hi,top);x.closePath();};
-    x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26;
-    x.shadowOffsetY=12;tail();x.fillStyle=t.c1;x.fill();x.restore();
-    x.save();tail();x.clip();
-    const cols=[t.c1,t.c2,t.accent,t.c2];
-    for(let i=0;i<8;i++){x.fillStyle=cols[i%4];
-      x.fillRect(lo-10,top+i*62,hi-lo+20,62);}
-    const fold=x.createLinearGradient(lo,0,hi,0);
-    fold.addColorStop(0,"rgba(0,0,0,.42)");
-    fold.addColorStop(.45,"rgba(255,255,255,.16)");
-    fold.addColorStop(1,"rgba(0,0,0,.42)");
-    x.fillStyle=fold;x.fillRect(lo-10,top,hi-lo+20,bot-top);x.restore();
-    x.save();x.strokeStyle=t.c2;x.lineWidth=5;x.lineCap="round";
-    for(let i=0;i<7;i++){const fx=lo+16+i*19;
-      x.beginPath();x.moveTo(fx,bot);x.lineTo(fx+(i-3)*3,bot+44);x.stroke();}
-    x.restore();
-  }
-  x.save();x.lineCap="round";x.strokeStyle=t.c1;x.lineWidth=54;
-  x.beginPath();x.moveTo(jx-150,jy+96);
-  x.quadraticCurveTo(jx,jy+178,jx+150,jy+96);x.stroke();
-  x.strokeStyle=t.c2;x.lineWidth=10;x.beginPath();
-  x.moveTo(jx-150,jy+112);
-  x.quadraticCurveTo(jx,jy+192,jx+150,jy+112);x.stroke();x.restore();
-}
 function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg, look){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
@@ -3614,8 +3542,9 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.beginPath(); x.ellipse(540, 1665, 470, 100, 0, 0, 6.29); x.fill();
   x.restore();
   if (!img) {
-    /* Live preview before any photo: honest silhouette in the team
-       kit, so the result is visible before shooting. */
+    /* Live preview before any photo: honest neutral silhouette
+       (head, neck, shoulders), no drawn shirt, so the result is
+       visible before shooting. */
     x.save();
     const skin = x.createLinearGradient(body.cx - 220, 0, body.cx + 220, 0);
     skin.addColorStop(0, "#101827"); skin.addColorStop(.42, "#2b3448");
@@ -3625,6 +3554,14 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.beginPath(); x.ellipse(body.cx + 198, body.neckY - 318, 30, 54, 0, 0, 6.29); x.fill();
     x.beginPath(); x.ellipse(body.cx, body.neckY - 330, 194, 238, 0, 0, 6.29); x.fill();
     x.fillRect(body.cx - 68, body.neckY - 150, 136, 195);
+    x.beginPath();
+    x.moveTo(body.cx - body.shoulderW / 2, body.bottom);
+    x.quadraticCurveTo(body.cx - body.shoulderW / 2, body.shoulderY + 60,
+      body.cx - 150, body.neckY + 30);
+    x.lineTo(body.cx + 150, body.neckY + 30);
+    x.quadraticCurveTo(body.cx + body.shoulderW / 2, body.shoulderY + 60,
+      body.cx + body.shoulderW / 2, body.bottom);
+    x.closePath(); x.fill();
     x.strokeStyle = "rgba(255,255,255,.38)"; x.lineWidth = 5;
     x.beginPath(); x.ellipse(body.cx, body.neckY - 330, 194, 238, 0, Math.PI * 1.08, Math.PI * 1.72); x.stroke();
     x.strokeStyle = "rgba(" + t.glow + ",.55)";
@@ -3691,138 +3628,9 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.strokeStyle = "rgba(255,255,255,.9)"; x.stroke();
     x.globalAlpha = 1; x.restore();
   }
-  /* Integrated trico torso: real shoulder width, collar touching
-     the neck, sleeves replacing the jacket, scene-lit folds. The
-     person mask was cut below the neckline, so no red jacket shows
-     under or beside it. No official crest. */
-  const jx = body.cx, jy = body.neckY - 14;
-  const sh = body.shoulderW / 2, tw2 = body.torsoW / 2;
-  const sy = body.shoulderY, by = body.bottom;
-  const jersey = () => {
-    x.beginPath();
-    x.moveTo(jx - body.collarHalf, jy + 18);
-    x.quadraticCurveTo(jx - sh * .72, jy + 34, jx - sh, sy);
-    x.lineTo(jx - sh - 96, sy + 238);          /* sleeve out */
-    x.quadraticCurveTo(jx - sh - 104, sy + 292, jx - tw2 - 34, sy + 322);
-    x.lineTo(jx - tw2, by);
-    x.quadraticCurveTo(jx, by + 26, jx + tw2, by);
-    x.lineTo(jx + tw2 + 34, sy + 322);
-    x.quadraticCurveTo(jx + sh + 104, sy + 292, jx + sh + 96, sy + 238);
-    x.lineTo(jx + sh, sy);
-    x.quadraticCurveTo(jx + sh * .72, jy + 34, jx + body.collarHalf, jy + 18);
-    x.lineTo(jx, jy + body.vDepth);            /* V neck to the skin */
-    x.closePath();
-  };
-  x.save();
-  x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 34; x.shadowOffsetY = 14;
-  jersey(); x.fillStyle = t.c1; x.fill();
-  x.restore();
-  x.save(); jersey(); x.clip();
-  const kit = t.kit || { base: t.c1, pattern: "stripes", stripe: t.c2,
-    sleeves: t.c1, collar: "v", trim: t.accent };
-  x.fillStyle = kit.base;
-  x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
-  if (kit.pattern === "stripes") {
-    const stripeW = Math.max(52, body.torsoW * (kit.stripeW || .16));
-    for (let sx = jx - stripeW / 2 - stripeW * 6; sx < jx + tw2 + 160; sx += stripeW * 2) {
-      x.fillStyle = kit.stripe;
-      x.fillRect(sx, jy - 10, stripeW, by - jy + 60);
-    }
-  } else if (kit.pattern === "hoop") {
-    x.fillStyle = kit.stripe;
-    x.fillRect(jx - sh - 140, jy + 300, body.shoulderW + 280, 92);
-    x.fillStyle = "rgba(255,255,255,.85)";
-    x.fillRect(jx - sh - 140, jy + 292, body.shoulderW + 280, 8);
-    x.fillRect(jx - sh - 140, jy + 392, body.shoulderW + 280, 8);
-  } else { /* solid: side panels + shoulder trim in team trim colour */
-    x.fillStyle = kit.trim;
-    x.fillRect(jx - tw2 - 6, jy + 120, 26, by - jy);
-    x.fillRect(jx + tw2 - 20, jy + 120, 26, by - jy);
-    x.save(); x.globalAlpha = .9;
-    x.fillRect(jx - sh - 110, sy - 6, 190, 22);
-    x.fillRect(jx + sh - 80, sy - 6, 190, 22);
-    x.restore();
-  }
-  /* Sleeves in their real colour, distinct per team */
-  x.fillStyle = kit.sleeves;
-  x.beginPath();
-  x.moveTo(jx - sh, sy); x.lineTo(jx - sh - 96, sy + 238);
-  x.quadraticCurveTo(jx - sh - 104, sy + 292, jx - tw2 - 34, sy + 322);
-  x.lineTo(jx - tw2 + 58, sy + 250); x.lineTo(jx - sh + 74, sy + 58);
-  x.closePath(); x.fill();
-  x.beginPath();
-  x.moveTo(jx + sh, sy); x.lineTo(jx + sh + 96, sy + 238);
-  x.quadraticCurveTo(jx + sh + 104, sy + 292, jx + tw2 + 34, sy + 322);
-  x.lineTo(jx + tw2 - 58, sy + 250); x.lineTo(jx + sh - 74, sy + 58);
-  x.closePath(); x.fill();
-  /* Scene light on fabric: side falloff + chest light in scene rgb */
-  const fabric = x.createLinearGradient(jx - sh - 110, 0, jx + sh + 110, 0);
-  fabric.addColorStop(0, "rgba(0,0,0,.58)"); fabric.addColorStop(.28, "rgba(255,255,255,.20)");
-  fabric.addColorStop(.52, "rgba(255,255,255,.05)"); fabric.addColorStop(.72, "rgba(0,0,0,.22)"); fabric.addColorStop(1, "rgba(0,0,0,.60)");
-  x.fillStyle = fabric; x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
-  const sceneWash = x.createRadialGradient(jx, jy + 260, 0, jx, jy + 260, 430);
-  sceneWash.addColorStop(0, "rgba(" + scene.rgb + ",.20)");
-  sceneWash.addColorStop(1, "rgba(" + scene.rgb + ",0)");
-  x.fillStyle = sceneWash; x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
-  /* Fabric folds following the torso, not flat stripes */
-  x.lineCap = "round";
-  for (const [fx, fw, fa] of [[-.52, 30, .20], [-.24, 22, .13],
-      [.18, 26, .16], [.48, 32, .22]]) {
-    const fxx = jx + fx * body.torsoW;
-    x.strokeStyle = "rgba(0,0,0," + fa + ")"; x.lineWidth = fw;
-    x.beginPath(); x.moveTo(fxx, jy + 190);
-    x.quadraticCurveTo(fxx * 1.02, (jy + by) / 2, jx + fx * body.torsoW * .92, by);
-    x.stroke();
-    x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 10;
-    x.beginPath(); x.moveTo(fxx + 26, jy + 200);
-    x.quadraticCurveTo(fxx * 1.02 + 26, (jy + by) / 2, jx + fx * body.torsoW * .92 + 26, by);
-    x.stroke();
-  }
-  /* Fabric weave: fine thread lines + side rim light on the cloth */
-  x.save(); x.globalAlpha = .055; x.strokeStyle = "#000000"; x.lineWidth = 2;
-  for (let wy = jy + 60; wy < by; wy += 9) {
-    x.beginPath(); x.moveTo(jx - sh - 120, wy);
-    x.quadraticCurveTo(jx, wy + 14, jx + sh + 120, wy); x.stroke();
-  }
-  x.globalAlpha = .04; x.strokeStyle = "#ffffff";
-  for (let wx = jx - sh - 100; wx < jx + sh + 100; wx += 9) {
-    x.beginPath(); x.moveTo(wx, jy); x.lineTo(wx + (wx - jx) * .06, by); x.stroke();
-  }
-  x.restore();
-  const clothSide = x.createLinearGradient(jx - sh - 110, 0, jx + sh + 110, 0);
-  clothSide.addColorStop(0, "rgba(210,232,255,.20)");
-  clothSide.addColorStop(.22, "rgba(255,255,255,0)");
-  clothSide.addColorStop(.78, "rgba(0,0,0,0)");
-  clothSide.addColorStop(1, "rgba(255,176,102,.14)");
-  x.fillStyle = clothSide;
-  x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
-  const hem = x.createLinearGradient(0, by - 150, 0, by + 30);
-  hem.addColorStop(0, "rgba(0,0,0,0)"); hem.addColorStop(1, "rgba(0,0,0,.40)");
-  x.fillStyle = hem; x.fillRect(jx - sh - 140, by - 150, body.shoulderW + 280, 190);
-  x.fillStyle = "rgba(0,0,0,.5)";             /* sleeve cuffs */
-  x.save(); x.translate(jx - sh - 58, sy + 282); x.rotate(.42);
-  x.fillRect(-86, -20, 172, 40); x.restore();
-  x.save(); x.translate(jx + sh + 58, sy + 282); x.rotate(-.42);
-  x.fillRect(-86, -20, 172, 40); x.restore();
-  x.restore();
-  x.save(); jersey();
-  x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 4; x.stroke();
-  const kitC = (t.kit && t.kit.collar) || "v";
-  x.beginPath();                               /* collar trim on the neck */
-  if (kitC === "crew") {
-    x.moveTo(jx - body.collarHalf, jy + 14);
-    x.quadraticCurveTo(jx, jy + 96, jx + body.collarHalf, jy + 14);
-  } else {
-    x.moveTo(jx - body.collarHalf, jy + 18);
-    x.lineTo(jx, jy + body.vDepth);
-    x.lineTo(jx + body.collarHalf, jy + 18);
-  }
-  x.strokeStyle = (t.kit && t.kit.trim) || "rgba(10,10,16,.92)";
-  x.lineWidth = 24; x.stroke();
-  x.strokeStyle = t.accent; x.lineWidth = 6; x.stroke();
-  x.restore();
-  drawSelfieScarf(x, t, body, jy);
-  drawSelfieForeground(x, W, H, t, st, rnd);
+  /* Person untouched (owner 30 Dec 2026): no drawn shirt, no
+     scarf over the body, nothing in front. Only the strong
+     background behind them changes to the chosen team colours. */
   drawSelfieGrade(x, W, H, scene, rnd, look);
   /* Identity: small logo top, saved account capsule bottom */
   drawBrandMark(x);
