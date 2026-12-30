@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 367,
- "total_bytes": 5100708,
+ "file_count": 368,
+ "total_bytes": 5105375,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_worker.js",
    "bytes": 452307,
-   "md5": "455f5c58206dfc3da4c70b24a5211843"
+   "md5": "7eb49c655114006ba9fb58550f1b1286"
   },
   {
    "path": "apple-touch-icon.png",
@@ -406,13 +406,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 33018,
-   "md5": "72a065f0ea75de3b56d204b171290e2c"
+   "bytes": 33029,
+   "md5": "71aa16b7706fca1ffc511424559b8e79"
   },
   {
    "path": "integrated.js",
-   "bytes": 126437,
-   "md5": "9fae152714798e91cea7ad4227237e3d"
+   "bytes": 126352,
+   "md5": "665bae2e5d2509caea496aab4970d8f0"
   },
   {
    "path": "madindz-bridge.zip",
@@ -426,13 +426,13 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 104916,
-   "md5": "693f5cf3d80be24af0f7451f76f60d48"
+   "bytes": 104287,
+   "md5": "00c04ec0ea001f7e4b5d2cf9341c6ce1"
   },
   {
    "path": "madindz.js",
-   "bytes": 141370,
-   "md5": "1fd513d414e290d7b7e5187476d9e272"
+   "bytes": 142337,
+   "md5": "62f782fe971e1a48713f15f5a3928347"
   },
   {
    "path": "manifest.webmanifest",
@@ -1193,6 +1193,11 @@
    "path": "tests/test_best_batch.js",
    "bytes": 6484,
    "md5": "76992868d83ed80a5c3ac59fca0fc693"
+  },
+  {
+   "path": "tests/test_bidi_reply_bound.js",
+   "bytes": 4403,
+   "md5": "845ae274f2bd4707df163b0577dcf572"
   },
   {
    "path": "tests/test_brain_golden.js",

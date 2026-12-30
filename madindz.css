@@ -46,8 +46,7 @@ body.light
 .btnLbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.btnLbl{display:none}.iconbtn.labeled{width:46px;height:46px}}
 .msg{overflow-wrap:anywhere}.msg .acts{max-width:100%}.msg .acts button{min-width:0;flex:0 1 auto}.sheet.show{z-index:60;visibility:visible;opacity:1}html[dir=ltr] #inp{text-align:left}
-/* Simplification (owner 2026-12-29): quick actions visible on first
-   screen, general-mode pill and dead/duplicate placeholders hidden. */
+/* Quick actions. */
 .hero .contextChip[data-intent="general"]{display:none}
 .sheet .tile[data-feature-state="soon"]{display:none}
 .sheet .tiles:not(:has(.tile:not([data-feature-state="soon"]))){display:none}
@@ -66,9 +65,7 @@ html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
 html[lang=fr] .passbar .navBadge{font-size:7px;letter-spacing:-.3px}
 @media (max-width:380px){.passbar .navLbl{font-size:10.5px}html[lang=fr] .passbar .navLbl{font-size:9px}}
 .pendingChip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:99px}.pendingChip button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer}
-/* Nav/perf hunt: badge centered inside its section (never clipped at
-   the screen edge), fr/en header title on one line, desktop sections
-   sized to their width, scroll contained without chaining. */
+/* Nav/perf: badge inside section. */
 .passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
 main{overscroll-behavior:contain}
 @media(max-width:560px){
@@ -82,8 +79,7 @@ main{overscroll-behavior:contain}
 }
 .passbar .navBadge{position:static;transform:none;inset-inline-end:auto;left:auto;right:auto;top:auto;max-width:100%;overflow:visible}
 .codeBox{margin:10px 0}.codeActs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.codeActs button{white-space:normal;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;cursor:pointer}.codePreview{display:block;width:100%;height:min(70dvh,560px);border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px}
-/* Visual batch A: readable badge, calm centred first screen, trust line.
-   Placed before the light-mode block, whose rules stay body.light-scoped. */
+/* Calm first screen. */
 .passbar .navBadge.navBadge{font-size:10px;line-height:1.35;padding:1px 6px;background:rgba(123,77,219,.32)}
 html[lang=fr] .passbar .navBadge.navBadge{font-size:10px;letter-spacing:0}
 html[lang=fr] .passbar .navLbl.navLbl{font-size:10.5px;letter-spacing:-.2px}
@@ -92,13 +88,12 @@ html[lang=fr] .passbar .navLbl.navLbl{font-size:10.5px;letter-spacing:-.2px}
 #chat #chips{margin-bottom:auto}
 .hero .trustLine{margin-top:10px;font-size:12.5px;line-height:1.6;opacity:.75}
 header{background:transparent;border-bottom-color:transparent;backdrop-filter:none}header .logoBtn{margin-inline-end:auto}
+#inp[dir=rtl],.msg .txt[dir=rtl]{text-align:right}#inp[dir=ltr],.msg .txt[dir=ltr]{text-align:left}.msg .txt,textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}.msg .mdPre,.msg code,.msg a{direction:ltr;unicode-bidi:isolate}.msg .mdPre,.msg code{text-align:left}
 body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--light-text:#0F172A;--light-muted:#475569;--light-primary:#2563EB;--light-success:#059669;--bg:var(--light-bg);--glass:var(--light-card);--line:var(--light-border);--grad:var(--light-primary);color:var(--light-text);background:var(--light-bg)}body.light::before{background:radial-gradient(640px 340px at 88% -8%,rgba(37,99,235,.08),transparent 60%),radial-gradient(640px 420px at -12% 108%,rgba(5,150,105,.06),transparent 60%)}body.light header{background:rgba(255,255,255,.92);border-bottom:1px solid var(--light-border);box-shadow:0 1px 12px rgba(15,23,42,.05)}body.light .brand .sub,body.light .hero p,body.light .sheet .lead,body.light .passbar .navLbl,body.light .chips button span,body.light .tile span,body.light .srow .tx span,body.light .ocText span,body.light .ocMeta,body.light .msg .tag,body.light .setsec,body.light .posterWaNote,body.light .posterReadyHint{color:var(--light-muted);opacity:1}body.light .sheet{background:var(--light-bg);color:var(--light-text);border-top:1px solid var(--light-border);box-shadow:0 -18px 50px rgba(15,23,42,.14)}body.light .gripwrap{background:linear-gradient(180deg,var(--light-bg) 70%,transparent)}body.light .gripwrap .grip{background:var(--light-border)}body.light .passbar{background:rgba(255,255,255,.97);border-top:1px solid var(--light-border);box-shadow:0 -8px 24px rgba(15,23,42,.07)}body.light .passbar button,body.light .chips button,body.light .tile,body.light .iconbtn,body.light .mode button,body.light .seg button,body.light .sheet .ghost,body.light .panel .ghost{background:var(--light-card);color:var(--light-text);border:1px solid var(--light-border);box-shadow:0 2px 10px rgba(15,23,42,.05)}body.light .passbar button:hover,body.light .chips button:hover,body.light .tile:hover{border-color:var(--light-primary);box-shadow:0 6px 18px rgba(37,99,235,.12)}body.light .passbar button[aria-pressed=true],body.light .seg button[aria-pressed=true],body.light .mode button[aria-pressed=true]{background:var(--light-primary);border-color:var(--light-primary);color:#FFFFFF;box-shadow:0 6px 18px rgba(37,99,235,.25)}body.light .passbar button[aria-pressed=true] .navLbl{color:#FFFFFF}body.light .tile[aria-expanded="true"],body.light .tile[aria-pressed=true]{border-color:var(--light-primary);box-shadow:0 0 0 2px rgba(37,99,235,.28),0 8px 22px rgba(15,23,42,.08)}body.light .tile .icSvg{color:var(--light-primary)}body.light .tile .soon,body.light .tile .featureState{background:var(--light-bg);border:1px solid var(--light-border);color:var(--light-muted)}body.light .msg.bot,body.light .ocCard,body.light .setcard,body.light .sheetPoster,body.light .oneClick,body.light .carry,body.light .support{background:var(--light-card);color:var(--light-text);border:1px solid var(--light-border);box-shadow:0 4px 16px rgba(15,23,42,.06)}body.light .msg.me{background:var(--light-primary);color:#FFFFFF;box-shadow:0 6px 18px rgba(37,99,235,.22)}body.light .composer .card{background:var(--light-card);border:1px solid var(--light-border);box-shadow:0 -8px 28px rgba(15,23,42,.10)}body.light input,body.light textarea,body.light select,body.light .toolForm input,body.light .toolForm textarea,body.light .toolForm select,body.light .ocCard textarea,body.light .proLbl textarea{background:var(--light-bg);color:var(--light-text);border:1px solid var(--light-border)}body.light input::placeholder,body.light textarea::placeholder{color:var(--light-muted);opacity:1}body.light .primaryBtn,body.light .send,body.light .toolForm button,body.light .todayLink,body.light #ocStart{background:var(--light-primary);color:#FFFFFF;border:0;box-shadow:0 6px 18px rgba(37,99,235,.25)}body.light .ocApprove,body.light .consentChip button:first-of-type,body.light #posterPublish{background:var(--light-success);color:var(--light-text);border:0;box-shadow:0 6px 18px rgba(5,150,105,.25)}body.light .switch{background:var(--light-border);border:1px solid var(--light-border)}body.light .switch::after{background:var(--light-card);border-color:var(--light-border)}body.light .switch[aria-checked=true]{background:var(--light-success);border-color:var(--light-success)}body.light .support b,body.light .ocStatus{color:var(--light-success)}body.light .support b{background:rgba(5,150,105,.10);border:1px solid rgba(5,150,105,.35)}body.light .toast{background:var(--light-card);color:var(--light-text);border:1px solid var(--light-border);box-shadow:0 14px 36px rgba(15,23,42,.14)}body.light .srow{border-bottom:1px solid var(--light-border);color:var(--light-text)}body.light .srow .val{color:var(--light-primary)}body.light :focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}body.light .lens{box-shadow:0 0 0 2px var(--light-border),0 8px 24px rgba(37,99,235,.22)}body.light .lens .lid{background:linear-gradient(180deg,var(--light-card),var(--light-bg))}body.light .passbar,body.light .chips,body.light .tiles{gap:8px}body.light .passbar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}body.light .passbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:5px 2px;line-height:1.25}body.light .passbar .navLbl,body.light .chips button b,body.light .chips button span,body.light .tile>b,body.light .tile>span{display:block}body.light .chips button{display:flex;flex-direction:column;gap:4px;padding:14px;line-height:1.55}body.light .tile{gap:8px;padding:16px}body.light .srow{gap:14px;padding:14px 16px}body.light .composer .row{gap:8px}body.light .ocActions{gap:12px}body.light .toolForm{gap:14px}@media(max-width:420px){body.light .passbar,body.light .chips,body.light .tiles{gap:8px}body.light .passbar button{padding:5px 1px}body.light .chips button{padding:12px}body.light .tile{padding:14px}body.light .srow{gap:10px;padding:12px}}body.light .moreIdeas{background:var(--light-card);border:1px solid var(--light-border);box-shadow:0 4px 16px rgba(15,23,42,.06)}body.light .moreIdeas>summary{color:var(--light-text)}body.light .composerHint{color:var(--light-muted);opacity:1}body.light .composer .card:focus-within{border-color:var(--light-primary);box-shadow:0 0 0 3px rgba(37,99,235,.22),0 -8px 28px rgba(15,23,42,.10)}body.light .adaptiveCard,body.light .adaptiveResult{background:var(--light-card);color:var(--light-text);border-color:var(--light-border);box-shadow:0 8px 28px rgba(15,23,42,.07)}body.light .adaptiveReset,body.light .adaptiveActions button,body.light .ocActions button,body.light .ocDl{background:var(--light-card);color:var(--light-text);border-color:var(--light-border)}body.light .commandGrid span{background:var(--light-bg);color:var(--light-text)}body.light .localBadge{background:rgba(5,150,105,.10);color:#047857;border-color:rgba(5,150,105,.35)}body.light .simulationCard{background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.4);color:var(--light-text)}body.light .adaptiveResult textarea,body.light .ocWaLabel input{background:var(--light-bg);color:var(--light-text);border:1px solid var(--light-border)}body.light .draftBar{background:var(--light-card);color:var(--light-text);border-color:var(--light-border)}body.light .adaptiveLocalResult{background:#F8FAFC;color:#0F172A;border:1px solid #E2E8F0}main{padding-bottom:28px;scroll-padding-bottom:28px}.hero{padding-top:6px}.chips{margin-bottom:12px}@media(max-width:640px){.hero .lens{width:36px;height:36px;margin-bottom:2px}.hero h1{font-size:21px}.hero p{font-size:13.5px;line-height:1.55}.chips button{min-height:44px;padding:6px 10px}}.switch{width:52px!important;height:30px!important;flex:0 0 52px}.draftBar{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 8px}.draftBar button{flex:0 0 auto;padding:6px 10px}@media(max-height:700px){.hero{display:none}}.draftBar button{display:inline-flex;min-height:44px}.passbar button{min-height:48px!important;font-size:11px!important}.passbar svg,.passbar img{width:18px!important;height:18px!important}.passbar{display:flex!important}.passbar button{flex:1 1 0!important;min-width:0!important}#studioQuote{scroll-margin-top:16px;scroll-margin-bottom:140px}#sheetStudio{scroll-padding-bottom:160px}
  .msg .acts button.iconAct[data-listen-voice][aria-pressed=true]{background:rgba(123,77,219,.28);opacity:1}body.light .msg .acts button.iconAct[data-listen-voice][aria-pressed=true]{background:rgba(123,77,219,.18)}
 
 
- /* Simplification (one entry per intent): first screen centred as one
-    group instead of a void in the middle; icon+word on phones too;
-    heavy settings folded behind one clear summary each. */
+ /* One entry per intent, centred. */
  main{display:flex;flex-direction:column}
  main:has(>#msgs:empty){justify-content:safe center}
  .hero{margin-top:0}
@@ -114,9 +109,7 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
   .brand h1{font-size:17px}
  }
 
- /* Composer Bar pro (owner phone screenshot): writing field owns its
-    own full row; actions sit in a calm second row as icon+word pills.
-    No horizontal squeeze, no clipped label in ar/fr/en. */
+ /* Composer Bar pro row. */
  .composer .row{flex-wrap:wrap;gap:8px;align-items:center}
  .composer #inp{order:-1;flex:1 1 100%;width:100%;min-width:0;min-height:52px;padding:12px 10px 6px;font-size:16px;line-height:1.55}
  .composer .tool.labeled,.composer .send.labeled{flex:0 1 auto;width:auto;min-width:48px;height:48px;min-height:48px;padding:0 14px;border-radius:999px;flex-direction:row;gap:7px;overflow:visible}
@@ -194,9 +187,7 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
- /* Composer compact one row (owner): + opens actions, writing owns
-   the width, circular send. Deep state shows on + without eating
-   the bar. Height ~76px total vs ~128px two-row. */
+ /* Composer compact one row. */
  .composer{padding:6px 10px 8px}
  .composer .card{padding:6px;border-radius:26px;position:relative}
  .composer .row{flex-wrap:nowrap;gap:6px;align-items:center}
