@@ -4,7 +4,7 @@ for(const l of ['ar-DZ','fr','en','x-default'])ok(idx.includes('hreflang="'+l+'"
 ok(idx.includes('?lang=fr')&&idx.includes('?lang=en'),'lang urls');
 ok(sm.includes('xmlns:xhtml')&&sm.includes('hreflang="fr"'),'sitemap hreflang');
 ok(int.includes("URLSearchParams(location.search).get('lang')"),'query lang wins');
-ok(int.includes('navigator.language'),'browser lang diaspora');
+ok(!int.includes('navigator.language'),'saved choice authority, no browser-lang flip');
 ok(idx.includes('مرحبا بيك وين ما كنت'),'welcome ar');
 ok(int.includes('Bienvenue, où que tu sois')&&int.includes('Welcome, wherever you are'),'welcome fr/en');
 const style=idx.match(/<style>([^<]*)<\/style>/)[1];

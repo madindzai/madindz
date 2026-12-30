@@ -4,9 +4,11 @@ const $ = id => document.getElementById(id);
    typed text are never rewritten when the interface language changes. */
 const MDZ_LANGS = ["ar", "fr", "en"];
 let MDZ_LANG = (() => { try {
+  const saved = localStorage.getItem("madindz-lang");
   const q = new URLSearchParams(location.search).get("lang");
-  const s = q || localStorage.getItem("madindz-lang") || "ar";
-  return MDZ_LANGS.includes(s) ? s : "ar";
+  const s = MDZ_LANGS.includes(saved) ? saved : (MDZ_LANGS.includes(q) ? q : "ar");
+  if (!MDZ_LANGS.includes(saved) && s === q) { try { localStorage.setItem("madindz-lang", s); } catch {} }
+  return s;
 } catch { return "ar"; } })();
 const mdzPick = (ar, fr, en) => MDZ_LANG === "fr" ? fr : MDZ_LANG === "en" ? en : ar;
 const MDZ_UI_TEXT = {};
@@ -71,6 +73,7 @@ function mdzTranslateTree(root) {
 function mdzApplyLanguage(next, announce) {
   if (MDZ_LANGS.includes(next)) MDZ_LANG = next;
   try { localStorage.setItem("madindz-lang", MDZ_LANG); } catch {}
+  try { const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.delete("lang"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch {}
   document.documentElement.lang = MDZ_LANG;
   document.documentElement.dir = MDZ_LANG === "ar" ? "rtl" : "ltr";
   document.title = mdzPick("Studio MADINDZ — فيديو من نص برك", "Studio MADINDZ — vidéo depuis un texte", "Studio MADINDZ — video from text only");
@@ -124,7 +127,7 @@ function applyTheme(t){
   const theme = t === "light" ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("madindz-theme", theme); } catch (e) {}
-  $("backBtn").href = "https://madindz.eu.org/?lang=" + MDZ_LANG + "&theme=" + theme;
+  $("backBtn").href = "https://madindz.eu.org/?theme=" + theme;
   $("themeBtn").textContent = mdzPick("المظهر","Thème","Theme");
   $("themeColor").content = theme === "light" ? "#e9f0fb" : "#081426";
 }
