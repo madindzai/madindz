@@ -140,6 +140,26 @@ ok(!api.replyQualityBad(
   'هذه أفضل الألعاب: ببجي موبايل، رابطها https://play.google.com/store/apps/details?id=com.tencent.ig وهو الرابط الرسمي.',
   'fusha', { needsLinks: true }), 'real link is good');
 
+/* Forums in every category: search + real links owed */
+for (const q of [
+  'وجدلي منتديات سيارات جزائرية',
+  'منتديات طبخ وحلويات',
+  'أفضل منتديات تقنية وهواتف',
+  'روابط منتديات رياضة وكرة قدم',
+  'منتديات دراسة وفروض للطلبة',
+  'منتديات صحة وجمال للنساء',
+  'منتديات ألعاب وقيمنق',
+  'منتديات عقارات وكراء في الجزائر',
+  'best car forums with links',
+  'forums de cuisine algérienne',
+]) {
+  ok(api.needsSearch(q), 'forum search: ' + q);
+  ok(api.wantsLinks(q), 'forum links owed: ' + q);
+}
+ok(api.searchQuery('منتديات طبخ وحلويات').includes('جزائرية'),
+  'forum query shaped Algerian first');
+ok(!api.needsSearch('ترجم كلمة منتدى'), 'translate forum word no search');
+
 /* Wiring: contract + deterministic links guarantee in the stream */
 ok(w.includes('عقد جواب البحث'), 'search answer contract wired');
 ok(w.includes('ensureLinks'), 'links guarantee wired');

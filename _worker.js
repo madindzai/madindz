@@ -1977,6 +1977,9 @@ function needsSearch(text) {
     // Explicit search / links / download: the user asked for sources.
     /(ابحث|ابحثي|حوس|حوسلي|نحوس|قلب علي|دور علي|شوفلي|وجدلي|وجد لي|cherche|recherche|\bsearch\b|look for|find me)/.test(s) ||
     /(روابط|رابط (تحميل|التحميل|التسجيل|الشراء|رسمي)|play store|app store|\bliens?\b|\blinks?\b|download link)/.test(s) ||
+    // Forums in every category (cars/phones/cooking/sport/study/tech):
+    // a forum ask wants real forum links, never a generic list.
+    /(منتدي|منتديات|\bforums?\b)/.test(s) ||
     // Jobs: plural and Darija forms («عروض عمل», «وين نلقى خدمة»).
     /(وظائف|وظيفه|عروض عمل|عرض عمل|توظيف|نلقى خدمه|نلقي خدمه|خدمه (في|للشباب)|offres d'emploi|\bemploi\b|recrutement|\bjobs?\b)/.test(s) ||
     // Best/product asks are current-market facts, not general chat.
@@ -2001,12 +2004,15 @@ function searchQuery(text) {
     return q + " site:play.google.com";
   if (/(وظائف|عروض عمل|توظيف|emploi|jobs)/.test(s) && !/الجزائر|algerie|algérie|algeria/.test(s))
     return q + " الجزائر";
+  if (/(منتدي|منتديات|\bforums?\b)/.test(s) &&
+      !/الجزائر|جزائري|algerie|algérie|algeria|مغرب|تونس|مصر/.test(s))
+    return q + " منتديات جزائرية روابط";
   if (schoolIntent(q) && !/الجزائر|algerie|algérie|algeria/.test(s))
     return q + " الجزائر فرض اختبار مع الحل";
   return q;
 }
 function wantsLinks(text) {
-  if (/(روابط|رابط|تحميل|play store|app store|\bliens?\b|\blinks?\b|download)/i
+  if (/(روابط|رابط|تحميل|play store|app store|منتدي|منتديات|\bforums?\b|\bliens?\b|\blinks?\b|download)/i
       .test(normalizeText(text))) return true;
   const school = schoolIntent(text);
   return Boolean(school && school.find);
@@ -5337,7 +5343,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T08:02:35.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T08:05:32.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
