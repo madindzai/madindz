@@ -922,20 +922,100 @@ function mixVoiceMusicPCM(music, voice, sr, totalSec){
     for (let i = 0; i < n; i++) out[i] = music && music[i] || 0;
     return out;
   }
-  const win = Math.max(1, Math.floor(sr * .03));
-  let duck = 1;
-  for (let i = 0; i < n; i++) {
-    if (i % win === 0) {
-      let sum = 0; const e = Math.min(voice.length, i + win);
-      for (let j = i; j < e; j++) sum += voice[j] * voice[j];
-      const rms = e > i ? Math.sqrt(sum / (e - i)) : 0;
-      const target = rms > .02 ? .22 : 1; /* music dips while speaking */
-      duck += (target - duck) * .55; /* smoothed, no pumping clicks */
+  /* Mixing only: the voice waveform, pitch and speed are untouched.
+     One fixed level trim makes a strong sample sit in the mix, while
+     look-ahead ducking lowers the music before each spoken word and
+     releases slowly between words, so the commentary stays audible
+     without pumping. No EQ, compression or pitch work on the voice. */
+  const win = Math.max(1, Math.floor(sr * .01));
+  const blocks = Math.ceil(n / win);
+  const env = new Float32Array(blocks);
+  let activeSum = 0, activeN = 0, peak = 0;
+  for (let b = 0; b < blocks; b++) {
+    let sum = 0; const e = Math.min(voice.length, (b + 1) * win);
+    for (let i = b * win; i < e; i++) {
+      sum += voice[i] * voice[i];
+      peak = Math.max(peak, Math.abs(voice[i]));
     }
-    const v = (music && music[i] || 0) * duck + (voice[i] || 0);
-    out[i] = Math.max(-.98, Math.min(.98, v));
+    env[b] = e > b * win ? Math.sqrt(sum / (e - b * win)) : 0;
+    if (env[b] > .015) { activeSum += env[b] * env[b]; activeN++; }
+  }
+  const activeRms = activeN ? Math.sqrt(activeSum / activeN) : 0;
+  const voiceGain = Math.max(.45, Math.min(4,
+    activeRms ? .19 / activeRms : 1, peak ? .92 / peak : 4));
+  let duck = .58; /* music already low when the first word lands */
+  for (let b = 0; b < blocks; b++) {
+    const ahead = Math.max(env[b] || 0, env[b + 4] || 0, env[b + 8] || 0);
+    const target = ahead > .10 ? .10 : ahead > .035 ? .14
+      : ahead > .015 ? .22 : .58;
+    const k = target < duck ? .38 : .035; /* fast in, slow release */
+    duck += (target - duck) * k;
+    const e = Math.min(n, (b + 1) * win);
+    for (let i = b * win; i < e; i++) {
+      const v = (music && music[i] || 0) * duck +
+        (voice[i] || 0) * voiceGain;
+      out[i] = Math.abs(v) <= .98 ? v
+        : Math.sign(v) * (.98 + Math.min(.015, (Math.abs(v) - .98) * .12));
+    }
   }
   return out;
+}
+function sceneBodyWords(scene){
+  const text = String(scene || "");
+  const body = text.includes("\n") ? text.split("\n").slice(1).join(" ") : text;
+  return body.split(/\s+/).filter(Boolean);
+}
+/* Written words and spoken words share one clock. Without voice the
+   familiar 3.5s scenes stay; with voice, scene lengths follow the
+   number of written words and the real voice duration (plus a short
+   musical tail), so the caption in front of the viewer is the part
+   being heard. The voice itself is never stretched or shortened. */
+function sceneTiming(scenes, voiceSec, td){
+  const list = Array.isArray(scenes) && scenes.length ? scenes : [""];
+  const gap = td == null ? .3 : td;
+  if (!(voiceSec > 0)) {
+    const durations = list.map(() => 3.5);
+    return { durations, starts: durations.map((_, i) => i * (3.5 - gap)),
+      total: 3.5 * list.length - gap * (list.length - 1) };
+  }
+  const weights = list.map(sc => Math.max(2, sceneBodyWords(sc).length));
+  const total = Math.max(2.4, voiceSec + .7);
+  const span = total + gap * (list.length - 1);
+  let durations = weights.map(w => span * w /
+    weights.reduce((a, b) => a + b, 0));
+  const min = Math.min(1.7, span / list.length);
+  for (let pass = 0; pass < 4; pass++) {
+    const low = durations.filter(d => d < min).length;
+    if (!low) break;
+    const extra = durations.reduce((a, d) => a + Math.max(0, min - d), 0);
+    const room = durations.reduce((a, d) => a + Math.max(0, d - min), 0) || 1;
+    durations = durations.map(d => d < min ? min
+      : d - extra * (d - min) / room);
+  }
+  const starts = [];
+  durations.forEach((d, i) => starts.push(i
+    ? starts[i - 1] + durations[i - 1] - gap : 0));
+  return { durations, starts, total };
+}
+/* Sparse musical cues on the exact active-word clock used by
+   textDrawWords: scene starts and word landings, never a fixed
+   metronome drifting away from the writing. */
+function captionMusicCues(scenes, timing){
+  const cues = [];
+  (scenes || []).forEach((scene, si) => {
+    const words = sceneBodyWords(scene);
+    const start = timing.starts[si] || 0, dur = timing.durations[si] || 3.5;
+    let last = -1;
+    words.forEach((word, wi) => {
+      const t = start + dur * wi / Math.max(1, words.length);
+      if (wi && t - last < .42) return;
+      cues.push({ t, scene: si, word: wi,
+        accent: wi === 0 || word === textKeyword(scene) });
+      last = t;
+    });
+    if (!words.length) cues.push({ t: start, scene: si, word: 0, accent: true });
+  });
+  return cues;
 }
 /* Split screen + audio-reactive zoom (28 Dec 2026): pure helpers.
    The pulse envelope is precomputed ONCE from the same unified PCM
@@ -1417,14 +1497,17 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
 /* Unified renderer: ONE drawFrame(t) for preview, Pro and FFmpeg.
    Only compression differs — same frames, same motion, same captions. */
 function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
-  const start = i => i * (dur - td);
+  const durations = Array.isArray(dur) ? dur : scenes.map(() => dur);
+  const starts = durations.map((d, i) => i
+    ? durations.slice(0, i).reduce((a, x) => a + x, 0) - i * td : 0);
   let idx = 0;
-  while (idx < scenes.length - 1 && t >= start(idx + 1)) idx++;
-  const local = Math.max(0, Math.min(1, (t - start(idx)) / dur));
+  while (idx < scenes.length - 1 && t >= starts[idx + 1]) idx++;
+  const local = Math.max(0, Math.min(1,
+    (t - starts[idx]) / (durations[idx] || dur || 3.5)));
   const pulse = pulseAt(opts && opts.pulse, t);
   drawTextScene(canvas, scenes[idx], style, idx,
     { t: local, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
-  const nextAt = idx < scenes.length - 1 ? start(idx + 1) : Infinity;
+  const nextAt = idx < scenes.length - 1 ? starts[idx + 1] : Infinity;
   if (blend && style !== "explain" && idx < scenes.length - 1 &&
       t >= nextAt - td) { /* 0.3s crossfade into next scene */
     const a = easeOutCubic((t - (nextAt - td)) / td);
@@ -1435,78 +1518,79 @@ function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
   }
   return idx;
 }
-/* Music composed mathematically: soft chord pad + pentatonic plucks +
-   a filtered-noise whoosh at each scene change. No audio files. */
-async function textMusicRender(style, totalDur, sceneDur){
+/* Music composed mathematically on the caption clock: a low soft
+   chord pad plus sparse plucks landing with the written words and a
+   filtered-noise breath at each real scene start. With commentary it
+   is rendered lower and darker, then ducked again in the mix. */
+async function textMusicRender(style, totalDur, timing, scenes, hasVoice){
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OC) return null;
-  const sr = 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
-  const master = ctx.createGain(); master.gain.value = .8;
+  const sr = hasVoice && voiceState.sr ? voiceState.sr : 44100, ctx = new OC(1, Math.ceil(sr * totalDur), sr);
+  const master = ctx.createGain(); master.gain.value = hasVoice ? .46 : .68;
   const lp = ctx.createBiquadFilter(); lp.type = "lowpass";
-  lp.frequency.value = 800; lp.Q.value = .4; /* warm, no harshness */
+  lp.frequency.value = hasVoice ? 560 : 720; lp.Q.value = .35;
   const comp = ctx.createDynamicsCompressor();
   master.connect(lp); lp.connect(comp); comp.connect(ctx.destination);
-  const roots = { manuscript: 196, cards: 220, wave: 174.61, info: 261.63, explain: 233.08 };
-  const root = roots[style] || 220;
+  const roots = { manuscript: 174.61, cards: 196, wave: 155.56,
+    info: 220, explain: 196 };
+  const root = roots[style] || 196;
   const chords = [[1, 1.189, 1.498], [0.891, 1.122, 1.335],
     [1.122, 1.335, 1.682], [0.749, 0.944, 1.122]];
-  for (let s = 0; s * sceneDur < totalDur; s++) {
-    const t0 = s * sceneDur, chord = chords[s % chords.length];
+  const starts = timing && timing.starts ? timing.starts : [0];
+  const durations = timing && timing.durations ? timing.durations : [totalDur];
+  starts.forEach((t0, si) => {
+    if (t0 >= totalDur) return;
+    const sceneDur = durations[si] || 3.5;
+    const chord = chords[si % chords.length];
     for (const ratio of chord) {
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = root * ratio / 2; /* warm low */
-      /* ADSR envelope: soft attack/decay, no clicks */
+      o.type = "sine"; o.frequency.value = root * ratio / 2;
       g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(.055, t0 + .45);
-      g.gain.exponentialRampToValueAtTime(.038, t0 + 1.1);
-      g.gain.setValueAtTime(.038, Math.max(t0 + 1.1, t0 + sceneDur - .55));
+      g.gain.linearRampToValueAtTime(.042, t0 + .5);
+      g.gain.exponentialRampToValueAtTime(.030, t0 + 1.15);
+      g.gain.setValueAtTime(.030,
+        Math.max(t0 + 1.15, t0 + sceneDur - .5));
       g.gain.linearRampToValueAtTime(0, t0 + sceneDur);
       o.connect(g); g.connect(master);
       o.start(t0); o.stop(t0 + sceneDur + .05);
     }
-    if (s > 0) { /* whoosh */
-      const len = Math.floor(sr * .35), buf = ctx.createBuffer(1, len, sr);
+    if (si > 0) { /* breath, low and quiet under the words */
+      const len = Math.floor(sr * .3), buf = ctx.createBuffer(1, len, sr);
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
       const src = ctx.createBufferSource(); src.buffer = buf;
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.2;
-      bp.frequency.setValueAtTime(400, t0 - .15);
-      bp.frequency.exponentialRampToValueAtTime(2400, t0 + .2);
-      const g = ctx.createGain(); g.gain.value = .07;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1;
+      bp.frequency.setValueAtTime(320, t0 - .12);
+      bp.frequency.exponentialRampToValueAtTime(1100, t0 + .18);
+      const g = ctx.createGain(); g.gain.value = .032;
       src.connect(bp); bp.connect(g); g.connect(master);
-      src.start(t0 - .15);
+      src.start(Math.max(0, t0 - .12));
     }
-  }
-  const scale = [1, 1.122, 1.26, 1.498, 1.682, 2];
-  for (let t = .25, i = 0; t < totalDur - .3; t += .5, i++) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.value = root * scale[(i * 2 + (i % 3)) % scale.length];
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(.045, t + .02);
-    g.gain.exponentialRampToValueAtTime(.0001, t + .45);
-    o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + .5);
-  }
-  for (let s = 1; s * sceneDur < totalDur; s++) { /* soft check click */
-    const t0 = s * sceneDur, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(880, t0);
-    o.frequency.exponentialRampToValueAtTime(660, t0 + .09);
-    g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(.035, t0 + .012);
-    g.gain.exponentialRampToValueAtTime(.0001, t0 + .12);
-    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + .14);
-  }
+  });
+  const scale = [1, 1.122, 1.26, 1.498, 1.682];
+  captionMusicCues(scenes || [], timing || sceneTiming(scenes, 0))
+    .forEach((cue, i) => {
+      if (cue.t >= totalDur - .25) return;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = root * .75 *
+        scale[(i + cue.scene) % scale.length];
+      g.gain.setValueAtTime(0, cue.t);
+      g.gain.linearRampToValueAtTime(cue.accent ? .034 : .024, cue.t + .025);
+      g.gain.exponentialRampToValueAtTime(.0001, cue.t + .42);
+      o.connect(g); g.connect(master);
+      o.start(cue.t); o.stop(cue.t + .48);
+    });
   const rendered = await ctx.startRendering();
   return { sr, ch: rendered.getChannelData(0) };
 }
-/* ONE unified PCM for both engines: generated music, ducked under the
-   optional recorded voice when present. No voice = music only. */
-async function textAudioPCM(style, totalDur, sceneDur){
-  const music = await textMusicRender(style, totalDur, sceneDur);
-  if (!music) return null;
+/* ONE unified PCM for both engines: caption-timed music, ducked
+   under the commentary when present. No voice = music only. */
+async function textAudioPCM(style, totalDur, timing, scenes){
   const voice = voiceState.pcm && voiceState.pcm.length
     ? voiceState.pcm : null;
+  const music = await textMusicRender(style, totalDur, timing, scenes, !!voice);
+  if (!music) return null;
   if (!voice) return { sr: music.sr, ch: music.ch, voice: false };
   return { sr: music.sr, voice: true,
     ch: mixVoiceMusicPCM(music.ch, voice, music.sr, totalDur) };
@@ -1566,6 +1650,11 @@ function applyHandoff(d){
     "Scenario received ✓ hook and scenes ready, tap “Create video”."));
   return true;
 }
+function currentTiming(scenes, td){
+  const voiceSec = voiceState.pcm && voiceState.pcm.length
+    ? voiceState.pcm.length / (voiceState.sr || 44100) : 0;
+  return sceneTiming(scenes, voiceSec, td);
+}
 function frameOpts(pulseEnv){
   return { cta: handoffState.cta || "", split: textState.split,
     pulse: pulseEnv || null };
@@ -1574,7 +1663,7 @@ function frameOpts(pulseEnv){
    voice (debounced while typing), then the preview breathes exactly
    like the export. Until it lands the pulse is honestly 0. */
 let previewPulse = { key: "", env: null, timer: 0 };
-function schedulePreviewPulse(style, totalDur, dur){
+function schedulePreviewPulse(style, totalDur, timing, scenes){
   const key = style + "|" + totalDur.toFixed(2) + "|" +
     (voiceState.pcm ? voiceState.pcm.length : 0);
   if (previewPulse.key === key) return;
@@ -1582,7 +1671,7 @@ function schedulePreviewPulse(style, totalDur, dur){
   clearTimeout(previewPulse.timer);
   previewPulse.timer = setTimeout(async () => {
     try {
-      const a = await textAudioPCM(style, totalDur + .5, dur);
+      const a = await textAudioPCM(style, totalDur + .5, timing, scenes);
       if (previewPulse.key !== key) return;
       previewPulse.env = a ? audioPulseEnvelope(a.ch, a.sr) : null;
       textPreviewDraw();
@@ -1597,9 +1686,15 @@ function textPreviewDraw(){
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
   const scenes = currentScenes(prompt, style);
-  const dur = 3.5, td = 0.3;
-  const totalDur = dur * scenes.length - td * (scenes.length - 1);
-  schedulePreviewPulse(style, totalDur, dur);
+  const td = 0.3, timing = currentTiming(scenes, td);
+  const dur = timing.durations, totalDur = timing.total;
+  schedulePreviewPulse(style, totalDur, timing, scenes);
+  const scriptEl = $("voiceScript");
+  if (scriptEl) scriptEl.textContent = mdzPick(
+    "اقرأ نفس الكلمات المكتوبة قدامك: ",
+    "Lis les mêmes mots écrits devant toi : ",
+    "Read the same written words in front of you: ") +
+    scenes.map(sc => sceneBodyWords(sc).join(" ")).join(" · ");
   if (!previewBlend) { previewBlend = document.createElement("canvas");
     previewBlend.width = cv.width; previewBlend.height = cv.height; }
   /* Live preview = same unified drawFrame, looping, paused when the
@@ -1858,7 +1953,7 @@ function muxMP4(video, audio){
   return out;
 }
 /*promux-end*/
-async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
+async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite, timing){
   if (!window.VideoEncoder || !window.VideoFrame)
     throw new Error("webcodecs-missing");
   const W = lite ? 720 : 1080, H = lite ? 1280 : 1920, FPS = 30;
@@ -1900,12 +1995,11 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite){
      same PCM is AAC-encoded — preview/Pro/FFmpeg breathe identically. */
   let music = null, musicVoice = false;
   try {
-    music = await textAudioPCM(style, totalDur + .5, dur);
+    music = await textAudioPCM(style, totalDur + .5, timing, scenes);
     musicVoice = !!(music && music.voice);
   } catch (e) { log("pro music render skipped: " + (e && e.message || e)); }
   const pulseEnv = music ? audioPulseEnvelope(music.ch, music.sr) : null;
   const frames = Math.round(totalDur * FPS);
-  const sceneStart = i => i * (dur - td);
   for (let f = 0; f < frames; f++) {
     if (cancelled) { try { venc.close(); } catch (e) {} throw new Error("cancelled"); }
     if (vError) throw vError;
@@ -2135,8 +2229,8 @@ async function runTextVideo(forceLite, skipPro){
   const style = textState.style === "auto"
     ? textStyleFromPrompt(prompt) : textState.style;
   const scenes = currentScenes(prompt, style);
-  const dur = 3.5, td = 0.3; /* 0.3s crossfade */
-  const totalDur = dur * scenes.length - td * (scenes.length - 1);
+  const td = 0.3, timing = currentTiming(scenes, td);
+  const dur = timing.durations, totalDur = timing.total;
   cancelled = false; showFix(null);
   setFlowStep(3); setRunning(true); setBar(0); $("step3").scrollIntoView({behavior:"smooth",block:"start"});
   const written = [];
@@ -2151,7 +2245,7 @@ async function runTextVideo(forceLite, skipPro){
         const t0 = performance.now();
         const lowTier = TIER.name === "low" || IN_APP || IS_MOBILE;
         const pro = await proEncodeTextVideo(scenes, style, dur, td,
-          totalDur, forceLite || lowTier);
+          totalDur, forceLite || lowTier, timing);
         if (cancelled) throw new Error("cancelled");
         const blob = new Blob([pro.bytes], {type:"video/mp4"});
         const check = await probeBlob(blob);
@@ -2180,7 +2274,7 @@ async function runTextVideo(forceLite, skipPro){
     status(mdzPick("راني نرسم الإطارات ونولّد الموسيقى على جهازك…",
       "Je dessine les images et compose la musique sur ton appareil…",
       "Drawing frames and composing music on your device…"));
-    const audioPCM = await textAudioPCM(style, totalDur + .5, dur).catch(() => null);
+    const audioPCM = await textAudioPCM(style, totalDur + .5, timing, scenes).catch(() => null);
     const music = audioPCM ? pcmToWAV(audioPCM.sr, audioPCM.ch) : null;
     const pulseEnv = audioPCM ? audioPulseEnvelope(audioPCM.ch, audioPCM.sr) : null;
     if (cancelled) throw new Error("cancelled");
@@ -2380,10 +2474,10 @@ function clearVoice(silent){
     "Voix effacée de l’appareil. Musique générée seulement.",
     "Voice erased from this device. Generated music only."));
 }
-async function decodeVoiceBlob(blob){
+async function decodeVoiceBlob(blob, keepRate){
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) throw new Error("audio-context-missing");
-  const ctx = new AC({ sampleRate: 44100 });
+  const ctx = keepRate ? new AC() : new AC({ sampleRate: 44100 });
   try {
     const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
     const sr = buf.sampleRate, n = buf.length;
@@ -2392,7 +2486,7 @@ async function decodeVoiceBlob(blob){
       const d = buf.getChannelData(c);
       for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels;
     }
-    if (sr === 44100) return { sr, ch: mono };
+    if (keepRate || sr === 44100) return { sr, ch: mono };
     const out = new Float32Array(Math.floor(n * 44100 / sr));
     for (let i = 0; i < out.length; i++) {
       const x = i * sr / 44100, j = Math.floor(x), f = x - j;
@@ -2488,11 +2582,10 @@ $("voiceClear").onclick = () => clearVoice(false);
 $("voicePlay").onclick = () => {
   const a = $("voiceAudio");
   if (!a || !voiceState.url) return;
-  a.src = voiceState.url; a.hidden = false; a.play().catch(() => {});
+  a.src = voiceState.url; a.hidden = false;
+  a.defaultPlaybackRate = 1; a.playbackRate = 1;
+  a.play().catch(() => {});
 };
-voiceUi();
-
-
 /* ===== Smart reframe 16:9 -> 9:16, on device only. MediaPipe
    Tasks Vision FaceDetector (Apache-2.0, Copyright The MediaPipe
    Authors; notice kept here) lazy-loads ONLY when a video is chosen
@@ -3887,7 +3980,7 @@ let explainLoaded=false;
 function loadExplain(){
   if(explainLoaded) return; explainLoaded=true;
   const s=document.createElement("script");
-  s.src="explain.js?v=0c4b980d0780"; s.defer=true;
+  s.src="explain.js?v=6b4c7f27a059"; s.defer=true;
   s.onerror=()=>{explainLoaded=false;};
   document.head.append(s);
 }

@@ -35,7 +35,7 @@ function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileFramesPlan','async function runTextVideo')
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
+const api=new Function(pure+muxPure+';return {compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,sceneTiming,captionMusicCues,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
 assert.throws(()=>api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:9,audio:{kind:'generated',input:'../evil.wav'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
@@ -275,12 +275,12 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(api.keywordVisuals('سرعة ومال وسؤال').length===3,'keyword visuals speed money question');
   ok(js.includes('Ken Burns 1.0 -> 1.12')&&js.includes('parallax layers'),
     'ken burns + parallax');
-  ok(js.includes('const dur = 3.5, td = 0.3'),'0.3s crossfade');
+  ok(js.includes('const td = 0.3, timing = currentTiming(scenes, td)'),'0.3s crossfade, voice-timed scenes');
   ok(js.includes('شاركه مع من يحتاج إليه')&&js.includes('Ending: clear CTA'),
     'cta ending');
-  ok(js.includes('lp.frequency.value = 800')&&js.includes('ADSR envelope')&&
-     js.includes('soft check click')&&js.includes('whoosh'),
-    'warm audio lowpass adsr whoosh click');
+  ok(js.includes('hasVoice ? 560 : 720')&&js.includes('captionMusicCues')&&
+     js.includes('breath, low and quiet'),
+    'warm low audio follows written words');
   ok(js.includes('renderFramesWorker')&&js.includes('OffscreenCanvas')&&
      js.includes('main thread frames'),'worker frames with honest fallback');
   const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
@@ -347,8 +347,8 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const music=new Float32Array(sr*2).fill(.4);
   const voice=new Float32Array(sr*2); for(let i=sr/2;i<sr*1.5;i++)voice[i]=.3;
   const mixed=api.mixVoiceMusicPCM(music,voice,sr,2);
-  ok(Math.abs(mixed[sr]-.3-.4*.22)<.06,'ducking music dips under voice '+mixed[sr].toFixed(3));
-  ok(Math.abs(mixed[100]-.4)<.01,'no voice moment music full');
+  ok(mixed[sr]>.18&&mixed[sr]<.26,'strong voice trimmed in mix, music ducked low '+mixed[sr].toFixed(3));
+  ok(mixed[100]<.25,'music stays low through commentary, no pumping back');
   const musicOnly=api.mixVoiceMusicPCM(music,null,sr,2);
   ok(Math.abs(musicOnly[sr]-.4)<1e-6,'no voice = music only unchanged');
   const headers=fs.readFileSync(path.join(root,'_headers'),'utf8');

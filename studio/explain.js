@@ -243,8 +243,10 @@ async function explainMakeVideo() {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const dest = audioCtx.createMediaStreamDestination();
-      const master = audioCtx.createGain(); master.gain.value = .16;
-      master.connect(dest);
+      const master = audioCtx.createGain(); master.gain.value = .11;
+      const lp = audioCtx.createBiquadFilter(); lp.type = "lowpass";
+      lp.frequency.value = 620; lp.Q.value = .35;
+      master.connect(lp); lp.connect(dest);
       const roots = [220, 196, 261.63, 233.08];
       scenes.forEach((sc, i) => {
         const t0 = audioCtx.currentTime + i * dur;
@@ -252,7 +254,7 @@ async function explainMakeVideo() {
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = "sine"; o.frequency.value = roots[i % roots.length] * ratio / 2;
           g.gain.setValueAtTime(0, t0);
-          g.gain.linearRampToValueAtTime(.5, t0 + .5);
+          g.gain.linearRampToValueAtTime(.42, t0 + .5);
           g.gain.linearRampToValueAtTime(0, t0 + dur);
           o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur);
         });
