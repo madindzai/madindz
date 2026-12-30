@@ -18,5 +18,5 @@ if(lang==='ar'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
  return;
 }
-var s=document.createElement('script');s.src='/i18n-dict.js?v=65ffac03475b';s.integrity='sha384-BlooViD4DVsO05d45uwpOY46B6AoeRsL5QMDIXJv7nxqDSTtSDpeB6k2hSI/uqXg';s.crossOrigin='anonymous';document.head.appendChild(s);
+var s=document.createElement('script');s.src='/i18n-dict.js?v=3398afef8043';s.integrity='sha384-KS1zz12ZI2AuOAcrLX/HzeGbqQo0uO8a1KcmMIhHrNAoxkJM89qxAK8OKeXUR4bh';s.crossOrigin='anonymous';document.head.appendChild(s);
 })();
