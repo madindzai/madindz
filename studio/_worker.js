@@ -11,7 +11,7 @@ const HEADERS = {
   "cross-origin-embedder-policy": "require-corp",
   "cross-origin-resource-policy": "same-origin",
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'sha256-Mmgs/cJxu+JiOl3gE9z0MnsxwKajU/oJi8EuI4YPwXk=' 'sha256-oULd6XRTFyPurvkqA91/IPMvLUha/jafhf1RuOHGzl0=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: https://cdn.jsdelivr.net https://unpkg.com https://storage.googleapis.com https://madindz.eu.org https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' https://madindz.eu.org 'sha256-Mmgs/cJxu+JiOl3gE9z0MnsxwKajU/oJi8EuI4YPwXk=' 'sha256-oULd6XRTFyPurvkqA91/IPMvLUha/jafhf1RuOHGzl0=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://unpkg.com https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: https://cdn.jsdelivr.net https://unpkg.com https://storage.googleapis.com https://madindz.eu.org https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
@@ -25,7 +25,7 @@ const HEADERS = {
    only a correctly fingerprinted asset (?v= matches content) is
    immutable, everything else revalidates. The fingerprint map is
    stamped by scripts/sync_assets.py. */
-const FINGERPRINTS = {"/404.css": "e0e1a054664d", "/apple-touch-icon.png": "42c56c44bb8a", "/dict-studio.js": "7185e4a6188a", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/i18n.js": "f811e1a947b1", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "8a6fac4f0ddf", "/studio.js": "0d3c191aabf6", "/sw.js": "197a977b2b83"};function cacheControl(url) {
+const FINGERPRINTS = {"/404.css": "e0e1a054664d", "/apple-touch-icon.png": "42c56c44bb8a", "/dict-studio.js": "7185e4a6188a", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "8a6fac4f0ddf", "/studio.js": "0d3c191aabf6", "/sw.js": "197a977b2b83"};function cacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html") ||
       path === "/sw.js" || path.endsWith(".webmanifest"))

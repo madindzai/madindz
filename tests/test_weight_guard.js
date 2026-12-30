@@ -1,6 +1,6 @@
 // Weight guard: many skills/code must not hurt site level.
 // Arabic first load never carries the fr/en dictionary (main or studio).
-const fs = require('fs'), zlib = require('zlib');
+const fs = require('fs'), zlib = require('zlib'), vm = require('vm');
 let n = 0;
 const ok = (c, m) => { n++; if (!c) { console.error('FAIL', m); process.exit(1); } };
 const size = f => fs.statSync(f).size;
@@ -28,3 +28,14 @@ const list = skills.skills || skills;
 ok(Array.isArray(list) && list.length === 28, 'skills exactly 28, got ' + (list && list.length));
 console.log('weight_guard', n + '/' + n, 'studio', size('studio/studio.js'), 'gz', gz('studio/studio.js'),
             'mainFirst', mainRaw, 'gz', mainGz);
+
+// Every production JS must parse: a broken dictionary silently kills fr/en.
+for (const f of ['dict-main.js','i18n.js','studio/dict-studio.js','studio/studio.js',
+                 'integrated.js','madindz.js','boot.js','hybrid.js','auth.js',
+                 'resilience.js','extras.js','proactive.js','dynamic-voice.js',
+                 'tech.js','today.js','poster-media.js','studio/sw.js']) {
+  let parsed = true;
+  try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { parsed = false; }
+  ok(parsed, f + ' parses');
+}
+console.log('syntax_gate', n + '/' + n);

@@ -7,7 +7,7 @@ let dictReady=false,dictPromise=null;
 function ensureDict(){if(dictReady)return Promise.resolve(true);
  if(dictPromise)return dictPromise;
  dictPromise=new Promise(res=>{const s=document.createElement('script');
-  s.src='dict-main.js?v=285f1aedf7ec';s.integrity='sha384-pkQm7dNCcu8PSC+RrxUQBeFb015rxjWK92rjSpYU/5ZnrUIti+x931f1MPT/lXyk';s.crossOrigin='anonymous';  s.onload=()=>{try{Object.assign(REMAIN.fr,window.__MDZ_DICT.fr);
+  s.src='dict-main.js?v=a69812331a74';s.integrity='sha384-T/+T8dOufyNGZGvdLv69MQ5KCOJo3uiyIVqSXYUDGsTsVS8FZ9RwytKldR1OYr/k';s.crossOrigin='anonymous';  s.onload=()=>{try{Object.assign(REMAIN.fr,window.__MDZ_DICT.fr);
    Object.assign(REMAIN.en,window.__MDZ_DICT.en);buildRev();dictReady=true}
    catch(e){}res(dictReady)};
   s.onerror=()=>{dictPromise=null;res(false)};

@@ -6,7 +6,7 @@ const crypto=require('crypto');const h='sha256-'+crypto.createHash('sha256').upd
 ok(headers.includes(h)&&worker.includes(h),'poster inline style allowed by CSP hash');
 ok(poster.includes('class="passbar"')&&poster.includes('rel="icon"'),'poster sections + favicon');
 ok(R('studio/404.css')===R('404.css'),'studio 404 css matches SRI source');
-ok(R('studio/404.html').includes('/i18n.js?v=')&&fs.existsSync('studio/i18n.js'),'studio 404 language');
+ok(R('studio/404.html').includes('https://madindz.eu.org/i18n.js?v=')&&!fs.existsSync('studio/i18n.js'),'studio 404 language, dead dict deleted');
 ok(R('studio/studio.js').includes('fetch("https://madindz.eu.org/api/studio-bg"'),'studio-bg to main api, not GET-only studio worker');
 const tech=R('tech.html'),tj=R('tech.js');
 ok(tech.includes('class="techBrand" href="https://madindz.eu.org/"'),'tech logo returns to chat');

@@ -34,7 +34,7 @@ function apply(rootEl){
    var out=lang==='ar'?o[a]:tr(o[a],lang);
    if(cur!==out)el.setAttribute(a,out);l[a]=out;origAttr.set(el,o);lastAttr.set(el,l)})});
  if(lang!=='ar'&&document.title)document.title=tr(document.title,lang);
- document.querySelectorAll('a[href*="madindz.eu.org"]').forEach(function(a){try{var u=new URL(a.href);if(lang==='ar')u.searchParams.delete('lang');else u.searchParams.set('lang',lang);a.href=u.toString()}catch(e){}"امسح مهام تقني من هذا الجهاز":["Effacer les tâches Tech de cet appareil","Delete Tech tasks from this device"],"امسح هذه الذكرى من الخادم":["Effacer ce souvenir du serveur", "Delete this memory from the server"],"على الخادم":["Sur le serveur", "On the server"],"تمسحت الذكرى من الخادم.":["Souvenir effacé du serveur.", "Memory deleted from the server."],"ما تمسحتش الذكرى من الخادم. عاود بعد قليل.":["Le souvenir n'a pas été effacé du serveur. Réessayez dans un instant.", "The memory was not deleted from the server. Try again in a moment."],"ذكريات هذا الجهاز والخادم — كل واحدة تُمسح وحدها":["Souvenirs de cet appareil et du serveur — chacun s'efface seul", "Memories on this device and the server — each deletes on its own"],"نتيجة تقني المعتمدة":["Résultat Tech approuvé", "Approved Tech result"],});
+ document.querySelectorAll('a[href*="madindz.eu.org"]').forEach(function(a){try{var u=new URL(a.href);if(lang==='ar')u.searchParams.delete('lang');else u.searchParams.set('lang',lang);a.href=u.toString()}catch(e){}});
 }
 function setLang(l){lang=['ar','fr','en'].indexOf(l)>=0?l:'ar';try{localStorage.setItem('madindz-lang',lang)}catch(e){}apply()}
 window.MADINDZI18N={apply:apply,setLang:setLang,tr:tr,get lang(){return lang},dict:DICT};
