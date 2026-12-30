@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 393,
- "total_bytes": 5357618,
+ "file_count": 394,
+ "total_bytes": 5364849,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 549822,
-   "md5": "e9ed8514ca2b1c0df288feeba27df860"
+   "bytes": 550067,
+   "md5": "aff0414124d0b206d336d54d2afdc49a"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1022,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 4142,
-   "md5": "0440aed024b3217c1fbea412dab2c8cf"
+   "md5": "f5985b7acfd00e93164017a7ef6a3d01"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1062,7 +1062,7 @@
   {
    "path": "studio/index.html",
    "bytes": 22010,
-   "md5": "d4e95f767a613c4f1e08ed7cb6b9ee0c"
+   "md5": "013b3b8526b53a3e51f65ee96b5cfa33"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1101,13 +1101,13 @@
   },
   {
    "path": "studio/studio.js",
-   "bytes": 194626,
-   "md5": "38f39f03b3e9c546b9c9cb63542c9be6"
+   "bytes": 198986,
+   "md5": "0b55336b99f311cb68aba99d95baf21e"
   },
   {
    "path": "studio/sw.js",
    "bytes": 3536,
-   "md5": "ba842828e355de8679f60ee84268b50d"
+   "md5": "a253e5b751681753ffb99e332b3ae95a"
   },
   {
    "path": "sw.js",
@@ -1501,8 +1501,8 @@
   },
   {
    "path": "tests/test_nav_perf.js",
-   "bytes": 3149,
-   "md5": "a20aed95d5f9e4ebd114cc6940d435c6"
+   "bytes": 3197,
+   "md5": "6c88c44c07572086dfd37fa161452506"
   },
   {
    "path": "tests/test_negative_golden.js",
@@ -1800,14 +1800,19 @@
    "md5": "bbc5fd616818b8b428993e938e3a1cf4"
   },
   {
+   "path": "tests/test_studio_real_atmosphere.js",
+   "bytes": 2532,
+   "md5": "ff80363feb14f8d6733a23510c329adc"
+  },
+  {
    "path": "tests/test_studio_result_isolation.js",
    "bytes": 6008,
    "md5": "2c5870fae47ce240341e2b0325ccf883"
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 64825,
-   "md5": "719febd98561aa1c9504a758fda7f054"
+   "bytes": 64871,
+   "md5": "65b859e2c8761cae0ef7ffaf3f67ef73"
   },
   {
    "path": "tests/test_sync_registered.js",

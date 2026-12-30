@@ -604,7 +604,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const prompt=S.selfiePrompt('crb','galaxy');
   ok(prompt.includes('#d21034')&&prompt.includes('nebula')&&prompt.includes('no crest')&&prompt.includes('real face unchanged'),'strong internal template for any team');
   const prompt27=S.selfiePrompt('usma','cinematic');
-  ok(prompt27.includes('clean neon')&&prompt27.includes('volumetric haze')&&prompt27.includes('2027 sports advertising')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, volumetric haze, no old cinema terms');
+  ok(prompt27.includes('clean neon')&&prompt27.includes('tifo mosaic')&&prompt27.includes('2027 sports advertising')&&!prompt27.includes('سينمائي')&&!prompt.includes('سينمائي'),'2027 prompt: clean neon, real tifo atmosphere, no old cinema terms');
   ok(prompt27.indexOf('one football supporter')<prompt27.indexOf('packed night stadium')&&prompt27.indexOf('packed night stadium')<prompt27.indexOf('low angle')&&prompt27.indexOf('low angle')<prompt27.indexOf('2027 sports advertising'),'prompt order: subject > environment > camera/light > style');
   ok(!/masterpiece|best quality|ultra detailed/i.test(prompt27),'prompt has no filler words');
   const alpha=S.selfieMaskAlpha(new Float32Array([0,.35,.5,.65,1]));
@@ -709,9 +709,9 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      'generated bg replaces drawn stadium, cutout composites over it');
   const worker=fs.readFileSync(path.join(root,'..','_worker.js'),'utf8');
   ok(worker.includes('"/api/studio-bg": handleStudioBg'),'studio-bg route wired');
-  ok(worker.includes('no people,')&&worker.includes('no faces, no text, no letters, no logos, no watermark, no crest'),
+  ok(worker.includes('distant crowd')&&worker.includes('no close faces, no text, no letters, no logos, no watermark, no crest'),
      'bg prompt forbids faces/text/logos');
-  ok(worker.includes('2027 neon lighting')&&worker.includes('STUDIO_BG_TEAMS')&&
+  ok(worker.includes('cinematic depth of field')&&worker.includes('STUDIO_BG_TEAMS')&&
      !/masterpiece|best quality|ultra detailed/i.test(worker.slice(worker.indexOf('function studioBgPrompt'),worker.indexOf('async function handleStudioBg')))&&
      worker.includes('harrach: ["yellow", "black"]'),'bg prompt 2027 neon, team enums server-side');
   ok(worker.includes('rateLimit(request, env, "studio-bg", 6)')&&

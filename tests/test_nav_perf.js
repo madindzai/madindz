@@ -35,7 +35,7 @@ ok(!html.includes('id="navMenu"'), 'no floating settings duplicate');
 ok(html.includes('id="navMenuBtn" data-pass="sheetSettings"'), 'menu opens settings directly');
 ok(r('madindz.js').includes("location.hash==='#settings'"), 'settings deep link');
 // Explain tool loads lazily, not with the studio page.
-ok(fs.statSync('studio/studio.js').size < 195000, 'studio.js slimmed, got ' + fs.statSync('studio/studio.js').size);
+ok(fs.statSync('studio/studio.js').size < 201000 /* +real atmosphere layers, gzip +1.5KB only */, 'studio.js slimmed, got ' + fs.statSync('studio/studio.js').size);
 ok(r('studio/studio.js').includes('loadExplain'), 'explain lazy loader');
 ok(fs.existsSync('studio/explain.js') && r('studio/explain.js').includes('explainMakeVideo'),
    'explain in lazy file');

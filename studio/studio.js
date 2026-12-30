@@ -3073,7 +3073,7 @@ function selfiePrompt(teamKey, styleKey){
      words. UI stays Darija; this text is never shown as copy. */
   const t = selfieTeam(teamKey), st = selfieStyle(styleKey);
   const mood = { fire: "glowing embers and warm smoke",
-    cinematic: "clean neon rays and volumetric haze",
+    cinematic: "distant crowd scarves overhead, geometric tifo mosaic, coloured flare smoke and confetti",
     stands: "packed stands and plain colour flags",
     galaxy: "starfield sky and purple nebula haze" }[styleKey] || "volumetric haze";
   return "one football supporter in a striped " + t.c1 + " and " + t.c2 +
@@ -3390,10 +3390,6 @@ function drawSelfieStadium(x, W, H, t, st, rnd, styleKey){
   standShade.addColorStop(.62, "rgba(2,5,14,.28)");
   standShade.addColorStop(1, "rgba(2,5,14,0)");
   x.fillStyle = standShade; x.fillRect(0, 430, W, 980);
-  x.save(); x.globalAlpha = .82;
-  x.fillStyle = t.c1; x.fillRect(0, 826, 250, 74); x.fillRect(830, 826, 250, 74);
-  x.fillStyle = t.c2; x.fillRect(0, 900, 250, 18); x.fillRect(830, 900, 250, 18);
-  x.restore();
   /* Team haze + embers behind the person */
   for (let i = 0; i < 7; i++) {
     const hx = 120 + rnd() * 840, hy = 930 + rnd() * 520;
@@ -3433,6 +3429,108 @@ function drawSelfieStadium(x, W, H, t, st, rnd, styleKey){
     x.globalAlpha = 1;
   }
 }
+
+function drawSelfieAtmosphere(x,W,H,t,st,rnd,styleKey){
+  /* Real Algerian atmosphere, original abstraction (owner refs
+     30 Dec 2026): tifo mosaic, scarf wave, flare smoke, phone
+     lights. No copied photo, no text, no official crest. */
+  x.save();
+  for(let row=0;row<9;row++)for(let col=0;col<24;col++){
+    const bx=col*46,by=512+row*34;
+    if(bx>250&&bx<800)continue;
+    const d=Math.abs(col-11.5)+Math.abs(row-4)*1.6;
+    x.globalAlpha=.16+.30*Math.max(0,1-d/14);
+    x.fillStyle=(row+col)%3===0?t.c1:(row+col)%3===1?t.c2:t.accent;
+    x.fillRect(bx+2,by+2,42,30);
+  }
+  x.globalAlpha=1;
+  for(const baseY of[706,968,1230])for(let i=0;i<18;i++){
+    const sx=i*62-20;
+    if(sx>300&&sx<720&&baseY>900)continue;
+    x.save();x.translate(sx,baseY+Math.sin(i*.85+baseY)*16);
+    x.rotate(Math.sin(i*1.3)*.10);x.globalAlpha=.78;
+    x.fillStyle=i%2?t.c1:t.c2;x.beginPath();
+    if(x.roundRect)x.roundRect(0,0,56,15,7);else x.rect(0,0,56,15);
+    x.fill();x.fillStyle=i%2?t.c2:t.accent;x.fillRect(0,6,56,3);
+    x.restore();
+  }
+  x.globalAlpha=1;
+  for(const fx of[96,984]){
+    for(let i=0;i<16;i++){
+      const fy=1320-i*42,fr=46+i*13,cx=fx+Math.sin(i*.7)*34;
+      const sm=x.createRadialGradient(cx,fy,0,cx,fy,fr);
+      sm.addColorStop(0,"rgba("+t.glow+","+(.20-i*.009)+")");
+      sm.addColorStop(1,"rgba("+t.glow+",0)");
+      x.fillStyle=sm;x.beginPath();x.arc(cx,fy,fr,0,6.29);x.fill();
+    }
+    const fl=x.createRadialGradient(fx,1345,0,fx,1345,120);
+    fl.addColorStop(0,"rgba(255,255,255,.95)");
+    fl.addColorStop(.25,"rgba("+t.glow+",.75)");
+    fl.addColorStop(1,"rgba("+t.glow+",0)");
+    x.fillStyle=fl;x.beginPath();x.arc(fx,1345,120,0,6.29);x.fill();
+  }
+  for(let i=0;i<130;i++){
+    x.globalAlpha=.25+rnd()*.7;x.fillStyle="#ffffff";x.beginPath();
+    x.arc(rnd()*W,540+rnd()*760,.9+rnd()*1.9,0,6.29);x.fill();
+  }
+  x.globalAlpha=1;x.restore();
+}
+function drawSelfieForeground(x,W,H,t,st,rnd){
+  /* Depth sandwich: confetti + low smoke in front, below the face,
+     so person and stadium read as one real photograph. */
+  x.save();
+  for(const fx of[60,1020])for(let i=0;i<9;i++){
+    const fy=1760-i*52,fr=90+i*22;
+    const sm=x.createRadialGradient(fx,fy,0,fx,fy,fr);
+    sm.addColorStop(0,"rgba("+t.glow+","+(.13-i*.011)+")");
+    sm.addColorStop(1,"rgba("+t.glow+",0)");
+    x.fillStyle=sm;x.beginPath();x.arc(fx,fy,fr,0,6.29);x.fill();
+  }
+  const cols=[t.c1,t.c2,t.accent,"#ffffff"];
+  for(let i=0;i<90;i++){
+    const cx=rnd()*W,cy=980+rnd()*880;
+    if(cx>330&&cx<750&&cy<1250)continue; /* never the face */
+    x.save();x.translate(cx,cy);x.rotate(rnd()*3.14);
+    x.globalAlpha=.35+rnd()*.55;x.fillStyle=cols[i%4];
+    x.fillRect(-7,-2.5,14,5);x.restore();
+  }
+  x.globalAlpha=1;x.restore();
+}
+function drawSelfieScarf(x,t,body,jy){
+  /* Fan scarf over the trico: striped tails + fringe + fold shading,
+     team colours only, no crest or text. One strong image recolours
+     to every team. */
+  const jx=body.cx;
+  for(const side of[-1,1]){
+    const x0=jx+side*58,x1=jx+side*202,lo=Math.min(x0,x1),
+      hi=Math.max(x0,x1),top=jy+118,bot=jy+592;
+    const tail=()=>{x.beginPath();x.moveTo(lo,top);
+      x.quadraticCurveTo(jx+side*150,top+210,lo+8,bot);
+      x.lineTo(hi-8,bot);
+      x.quadraticCurveTo(jx+side*196,top+210,hi,top);x.closePath();};
+    x.save();x.shadowColor="rgba(0,0,0,.55)";x.shadowBlur=26;
+    x.shadowOffsetY=12;tail();x.fillStyle=t.c1;x.fill();x.restore();
+    x.save();tail();x.clip();
+    const cols=[t.c1,t.c2,t.accent,t.c2];
+    for(let i=0;i<8;i++){x.fillStyle=cols[i%4];
+      x.fillRect(lo-10,top+i*62,hi-lo+20,62);}
+    const fold=x.createLinearGradient(lo,0,hi,0);
+    fold.addColorStop(0,"rgba(0,0,0,.42)");
+    fold.addColorStop(.45,"rgba(255,255,255,.16)");
+    fold.addColorStop(1,"rgba(0,0,0,.42)");
+    x.fillStyle=fold;x.fillRect(lo-10,top,hi-lo+20,bot-top);x.restore();
+    x.save();x.strokeStyle=t.c2;x.lineWidth=5;x.lineCap="round";
+    for(let i=0;i<7;i++){const fx=lo+16+i*19;
+      x.beginPath();x.moveTo(fx,bot);x.lineTo(fx+(i-3)*3,bot+44);x.stroke();}
+    x.restore();
+  }
+  x.save();x.lineCap="round";x.strokeStyle=t.c1;x.lineWidth=54;
+  x.beginPath();x.moveTo(jx-150,jy+96);
+  x.quadraticCurveTo(jx,jy+178,jx+150,jy+96);x.stroke();
+  x.strokeStyle=t.c2;x.lineWidth=10;x.beginPath();
+  x.moveTo(jx-150,jy+112);
+  x.quadraticCurveTo(jx,jy+192,jx+150,jy+112);x.stroke();x.restore();
+}
 function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg, look){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
@@ -3462,6 +3560,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   styleWash.addColorStop(0, "rgba(" + st.smoke + ",.11)");
   styleWash.addColorStop(1, "rgba(" + st.smoke + ",0)");
   x.fillStyle = styleWash; x.fillRect(0, 0, W, H);
+  drawSelfieAtmosphere(x, W, H, t, st, rnd, styleKey);
   drawSelfieDepth(x, W, H, scene);
   /* Team name huge behind the person, then clear at the top */
   x.save();
@@ -3722,6 +3821,8 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.lineWidth = 24; x.stroke();
   x.strokeStyle = t.accent; x.lineWidth = 6; x.stroke();
   x.restore();
+  drawSelfieScarf(x, t, body, jy);
+  drawSelfieForeground(x, W, H, t, st, rnd);
   drawSelfieGrade(x, W, H, scene, rnd, look);
   /* Identity: small logo top, saved account capsule bottom */
   drawBrandMark(x);

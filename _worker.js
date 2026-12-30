@@ -2052,7 +2052,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "767d9cf77c6f", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "139e6b525e13", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "958c68ad2626", "/i18n-dict.js": "943f81d709f8", "/i18n.js": "866f85ef8ebf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "24905ee3d424", "/madindz.css": "849dc1e78fc4", "/madindz.js": "b4fb3beacb2a", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "0440aed024b3", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "768dd397d84a", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "38f39f03b3e9", "/studio/sw.js": "ba842828e355", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "767d9cf77c6f", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "139e6b525e13", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "958c68ad2626", "/i18n-dict.js": "943f81d709f8", "/i18n.js": "866f85ef8ebf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "24905ee3d424", "/madindz.css": "849dc1e78fc4", "/madindz.js": "b4fb3beacb2a", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "f5985b7acfd0", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "768dd397d84a", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "0b55336b99f3", "/studio/sw.js": "a253e5b75168", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -6670,7 +6670,7 @@ const STUDIO_BG_TEAMS = {
 };
 const STUDIO_BG_STYLES = {
   fire: "glowing embers and warm volumetric smoke",
-  cinematic: "photorealistic packed stands, bright floodlight banks, volumetric haze and crowd glow",
+  cinematic: "photorealistic packed Algerian stadium stands, distant crowd holding scarves overhead, giant geometric tifo mosaic, coloured flare smoke, falling confetti, floodlight starbursts, phone lights",
   stands: "packed glowing stands and plain colour flags",
   galaxy: "starfield sky and purple nebula haze",
 };
@@ -6678,11 +6678,13 @@ function studioBgPrompt(team, style) {
   /* English, ordered: main subject > environment > camera angle and
      lighting > art style. No filler words. */
   const c = STUDIO_BG_TEAMS[team], st = STUDIO_BG_STYLES[style];
-  return "empty football stadium bowl at night; " + st + ", " + c[0] +
-    " and " + c[1] + " floodlight glow; vertical poster framing, low " +
-    "angle from the pitch, strong backlight halo in the centre, clean " +
-    "2027 neon lighting; modern sports advertising style, no people, " +
-    "no faces, no text, no letters, no logos, no watermark, no crest";
+  return "photorealistic football stadium bowl at night, distant crowd " +
+    "only; " + st + ", dominant " + c[0] + " and " + c[1] +
+    " colours everywhere, plain striped banners; vertical poster " +
+    "framing, low angle from the pitch, empty dark negative space in " +
+    "the centre foreground for one supporter, strong backlight halo, " +
+    "cinematic depth of field; modern sports advertising photography, " +
+    "no close faces, no text, no letters, no logos, no watermark, no crest";
 }
 async function handleStudioBg(request, env, ctx) {
   if (!sameOrigin(request)) return json({ error: "origin" }, 403);
@@ -6699,7 +6701,7 @@ async function handleStudioBg(request, env, ctx) {
   if (!team || !style) return json({ error: "bad_choice" }, 400);
   const started = Date.now();
   const cacheKey = new Request("https://madindz.eu.org/api/studio-bg-cache/" +
-    team + "/" + style + "-v2");
+    team + "/" + style + "-v3");
   try {
     const hit = await caches.default.match(cacheKey);
     if (hit) return hit;
@@ -7429,7 +7431,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T21:51:28.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T22:34:07.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
