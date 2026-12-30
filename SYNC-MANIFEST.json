@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 355,
- "total_bytes": 4908010,
+ "file_count": 356,
+ "total_bytes": 4925934,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -116,8 +116,8 @@
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 118063,
-   "md5": "c917de494dacb32409c19338d683e4e9"
+   "bytes": 118961,
+   "md5": "ac17137e8a78241fe460129779b9a6d0"
   },
   {
    "path": "README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 356557,
-   "md5": "f0ccd2d6850b30d3975372f844a523bb"
+   "bytes": 364670,
+   "md5": "2aaadf3efd806c8a4165442fc571b5ba"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1563,6 +1563,11 @@
    "path": "tests/test_samba_github_identity.js",
    "bytes": 1901,
    "md5": "ee3a13a6df3099776d907b6dd8b0e13d"
+  },
+  {
+   "path": "tests/test_search_batch.js",
+   "bytes": 8913,
+   "md5": "f84a57cb2be6f889db2903a91b0c6812"
   },
   {
    "path": "tests/test_seo_metadata_sitemap.js",
