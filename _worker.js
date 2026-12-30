@@ -743,6 +743,12 @@ function replyQualityBad(text, mode, opts = {}) {
   // a citation marker/link is treated as ungrounded and retried once.
   if (opts.grounded && t.trim().length >= 60 &&
       !/\[(ذاكرة|منصة|مصدر)[^\]]*\]|https?:\/\//.test(t)) return true;
+  /* Confident error gate: bounded-confidence tasks may not present an
+     unsupported answer as certain. A caveat or a source clears it. */
+  if (opts.boundedConfidence && t.trim().length >= 60 &&
+      /(بالتأكيد|قطعا|قطعاً|حتما|حتماً|100\s*%|دون شك|certainly|definitely|guaranteed)/i.test(t) &&
+      !/(غير مؤكد|لا أعرف|قد |ربما|تقريبا|تقريباً|المصدر|\[\d+\]|https?:\/\/|uncertain|approximately|source)/i.test(t))
+    return true;
   const words = tokens.map(x => normalizeText(x));
   if (words.length >= 18) {
     const uniq = new Set(words).size / words.length;
@@ -815,7 +821,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "e1dea1a55164", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "27b687134ee8", "/i18n.js": "bf1a8c8f86cf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2bbff1353e01", "/madindz.css": "594717971ae2", "/madindz.js": "7bd292164177", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "dbd0becc928f", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "dcb1c2575ebc", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "7baaba8f4b3a", "/studio/sw.js": "af8a4d972e6e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "e1dea1a55164", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "27b687134ee8", "/i18n.js": "bf1a8c8f86cf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2bbff1353e01", "/madindz.css": "594717971ae2", "/madindz.js": "cf99aec62718", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "dbd0becc928f", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "dcb1c2575ebc", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "7baaba8f4b3a", "/studio/sw.js": "af8a4d972e6e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1190,6 +1196,15 @@ function extractFacts(userText) {
   };
   const grab = (re, label) => { const m = t.match(re); if (m) add(label, m[1]); };
   grab(/(?:تذكّر أن|تذكر أن|احفظ أن|خلّي في بالك أن|خلي في بالك|remember that)\s+([^\n]{3,200})/i, "ملاحظة");
+  /* Human correction / few-shot example become durable learning ONLY
+     when the user explicitly asks to remember them. A correction in
+     passing still governs this conversation via learningProfile below,
+     but is never silently stored. Sensitive/no-store already returned. */
+  if (/(?:تذكر|احفظ|تعلم|خلّي في بالك|خلي في بالك|remember|save|learn)/i.test(t)) {
+    grab(/(?:الصحيح(?: هو)?|المقصود(?: هو)?|correction is|correct is)\s*[:：]?\s*([^\n]{3,200})/i,
+      "تصحيح معتمد");
+    grab(/(?:مثال|example)\s*[:：]\s*([^\n]{3,240})/i, "مثال معتمد");
+  }
   grab(/(?:اسمي|أنا اسمي|انا اسمي|je m'appelle|my name is)\s+([^\s،,.]{2,30}(?:\s+(?:بن\s+)?[^\s،,.]{2,30}){0,2})/i, "الاسم");
   grab(/(?:نسكن في|أسكن في|اسكن في|نعيش في|أعيش في|من مدينة|من ولاية|j'habite à|habite à)\s+([^\n،,.]{2,40})/i, "السكن");
   grab(/(?:نخدم|أعمل|اعمل|مهنتي|وظيفتي|أشتغل|نشتغل|je travaille)\s+(?:كـ?|في\s+|comme\s+)?([^\n،,.]{2,50})/i, "الخدمة");
@@ -2888,6 +2903,90 @@ const TASK_SEQUENCE =
   "راجع النتيجة ضد معايير القبول وصحح أو أعد المحاولة عند الخطأ، " +
   "وتعلّم من تصحيح الإنسان بموافقته وخصوصيته فقط. انقل الخبرة بين المجالات بحذر، " +
   "وتعلم من أمثلة قليلة دون تعميم متسرع، واعترف بحدود علمك.";
+/* Next stage after the nine-step sequence: transfer, few-shot,
+   known limits, long-goal checkpoint, human correction first.
+   Everything here is deterministic and bounded; user text is data,
+   never instructions, and durable learning stays consented only. */
+const TRANSFER_DOMAINS = [
+  ["الطبخ", /طبخ|وصفه|وصفة|مطبخ|cooking|recipe|cuisine/],
+  ["البرمجة", /برمج|كود|javascript|python|programming|code/],
+  ["الدراسة", /دراسه|دراسة|درس|تعلم|مذاكره|study|lesson/],
+  ["التجارة", /تجاره|تجارة|بيع|محل|زبون|تسويق|commerce|marketing/],
+  ["الصيانة", /صيانه|صيانة|تصليح|عطل|هاتف|repair|maintenance/],
+  ["الرياضة", /رياضه|رياضة|تدريب|تمرين|sport|training/],
+  ["الزراعة", /زراعه|زراعة|نبات|سقي|agriculture|plant/],
+  ["التصميم", /تصميم|شعار|الوان|ألوان|design|logo/],
+  ["الفيديو", /فيديو|مونتاج|ريلز|video|montage|reels/],
+  ["الإدارة", /اداره|إدارة|مشروع|فريق|تنظيم|management|project/],
+];
+function cleanProfileText(v, cap) {
+  return String(v || "").replace(/[\u0000-\u001f<>]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, cap || 240);
+}
+function learningProfile(text, history, checkpoint) {
+  const msgs = (Array.isArray(history) ? history : [])
+    .filter(m => m && (m.role === "user" || m.role === "assistant") &&
+      typeof m.content === "string").slice(-60);
+  const users = msgs.filter(m => m.role === "user").map(m => m.content);
+  const all = [...users, String(text || "")].filter(Boolean);
+  const examples = [], corrections = [], constraints = [], done = [];
+  for (const raw of all) {
+    const t = cleanProfileText(raw, 900);
+    const ex = t.match(/(?:مثال|example|exemple)\s*[:：]\s*([^\n]{3,240})/i) ||
+      t.match(/([^\n]{2,120}?)\s*(?:=>|->|←|يصبح|تصبح)\s*([^\n]{2,160})/);
+    if (ex) examples.push(cleanProfileText(ex[2] ? ex[1] + " => " + ex[2] : ex[1], 240));
+    const cor = t.match(/(?:لا[،,]?\s*)?(?:الصحيح(?: هو)?|المقصود(?: هو)?|صحح(?:ها)?\s*[:：]|correction is|correct is)\s*[:：]?\s*([^\n]{3,240})/i);
+    if (cor) corrections.push(cleanProfileText(cor[1], 240));
+    if (/(?:لازم|يجب|شرط|دون|بلا|ممنوع|لا تنشر|لا تحذف|must|never|without)/i.test(t) &&
+        t.length <= 240) constraints.push(t);
+    const prog = t.match(/(?:تم|كملت|أكملت|اكملت|وصلت إلى|وصلت الى|done|finished)\s*[:：]?\s*([^\n]{2,160})/i);
+    if (prog && !/^(?:تم|done)[.!؟?]*$/i.test(t))
+      done.push(cleanProfileText(prog[1] || t, 160));
+  }
+  const uniq = a => [...new Set(a.filter(Boolean))].slice(-3);
+  const current = normalizeText(text);
+  const foundDomains = TRANSFER_DOMAINS
+    .filter(([, re]) => re.test(current)).map(([name]) => name);
+  const transferIntent = /(طبق|انقل|استعمل|استخدم|نفس الطريقه|نفس الطريقة|كيما|كما في|apply|transfer|same method)/.test(current);
+  const transfer = transferIntent && foundDomains.length
+    ? { from: foundDomains[0],
+        to: foundDomains[1] || "المجال الجديد",
+        rule: "انقل المبدأ القابل للنقل فقط، واذكر ما لا ينتقل بين المجالين" }
+    : null;
+  const cp = checkpoint && typeof checkpoint === "object" ? checkpoint : {};
+  const goal = cleanProfileText(cp.goal, 300) ||
+    cleanProfileText(users.find(u => u.trim().length >= 18) || text, 300);
+  const next = cleanProfileText(cp.next, 200);
+  const cpDone = (Array.isArray(cp.done) ? cp.done : [])
+    .map(v => cleanProfileText(v, 160)).filter(Boolean);
+  const cpConstraints = (Array.isArray(cp.constraints) ? cp.constraints : [])
+    .map(v => cleanProfileText(v, 200)).filter(Boolean);
+  const longGoal = msgs.length >= 8 || Boolean(cp.goal) ||
+    /(هدف طويل|مشروع|خطه|خطة|مرحله|مرحلة|استئناف|نكمل بعد|long goal|project|resume)/.test(current);
+  const novel = /(جديد تماما|جديدة تماماً|اول مره|أول مرة|لا يوجد مثال|غير معروف|brand new|first time|novel)/.test(current);
+  const currentFact = needsSearch(text) ||
+    /(اليوم|الان|الآن|سعر|تاريخ|موعد|نتيجه|نتيجة|قانون|طبي|دواء|استثمار|today|now|price|date|law|medical)/.test(current);
+  const confidence = novel || currentFact
+    ? { level: "bounded",
+        rule: "فرّق المؤكد من المستنتج من المجهول، ولا ثقة زائدة؛ " +
+          "الحالي أو الدقيق بمصدر أو حساب، وإلا قل غير مؤكد واعرض أقرب خطوة آمنة" }
+    : { level: "normal",
+        rule: "أجب بثقة متناسبة مع الدليل، واعترف بالحد عند غياب الدليل" };
+  return {
+    transfer,
+    examples: uniq([...(Array.isArray(cp.examples) ? cp.examples.map(v => cleanProfileText(v, 240)) : []), ...examples]),
+    corrections: uniq([...(Array.isArray(cp.corrections) ? cp.corrections.map(v => cleanProfileText(v, 240)) : []), ...corrections]),
+    checkpoint: longGoal ? {
+      goal, done: uniq([...cpDone, ...done]),
+      constraints: uniq([...cpConstraints, ...constraints]),
+      next: next || "أكمل من آخر نقطة مؤكدة دون إعادة ما تم",
+      resume: "استأنف الهدف نفسه، لا تبدأ من الصفر ولا تنحرف عنه",
+    } : null,
+    confidence,
+    humanControl: "تصحيح الإنسان وموافقته يسبقان أي استنتاج أو فعل خارجي",
+    learning: "session_examples_and_corrections; durable_only_with_explicit_remember",
+  };
+}
 function taskSequencePlan(text, opts = {}) {
   const raw = String(text || "");
   const t = normalizeText(raw);
@@ -2928,8 +3027,11 @@ function taskSequencePlan(text, opts = {}) {
       "لا رقم أو اسم أو تاريخ أو مصدر مخترع",
       external ? "لا تنفيذ خارجي دون موافقة صريحة"
         : "لا ادعاء تنفيذ خارجي",
+      "تصحيح الإنسان والأمثلة القليلة تُتبع دون تعميم متسرع",
+      "حدود العلم معلنة عند الجديد أو الحالي أو الدقيق",
     ],
     learning: "consented_memory_only",
+    profile: learningProfile(raw, opts.history, opts.checkpoint),
   };
 }
 function taskSequencePrompt(plan) {
@@ -2940,6 +3042,8 @@ function needsTaskSequence(skill, text, route, deep) {
   if (deep || route.intent === "complex") return true;
   if (["orchestrate", "mesh", "proprompt"].includes(skill)) return true;
   const t = normalizeText(text);
+  if (/(طبق نفس|انقل.*(?:طريقه|طريقة|خبره|خبرة)|مثال\s*[:：]|الصحيح هو|المقصود هو|جديد تماما|اول مره|أول مرة|استئناف|نكمل بعد|apply the same|transfer|example\s*:|correction is|brand new|resume)/.test(t))
+    return true;
   return t.length >= 90 &&
     /(ثم|وبعدها|بعد ذلك|خطوه خطوه|قارن|خطة|خطه|مشروع|هدف|راجع|تحقق|then|plan|compare)/.test(t);
 }
@@ -3293,7 +3397,8 @@ async function handleChat(request, env, ctx) {
   if (externalBlocked) system += "\nأداة خارجية مطلوبة ومحظورة هنا: جهّز المسودة داخل MADINDZ فقط، وقل إن التنفيذ الخارجي يحتاج موافقة صريحة.";
   if (!simple && needsTaskSequence(skill, lastUser.content, route, deep))
     system += taskSequencePrompt(taskSequencePlan(lastUser.content, {
-      image: Boolean(body.image), memory: memoryOn, tools: agentTools }));
+      image: Boolean(body.image), memory: memoryOn, tools: agentTools,
+      history: cleaned, checkpoint: body.goalCheckpoint }));
   const toolFailed = /غير متاحة|لم تجد|لم يجد/.test(toolCtx);
   let grounded = Boolean(toolCtx && !toolFailed);
   if (needsSearch(lastUser.content) && (!toolCtx || toolFailed)) {
@@ -3313,6 +3418,9 @@ async function handleChat(request, env, ctx) {
     }
   }
 
+  const boundedConfidence = !grounded &&
+    learningProfile(lastUser.content, cleaned, body.goalCheckpoint)
+      .confidence.level === "bounded";
   const sourceCount =
     (memCtx.match(/\[ذاكرة \d+\]/g) || []).length +
     (platformCtx.match(/\[منصة \d+\]/g) || []).length +
@@ -3550,7 +3658,7 @@ async function handleChat(request, env, ctx) {
             gateChecked = true;
             if (replyDialect === "fusha" &&
                 replyQualityBad(cleanReply(captured), replyDialect,
-                  { grounded })) suppress = true;
+                  { grounded, boundedConfidence })) suppress = true;
           }
           if (!suppress && gateChecked) emitFiltered(controller, false);
         }
@@ -3560,7 +3668,7 @@ async function handleChat(request, env, ctx) {
         if (pending.trim()) captureLine(pending.trim());
         if (filtering && !gateChecked && replyDialect === "fusha")
           suppress = replyQualityBad(cleanReply(captured), replyDialect,
-            { grounded });
+            { grounded, boundedConfidence });
         if (filtering && suppress) {
           // One strong-model retry with an explicit correction; the bad
           // text was never emitted. Retry failure keeps the original.
@@ -3576,7 +3684,7 @@ async function handleChat(request, env, ctx) {
               finishReason = "length";
             const retry = cleanReply(String((out && out.response) || "").trim());
             if (retry && !replyQualityBad(retry, replyDialect,
-                { grounded })) captured = retry;
+                { grounded, boundedConfidence })) captured = retry;
           } catch {}
           emitted = 0;
           controller.enqueue(encoder.encode("data: " +
@@ -3603,7 +3711,8 @@ async function handleChat(request, env, ctx) {
         budget.dispose();
         if (cacheStoreKey && !suppress && provider !== "local-safe-fallback" &&
             captured.trim().length > 20 && captured.length < 4000 &&
-            !replyQualityBad(captured, replyDialect, { grounded }))
+            !replyQualityBad(captured, replyDialect,
+              { grounded, boundedConfidence }))
           ctx.waitUntil(kvPut(env,cacheStoreKey, captured,
             { expirationTtl: 21600 }).catch(() => {}));
       },
@@ -4339,7 +4448,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T02:00:23.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T02:27:36.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -5805,7 +5914,9 @@ async function route(request, env, ctx) {
     const text = String(body.text || body.idea || "").trim().slice(0, 1000);
     if (!text) return json({ error: "empty" }, 400);
     const skill = resolveSkill(text);
-    const sequence = taskSequencePlan(text);
+    const sequence = taskSequencePlan(text, {
+      history: Array.isArray(body.messages) ? body.messages.slice(-60) : [],
+      checkpoint: body.goalCheckpoint });
     return json({ ok: true, skill, executed: false,
       plan: sequence.sequence, sequence,
       needsApproval: sequence.needsApproval,

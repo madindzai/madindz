@@ -39,8 +39,24 @@ let conversation=[],busy=false,abortCtl=null,consentAsked=false;const sendQueue=
 if(!/^[a-zA-Z0-9_-]{16,64}$/.test(deviceId)){
 deviceId=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):
 String(Date.now())+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2));try{localStorage.setItem('madindz-device',deviceId)}catch(e){}}
-const memoryConsent=()=>{try{return localStorage.getItem(CONSENT_KEY)}catch(e){return null}};const effectiveMemory=()=>memoryOn&&memoryConsent()==='yes';function persistChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({
-msgs:conversation.slice(-60),lastIdea,surface:typeof adaptiveMode!=='undefined'?adaptiveMode:'general',savedAt:Date.now()}))}catch(e){}}
+const memoryConsent=()=>{try{return localStorage.getItem(CONSENT_KEY)}catch(e){return null}};const effectiveMemory=()=>memoryOn&&memoryConsent()==='yes';
+/* Long-goal checkpoint (silent, on this device): the server only sees
+   the last turns, so goal/progress/constraints/corrections/examples
+   travel as one bounded checkpoint. Recomputed from the conversation,
+   cleared with it, sensitive lines never included. */
+function goalCheckpoint(){const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n||200);
+const sensitive=/كلمة السر|password|token|secret|api[-_ ]?key|رمز التحقق|otp|0[567]\d{8}/i;
+const users=conversation.filter(m=>m&&m.role==='user'&&typeof m.content==='string'&&!sensitive.test(m.content)).map(m=>clean(m.content,900));
+if(users.length<3&&!users.some(u=>/(مشروع|هدف|خطه|خطة|مرحله|مرحلة|نكمل بعد|استئناف|project|resume)/i.test(u)))return null;
+const pick=(re,n)=>[...new Set(users.map(u=>{const m=u.match(re);return m?clean(m[1]||u,n||200):''}).filter(Boolean))].slice(-3);
+return{goal:clean(users.find(u=>u.length>=18)||users[0]||'',300),
+done:pick(/(?:تم|كملت|أكملت|اكملت|وصلت إلى|وصلت الى|done|finished)\s*[:：]?\s*([^\n]{2,160})/i,160),
+constraints:pick(/^([^\n]{3,200})$/i,200).filter(u=>/(لازم|يجب|شرط|دون|بلا|ممنوع|لا تنشر|لا تحذف|must|never|without)/i.test(u)).slice(-3),
+corrections:pick(/(?:الصحيح(?: هو)?|المقصود(?: هو)?|correction is|correct is)\s*[:：]?\s*([^\n]{3,200})/i,200),
+examples:pick(/(?:مثال|example|exemple)\s*[:：]\s*([^\n]{3,240})/i,240),
+next:''};}
+function persistChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({
+msgs:conversation.slice(-60),lastIdea,goalCheckpoint:goalCheckpoint(),surface:typeof adaptiveMode!=='undefined'?adaptiveMode:'general',savedAt:Date.now()}))}catch(e){}}
 
 function mdHtml(src){
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -344,7 +360,7 @@ if(opts.addUser===false&&(!conversation.length||conversation[conversation.length
 const [att,tsToken]=await Promise.all([readAttachments(files),takeTurnstile()]);if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');const history=conversation.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,1200)}));const last=history[history.length-1];last.content=((autoImprove?'[حسّن الفكرة قبل الرد، النبرة: '+tone+']\n':'[النبرة: '+tone+']\n')
 +q+att.extra).slice(0,8000);let res=null;for(let attempt=0;attempt<2;attempt++){
 const tok=attempt===0?tsToken:await turnstileToken();if(abortCtl&&abortCtl.signal.aborted)throw new DOMException('Aborted','AbortError');if(!tok){if(attempt===0)continue;throw new Error('http 403 turnstile');}
-res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:abortCtl.signal,body:JSON.stringify({skill:'chat',persona:tech?'tech':'general',language:uiLang(),messages:history,memory:effectiveMemory(),memoryConsent:memoryConsent()==='yes',deviceId,workspace:'general',localMemory:(()=>{try{return JSON.parse(localStorage.getItem('madindz-memories-local')||'[]').slice(0,20).map(m=>String(m&&m.text||m||'').slice(0,300)).filter(Boolean)}catch(e){return[]}})(),turnstile:tok,hp:($('hp')||{}).value||'',image:att.image,inputMode,deep:window.__madindzDeep===true,autopilot,shortcut:opts.shortcut||undefined})});if(res.ok)break;let code='';try{code=(await res.json()).error||''}catch(e){}
+res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:abortCtl.signal,body:JSON.stringify({skill:'chat',persona:tech?'tech':'general',language:uiLang(),messages:history,memory:effectiveMemory(),memoryConsent:memoryConsent()==='yes',deviceId,workspace:'general',goalCheckpoint:goalCheckpoint(),localMemory:(()=>{try{return JSON.parse(localStorage.getItem('madindz-memories-local')||'[]').slice(0,20).map(m=>String(m&&m.text||m||'').slice(0,300)).filter(Boolean)}catch(e){return[]}})(),turnstile:tok,hp:($('hp')||{}).value||'',image:att.image,inputMode,deep:window.__madindzDeep===true,autopilot,shortcut:opts.shortcut||undefined})});if(res.ok)break;let code='';try{code=(await res.json()).error||''}catch(e){}
 if(!(res.status===403&&code==='turnstile'&&attempt===0))
 throw new Error('http '+res.status+' '+code);}
 const srcN=+res.headers.get('x-madindz-sources')||0;const bridgeHdr=res.headers.get('x-madindz-bridge');const runBridge=()=>{try{if(!bridgeHdr||bridgeHdr==='none')return;const c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(bridgeHdr.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));const spec={open_poster:['title','description'],open_studio:['prompt'],open_tech:['goal'],open_settings:[],open_chat:[]};if(!spec[c.action]||Object.keys(c).some(k=>k!=='action'&&!spec[c.action].includes(k)))return;const fill=(id,v)=>{const e=$(id);if(e&&v&&!e.value){e.value=String(v).slice(0,600);e.dispatchEvent(new Event('input',{bubbles:true}))}};if(c.action==='open_poster'){openSheet('sheetPlatform');setTimeout(()=>{fill('posterCaption',c.description||c.title)},700)}else if(c.action==='open_studio'){openSheet('sheetStudio');setTimeout(()=>fill('studioQuote',c.prompt),700)}else if(c.action==='open_tech'){location.href='/tech'+(c.goal?'?goal='+encodeURIComponent(c.goal.slice(0,600)):'')}else if(c.action==='open_settings')openSheet('sheetSettings');else openSheet('chat')}catch(e){}};setMsgText(wait._txt,L3('وصل الرد، راني نكتب…','Réponse en cours d’écriture…','Writing the reply…'),true);if((res.headers.get('content-type')||'').includes('text/event-stream')&&res.body){
