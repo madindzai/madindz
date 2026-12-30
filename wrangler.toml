@@ -63,7 +63,10 @@ dataset = "madindz_events"
 # MADINDZ_STAFF_EMAILS, GITHUB_CLIENT_ID,
 # GITHUB_CLIENT_SECRET, GITHUB_WEBHOOK_SECRET, TAVILY_API_KEY,
 # OPENROUTER_API_KEY, CF_AIG_TOKEN, CF_ACCOUNT_ID
-# Optional, owner-entered only: GROQ_API_KEY, GEMINI_API_KEY,
+# Optional, owner-entered only: GROQ_API_KEY (MUST also be set as a
+# secret on Pages project madindz production: Pages serves /api/* live
+# and the madindz-api Worker has no route, so a Worker-only secret is
+# dormant), GEMINI_API_KEY,
 # NVIDIA_API_KEY, SAMBANOVA_API_KEY, SERPAPI_API_KEY
 
 # Live binding documented 2026-12-25: Durable Object REMOTE_ROOMS (class/namespace IDs stay in Cloudflare, never in git).

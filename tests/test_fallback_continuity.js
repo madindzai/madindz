@@ -18,10 +18,12 @@ function grab(name) {
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
 // Static contract
-ok(worker.includes('["workers-fast", "workers-70b", "groq", "gemini", "openrouter"'),
-   "fast chain complete");
-ok(worker.includes('["workers-70b", "openrouter", "gemini", "groq", "nvidia", "sambanova", "workers-fast"]'),
-   "complex chain 70b primary ends workers-fast");
+ok(worker.includes('["groq", "workers-fast", "workers-70b", "gemini", "openrouter"'),
+   "fast chain groq first");
+ok(worker.includes('["workers-70b", "groq", "openrouter", "gemini", "nvidia", "sambanova", "workers-fast"]'),
+   "complex chain 70b primary groq first fallback");
+ok(worker.includes('plan.tier === "fast"') && worker.includes('chain: ["groq"]'),
+   "groq serves first on fast tier when secret present");
 ok(worker.includes('const FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"') &&
    !worker.includes('"@cf/meta/llama-3.1-8b-instruct-fp8"'),
    "fast model is current catalog, deprecated fp8 gone (410 since 2026-11-20)");

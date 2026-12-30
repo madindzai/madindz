@@ -688,9 +688,13 @@ function modelPlan(skill, text, dialect, grounded) {
   // Simple score -> fast, complex score -> strong. No second layer
   // may force complex onto a simple request.
   const tier = complexity.band === "complex" ? "complex" : "fast";
+  // Groq (owner secret, 2026-12-30): serves first on the fast tier
+  // when its secret is present in the SERVING env (Pages production,
+  // not only the dormant Worker), saving Workers neurons; complex
+  // keeps Workers-70B primary with Groq the first fallback.
   const chain = tier === "fast"
-    ? ["workers-fast", "workers-70b", "groq", "gemini", "openrouter", "nvidia", "sambanova"]
-    : ["workers-70b", "openrouter", "gemini", "groq", "nvidia", "sambanova", "workers-fast"];
+    ? ["groq", "workers-fast", "workers-70b", "gemini", "openrouter", "nvidia", "sambanova"]
+    : ["workers-70b", "groq", "openrouter", "gemini", "nvidia", "sambanova", "workers-fast"];
   return { task, tier, complexity, dialect: dialect || null,
     grounded: Boolean(grounded), chain };
 }
@@ -3971,8 +3975,16 @@ async function handleChat(request, env, ctx) {
     }
 
     let stream = null, provider = "workers-ai", providerModel = model, triedOpenRouter = false;
-    // llama-3.3-70b on Workers AI is primary (owner 28 Dec late);
-    // OpenRouter/free providers are fallbacks only if it fails.
+    // Fast tier: Groq first when ready (speed + neuron saving); any
+    // failure/cooldown falls through to Workers below, never blocks.
+    if (plan.tier === "fast" && !budget.aborted) {
+      const alt = await freeProviderChat(env, messages, gen,
+        { ...plan, chain: ["groq"] }, budget);
+      if (alt) { stream = alt.stream; provider = "groq";
+        providerModel = alt.model; }
+    }
+    // llama-3.3-70b on Workers AI is primary for complex (owner 28 Dec);
+    // Groq/OpenRouter/free providers are fallbacks only if it fails.
     if (!stream) {
       try {
         if ((providerCooldown.get("workers") || 0) > Date.now())
@@ -4007,8 +4019,7 @@ async function handleChat(request, env, ctx) {
           if (alt) { stream = alt.stream; provider = alt.provider + "-fallback";
             providerModel = alt.model; }
         };
-        if (plan.tier === "fast") { await tryFree(); await tryOpenRouter(); }
-        else { await tryOpenRouter(); await tryFree(); }
+        await tryFree(); await tryOpenRouter();
         if (!stream && !budget.aborted && model !== FAST_MODEL &&
             (providerCooldown.get("workers") || 0) <= Date.now()) {
           try {
@@ -4894,7 +4905,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T04:56:18.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T05:01:17.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
