@@ -71,7 +71,7 @@ for (const tag of tags) {
   ok(/integrity="sha384-/.test(tag), "SRI present for " + ref);
   sri++;
 }
-ok(sri >= 8, "main page SRI coverage " + sri);
+ok(sri >= 6, "main page SRI coverage " + sri); // auth+resilience SRI in boot lazy loader
 
 ok(worker.includes('healSkills') && worker.includes('SKILLS_BUNDLED_AT'), 'skills self-heal when webhook silent');
 console.log("api contracts OK:", n);

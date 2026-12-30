@@ -1917,7 +1917,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "98d7018f244a", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "3195087f2e9a", "/i18n.js": "dbfd15b76e10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "e34d9c478b71", "/madindz.css": "559b7277ee56", "/madindz.js": "d85caa91d9f1", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "67fee829b67d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "7cc1cc07023b", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "f4beb834d840", "/studio/studio.js": "4d771687bf19", "/studio/sw.js": "167b5b789c68", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "0973fd055465", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "98d7018f244a", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "3195087f2e9a", "/i18n.js": "dbfd15b76e10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "e34d9c478b71", "/madindz.css": "849dc1e78fc4", "/madindz.js": "f37767715d83", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "e8156db7ec88", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "7cc1cc07023b", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "e2251baf8961", "/studio/studio.js": "4d771687bf19", "/studio/sw.js": "7915ca59ee5a", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -5472,6 +5472,10 @@ async function handleChat(request, env, ctx) {
       promptAsk.kind !== "internal"),
     promptExecute: Boolean(promptExec) };
   const gateMode = ["fr", "en"].includes(uiLang) ? uiLang : "fusha";
+  const contractHold = Boolean(promptAsk && promptAsk.complete) ||
+    Boolean(promptExec) || Boolean(ready && ready.complete) ||
+    Boolean(school && school.complete) || Boolean(maint && maint.complete) ||
+    Boolean(expand && expand.complete);
   const qualityHold = deep ||
     Boolean(promptAsk && promptAsk.complete) || Boolean(promptExec) ||
     Boolean(ready && ready.complete) || Boolean(school && school.complete) ||
@@ -5748,8 +5752,12 @@ async function handleChat(request, env, ctx) {
           } else if (qualityHold && cleanLen >= 120 &&
               replyQualityBad(cleanReply(captured), gateMode,
                 { ...gateOpts, prefix: true })) suppress = true;
-          // Held replies emit nothing until the final gate in flush.
-          if (!suppress && gateChecked && !qualityHold)
+          // Held replies emit nothing until the 320-char prefix gate
+          // passes; then they stream like ordinary chat so a heavy
+          // phone sees the answer start instead of a frozen bubble.
+          // A bad prefix still suppresses and retries unemitted, and
+          // the final gate strips any contaminated tail.
+          if (!suppress && gateChecked && !contractHold)
             emitFiltered(controller, false);
         }
       },
@@ -6826,7 +6834,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T15:50:24.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T16:57:31.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

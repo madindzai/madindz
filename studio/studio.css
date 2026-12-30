@@ -371,3 +371,10 @@ html[data-theme=light] .runHint{color:#b91c1c}
 .voiceMeter[data-level="quiet"] i{background:#64748b}
 .voiceMeter[data-level="loud"] i{background:#f59e0b}
 .voiceMeter[data-level="clip"] i{background:#dc2626}
+
+/* Lite mode (weak phone / slow network / reduced motion, set in
+   boot.js): no blur, no animation, no heavy shadows. Same layout,
+   same words — only the expensive paint is gone. */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
+html.lite body:not(.light){background:#14112a}
+html.lite .card{content-visibility:auto;contain-intrinsic-size:auto 96px}

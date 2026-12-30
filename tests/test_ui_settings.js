@@ -166,7 +166,7 @@ ok(css.includes('.turnstileBox{position:static') && !css.includes('.turnstileBox
 ok(css.includes('body.light .msg .acts button{border-color:rgba(27,23,56,.4);background:#fff;color:#0F172A}') &&
    css.includes('body.light .msg .acts button.go{background:var(--grad);border-color:transparent;color:#fff}'),
    'light message actions are readable, primary is never white-on-white');
-ok(/resilience\.js\?v=[0-9a-f]{12}/.test(html) && /resilience\.css\?v=[0-9a-f]{12}/.test(html) &&
+ok(/resilience\.js\?v=[0-9a-f]{12}/.test(fs.readFileSync('boot.js','utf8')) && /resilience\.css\?v=[0-9a-f]{12}/.test(html) &&
    /extras\.js\?v=[0-9a-f]{12}/.test(hybrid),
    'verification copy assets cache-busted together');
 
@@ -474,7 +474,7 @@ console.log('ui/settings OK', n, 'checks');
   ok(/madindz\.css\?v=[0-9a-f]{12}/.test(html) &&
      /integrated\.js\?v=[0-9a-f]{12}/.test(html) &&
      /hybrid\.js\?v=[0-9a-f]{12}/.test(html) &&
-     /auth\.js\?v=[0-9a-f]{12}/.test(html),
+     /auth\.js\?v=[0-9a-f]{12}/.test(fs.readFileSync('boot.js','utf8')),
      'Gmail assets cache-busted');
   console.log('ui/settings gmail OK', n, 'checks');
 }

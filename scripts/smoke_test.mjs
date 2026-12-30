@@ -196,10 +196,11 @@ ok(headers.includes("/*.js") && headers.includes("/*.css") &&
    "fingerprint immutable in worker, unversioned revalidates");
 const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "_routes.json"), "utf8"));
 ok(routes.include.includes("/*") &&
-   routes.exclude.includes("/robots.txt") &&
-   routes.exclude.includes("/sitemap.xml") &&
-   !routes.exclude.includes("/*.js"),
-   "worker owns fingerprint cache, SEO files bypass");
+   routes.exclude.includes("/*.js") &&
+   routes.exclude.includes("/*.css") &&
+   routes.exclude.includes("/*.txt") &&
+   routes.exclude.includes("/*.xml"),
+   "static bypasses function, worker owns api/html");
 
 const css = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
   .map((m) => m[1].split("?")[0]);

@@ -75,6 +75,19 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/studio/")) return;
+  /* Fingerprinted assets (?v=<content hash>) are immutable by
+     construction: cache-first exact match, zero network on repeat
+     visits — the heavy-phone win. A new release has new hashes. */
+  if (/[?&]v=[0-9a-f]{12}\b/.test(url.search) &&
+      /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|mp3|woff2)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then(hit => hit || fetch(req).then(res => {
+        if (res && res.ok) putBounded(req, res.clone());
+        return res;
+      }))
+    );
+    return;
+  }
   const isShell = req.mode === "navigate" ||
     /\.(?:html|js|css|webmanifest)$/.test(url.pathname);
   if (isShell) {
@@ -82,19 +95,23 @@ self.addEventListener("fetch", event => {
        the cached shell only answers when the network is gone.
        ignoreSearch lets the precached unversioned shell answer a
        fingerprinted (?v=) request offline. */
+    const network = fetch(req).then(res => {
+      if (res && res.ok) putBounded(req, res.clone());
+      return res;
+    });
+    /* Slow network must not strand a heavy phone on a blank page:
+       navigation falls back to the cached shell after 2.5s while
+       the network copy still updates the cache in background. */
+    const timed = req.mode === "navigate"
+      ? Promise.race([network, new Promise(res =>
+          setTimeout(() => caches.match("/index.html")
+            .then(hit => { if (hit) res(hit); }), 2500))])
+      : network;
     event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            putBounded(req, copy);
-          }
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true })
-          .then(hit => hit || (req.mode === "navigate"
-            ? caches.match("/index.html")
-            : Response.error())))
+      timed.catch(() => caches.match(req, { ignoreSearch: true })
+        .then(hit => hit || (req.mode === "navigate"
+          ? caches.match("/index.html")
+          : Response.error())))
     );
     return;
   }

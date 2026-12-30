@@ -8,7 +8,7 @@ ok(auth.includes("window.__madindzSignedIn=true")&&auth.includes('d.user.email')
 ok(auth.includes("gBtn.hidden=true"),'Gmail button hidden when signed in');
 ok(auth.includes("window.__mdzGh||'ضيف'")&&auth.includes("lo.remove()"),'guest ضيف unless GitHub identity, logout removed');
 ok(!extras.includes('accountCreate'),'local account UI removed');
-ok(/auth\.js\?v=[0-9a-f]{12}/.test(html),'auth cache bumped');
+ok(/auth\.js\?v=[0-9a-f]{12}/.test(fs.readFileSync('boot.js','utf8')),'auth cache bumped (lazy loader)');
 ok(!/accountVal[^<]*>Madindz</.test(html),'static card never Madindz person');
 ok(fs.readFileSync('madindz.js','utf8').includes('if(openId===to){closeSheets();return}'),'settings bottom icon toggles close');
 ok(html.includes('<a href="/terms">')&&html.includes('<a href="/privacy">'),'settings guide links clean /terms /privacy');

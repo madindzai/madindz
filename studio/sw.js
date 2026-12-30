@@ -64,6 +64,12 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (/[?&]v=[0-9a-f]{12}\b/.test(url.search) &&
+      /\.(?:js|css|png|jpg|jpeg|webp|svg|ico|mp3|woff2)$/.test(url.pathname)) {
+    event.respondWith(caches.match(req).then(hit => hit || fetch(req)
+      .then(res => { if (res && res.ok) putBounded(req, res.clone()); return res; })));
+    return;
+  }
   const isShell = req.mode === "navigate" ||
     /\.(?:html|js|css|webmanifest)$/.test(url.pathname);
   if (isShell) {

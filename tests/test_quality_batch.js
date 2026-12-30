@@ -72,8 +72,8 @@ ok(api.replyQualityBad("وصفة قصيرة؟ ما عندك؟ واش تحب؟ ق
 ok(w.includes("Final gate, always"), "final gate not prefix-exempt");
 ok(!w.includes("if (filtering && !gateChecked && replyDialect"),
    "old prefix-only final gate gone");
-ok(w.includes("qualityHold") && w.includes("!qualityHold"),
-   "quality replies held until final gate");
+ok(w.includes("contractHold") && w.includes("!contractHold"),
+   "contract replies held, quality streams after prefix gate");
 ok(w.includes("retryAttempts") && w.includes("collectStreamText"),
    "retry tries a different strong free provider");
 ok(w.includes('plan.tier === "fast" || plan.qualityFirst'),

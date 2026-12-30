@@ -14,7 +14,7 @@ ok(studio.includes('mdzEnsureDict') && studio.includes("dict-studio.js?v="), 'st
 ok(fs.existsSync('studio/dict-studio.js'), 'studio dict file exists');
 
 // Main first load (Arabic): html+css+core js, dictionary excluded.
-const mainFirst = ['index.html','madindz.css','boot.js','madindz.js','integrated.js','hybrid.js','auth.js','resilience.js'];
+const mainFirst = ['index.html','madindz.css','resilience.css','boot.js','madindz.js','integrated.js','hybrid.js']; // auth+resilience lazy after idle
 const mainRaw = mainFirst.reduce((s,f)=>s+size(f),0);
 const mainGz = mainFirst.reduce((s,f)=>s+gz(f),0);
 ok(mainRaw < 430000, 'main first load raw under 430KB, got ' + mainRaw);
