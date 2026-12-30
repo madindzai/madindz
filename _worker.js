@@ -4462,25 +4462,99 @@ async function platformContext(env, query) {
 // Structured function-calling registry. kind=internal executes in this
 // worker (read-only retrieval or draft preparation); kind=external is
 // NEVER executed here — validateAgentToolCall blocks it for approval.
+/* Google agent lessons (owner 30 Dec), applied deep but simple:
+   ONE agent first (no multi-agent split), a bounded loop
+   (plan -> one tool -> observe -> evaluate -> continue/stop),
+   MCP-shaped INTERNAL tool contracts (name, description, typed
+   inputs, permission, timeout, structured result) so a real
+   external MCP/A2A link later needs no rebuild, separated memory
+   layers, and one human-approval gate. No external tool, agent or
+   protocol is contacted from here; A2A waits for a real second
+   agent. Simple requests never enter the loop (golden rule). */
 const AGENT_TOOLS = Object.freeze({
-  search_memory: { kind: "internal", approval: false, args: ["query"] },
-  search_platform: { kind: "internal", approval: false, args: ["query"] },
-  live_info: { kind: "internal", approval: false, args: ["query", "tool"] },
-  draft_poster: { kind: "internal", approval: false, args: ["goal"] },
-  draft_studio: { kind: "internal", approval: false, args: ["goal"] },
-  plan_code: { kind: "internal", approval: false, args: ["goal"] },
-  write_text: { kind: "internal", approval: false, args: ["goal"] },
-  summarize: { kind: "internal", approval: false, args: ["goal"] },
-  translate: { kind: "internal", approval: false, args: ["goal"] },
-  explain: { kind: "internal", approval: false, args: ["goal"] },
-  answer: { kind: "internal", approval: false, args: ["goal"] },
-  publish: { kind: "external", approval: true, args: ["target"] },
-  send: { kind: "external", approval: true, args: ["target"] },
-  pay: { kind: "external", approval: true, args: ["target"] },
-  delete: { kind: "external", approval: true, args: ["target"] },
-  device: { kind: "external", approval: true, args: ["target"] },
-  schedule: { kind: "external", approval: true, args: ["target"] },
+  search_memory: { kind: "internal", approval: false, args: ["query"],
+    description: "Recall consented user memory relevant to the query",
+    permission: "safe", timeoutMs: 4000, result: "evidence_list" },
+  search_platform: { kind: "internal", approval: false, args: ["query"],
+    description: "Recall verified MADINDZ platform knowledge",
+    permission: "safe", timeoutMs: 4000, result: "evidence_list" },
+  live_info: { kind: "internal", approval: false, args: ["query", "tool"],
+    description: "Fetch live trusted information (search/weather/prayer)",
+    permission: "safe", timeoutMs: 12000, result: "sourced_facts" },
+  draft_poster: { kind: "internal", approval: false, args: ["goal"],
+    description: "Prepare a post draft inside MADINDZ for review",
+    permission: "safe", timeoutMs: 20000, result: "draft" },
+  draft_studio: { kind: "internal", approval: false, args: ["goal"],
+    description: "Prepare a studio image/video draft on the device",
+    permission: "safe", timeoutMs: 20000, result: "draft" },
+  plan_code: { kind: "internal", approval: false, args: ["goal"],
+    description: "Write, fix or review code inside the chat",
+    permission: "safe", timeoutMs: 30000, result: "code_block" },
+  write_text: { kind: "internal", approval: false, args: ["goal"],
+    description: "Write a ready text result",
+    permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  summarize: { kind: "internal", approval: false, args: ["goal"],
+    description: "Summarize into a ready result",
+    permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  translate: { kind: "internal", approval: false, args: ["goal"],
+    description: "Translate into one complete language",
+    permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  explain: { kind: "internal", approval: false, args: ["goal"],
+    description: "Explain completely with examples",
+    permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  answer: { kind: "internal", approval: false, args: ["goal"],
+    description: "Answer directly inside the chat",
+    permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  publish: { kind: "external", approval: true, args: ["target"],
+    description: "Publish outside MADINDZ (never executed here)",
+    permission: "confirm", timeoutMs: 0, result: "approval_required" },
+  send: { kind: "external", approval: true, args: ["target"],
+    description: "Send outside MADINDZ (never executed here)",
+    permission: "confirm", timeoutMs: 0, result: "approval_required" },
+  pay: { kind: "external", approval: true, args: ["target"],
+    description: "Pay or move money (never executed here)",
+    permission: "confirm2", timeoutMs: 0, result: "approval_required" },
+  delete: { kind: "external", approval: true, args: ["target"],
+    description: "Delete outside MADINDZ (never executed here)",
+    permission: "confirm2", timeoutMs: 0, result: "approval_required" },
+  device: { kind: "external", approval: true, args: ["target"],
+    description: "Act on the user device (bridge locked, own stage)",
+    permission: "confirm2", timeoutMs: 0, result: "approval_required" },
+  schedule: { kind: "external", approval: true, args: ["target"],
+    description: "Schedule an outside action (never executed here)",
+    permission: "confirm", timeoutMs: 0, result: "approval_required" },
 });
+/* One contract shape for every tool (MCP tools/list shape, internal):
+   a future trusted external tool must pass this same contract plus
+   trust review and human approval before it can ever be listed. */
+function toolContract(name) {
+  const t = Object.hasOwn(AGENT_TOOLS, name) ? AGENT_TOOLS[name] : null;
+  if (!t) return null;
+  return { name, description: t.description, kind: t.kind,
+    permission: t.permission, timeoutMs: t.timeoutMs,
+    inputSchema: { type: "object", additionalProperties: false,
+      properties: Object.fromEntries(t.args.map(a =>
+        [a, { type: "string", maxLength: 1000 }])) },
+    result: t.result };
+}
+function listToolContracts() {
+  return Object.keys(AGENT_TOOLS).map(toolContract);
+}
+/* One human-approval gate (HITL): safe runs, sensitive asks ONCE,
+   critical asks a second explicit time, forbidden can never be
+   unlocked by any confirmation. The gate is decided here only;
+   the model can never widen it. */
+function approvalGate(name) {
+  if (AGENT_FORBIDDEN.includes(name))
+    return { level: "forbidden", confirmations: 0, unlockable: false };
+  const t = Object.hasOwn(AGENT_TOOLS, name) ? AGENT_TOOLS[name] : null;
+  if (!t) return { level: "unknown", confirmations: 0, unlockable: false };
+  if (t.permission === "safe")
+    return { level: "safe", confirmations: 0, unlockable: true };
+  if (t.permission === "confirm2")
+    return { level: "critical", confirmations: 2, unlockable: true };
+  return { level: "sensitive", confirmations: 1, unlockable: true };
+}
 /* Permission matrix: safe internal runs automatically; external
    (publish/send/pay/delete/device/schedule) stops for explicit human
    approval; forbidden is never approval-able — no confirmation can
@@ -4490,14 +4564,26 @@ const AGENT_FORBIDDEN = Object.freeze(["secrets", "money_move",
   "shell", "click", "type_keys"]);
 function validateAgentToolCall(call) {
   const name = call && typeof call.name === "string" ? call.name : "";
+  const gate = approvalGate(name);
   if (AGENT_FORBIDDEN.includes(name)) return { name, allowed: false,
-    needsApproval: false, reason: "forbidden" };
+    needsApproval: false, reason: "forbidden", gate };
   const tool = Object.hasOwn(AGENT_TOOLS, name) ? AGENT_TOOLS[name] : null;
   if (!tool) return { name, allowed: false, needsApproval: false,
-    reason: "unknown_tool" };
+    reason: "unknown_tool", gate };
+  /* Typed inputs: unknown keys or non-string/oversized values reject
+     the call whole; missing args stay allowed for planning calls. */
+  const args = call.args && typeof call.args === "object" &&
+    !Array.isArray(call.args) ? call.args : {};
+  for (const [k, v] of Object.entries(args)) {
+    if (!tool.args.includes(k) || typeof v !== "string" ||
+        v.length > 1000)
+      return { name, allowed: false, needsApproval: false,
+        reason: "bad_args", gate };
+  }
   if (tool.kind === "external") return { name, allowed: false,
-    needsApproval: true, reason: "human_approval_required" };
-  return { name, allowed: true, needsApproval: false, reason: "internal" };
+    needsApproval: true, reason: "human_approval_required", gate };
+  return { name, allowed: true, needsApproval: false,
+    reason: "internal", gate };
 }
 const AGENT_EXTERNAL =
   /(انشرها|انشر هذا|انشر المنشور|ابعثها|ابعتها|ارسلها|أرسلها|ادفع|خلص|احذف|امسح كل|publish (it|this)|send (it|this)|pay now|delete all)/i;
@@ -4721,6 +4807,121 @@ function learningProfile(text, history, checkpoint) {
     learning: "session_examples_and_corrections; durable_only_with_explicit_remember",
   };
 }
+/* Separated memory layers (Google lessons): session memory ends
+   with the chat, durable facts live on the device only with consent,
+   preferences are a small whitelist. Each layer erases alone; a
+   sensitive line never enters any layer; nothing here leaves the
+   device by itself. Counts only leave this function by default. */
+const PREF_KEYS = Object.freeze(["language", "tone", "theme",
+  "textSize", "voiceRate"]);
+function memoryLayers(input = {}) {
+  const cleanList = (arr, cap, n) => [...new Set(
+    (Array.isArray(arr) ? arr : [])
+      .map(v => cleanProfileText(v, cap))
+      .filter(v => v && !SENSITIVE_RE.test(v)))].slice(0, n);
+  const session = cleanList(
+    (Array.isArray(input.history) ? input.history : [])
+      .filter(m => m && m.role === "user")
+      .map(m => m.content), 300, 12);
+  const facts = input.consent === false ? [] :
+    cleanList(input.facts, 300, 20);
+  const prefs = {};
+  const rawPrefs = input.prefs && typeof input.prefs === "object" &&
+    !Array.isArray(input.prefs) ? input.prefs : {};
+  for (const k of PREF_KEYS) {
+    const v = cleanProfileText(rawPrefs[k], 40);
+    if (v && !SENSITIVE_RE.test(v)) prefs[k] = v;
+  }
+  return {
+    session: { scope: "chat_only", ttl: "session", erase: "chat",
+      items: session, count: session.length },
+    facts: { scope: "device_only", ttl: "until_erased",
+      erase: "facts", consent: input.consent !== false,
+      items: facts, count: facts.length },
+    preferences: { scope: "device_only", ttl: "until_changed",
+      erase: "preferences", items: prefs,
+      count: Object.keys(prefs).length },
+    rule: "ذاكرة الجلسة تنتهي مع المحادثة، والحقائق الدائمة على الجهاز بموافقة فقط، والتفضيلات قائمة صغيرة؛ كل طبقة تتمسح وحدها ولا شيء حساس يدخل أي طبقة",
+  };
+}
+/* Bounded one-agent loop (Google lessons): plan -> ONE tool ->
+   observe -> evaluate -> continue or stop. Simple requests never
+   enter (golden rule first). A failed tool+args fingerprint is
+   never repeated; the loop replans to a safe alternative, stops
+   for human approval on external acts, stops on forbidden, and
+   says done only with evidence. Pure and deterministic: the model
+   fills results, this state machine owns the order and the caps. */
+const AGENT_LOOP_MAX_CYCLES = 6;
+function loopFingerprint(call) {
+  const args = call && call.args && typeof call.args === "object"
+    ? Object.keys(call.args).sort()
+        .map(k => k + "=" + String(call.args[k]).slice(0, 120)).join("&")
+    : "";
+  return String(call && call.name || "") + "|" + args;
+}
+function agentLoopPlan(text, opts = {}) {
+  const raw = String(text || "");
+  let composite = Boolean(opts.composite);
+  if (!composite) { try {
+    composite = needsTaskSequence(opts.skill || "chat", raw,
+      { intent: opts.intent || "" }, Boolean(opts.deep)) ||
+      compoundSteps(raw).length >= 2;
+  } catch { composite = false; } }
+  if (!composite) return { mode: "direct", cycles: 0,
+    maxCycles: AGENT_LOOP_MAX_CYCLES, steps: [],
+    rule: "طلب بسيط: نتيجة جاهزة فوراً بلا حلقة" };
+  let calls = [];
+  try { calls = agentPlan(raw, { memory: Boolean(opts.memory),
+    autopilot: Boolean(opts.autopilot) }); } catch { calls = []; }
+  const steps = calls.map((c, i) => ({ cycle: i + 1, tool: c.name,
+    allowed: c.allowed, needsApproval: c.needsApproval,
+    gate: c.gate, fingerprint: loopFingerprint(c),
+    contract: toolContract(c.name),
+    evaluate: "نتيجة بدليل أو بديل آمن، لا «تم» بلا دليل" }));
+  return { mode: "loop", cycles: steps.length,
+    maxCycles: AGENT_LOOP_MAX_CYCLES, steps,
+    stop: ["evidence_done", "approval_required", "forbidden",
+      "max_cycles", "repeated_failure"],
+    rule: "وكيل واحد: خطط، أداة واحدة في كل دورة، لاحظ، قيّم، أكمل أو توقف بصدق" };
+}
+/* One loop transition. state: {cycle, failed:[fingerprints], done}
+   observation: {call, result} from the tool that just ran.
+   Returns the next state; never repeats a failed fingerprint,
+   never continues past approval/forbidden/max cycles. */
+function agentLoopStep(state, observation) {
+  const st = { cycle: Number(state && state.cycle) || 0,
+    failed: Array.isArray(state && state.failed) ? [...state.failed] : [],
+    done: Boolean(state && state.done) };
+  const call = observation && observation.call || {};
+  const verdict = validateAgentToolCall(call);
+  if (verdict.reason === "forbidden" || verdict.reason === "unknown_tool" ||
+      verdict.reason === "bad_args")
+    return { ...st, action: "stop", reason: verdict.reason,
+      gate: verdict.gate };
+  if (verdict.needsApproval)
+    return { ...st, action: "wait_approval",
+      reason: "human_approval_required", gate: verdict.gate,
+      draftFirst: true };
+  const fp = loopFingerprint(call);
+  if (st.failed.includes(fp))
+    return { ...st, action: "replan", reason: "repeated_failure",
+      fingerprint: fp };
+  const check = verifyToolResult(observation && observation.result);
+  const cycle = st.cycle + 1;
+  if (!check.verified) {
+    const failed = [...st.failed, fp];
+    return cycle >= AGENT_LOOP_MAX_CYCLES
+      ? { cycle, failed, done: false, action: "stop",
+          reason: "max_cycles", partial: true }
+      : { cycle, failed, done: false, action: "replan",
+          reason: check.reason, fingerprint: fp };
+  }
+  return cycle >= AGENT_LOOP_MAX_CYCLES
+    ? { cycle, failed: st.failed, done: true, action: "stop",
+        reason: "evidence_done" }
+    : { cycle, failed: st.failed, done: false, action: "continue",
+        reason: "evidence_present" };
+}
 function taskSequencePlan(text, opts = {}) {
   const raw = String(text || "");
   const t = normalizeText(raw);
@@ -4784,6 +4985,13 @@ function taskSequencePlan(text, opts = {}) {
     fallback,
     verification,
     profile,
+    loop: agentLoopPlan(raw, { composite: true,
+      memory: Boolean(opts.memory), autopilot: Boolean(opts.autopilot) }),
+    memory: (() => { const l = memoryLayers({
+        history: opts.history, facts: opts.facts,
+        prefs: opts.prefs, consent: opts.memory !== false });
+      return { session: l.session.count, facts: l.facts.count,
+        preferences: l.preferences.count, rule: l.rule }; })(),
   };
 }
 function taskSequencePrompt(plan) {
@@ -5522,11 +5730,12 @@ async function handleChat(request, env, ctx) {
   if (deep) { gen.max_tokens = Math.max(gen.max_tokens, 900); gen.temperature = Math.min(gen.temperature, 0.25); gen.top_p = 0.85; }
   const replyDialect = ["fr", "en"].includes(userLang) ? null : "fusha";
   const kept = prepareHistory(cleaned, model === FAST_MODEL);
-  const localMem = (Array.isArray(body.localMemory) ? body.localMemory : [])
-    .map(m => String(m || "").replace(/\s+/g, " ").trim().slice(0, 300))
-    .filter(Boolean).slice(0, 20);
+  const layers = memoryLayers({ history: cleaned,
+    facts: body.localMemory, prefs: body.prefs,
+    consent: body.memory !== false });
+  const localMem = layers.facts.items;
   const messages = [{ role: "system", content: system +
-    (localMem.length ? "\nذكريات وافق عليها المستخدم على جهازه، استعملها عند الحاجة فقط:\n- " +
+    (localMem.length ? "\nذكريات وافق عليها المستخدم على جهازه (طبقة الحقائق الدائمة وحدها، لا ذاكرة الجلسة)، استعملها عند الحاجة فقط:\n- " +
       localMem.join("\n- ") : "") }, ...kept];
 
   const image = typeof body.image === "string" &&
@@ -6834,7 +7043,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T17:20:23.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T17:27:43.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -7893,6 +8102,8 @@ async function route(request, env, ctx) {
       checkpoint: body.goalCheckpoint });
     return json({ ok: true, skill, executed: false,
       plan: sequence.sequence, sequence,
+      loop: sequence.loop, memory: sequence.memory,
+      tools: sequence.loop.steps.map(st => st.contract),
       needsApproval: sequence.needsApproval,
       copywriter: { caption: "", hashtags: [], source: "local-plan" },
       hint: "الخطة والمسودة جاهزتان داخل MADINDZ. لم ينفذ شيء خارجياً." });

@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 384,
- "total_bytes": 5282132,
+ "file_count": 385,
+ "total_bytes": 5300714,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 516067,
-   "md5": "30197c59aa40262107a85b478ed56aef"
+   "bytes": 527191,
+   "md5": "4abed3dca4ff75abbb91c367a86f95de"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1338,6 +1338,11 @@
    "path": "tests/test_golden_batch.js",
    "bytes": 6662,
    "md5": "9c620098cd322793626cc2b7aa871434"
+  },
+  {
+   "path": "tests/test_google_agent_lessons.js",
+   "bytes": 7458,
+   "md5": "120ef262140b239bef7d2691dd0b9c7f"
   },
   {
    "path": "tests/test_google_ai_lessons.js",
