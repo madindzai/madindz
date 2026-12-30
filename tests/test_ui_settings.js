@@ -542,4 +542,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('إليك نتيجة جاهزة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}

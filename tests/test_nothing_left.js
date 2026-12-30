@@ -41,5 +41,9 @@ const main = read("madindz.js");
 ok("wipe deletes tech db", main.includes("indexedDB.deleteDatabase('madindz-tech')"));
 ok("wipe snapshots tech tasks for undo", main.includes("wipeTechTasks"));
 
+ok("hijri date answer calculated", worker.includes("hijriEventAnswer") && worker.includes("islamic-umalqura"));
+ok("moon sighting certainty", worker.includes("رؤية الهلال"));
+ok("title fusha", !read("index.html").includes("إليك نتيجة جاهزة"));
+ok("chips once", read("madindz.js").includes("querySelectorAll('.acts')"));
 console.log(`test_nothing_left ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
