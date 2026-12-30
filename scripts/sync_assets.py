@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HTML_FILES = ["index.html", "tech.html", "today.html", "404.html",
               "privacy.html", "terms.html", "data-deletion.html",
               "studio/index.html", "studio/404.html", "poster/index.html"]
-LOADER_FILES = ["hybrid.js", "integrated.js", "studio/studio.js"]
+LOADER_FILES = ["hybrid.js", "integrated.js", "studio/studio.js", "i18n.js"]
 ASSET_SUFFIXES = {".js", ".css", ".png", ".svg", ".ico", ".mp3"}
 
 
@@ -84,17 +84,17 @@ def sync_loaders():
 
         def sub(m):
             name, _ = m.group(1), m.group(2)
-            f = ROOT / name
+            f = ROOT / name.lstrip('/')
             if not f.is_file():
-                f = p.parent / name
+                f = p.parent / name.lstrip('/')
             return f"{name}?v={md5_12(f)}" if f.is_file() else m.group(0)
 
         text = re.sub(r"([A-Za-z0-9_./-]+\.(?:js|css))\?v=([0-9a-f]+)", sub, text)
         # Dynamic-loader SRI: s.src='x.js?v=..';s.integrity='sha384-..'
         def sub_sri(m):
-            f = ROOT / m.group(1)
+            f = ROOT / m.group(1).lstrip('/')
             if not f.is_file():
-                f = p.parent / m.group(1)
+                f = p.parent / m.group(1).lstrip('/')
             if not f.is_file():
                 return m.group(0)
             return m.group(0).split("s.integrity=")[0] + \

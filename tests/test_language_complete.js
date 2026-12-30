@@ -1,7 +1,7 @@
 /* Language complete (owner 29 Dec 2026): fr/en must not show half Arabic.
    Every visible Arabic UI string must translate with zero Arabic left. */
 const fs=require('fs'),assert=require('assert');let n=0;const ok=(c,m)=>{assert(c,m);n++};
-const i18n=fs.readFileSync('i18n.js','utf8');
+const i18n=fs.readFileSync('i18n-dict.js','utf8');
 const m=i18n.match(/var DICT=(\{[\s\S]*?\});\nvar lang=/);ok(m,'i18n dict present');
 const DICT=JSON.parse(m[1]);
 ok(Object.keys(DICT.fr).length>1000,'dict large '+Object.keys(DICT.fr).length);

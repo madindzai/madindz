@@ -13,7 +13,7 @@ ok(tech.includes('class="techBrand" href="https://madindz.eu.org/"'),'tech logo 
 ok(tj.includes('if(techQuality(out))'),'tech quality actually checked before approval');
 ok(tj.includes('answerText.textContent=p'),'tech partial shown while building');
 ok(tech.includes('>أوافق</button>')&&!tech.includes('>نوافق</button>'),'tech approval fusha');
-const i18n=R('i18n.js');
+const i18n=R('i18n-dict.js');
 ok(i18n.includes("localStorage.setItem('madindz-lang',lang)")&&i18n.includes("u.searchParams.set('lang',lang)"),'language saved and carried across sections');
 for(const f of ['tech.html','today.html','404.html','privacy.html','terms.html','data-deletion.html'])
   ok(!R(f).includes('style="display:flex;gap:14px'),f+' lang nav not inline style');

@@ -3,7 +3,7 @@
 // actions are icon+word pills below, no label ever clipped.
 const fs=require('fs');const r=f=>fs.readFileSync(__dirname+'/../'+f,'utf8');
 let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m)}};
-const html=r('index.html'),css=r('madindz.css'),dm=r('dict-main.js'),i18n=r('i18n.js');
+const html=r('index.html'),css=r('madindz.css'),dm=r('dict-main.js'),i18n=r('i18n-dict.js');
 const pro=css.slice(css.indexOf('Composer Bar pro'));
 ok(css.includes('.composer .row{flex-wrap:nowrap'),'one compact row, no second long row');
 ok(html.includes('id="plusBtn"')&&html.includes('id="composerMenu"'),'plus opens organized actions');

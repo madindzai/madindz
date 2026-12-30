@@ -6,7 +6,7 @@ ok(head.includes('id="brandTitle">إليك نتيجة جاهزة<'),'title');
 ok(head.includes('id="brandSub">بلا حساب<'),'sub under title');
 ok(head.indexOf('brandTitle')<head.indexOf('brandSub'),'order');
 ok(j.includes("brand:'إليك نتيجة جاهزة',sub:'بلا حساب'"),'ar dict');
-ok(j.includes("brand:'Voici ton résultat, prêt',sub:'Sans compte'"),'fr dict');
+ok(j.includes("brand:'Résultat prêt',sub:'Sans compte'"),'fr dict');
 ok(j.includes('No account needed'),'en dict');
 ok(j.includes("q('#brandTitle')"),'apply title on lang switch');
 ok(c.includes('.brand .sub{display:block!important'),'sub visible 360');

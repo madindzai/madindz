@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 350,
- "total_bytes": 4715411,
+ "file_count": 352,
+ "total_bytes": 4720005,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -82,7 +82,7 @@
   {
    "path": "404.html",
    "bytes": 1779,
-   "md5": "16e0b53aac425511efe48fe1f8312a62"
+   "md5": "d0f0af238f664e142f0a8c5eaba2b3d3"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
@@ -152,7 +152,7 @@
   {
    "path": "_headers",
    "bytes": 2560,
-   "md5": "ad472ff06a6e6aa8993556086b012f4f"
+   "md5": "25bb2a37c5fef8970bdaa12cff2c2465"
   },
   {
    "path": "_routes.json",
@@ -161,8 +161,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 317117,
-   "md5": "a84d99223cf73f01c99722795fefb540"
+   "bytes": 317150,
+   "md5": "aae4eee8939419ef3ac4c2937ca37019"
   },
   {
    "path": "apple-touch-icon.png",
@@ -327,12 +327,12 @@
   {
    "path": "data-deletion.html",
    "bytes": 4493,
-   "md5": "0b6f829d7572df64a90fc976aab11619"
+   "md5": "a7c645000571f7595e3a48fcae7f9e86"
   },
   {
    "path": "dict-main.js",
-   "bytes": 356382,
-   "md5": "a69812331a74e060ba3fd9ecf00c04f1"
+   "bytes": 356358,
+   "md5": "15eaa8938255752f00cd2e44a15bd770"
   },
   {
    "path": "dynamic-voice.js",
@@ -390,9 +390,14 @@
    "md5": "6715dfd99df7e077434fe24bf5f80771"
   },
   {
+   "path": "i18n-dict.js",
+   "bytes": 359734,
+   "md5": "b10b1bd53cc4d46b7a790ee517e8ec37"
+  },
+  {
    "path": "i18n.js",
-   "bytes": 359758,
-   "md5": "57a6ca972192f1fa641eb208b3e71561"
+   "bytes": 1415,
+   "md5": "f07dcc0b3a4de9b9397c848130b17f40"
   },
   {
    "path": "icon-192.png",
@@ -407,12 +412,12 @@
   {
    "path": "index.html",
    "bytes": 35831,
-   "md5": "009481f8d37399a3f26b71cb6c2609f6"
+   "md5": "857ea9fe095d49be9518e5939fb8bc9e"
   },
   {
    "path": "integrated.js",
-   "bytes": 122608,
-   "md5": "42df00de574a409ba14cb2901e547a39"
+   "bytes": 122584,
+   "md5": "1c1f468d79bdb2ad8ce08a66b47051b3"
   },
   {
    "path": "madindz-bridge.zip",
@@ -426,8 +431,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 103640,
-   "md5": "73bece8fedfd228ced259fcabb8da396"
+   "bytes": 104371,
+   "md5": "710fb2f1f6dc5703c1df7e4b6aa00c18"
   },
   {
    "path": "madindz.js",
@@ -486,8 +491,8 @@
   },
   {
    "path": "poster/index.html",
-   "bytes": 5299,
-   "md5": "412756faf134a0a66c5591b08ba42fee"
+   "bytes": 5314,
+   "md5": "f6b1a70666b6ca239db32901038d3fe1"
   },
   {
    "path": "poster-image-worker.js",
@@ -502,7 +507,7 @@
   {
    "path": "privacy.html",
    "bytes": 6375,
-   "md5": "b5f6efc77d576877d2a788cc3684417a"
+   "md5": "ff93c15696d5362234b674c6f10d7d95"
   },
   {
    "path": "proactive.js",
@@ -551,8 +556,8 @@
   },
   {
    "path": "scripts/sync_assets.py",
-   "bytes": 9246,
-   "md5": "538eea2e556b13cef0866bc2714c82c1"
+   "bytes": 9305,
+   "md5": "d5353012e6f3f772fd19294947198484"
   },
   {
    "path": "sitemap.xml",
@@ -1012,7 +1017,7 @@
   {
    "path": "studio/404.html",
    "bytes": 1513,
-   "md5": "090dd658c25f644bd3a079eb207ff9da"
+   "md5": "2587be1d159a2b9b69c8e37ea2de26a0"
   },
   {
    "path": "studio/_headers",
@@ -1022,7 +1027,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 3783,
-   "md5": "7de63d9d5aa1f687bf2e9a601b04b119"
+   "md5": "67174e0a4d74f60c47d7b9e5ba00d224"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1031,8 +1036,8 @@
   },
   {
    "path": "studio/dict-studio.js",
-   "bytes": 273046,
-   "md5": "7185e4a6188a2b43428c8114b63d96b4"
+   "bytes": 273022,
+   "md5": "8f361635a1153023ffa1eef5012b9ecc"
   },
   {
    "path": "studio/favicon.ico",
@@ -1057,7 +1062,7 @@
   {
    "path": "studio/index.html",
    "bytes": 20501,
-   "md5": "329422712afbab165104d2e6f98de7ff"
+   "md5": "64c8e02c38b54eee3ff493fcbd8b3ff1"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1081,28 +1086,28 @@
   },
   {
    "path": "studio/studio.css",
-   "bytes": 24373,
-   "md5": "8a6fac4f0ddfe73b50df4ef1cfbdde2c"
+   "bytes": 24471,
+   "md5": "281b3c2fbd3e38235827b1b76bc12250"
   },
   {
    "path": "studio/studio.js",
    "bytes": 204247,
-   "md5": "0d3c191aabf63da8565078ba841debc3"
+   "md5": "9bc88fe6ef95196db24fb22afc9b0ff1"
   },
   {
    "path": "studio/sw.js",
    "bytes": 2440,
-   "md5": "197a977b2b836e8d55beb62da870f576"
+   "md5": "385c9f689f4ca6077d4b5abbcde52657"
   },
   {
    "path": "tech.css",
-   "bytes": 12578,
-   "md5": "e6a624d0fc5b563771a707d24696ff6f"
+   "bytes": 12676,
+   "md5": "5528b4b59ed802810a8f61f7b6e2def4"
   },
   {
    "path": "tech.html",
    "bytes": 7736,
-   "md5": "77ae1f1a61925134659b4836b9a1906c"
+   "md5": "a9aadeac71249b782e0332f1d661b1fe"
   },
   {
    "path": "tech.js",
@@ -1112,7 +1117,7 @@
   {
    "path": "terms.html",
    "bytes": 7763,
-   "md5": "4f4b34af831a8276ad8f47d1d5cae969"
+   "md5": "aaeff5e05a32be5a7ab3df2c3029f18b"
   },
   {
    "path": "tests/test_access_seo_global.js",
@@ -1236,8 +1241,8 @@
   },
   {
    "path": "tests/test_composer_bar_pro.js",
-   "bytes": 4193,
-   "md5": "daca612808f1dba9f7216ad6bba1f9c9"
+   "bytes": 4198,
+   "md5": "7404e4aac1fdbd6a34526d7c9e261e01"
   },
   {
    "path": "tests/test_composer_calm.js",
@@ -1296,13 +1301,13 @@
   },
   {
    "path": "tests/test_header_result.js",
-   "bytes": 1092,
-   "md5": "31eaa05df5bf62c3e2bb645cb3840da7"
+   "bytes": 1081,
+   "md5": "aa630e4c16b5d58dfcd59604a50cdb74"
   },
   {
    "path": "tests/test_hidden_hunt.js",
-   "bytes": 2606,
-   "md5": "007732b8ef633d1b2f80e125e06ddecf"
+   "bytes": 2611,
+   "md5": "f354fe4f968848b4d223ce96ad8b1b62"
   },
   {
    "path": "tests/test_host_routing.js",
@@ -1341,8 +1346,8 @@
   },
   {
    "path": "tests/test_language_complete.js",
-   "bytes": 6989,
-   "md5": "695bbc4cd87a9c78600d3c331297e415"
+   "bytes": 6994,
+   "md5": "bf256a96803c615a325157d4d48be38d"
   },
   {
    "path": "tests/test_language_switch.js",
@@ -1363,6 +1368,11 @@
    "path": "tests/test_nav_copy_seo.js",
    "bytes": 1576,
    "md5": "9e00d9078bb6f376c780620fbf11858d"
+  },
+  {
+   "path": "tests/test_nav_perf.js",
+   "bytes": 2134,
+   "md5": "2c9ec498aa775c3e76f9f69ac222b9d2"
   },
   {
    "path": "tests/test_no_duplicates.js",
@@ -1691,18 +1701,18 @@
   },
   {
    "path": "tests/test_weight_guard.js",
-   "bytes": 2551,
-   "md5": "b7eabe6a51582af72e7184f41282bcb5"
+   "bytes": 2556,
+   "md5": "bd1c8ff7164f9eb8ef5b1e16900c39f2"
   },
   {
    "path": "today.css",
-   "bytes": 6831,
-   "md5": "e5d3aabe5425836595e3aacca21b78db"
+   "bytes": 6929,
+   "md5": "047428276ef8f54261d007131b1261a9"
   },
   {
    "path": "today.html",
    "bytes": 7508,
-   "md5": "0f362091b1ca7587af56342256b4842f"
+   "md5": "9c5eb708ea84244185dfcd2c7fe2a782"
   },
   {
    "path": "today.js",

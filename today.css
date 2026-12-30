@@ -82,3 +82,5 @@ input[type=text]{min-height:52px;margin:0 0 var(--space-4);padding:12px 14px}
 .passbar .navBadge{position:absolute;top:1px;inset-inline-end:1px;white-space:nowrap;font-size:7.5px;padding:0 4px;border-radius:99px;background:rgba(255,255,255,.16)}
 html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+.passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
