@@ -99,7 +99,7 @@ ok(integrated.includes("if(!$('oneClick')||$('ocHost'))return"),
 
 
 // Simple open chat: one conversation, every field, no category wall first.
-ok(html.includes('حاب تدير؟') && html.includes('<p id="heroSub">هنا نتيجة</p>'),'five-second hero: two lines only');
+ok(html.includes('واش حاب تدير؟') && html.includes('<p id="heroSub">هنا نتيجة</p>'),'five-second hero: two lines only');
 ok(!html.includes('moreIdeas'),'no folded competing block');
 ok(html.indexOf('id="hero"') < html.indexOf('id="chips"') && html.indexOf('id="chips"') < html.indexOf('id="msgs"'),'hero, chips, then messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');

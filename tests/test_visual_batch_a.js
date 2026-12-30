@@ -100,7 +100,7 @@ ok(sj.includes('rh.hidden = true; p.removeAttribute("aria-invalid")'),
 const idx = read('index.html'), mc = read('madindz.css');
 const trust = 'لا نبيع بياناتك، ولا يوجد تتبع خفي أو إعلانات مخفية.';
 ok(!idx.includes('class="trustLine"'), 'owner removed writing under hero');
-ok(idx.includes('<h1 id="heroTitle">حاب تدير؟</h1><p id="heroSub">هنا نتيجة</p>'),
+ok(idx.includes('<h1 id="heroTitle">واش حاب تدير؟</h1><p id="heroSub">هنا نتيجة</p>'),
   'hero is only the two short lines');
 ok(read('dict-main.js').includes('"' + trust + '"'),
   'trust line already in dictionary');

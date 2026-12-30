@@ -77,7 +77,7 @@ class El{
  ok(await A.deleteDraftEverywhere()===true&&clearCount===1&&inp.value===''&&
     !inp.dataset.fromDraft&&A.mode==='general'&&A.idea===''&&A.result===null&&
     host.hidden===true&&host.innerHTML===''&&!host.innerHTML.includes('زيت')&&
-    els.heroTitle.textContent==='حاب تدير؟'&&chip.dataset.intent==='general',
+    els.heroTitle.textContent==='واش حاب تدير؟'&&chip.dataset.intent==='general',
   'confirm delete clears card result input saved draft together');
  ok(integrated.includes("$('ocDraftDelete').onclick=()=>window.MADINDZDeleteDraft?.();")&&
     js.includes("del.onclick=()=>window.MADINDZDeleteDraft"),

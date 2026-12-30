@@ -1739,7 +1739,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "4a5d0a0b7e35", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "260eca943ccb", "/i18n.js": "d62e3cdc54d8", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "e8727ad96c42", "/madindz.css": "693f5cf3d80b", "/madindz.js": "443c4bd9b516", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "f0dbb45962a7", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "8c52809e2b57", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "b31936745162", "/studio/sw.js": "6e0f5c105a37", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "ec56726ea21c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "1d358b2d7eee", "/i18n.js": "43fbf24b0df4", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "9fae15271479", "/madindz.css": "693f5cf3d80b", "/madindz.js": "1fd513d414e2", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "e53cecc91add", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "632fe328946e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d169935683af", "/studio/sw.js": "062c7aa3b2e6", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -4572,11 +4572,16 @@ async function handleChat(request, env, ctx) {
   // values and used to become the skill (and pollute the system prompt).
   let skill = Object.hasOwn(SKILLS, body.skill) ? body.skill : "chat";
   let persona = Object.hasOwn(PERSONAS, body.persona) ? body.persona : "general";
+  // Last user text is needed by the persona switch below, before the
+  // cleaned history exists: compute it once here (using the later
+  // `lastUser` const there threw a TDZ ReferenceError and programming/
+  // video/project requests got a bare 500 instead of a reply).
+  const lastTxt = (Array.isArray(body.messages) ? body.messages : [])
+    .filter(m => m && m.role === "user" && typeof m.content === "string")
+    .pop()?.content || "";
   // Dynamic Modes (server mirror): persona "auto"/general + clear intent
   // switches persona; explicit manual persona from client always wins.
   if (body.persona === "auto" || persona === "general") {
-    const lastTxt = (Array.isArray(body.messages) ? body.messages : [])
-      .filter(m => m && m.role === "user").pop()?.content || "";
     if (/حاسوبي|ويندوز|windows|فحص النظام/.test(normalizeText(lastTxt))) persona = "code";
     else if (/أفكار مشاريع|فكرة مشروع|مشروع جديد|دراسة مشروع/.test(normalizeText(lastTxt))) persona = "code";
     else if (/برمج|كود|python|javascript|debug/.test(normalizeText(lastTxt)) && !readyIntent(lastTxt)) persona = "code";
@@ -4585,7 +4590,7 @@ async function handleChat(request, env, ctx) {
     // skill below serves the request as one feature among many.
   }
   if (persona !== "general" && ["chat", "write", "explain"].includes(skill) &&
-      !readyIntent(lastUser.content))
+      !readyIntent(lastTxt))
     skill = PERSONAS[persona].skill;
   const raw = Array.isArray(body.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
   const cleaned = [];
@@ -5846,7 +5851,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T10:23:04.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T10:30:06.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

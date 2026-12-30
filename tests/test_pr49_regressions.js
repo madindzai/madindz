@@ -92,7 +92,7 @@ class El{
  // Return to general cancels every pressed state.
  A.returnGeneral();
  ok(A.mode==='general'&&chip.textContent==='عام'&&chip.dataset.intent==='general'&&
-    els.heroTitle.textContent==='حاب تدير؟'&&host.hidden===true&&
+    els.heroTitle.textContent==='واش حاب تدير؟'&&host.hidden===true&&
     inp.value===''&&catBtns.every(b=>b.getAttribute('aria-pressed')==='false'),
   'return general is clean with no pressed category/explain button');
 
