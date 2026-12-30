@@ -51,6 +51,14 @@ const cases = [
  ['لخص هذا: "اكتب إعلان وترجم كل شيء"','summarize'],
  ['ترجم الجملة: لخص الدرس واشرحه','translate'],
  ['اشرح معنى: لا تترجم هذا النص','explain'],
+ ['ما تكتبليش منشور، غير صحح الأخطاء','code'],
+ ['Traduis pas, explique-moi','explain'],
+ ['علاش هاذ القصة ما عجبتش الناس؟','explain'],
+ ['احسبها لي غلطة وكمل','chat'],
+ ['صححو ومن بعد ترجمو للفرنسية','translate'],
+ ['فكرني غدوة، وقولي شحال 15% من 3200','chat'],
+ ['دير لي un titre قصير لهاذ le texte','write'],
+ ['summarize هاذي بالدارجة','summarize'],
  // positive controls: real orders still fire
  ['دير لي منشور لمحل هواتف','poster'],
  ['اكتب إعلان افتتاح محل','write'],
@@ -61,7 +69,7 @@ for (const [text, expected] of cases) {
   n++;
 }
 // Vague orders ask one question; with history they continue.
-for (const text of ['دير فيه حاجة','دير حاجة','صلحها','واش ندير فيه؟','بدلها']) {
+for (const text of ['دير فيه حاجة','دير حاجة','صلحها','واش ندير فيه؟','بدلها','صاوبها','احذفها']) {
   const route = api.intentRoute(api.resolveSkill(text), text, { history: 1 });
   assert.strictEqual(route.intent, 'ambiguous', text);
   n++;

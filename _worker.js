@@ -292,6 +292,9 @@ function trapClean(text) {
   // names a skill verb/noun, so ordinary sentences stay intact.
   const neg = s.trim().match(new RegExp(
     "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
+  const frNeg = s.trim().match(
+    /^(?:traduis|resume|explique|ecris)\s+pas[،,]\s*(.+)$/i);
+  if (frNeg) s = frNeg[1];
   if (neg && new RegExp(TRAP_VERB +
       "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود", "i").test(neg[1]))
     s = neg[2];
@@ -376,7 +379,10 @@ function detectSkillIntent(text) {
     }
     if (/^(اشرح|فسر|echrah|achrah|explain)(?=[\s:،,]|$)/.test(s.trim()) &&
         /درس.{0,30}للتلاميذ|للتلاميذ/.test(s)) return "teacher";
-    if (/بالدارجه|دارجه جزائريه/.test(s)) return "darija";
+    // اشرح بالدارجة is the darija skill; summarize بالدارجة keeps
+    // its verb, Darija is only the requested output language.
+    if (/^(اشرح|فسر|echrah|achrah|explain)/.test(s.trim()) &&
+        /بالدارجه|دارجه جزائريه/.test(s)) return "darija";
     return VERB_SKILL[lead[1]];
   }
   // A letter to a doctor/administration is admin even after symptoms.
@@ -426,6 +432,8 @@ function detectSkillIntent(text) {
   // A bare noun is a statement, not an order: «المنشور تاع البارح
   // عجبني» is chat. Writing needs a verb or a request marker.
   if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
+  if (/(دير|اعمل|اكتب|جهز|حضر|صاوب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
+      /\bun titre\b|\ba title\b/i.test(s)) return "write";
   if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b/.test(s) ||
       /(حاب|بغيت|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
     return "write";
@@ -756,7 +764,7 @@ function intentRoute(skill, text, opts = {}) {
   // Vague pronoun order with no antecedent («دير فيه حاجة»,
   // «واش ندير فيه؟», «صلحها»): ask one question, never guess.
   // With history it is a follow-up and continues normally.
-  const vague = /^(دير|اعمل|صلح|بدل|غير|كمل|زيد)(\s+(فيه|فيها))?(\s*(ها|ه|حاجه|شي|شيء))?\s*[؟?!.]*$/.test(normalizeText(t).trim()) ||
+  const vague = /^(دير|اعمل|صلح|بدل|غير|كمل|زيد|صاوب|احذف|امسح|حذف)(\s+(فيه|فيها))?(\s*(ها|ه|حاجه|شي|شيء))?\s*[؟?!.]*$/.test(normalizeText(t).trim()) ||
     /^(واش|شنو|اشنو)\s+ندير\s+(فيه|فيها|به|بها)\s*[؟?]*$/.test(normalizeText(t).trim());
   if (!opts.deep && !opts.shortcut && !opts.image && !(opts.history > 1) &&
       (vague || (skill === "chat" && words.length <= 2)))
@@ -3553,6 +3561,11 @@ async function handleChat(request, env, ctx) {
   // final result; never drop the first step silently.
   if (!shortcut && lastUser && compoundSteps(lastUser.content).length >= 2)
     system += "\nطلب مركب مرتب: نفذ الخطوتين بالترتيب الذي طلبه المستخدم، واعرض النتيجة الأخيرة كاملة دون إسقاط الخطوة الأولى ودون شرح للترتيب.";
+  if (!shortcut && lastUser && /بالدارجه|بالدارجة/.test(lastUser.content) &&
+      skill !== "darija")
+    system += "\nطلب المستخدم الدارجة صراحة في هذا الرد: أجب بالدارجة الجزائرية البسيطة في هذا الرد فقط.";
+  if (!shortcut && lastUser && /(فكرني|ذكرني|rappelle-moi|remind me)/i.test(lastUser.content))
+    system += "\nفي الطلب تذكير وربما طلب آخر: عالج الطلب الآخر كاملاً وبدقة (الحساب بالكود الذهني المتحقق)، واذكر التذكير كما طلبه دون ادعاء إشعار مضمون في وقته.";
   if (deep) system += "\nوضع أعمق (بطلب المستخدم، زر واحد): تحقق من كل رقم واسم وتاريخ قبل كتابته، قارن بديلين على الأقل، ثم أجب: خلاصة، لماذا، مثال قريب، خطوة واحدة. المجهول قل إنه مجهول. دون حشو ودون تكرار.";
   // Memory RAG and tools are independent: run in parallel, not serially
   // (each can cost an embedding/tool fetch before first token). The
@@ -4655,7 +4668,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:30:45.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T03:33:23.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
