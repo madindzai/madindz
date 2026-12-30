@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 385,
- "total_bytes": 5300714,
+ "file_count": 386,
+ "total_bytes": 5307940,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 527191,
-   "md5": "4abed3dca4ff75abbb91c367a86f95de"
+   "bytes": 530415,
+   "md5": "f0e4dcb7ffafd129c7ab45d2102ad805"
   },
   {
    "path": "apple-touch-icon.png",
@@ -407,7 +407,7 @@
   {
    "path": "index.html",
    "bytes": 30868,
-   "md5": "05912c0bb1a07b7272aab0b79064ff26"
+   "md5": "b8da68905c5059c2c6591fdec54ec1e2"
   },
   {
    "path": "integrated.js",
@@ -431,8 +431,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 148305,
-   "md5": "249a56289a2ff0cea0dc8456598ca784"
+   "bytes": 148461,
+   "md5": "f962e5c8a855a71bd194ce8dd1196f12"
   },
   {
    "path": "manifest.webmanifest",
@@ -1316,8 +1316,8 @@
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "bytes": 7903,
-   "md5": "5a7c153b3b0ea205dde0e34288b5e0e2"
+   "bytes": 7909,
+   "md5": "7cd21c8477e73935d1a122742506c8a3"
   },
   {
    "path": "tests/test_full_audit.js",
@@ -1331,8 +1331,8 @@
   },
   {
    "path": "tests/test_gemini_provider.js",
-   "bytes": 4810,
-   "md5": "14a99c2b387cbc6b62660e766143c5ba"
+   "bytes": 4812,
+   "md5": "444536aafa6eae178e7d53bb163232ae"
   },
   {
    "path": "tests/test_golden_batch.js",
@@ -1706,8 +1706,8 @@
   },
   {
    "path": "tests/test_silent_audit_a.js",
-   "bytes": 19404,
-   "md5": "4706ec3d1bc69a098abd91652b459efc"
+   "bytes": 19428,
+   "md5": "ea0698eae9b2b41a5abcff9cadd917a6"
   },
   {
    "path": "tests/test_silent_client.js",
@@ -1801,8 +1801,8 @@
   },
   {
    "path": "tests/test_turnstile_silent.js",
-   "bytes": 11762,
-   "md5": "15e0bf19f0cea14cedba91627cc003fe"
+   "bytes": 11759,
+   "md5": "81283c85b052e39c976cadffccacec93"
   },
   {
    "path": "tests/test_ui_settings.js",
@@ -1828,6 +1828,11 @@
    "path": "tests/test_vision_agree.js",
    "bytes": 2624,
    "md5": "ad77052d832bfe9ec99b88070e96b334"
+  },
+  {
+   "path": "tests/test_visitor_hang.js",
+   "bytes": 3817,
+   "md5": "5cd4525eef8fec4fa88ddbc6570c4468"
   },
   {
    "path": "tests/test_visual_batch_a.js",

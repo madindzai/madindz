@@ -17,8 +17,8 @@ ok(!src.includes('التحقق الأمني يخدم'), 'no checking banner');
 ok(!src.includes('كمل التحقق الأمني'), 'no success banner');
 ok(!src.includes('نعاودو التحقق الأمني'), 'no retry banner');
 ok(src.includes("add('bot','MADINDZ',L3('وصل طلبك…'") && src.includes('language:uiLang()'), 'wait bubble instant ack, localized, language sent');
-ok(src.includes("if(!tok){if(attempt===0)continue;throw new Error('http 403 turnstile');}"),
-   'empty token never sent to server, one fresh retry then honest failure');
+ok(src.includes("if(!tok)throw new Error('http 403 turnstile');armReplyTimer();"),
+   'empty token never sent to server, fast honest failure, no second silent wait');
 ok(worker.includes('verifyTurnstile(request, env, body.turnstile)') &&
    worker.includes('turnstile-not-configured') &&
    worker.includes('bucket + ":" + verdict.reason'),

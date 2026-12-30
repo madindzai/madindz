@@ -67,7 +67,7 @@ ok(geminiTextFromChunk({ candidates: [{ content: { parts:
 // Streaming + model fallback with stubbed fetchTimeout/coolProvider
 const calls = [];
 global.coolProvider = () => {};
-global.fetchTimeout = async (url, opts) => {
+global.fetchFirstByte = async (url, opts) => {
   calls.push({ url, headers: opts.headers, body: JSON.parse(opts.body) });
   if (url.includes("gemini-3.6-flash"))
     return { ok: false, status: 404, body: null,

@@ -159,7 +159,7 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
     url: "https://example.invalid/chat", caps: ["text"],
     models: { fast: "m" } }];
   let fetchCalls = 0, fetchMs = 0, fetchSignal = null;
-  global.fetchTimeout = async (url, opts, ms) => {
+  global.fetchFirstByte = async (url, opts, ms) => {
     fetchCalls++; fetchMs = ms; fetchSignal = opts.signal;
     return { ok: false, status: 503, body: null,
       headers: { get: () => null } };
@@ -173,20 +173,20 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   const b3 = makeDeadline(null, 4000);
   await freeProviderChat({ GROQ_API_KEY: "x" }, [], gen, plan, b3);
   ok(fetchCalls === 1 && fetchMs <= 4000 && fetchMs > 3000,
-    "60s fallback timeout drawn from the shared budget");
+    "15s first-byte timeout drawn from the shared budget");
   ok(fetchSignal === b3.signal, "budget signal passed to provider fetch");
   b3.dispose();
 
-  // OpenRouter 120s cap also inside the budget
+  // OpenRouter 20s first-byte cap also inside the budget
   const b4 = makeDeadline(null, 3000);
-  global.fetchTimeout = async (url, opts, ms) => {
+  global.fetchFirstByte = async (url, opts, ms) => {
     fetchMs = ms; fetchSignal = opts.signal;
     return { ok: true, body: new Response("x").body };
   };
   await openRouterChat({ OPENROUTER_API_KEY: "x", CF_AIG_TOKEN: "y",
     CF_ACCOUNT_ID: "z" }, "chat", [], gen, plan, b4);
   ok(fetchMs <= 3000 && fetchMs > 2000 && fetchSignal === b4.signal,
-    "OpenRouter 120s cap cut to remaining budget with abort signal");
+    "OpenRouter first-byte cap cut to remaining budget with abort signal");
   b4.dispose();
   ok(worker.includes("const budget = makeDeadline(request);") &&
      worker.includes("{ budget })") &&
@@ -309,7 +309,7 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
     content: { parts: [{ text: "بداية الرد" }] },
     finishReason: "MAX_TOKENS" }] }) + "\n\n";
   let gemFetch = 0;
-  global.fetchTimeout = async () => { gemFetch++;
+  global.fetchFirstByte = async () => { gemFetch++;
     return new Response(sse, { status: 200 }); };
   const prGem = { id: "gemini", key: "GEMINI_API_KEY",
     modelEnv: "GEMINI_MODEL", models: { fast: "gemini-3.5-flash-lite" },

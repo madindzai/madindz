@@ -80,7 +80,7 @@ const fail = status => ({ ok: false, status, body: null,
   // Groq 429 -> Gemini fails -> next configured provider would be tried;
   // here nvidia/samba unconfigured, so null (caller: OpenRouter/local).
   let calls = [];
-  global.fetchTimeout = async url => { calls.push(url); return fail(429); };
+  global.fetchFirstByte = async url => { calls.push(url); return fail(429); };
   let alt = await freeProviderChat(env, msgs, gen, plan);
   ok(alt === null && calls.length === 1 && calls[0].includes("groq"),
      "429 switches, no same-provider retry");
@@ -94,7 +94,7 @@ const fail = status => ({ ok: false, status, body: null,
 
   // Timeout on Groq -> cooled 30s, switches on.
   providerCooldown.clear(); calls = [];
-  global.fetchTimeout = async url => { calls.push(url);
+  global.fetchFirstByte = async url => { calls.push(url);
     throw new Error("timeout"); };
   alt = await freeProviderChat(env, msgs, gen, plan);
   ok(alt === null && calls.length === 1, "timeout switches once");
@@ -104,7 +104,7 @@ const fail = status => ({ ok: false, status, body: null,
   providerCooldown.clear(); calls = [];
   global.geminiNativeChat = async () =>
     ({ stream: new Response("data: {}\n\n").body, provider: "gemini" });
-  global.fetchTimeout = async url => { calls.push(url); return fail(503); };
+  global.fetchFirstByte = async url => { calls.push(url); return fail(503); };
   alt = await freeProviderChat(env, msgs, gen, plan);
   ok(alt && alt.provider === "gemini" && calls.length === 1,
      "5xx switches to next provider");

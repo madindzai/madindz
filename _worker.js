@@ -766,6 +766,53 @@ function fetchTimeout(url, opts = {}, ms = FETCH_TIMEOUT_MS) {
     ? AbortSignal.any(signals) : signals[0];
   return fetch(url, { ...opts, signal });
 }
+/* First-byte deadline: a provider that accepts the connection then
+   queues silently must not eat the whole request before the next
+   fallback is even tried (visitors hung ~60s on a stalled first
+   provider while a warm phone answered in seconds). The timer only
+   guards until headers arrive; the body then lives under the shared
+   budget signal alone, so a long legitimate stream is never cut. */
+async function fetchFirstByte(url, opts = {}, firstByteMs = 15000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => {
+    try { ctrl.abort(new Error("first_byte_timeout")); } catch {}
+  }, Math.max(1, firstByteMs));
+  const signals = [ctrl.signal];
+  if (opts.signal) signals.push(opts.signal);
+  const signal = signals.length > 1 && AbortSignal.any
+    ? AbortSignal.any(signals) : signals[0];
+  try { return await fetch(url, { ...opts, signal }); }
+  finally { clearTimeout(timer); }
+}
+/* Stream idle guard: headers arrived but no chunk follows (or the
+   stream stalls mid-reply). Close honestly instead of hanging until
+   the client idle timer kills it with a retry message. */
+function idleGuardStream(source, idleMs = 25000) {
+  if (!source || typeof source.getReader !== "function") return source;
+  const reader = source.getReader();
+  let timer = null;
+  return new ReadableStream({
+    pull(controller) {
+      return Promise.race([
+        reader.read(),
+        new Promise(resolve => {
+          timer = setTimeout(() => resolve({ idle: true }), idleMs);
+        }),
+      ]).then(({ done, value, idle }) => {
+        clearTimeout(timer);
+        if (idle) {
+          try { reader.cancel().catch(() => {}); } catch {}
+          controller.close();
+        } else if (done) controller.close();
+        else controller.enqueue(value);
+      }).catch(e => { clearTimeout(timer); controller.error(e); });
+    },
+    cancel(reason) {
+      clearTimeout(timer);
+      return reader.cancel(reason).catch(() => {});
+    },
+  });
+}
 /* One shared deadline budget for a whole request: every provider fallback
    draws from the same ~75s instead of stacking its own 60/120s, and a
    client disconnect aborts server work at once (no silent quota burn).
@@ -1917,7 +1964,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "2da10b1149d6", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "e50071b21103", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "630ee391099c", "/i18n-dict.js": "1c2412192d14", "/i18n.js": "0c35277ab435", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2328532a3311", "/madindz.css": "849dc1e78fc4", "/madindz.js": "249a56289a2f", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "4b5f8babe11a", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "c35c01acbfa2", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "e2251baf8961", "/studio/studio.js": "a5e43023c5d7", "/studio/sw.js": "3f0acfe56369", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "2da10b1149d6", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "e50071b21103", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "630ee391099c", "/i18n-dict.js": "1c2412192d14", "/i18n.js": "0c35277ab435", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2328532a3311", "/madindz.css": "849dc1e78fc4", "/madindz.js": "f962e5c8a855", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "4b5f8babe11a", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "c35c01acbfa2", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "e2251baf8961", "/studio/studio.js": "a5e43023c5d7", "/studio/sw.js": "3f0acfe56369", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2861,7 +2908,7 @@ async function liveSearchUpstream(env, query) {
           max_results: 8, include_answer: false,
           ...(/(اخبار|news|actualité|actualite)/i.test(query)
             ? { topic: "news", time_range: "week" } : {}) }),
-      });
+      }, 5000);
       if (res.ok) {
         const data = await res.json();
         const results = (data.results || []).map(r => ({
@@ -2890,7 +2937,7 @@ async function liveSearchUpstream(env, query) {
         "&gl=dz&hl=" + hl + "&safe=active&filter=1" +
         (fresh ? "&dateRestrict=d7" : "") +
         "&key=" + encodeURIComponent(env.GOOGLE_CUSTOM_SEARCH_API_KEY);
-      const res = await fetchTimeout(url);
+      const res = await fetchTimeout(url, {}, 5000);
       if (res.ok) {
         const data = await res.json();
         const results = (data.items || []).map(r => ({
@@ -3657,12 +3704,24 @@ async function aiRun(env, model, inputs, opts = {}) {
     bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs))};
   if (opts.budget) opts.budget.throwIfAborted();
   const race = typeof raceBudget === "function" ? raceBudget : p => p;
+  /* Streaming creation gets a first-byte deadline too: a stalled
+     gateway/binding must fall through to the free chain with time
+     left, not consume the whole budget and leave local-safe only. */
+  const firstByte = p => {
+    if (!inputs || !inputs.stream) return race(p, opts.budget);
+    let timer;
+    return Promise.race([race(p, opts.budget),
+      new Promise((_, rej) => { timer = setTimeout(() =>
+        rej(new Error("ai_first_byte_timeout")), 20000); })])
+      .finally(() => clearTimeout(timer));
+  };
   try {
     counted();
-    return await race(env.AI.run(model, inputs, {
+    return await firstByte(env.AI.run(model, inputs, {
       gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
-    }), opts.budget);
+    }));
   } catch (e) {
+    if (String(e && e.message) === "ai_first_byte_timeout") throw e;
     // Client gone or budget spent: a direct retry would only burn quota
     // for nobody. Fail fast so the caller stops the whole chain.
     if (opts.budget && opts.budget.aborted) throw e;
@@ -3670,7 +3729,7 @@ async function aiRun(env, model, inputs, opts = {}) {
     analytics(env, "ai_gateway_fallback", category, 0);
     if (opts.ctx) audit(env, opts.ctx, "ai_gateway_fallback", category);
     counted();
-    return race(env.AI.run(model, inputs), opts.budget);
+    return firstByte(env.AI.run(model, inputs));
   }
 }
 
@@ -3831,7 +3890,7 @@ async function geminiNativeChat(env, pr, messages, gen, plan, budget) {
     if (budget && budget.aborted) return null;
     let res;
     try {
-      res = await fetchTimeout(
+      res = await fetchFirstByte(
         "https://generativelanguage.googleapis.com/v1beta/models/" +
           model + ":streamGenerateContent?alt=sse", {
           method: "POST",
@@ -3839,7 +3898,7 @@ async function geminiNativeChat(env, pr, messages, gen, plan, budget) {
             "x-goog-api-key": env[pr.key] },
           body: JSON.stringify(payload),
           signal: budget ? budget.signal : undefined,
-        }, budget ? budget.cap(60000) : 60000);
+        }, budget ? budget.cap(15000) : 15000);
     } catch { if (budget && budget.aborted) return null; continue; }
     if (!res.ok || !res.body) {
       lastRes = res;
@@ -3905,7 +3964,7 @@ async function geminiNativeVision(env, pr, prompt, imageDataUri, budget) {
             "x-goog-api-key": env[pr.key] },
           body: JSON.stringify(payload),
           signal: budget ? budget.signal : undefined,
-        }, budget ? budget.cap(90000) : 90000);
+        }, budget ? budget.cap(45000) : 45000);
     } catch { if (budget && budget.aborted) return null; continue; }
     if (!res.ok) {
       lastRes = res;
@@ -3935,7 +3994,7 @@ async function freeProviderChat(env, messages, gen, plan, budget) {
     }
     const model = providerModel(env, pr, plan);
     try {
-      const res = await fetchTimeout(pr.url, {
+      const res = await fetchFirstByte(pr.url, {
         method: "POST",
         headers: { "content-type": "application/json",
           "authorization": "Bearer " + env[pr.key] },
@@ -3943,7 +4002,7 @@ async function freeProviderChat(env, messages, gen, plan, budget) {
           max_tokens: gen.max_tokens, temperature: gen.temperature,
           top_p: gen.top_p ?? 0.9, frequency_penalty: gen.frequency_penalty ?? 0.2 }),
         signal: budget ? budget.signal : undefined,
-      }, budget ? budget.cap(60000) : 60000);
+      }, budget ? budget.cap(15000) : 15000);
       if (res.ok && res.body) return { stream: res.body, provider: pr.id, model };
       coolProvider(pr.id, res);
     } catch {
@@ -4056,7 +4115,7 @@ async function visionFallback(env, prompt, imageDataUri, budget) {
         body: JSON.stringify({ model, messages: msgs,
           max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
         signal: budget ? budget.signal : undefined,
-      }, budget ? budget.cap(90000) : 90000);
+      }, budget ? budget.cap(45000) : 45000);
       if (res.ok) { const j = await res.json().catch(() => null);
         const text = j && j.choices && j.choices[0] && j.choices[0].message &&
           j.choices[0].message.content;
@@ -4081,7 +4140,7 @@ async function visionFallback(env, prompt, imageDataUri, budget) {
           provider: openRouterPrefs("vision"), messages: msgs,
           max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
         signal: budget ? budget.signal : undefined,
-      }, budget ? budget.cap(90000) : 90000);
+      }, budget ? budget.cap(45000) : 45000);
       if (res.ok) { const j = await res.json().catch(() => null);
         const text = j && j.choices && j.choices[0] && j.choices[0].message &&
           j.choices[0].message.content;
@@ -4121,7 +4180,7 @@ async function transcribeFallback(env, bytes, lang, budget) {
     const res = await fetchTimeout("https://api.groq.com/openai/v1/audio/transcriptions",
       { method: "POST", headers: { "authorization": "Bearer " + env[groq.key] },
         body: fd, signal: budget ? budget.signal : undefined },
-      budget ? budget.cap(120000) : 120000);
+      budget ? budget.cap(60000) : 60000);
     if (!res.ok) { coolProvider("groq", res); return null; }
     const j = await res.json().catch(() => null);
     if (!j || typeof j.text !== "string") return null;
@@ -4145,7 +4204,7 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null,
   const url = "https://gateway.ai.cloudflare.com/v1/" + env.CF_ACCOUNT_ID +
     "/" + GATEWAY_ID + "/openrouter/v1/chat/completions";
   let res;
-  try { res = await fetchTimeout(url, {
+  try { res = await fetchFirstByte(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -4160,7 +4219,7 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null,
       frequency_penalty: gen.frequency_penalty ?? 0.2,
     }),
     signal: budget ? budget.signal : undefined,
-  }, budget ? budget.cap(120000) : 120000);
+  }, budget ? budget.cap(20000) : 20000);
   } catch (e) {
     if (!(budget && budget.aborted)) coolProvider("openrouter", null);
     throw e;
@@ -5932,7 +5991,17 @@ async function handleChat(request, env, ctx) {
               truncated: finishReason === "length" }) + "\n\n"));
         controller.enqueue(encoder.encode("data: [DONE]\n\n")); }
     };
+    let heartbeat = null;
     const capture = new TransformStream({
+      start(controller) {
+        /* Heartbeat while the reply is held for the quality gate or
+           a retry runs: the client idle timer must only fire on a
+           real stall, never on a slow-but-alive held reply. */
+        heartbeat = setInterval(() => {
+          try { controller.enqueue(encoder.encode(": ping\n\n")); }
+          catch { clearInterval(heartbeat); }
+        }, 8000);
+      },
       transform(chunk, controller) {
         if (budget.aborted) {
           /* Budget spent mid-stream (Workers stream has no fetch to
@@ -5972,6 +6041,9 @@ async function handleChat(request, env, ctx) {
       },
       async flush(controller) {
         pending += decoder.decode();
+        /* Heartbeat stays alive through the quality-retry chain in
+           this flush; it is cleared only when flush truly ends. */
+        try {
         if (pending.trim()) captureLine(pending.trim());
         /* Links guarantee: if the model still dropped every URL, the
            real search-result links are appended deterministically —
@@ -6078,9 +6150,10 @@ async function handleChat(request, env, ctx) {
             ? kvPut(env,cacheStoreKey, captured,
                 { expirationTtl: 21600 }).catch(() => {})
             : Promise.resolve());
+        } finally { if (heartbeat) clearInterval(heartbeat); }
       },
     });
-    return new Response(stream.pipeThrough(capture), {
+    return new Response(idleGuardStream(stream).pipeThrough(capture), {
       headers: {
         "content-type": "text/event-stream; charset=utf-8",
         "cache-control": "no-store",
@@ -7043,7 +7116,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T17:27:43.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T18:23:03.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
