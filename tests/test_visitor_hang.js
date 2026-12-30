@@ -53,10 +53,10 @@ eval(worker.slice(start, end));
   ok(liveText === 'a', 'live stream untouched');
 
   /* Wiring: every chat provider path is first-byte bounded. */
-  ok(worker.includes('budget ? budget.cap(15000) : 15000'),
-    'free providers + gemini first-byte 15s');
-  ok(worker.includes('budget ? budget.cap(20000) : 20000'),
-    'openrouter first-byte 20s');
+  ok(worker.includes('FIRST_BYTE_MS[pr.id]'),
+    'free providers + gemini first-byte bounded short');
+  ok(worker.includes('FIRST_BYTE_MS.openrouter'),
+    'openrouter first-byte bounded short');
   ok(!worker.includes('budget.cap(120000)'),
     'no 60/120s provider stall left');
   ok(worker.includes('ai_first_byte_timeout'),

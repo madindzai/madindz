@@ -31,3 +31,14 @@ CREATE TABLE IF NOT EXISTS audit(
   detail TEXT,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS usage_daily(
+  day TEXT,
+  kind TEXT,
+  n INTEGER,
+  PRIMARY KEY(day, kind)
+);
+CREATE TABLE IF NOT EXISTS autopilot_control(
+  device_id TEXT PRIMARY KEY,
+  enabled INTEGER,
+  updated_at INTEGER
+);

@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=768dd397d84a';s.integrity='sha384-X86O4e9PVKOZTdmavLgiaSCBCFr5M3+PU/CIvYFP/hBo8Wxy/jYRO/MMoJN5mtSd';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=9a5940aceba4';s.integrity='sha384-YXqqOvWnN8yX1AJ2UVP874BuDDjkS8WokpCJqOthgSdbGKdMwpr/qXPPoYWmWH2x';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -2606,8 +2606,22 @@ function clearVoice(silent){
     "Voix effacée de l’appareil. Musique générée seulement.",
     "Voice erased from this device. Generated music only."));
 }
+/* Mic start must feel instant: preload the lazy voice module on first
+   intent (pointerdown/focus) and at idle, and show preparing status
+   immediately instead of a dead button while the module + mic open. */
+for (const ev of ["pointerdown", "focus", "touchstart"])
+  $("voiceBtn").addEventListener(ev, () => loadStockModule(),
+    { passive: true, once: true });
+if (window.requestIdleCallback)
+  requestIdleCallback(() => loadStockModule(), { timeout: 4000 });
 $("voiceBtn").onclick = async () => {
+  voiceStatus(mdzPick("نجهّز الميكروفون…",
+    "Préparation du micro…", "Preparing the microphone…"));
   if (await loadStockModule()) window.MDZ_STOCK.startVoice();
+  else voiceStatus(mdzPick(
+    "التسجيل ما بداش درك، عاود جرّب. الفيديو يكمل بالموسيقى المولّدة.",
+    "L’enregistrement n’a pas démarré, réessaie.",
+    "Recording did not start, try again."));
 };
 $("voiceStop").onclick = () => {
   if (window.MDZ_STOCK) window.MDZ_STOCK.stopVoice();

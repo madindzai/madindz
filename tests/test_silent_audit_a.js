@@ -155,7 +155,8 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   ok(aiCalls === 1, "hung Workers call raced, no direct retry on deadline");
 
   // free provider chain: aborted budget calls nobody; cap inside budget
-  global.FREE_PROVIDERS = [{ id: "groq", key: "GROQ_API_KEY",
+  global.FIRST_BYTE_MS={groq:7000,gemini:7000,sambanova:8000,nvidia:8000,openrouter:9000};
+global.FREE_PROVIDERS = [{ id: "groq", key: "GROQ_API_KEY",
     url: "https://example.invalid/chat", caps: ["text"],
     models: { fast: "m" } }];
   let fetchCalls = 0, fetchMs = 0, fetchSignal = null;
@@ -173,7 +174,7 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   const b3 = makeDeadline(null, 4000);
   await freeProviderChat({ GROQ_API_KEY: "x" }, [], gen, plan, b3);
   ok(fetchCalls === 1 && fetchMs <= 4000 && fetchMs > 3000,
-    "15s first-byte timeout drawn from the shared budget");
+    "short first-byte timeout drawn from the shared budget");
   ok(fetchSignal === b3.signal, "budget signal passed to provider fetch");
   b3.dispose();
 

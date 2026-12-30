@@ -26,6 +26,7 @@ ok(worker.includes("if (!sameOrigin(request)) return json({ error: \"origin\" },
 ok(!worker.includes('"gemini-3.5-flash"'), "undocumented model not default");
 
 // Pure helpers with stubs
+global.FIRST_BYTE_MS={groq:7000,gemini:7000,sambanova:8000,nvidia:8000,openrouter:9000};
 global.GEN = { image: { max_tokens: 600, temperature: 0.2 } };
 global.providerModel = (env, pr, plan) =>
   (plan && pr.models[plan.task]) || pr.models[plan.tier];

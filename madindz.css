@@ -212,10 +212,10 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
  .composer #send .icSvg{width:21px;height:21px}
  html[dir=ltr] .composer #send{transform:none}
  html[dir=ltr] .composer #send .icSvg{transform:scaleX(-1)}
- .composerMenu{display:flex;gap:8px;flex-wrap:wrap;padding:8px 2px 2px}
+ .composer{position:relative}.composerMenu{position:absolute;bottom:calc(100% + 6px);inset-inline:10px;z-index:8;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:999px;background:rgba(23,19,49,.92);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.35)}.composerMenu::-webkit-scrollbar{display:none}body.light .composerMenu{background:rgba(255,255,255,.94);border-color:rgba(27,23,56,.16)}
  .composerMenu[hidden]{display:none!important}
- .composerMenu .tool.labeled{flex:1 1 auto;min-width:0;height:48px;min-height:48px;padding:0 12px;border-radius:999px;flex-direction:row;gap:7px}
- .composerMenu .btnLbl{font-size:13px;white-space:nowrap;overflow:visible}
+ .composerMenu .tool.labeled{flex:1 1 0;min-width:0;height:44px;min-height:44px;padding:0 8px;border-radius:999px;flex-direction:row;gap:5px}
+ .composerMenu .btnLbl{font-size:12px;white-space:nowrap;overflow:visible}
  .brand h1{overflow:visible;line-height:1.35;padding-top:2px}
  .msg{max-width:min(88%,640px);min-width:64px;overflow-wrap:anywhere}
  .passbar .navLbl{font-size:12.5px}

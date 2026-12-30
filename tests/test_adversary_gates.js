@@ -17,7 +17,8 @@ ok(w.includes('handleAuth')&&w.includes('s ? s.role : "guest"'),'guest fail-clos
 ok(w.includes('remote_bridge: false')&&w.includes('auth_not_connected'),'bridge honest status, auth fail closed');
 for(const k of ['auth.email','bridge'])
  ok(new RegExp("'"+k.replace('.','\\.')+"':\\{state:'soon'").test(ig),k+' soon');
-for(const f of ['README.md','CONTRACTS.md','wrangler.toml'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
+for(const f of ['README.md','CONTRACTS.md'])ok(/Worker الحي المسترجع|live Worker recovered/.test(read(f)),f+' worker contract');
+ok(read('wrangler.toml').includes('routes = []')&&!read('wrangler.toml').includes('madindz.eu.org/api/*'),'wrangler truthful: Pages serves API, no ghost route');
 console.log('adversary gates OK',n,'checks');
 
 assert(!ig.includes('Poster / '),'Poster identity stands alone inside MADINDZ');

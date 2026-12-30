@@ -18,7 +18,10 @@ const start = worker.indexOf("async function liveSearchUpstream");
 const end = worker.indexOf("\n}\n", start) + 3;
 const trust = worker.slice(worker.indexOf("const SHORTENER_HOSTS"),
   worker.indexOf("/* Two-Tier Eviction Cache"));
-const body = trust + worker.slice(start, end).replace("liveSearchUpstream", "liveSearch");
+const grabFn = name => { const i = worker.indexOf("async function " + name);
+  return worker.slice(i, worker.indexOf("\n}\n", i) + 3); };
+const body = trust + grabFn("liveSearchTavily") + grabFn("liveSearchGoogle") +
+  worker.slice(start, end).replace("liveSearchUpstream", "liveSearch");
 let calls = [];
 const fetchTimeout = async (url, opts) => {
   calls.push(String(url));

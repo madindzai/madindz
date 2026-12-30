@@ -20,7 +20,7 @@ class FakeSR{constructor(){this.starts=0;this.stops=0;FakeSR.last=this}
   start(){this.starts++}stop(){this.stops++;if(this.onend)this.onend()}}
 const micBtn={classList:{_s:new Set(),add(c){this._s.add(c)},remove(c){this._s.delete(c)},
   toggle(c,on){on?this._s.add(c):this._s.delete(c)},contains(c){return this._s.has(c)}},
-  attrs:{},setAttribute(k,v){this.attrs[k]=v},onclick:null};
+  attrs:{},setAttribute(k,v){this.attrs[k]=v},onclick:null,addEventListener(){}};
 const micLbl={textContent:'سجّل صوتك'};
 const inp={value:''};const toasts=[];let sent=null;
 const bodyClasses=new Set();
@@ -43,7 +43,9 @@ const result=(final,interim)=>{const rs=[];
 // one tap starts, label shows listening
 micBtn.onclick();
 ok(rec.starts===1&&micBtn.classList.contains('live'),'one tap starts listening');
-ok(micLbl.textContent.includes('نسمعك'),'label says listening');
+ok(micLbl.textContent.includes('نجهّز'),'label honest preparing until audiostart');
+rec.onaudiostart();
+ok(micLbl.textContent.includes('نسمعك'),'label says listening after audiostart');
 // speech flows into the box smoothly
 result('','سلام');ok(inp.value==='سلام','interim appears');
 result('سلام عليكم','');ok(inp.value==='سلام عليكم','final replaces interim, no duplication');
@@ -53,7 +55,7 @@ ok(rec.starts===2,'auto-restart after session end');
 ok(inp.value==='سلام عليكم','words survive the restart, nothing snatched');
 // no-speech error neither toasts nor stops the listening
 rec.onerror({error:'no-speech'});rec.onend();advance(100);
-ok(rec.starts===3&&toasts.length===1,'no-speech keeps listening silently');
+ok(rec.starts===3&&toasts.length===0,'no-speech keeps listening silently');
 ok(inp.value==='سلام عليكم','text still there after silence session');
 // keep talking in the new session, text accumulates smoothly
 result('كيفاش راك اليوم','');advance(500);

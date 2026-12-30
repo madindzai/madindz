@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 395,
- "total_bytes": 5356426,
+ "file_count": 396,
+ "total_bytes": 5367086,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -77,7 +77,7 @@
   {
    "path": "404.html",
    "bytes": 3081,
-   "md5": "9293c2ba06495c681db220c15e1ec590"
+   "md5": "92b71e8e4ca40fd795e6a437b81ce5b7"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
@@ -147,7 +147,7 @@
   {
    "path": "_headers",
    "bytes": 2728,
-   "md5": "8ec35cabdf4e8a489a1dbbfe678ff540"
+   "md5": "d3c6bc766398651632bc5afbf18cfb61"
   },
   {
    "path": "_routes.json",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 550067,
-   "md5": "5e5e3a85c688f72ccb19d5ebe24cbe61"
+   "bytes": 552165,
+   "md5": "15e9cfd832c91612904d288b871a91c2"
   },
   {
    "path": "apple-touch-icon.png",
@@ -322,12 +322,12 @@
   {
    "path": "data-deletion.html",
    "bytes": 5885,
-   "md5": "f25fed3ee8043adecf84ecd698a37ed3"
+   "md5": "e3dc0ba4983d20941b78cd8dea3a2544"
   },
   {
    "path": "dict-main.js",
-   "bytes": 384291,
-   "md5": "767d9cf77c6f72b35dbb41ecd4c93d3b"
+   "bytes": 384422,
+   "md5": "9073e17132177a185a4e59a10ec07ea1"
   },
   {
    "path": "dynamic-voice.js",
@@ -356,8 +356,8 @@
   },
   {
    "path": "extras.js",
-   "bytes": 54102,
-   "md5": "139e6b525e13866e6a2880f4a1d6f7d4"
+   "bytes": 54580,
+   "md5": "64ce980ef144f03520917ed200c694b0"
   },
   {
    "path": "favicon-16.png",
@@ -382,17 +382,17 @@
   {
    "path": "hybrid.js",
    "bytes": 3548,
-   "md5": "958c68ad2626ded02caea51a2467e146"
+   "md5": "dd171751348935d50ae3dbd3a9e6f460"
   },
   {
    "path": "i18n-dict.js",
-   "bytes": 387702,
-   "md5": "943f81d709f872626c7ed58dcac116cf"
+   "bytes": 387833,
+   "md5": "981fefab14657df800cbc982546b83eb"
   },
   {
    "path": "i18n.js",
    "bytes": 2986,
-   "md5": "866f85ef8ebfb4a9177d1b3e76f1ea2c"
+   "md5": "0c9980a45c4cf2cae7a63be1e776286f"
   },
   {
    "path": "icon-192.png",
@@ -407,12 +407,12 @@
   {
    "path": "index.html",
    "bytes": 30868,
-   "md5": "e4b448a275d248011f189f26e1da7cd2"
+   "md5": "a631652beec3c7a3b05b6f4bc87544bb"
   },
   {
    "path": "integrated.js",
    "bytes": 126352,
-   "md5": "24905ee3d424694038ae0139385dd5b8"
+   "md5": "04df0d29ca7a880fb13492ffadbfb825"
   },
   {
    "path": "madindz-bridge.zip",
@@ -426,13 +426,13 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 102993,
-   "md5": "849dc1e78fc4d7760e4b8c4f001c853d"
+   "bytes": 103382,
+   "md5": "e5c7130ab9667daa2338dede7c93b7be"
   },
   {
    "path": "madindz.js",
-   "bytes": 148809,
-   "md5": "b4fb3beacb2a1e7ff0973503de171a45"
+   "bytes": 150701,
+   "md5": "76f889d8eda253284e77fbc8caf39c98"
   },
   {
    "path": "manifest.webmanifest",
@@ -487,7 +487,7 @@
   {
    "path": "poster/index.html",
    "bytes": 5366,
-   "md5": "7bd0c2c32f9f6146596b42aa0ad53c7d"
+   "md5": "d79071e4d6b713201115e8e28667432c"
   },
   {
    "path": "poster-image-worker.js",
@@ -502,7 +502,7 @@
   {
    "path": "privacy.html",
    "bytes": 7876,
-   "md5": "c21a79d271e9d6b7f6aac01cade2181a"
+   "md5": "4073cdbb68bbe80ec8c1f98a9ec5336b"
   },
   {
    "path": "proactive.js",
@@ -526,8 +526,8 @@
   },
   {
    "path": "schema.sql",
-   "bytes": 1171,
-   "md5": "e7b1f4316ca98193140e293b2dfb7992"
+   "bytes": 1396,
+   "md5": "02c5f5ca0c5c5ba572a0476230db0e30"
   },
   {
    "path": "scripts/audit-sync.py",
@@ -1012,7 +1012,7 @@
   {
    "path": "studio/404.html",
    "bytes": 1459,
-   "md5": "961ec00a19f82723b2c8125f2153c0df"
+   "md5": "a38ed5098b4265523210a5781674efea"
   },
   {
    "path": "studio/_headers",
@@ -1022,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 4142,
-   "md5": "68a4b45f9ff350aa442068b9005af7b6"
+   "md5": "d60f34b73bd309b6262c941b49d62a39"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1031,8 +1031,8 @@
   },
   {
    "path": "studio/dict-studio.js",
-   "bytes": 295128,
-   "md5": "768dd397d84a5243adb9f4ebf7bced5e"
+   "bytes": 295224,
+   "md5": "9a5940aceba4ec9d504dde3d6a0486d4"
   },
   {
    "path": "studio/explain.js",
@@ -1062,7 +1062,7 @@
   {
    "path": "studio/index.html",
    "bytes": 22010,
-   "md5": "2d30e52a3664e0dabcb710e32badf160"
+   "md5": "05ee6fc6f20dc1f003fa6ed5e47fee09"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1101,13 +1101,13 @@
   },
   {
    "path": "studio/studio.js",
-   "bytes": 188770,
-   "md5": "25bca2415bf01dbbe60caa13526336d5"
+   "bytes": 189617,
+   "md5": "c3e7be26c7345c27a7afaf867e308730"
   },
   {
    "path": "studio/sw.js",
    "bytes": 3536,
-   "md5": "94857b28279afad41de86815068400dd"
+   "md5": "15e493f2c5ab6a0367b2c519a24e0280"
   },
   {
    "path": "sw.js",
@@ -1117,7 +1117,7 @@
   {
    "path": "terms.html",
    "bytes": 9251,
-   "md5": "c61def758ffa55fc6c0b1bd1cdfeea7b"
+   "md5": "678f30bc54aadce8d42a6179f38f2df3"
   },
   {
    "path": "tests/test_access_seo_global.js",
@@ -1141,8 +1141,8 @@
   },
   {
    "path": "tests/test_adversary_gates.js",
-   "bytes": 12914,
-   "md5": "4cb28c798ac824f3ba9cc527268ee08f"
+   "bytes": 13060,
+   "md5": "86deda360e8bd8a4252535e85549bb07"
   },
   {
    "path": "tests/test_advice_routing.js",
@@ -1250,6 +1250,11 @@
    "md5": "13b02f49c2fc6858c4c48ed906a4fae9"
   },
   {
+   "path": "tests/test_cf_heavy_mic_delete.js",
+   "bytes": 4227,
+   "md5": "d79d9d45951f98b6fa09a2bff2b35394"
+  },
+  {
    "path": "tests/test_cleanup_usage.js",
    "bytes": 1043,
    "md5": "e1137259261ede6b0b23137a254cd21a"
@@ -1331,8 +1336,8 @@
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "bytes": 7909,
-   "md5": "7cd21c8477e73935d1a122742506c8a3"
+   "bytes": 7998,
+   "md5": "4e24c4c7fc4317dbdb9bd83e522b8260"
   },
   {
    "path": "tests/test_false_refusal.js",
@@ -1351,8 +1356,8 @@
   },
   {
    "path": "tests/test_gemini_provider.js",
-   "bytes": 4812,
-   "md5": "444536aafa6eae178e7d53bb163232ae"
+   "bytes": 4901,
+   "md5": "0f4781490173c4540e4c4f88c5522e2e"
   },
   {
    "path": "tests/test_golden_batch.js",
@@ -1371,8 +1376,8 @@
   },
   {
    "path": "tests/test_google_custom_search.js",
-   "bytes": 2529,
-   "md5": "67a398875cd5adca69d14b3dafe16c1b"
+   "bytes": 2727,
+   "md5": "ad2b85ac1786ff13d156ee2f66cb062a"
   },
   {
    "path": "tests/test_google_relevance.js",
@@ -1476,8 +1481,8 @@
   },
   {
    "path": "tests/test_mic_long_easy.js",
-   "bytes": 4255,
-   "md5": "729f18ce68b931b858d6d5349f96c778"
+   "bytes": 4402,
+   "md5": "890b5d967d9036925990fda844110c75"
   },
   {
    "path": "tests/test_modern_assistant.js",
@@ -1731,8 +1736,8 @@
   },
   {
    "path": "tests/test_silent_audit_a.js",
-   "bytes": 19428,
-   "md5": "ea0698eae9b2b41a5abcff9cadd917a6"
+   "bytes": 19519,
+   "md5": "42be771fbb34194a5eb811c564de0bc7"
   },
   {
    "path": "tests/test_silent_client.js",
@@ -1816,8 +1821,8 @@
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 63702,
-   "md5": "38d8cf0585914c5643eb73cad3e62e17"
+   "bytes": 63704,
+   "md5": "d415e6f543c36053f412ab27dd9e2e42"
   },
   {
    "path": "tests/test_sync_registered.js",
@@ -1876,8 +1881,8 @@
   },
   {
    "path": "tests/test_visitor_hang.js",
-   "bytes": 3817,
-   "md5": "5cd4525eef8fec4fa88ddbc6570c4468"
+   "bytes": 3813,
+   "md5": "e143d539b3e9578476148c73f63f4cde"
   },
   {
    "path": "tests/test_visual_batch_a.js",
@@ -1927,7 +1932,7 @@
   {
    "path": "today.html",
    "bytes": 7510,
-   "md5": "76203443a16d173e64921a4f290f5fcf"
+   "md5": "d583c983538761c849314b73e92f0c61"
   },
   {
    "path": "today.js",
@@ -1976,8 +1981,8 @@
   },
   {
    "path": "wrangler.toml",
-   "bytes": 2633,
-   "md5": "e794a9eb94d9296a47d258fea2a03104"
+   "bytes": 2021,
+   "md5": "1e0cd2f076869b486d0b9464f82f97fb"
   }
  ]
 }

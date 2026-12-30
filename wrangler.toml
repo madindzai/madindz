@@ -1,28 +1,22 @@
 # MADINDZ deployment map — names only, NO secret values.
-# Secrets live exclusively in Cloudflare Worker Secrets.
-# Pages projects: madindz (madindz.eu.org),
-# madindz-studio (studio.madindz.eu.org, source in studio/),
-# madindz-poster (poster.madindz.eu.org, source in poster/, opens
-# Poster inside MADINDZ; connect the custom domain in Cloudflare).
-# Worker contract 2026-12-25: _worker.js is the live Worker recovered
-# from Cloudflare plus local routes. Google OAuth, sessions/roles and
-# Poster drafts are implemented fail-closed: they activate only when
-# the owner sets the secret NAMES below on the Worker serving /api/*
-# and binds CACHE there. External Poster publishing stays 501.
-# Confirm the /api/* owner and CSP in _headers before deploying.
-# Names-only map; IDs are filled from the Cloudflare
-# dashboard at deploy time; keep_bindings preserves live bindings.
+# TRUTH (verified live 2026-12-31): Cloudflare Pages serves everything.
+#   madindz        -> madindz.eu.org + poster.madindz.eu.org
+#                     + tech.madindz.eu.org (301 to main)
+#   madindz-studio -> studio.madindz.eu.org (root_dir studio/)
+# Both build from GitHub madindzai/madindz main. _worker.js runs as the
+# Pages Function of project madindz; /api/* is served by Pages, NOT by
+# a standalone Worker. Workers madindz-api / madindz-router are inert
+# leftovers: no routes, workers.dev closed, no cron, no queue consumer.
+# DO NOT deploy this file as a Worker: it would resurrect the sleeping
+# duplicate. It is a names-only map of the live bindings.
+# Secrets live exclusively in Pages Production (project madindz).
+# A secret set only on a Worker never reaches the live site.
 
 name = "madindz-api"
 main = "_worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-16"
 workers_dev = false
-
-# Live zone had no Worker route returned in the 2026-12-25 inventory;
-# verify the actual /api/* owner in Cloudflare before enabling this route.
-routes = [
-  { pattern = "madindz.eu.org/api/*", zone_name = "madindz.eu.org" },
-]
+routes = []
 
 [ai]
 binding = "AI"
@@ -40,35 +34,21 @@ database_name = "madindz-db"
 binding = "VECTORIZE"
 index_name = "madindz-memory"
 
-[[queues.producers]]
-binding = "JOBS"
-queue = "madindz-jobs"
-
-[[queues.consumers]]
-queue = "madindz-jobs"
-max_batch_size = 10
-max_retries = 3
-max_wait_time_ms = 5000
-
-[triggers]
-crons = ["17 3 * * *"]
-
 [[analytics_engine_datasets]]
 binding = "ANALYTICS"
 dataset = "madindz_events"
 
-# Secret NAMES expected in Worker Secrets (values never in git):
+# No queue producer/consumer and no cron: memory/audit work runs in
+# waitUntil on Pages; a queue consumer on the old Worker processed jobs
+# with stale code, so it was removed. Do not re-add without a current
+# consumer deployment.
+#
+# Secret NAMES expected in Pages Production (values never in git):
 # TURNSTILE_SECRET, SESSION_SECRET, GOOGLE_CLIENT_ID,
-# GOOGLE_CLIENT_SECRET, MADINDZ_OWNER_EMAILS, MADINDZ_MANAGER_EMAILS,
-# MADINDZ_STAFF_EMAILS, GITHUB_CLIENT_ID,
+# GOOGLE_CLIENT_SECRET, OWNER_EMAILS, GITHUB_CLIENT_ID,
 # GITHUB_CLIENT_SECRET, GITHUB_WEBHOOK_SECRET, TAVILY_API_KEY,
-# OPENROUTER_API_KEY, CF_AIG_TOKEN, CF_ACCOUNT_ID
-# Optional, owner-entered only: GROQ_API_KEY (MUST also be set as a
-# secret on Pages project madindz production: Pages serves /api/* live
-# and the madindz-api Worker has no route, so a Worker-only secret is
-# dormant), GEMINI_API_KEY,
-# NVIDIA_API_KEY, SAMBANOVA_API_KEY,
-# GOOGLE_CUSTOM_SEARCH_API_KEY (secret) + GOOGLE_CUSTOM_SEARCH_CX (text)
-# on Pages project madindz production, beside TAVILY_API_KEY
-
-# Live binding documented 2026-12-25: Durable Object REMOTE_ROOMS (class/namespace IDs stay in Cloudflare, never in git).
+# GROQ_API_KEY, OPENROUTER_API_KEY, CF_AIG_TOKEN, CF_ACCOUNT_ID,
+# GEMINI_API_KEY + MADINDZ_ALLOW_GEMINI_FREE,
+# SAMBANOVA_API_KEY + MADINDZ_ALLOW_SAMBANOVA,
+# GOOGLE_CUSTOM_SEARCH_API_KEY + GOOGLE_CUSTOM_SEARCH_CX,
+# RESEND_API_KEY

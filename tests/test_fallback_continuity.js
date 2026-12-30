@@ -41,6 +41,7 @@ ok(!/kimi-k3|bonsai/.test(worker.split("OPENROUTER_MODELS")[1].split("};")[0]),
    "paid Kimi/Bonsai excluded");
 
 // Pure helpers + simulated provider failures
+global.FIRST_BYTE_MS={groq:7000,gemini:7000,sambanova:8000,nvidia:8000,openrouter:9000};
 global.FREE_PROVIDERS = [
   { id: "groq", key: "GROQ_API_KEY", url: "https://groq.test/v1",
     caps: ["text"], models: { fast: "g1", complex: "g2" } },

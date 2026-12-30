@@ -59,8 +59,18 @@ function renderConvs(){const list=$('convList');if(!list)return;
   list.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{const c=convs.find(x=>x.id===b.dataset.arch);
     if(c){c.archived=!c.archived;save(CONV_KEY,convs);renderConvs();
       toast(c.archived?'تأرشفت — ترجعها من «بيّن المؤرشفة».':'↩️ رجعت للقائمة.');}});
-  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{convs=convs.filter(x=>x.id!==b.dataset.del);
-    save(CONV_KEY,convs);renderConvs();toast('تمسحت المحادثة من هذا الجهاز.');});}
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const wasActive=b.dataset.del===activeId;
+    convs=convs.filter(x=>x.id!==b.dataset.del);
+    save(CONV_KEY,convs);
+    /* Deleting the ACTIVE conversation must also clear the current
+       chat copy, or syncActive resurrects it into the list in 2.5s. */
+    if(wasActive){activeId='';lastRawChat='';
+      try{localStorage.removeItem(ACTIVE_KEY);
+        localStorage.removeItem('madindz-real-chat-v1')}catch(e){}
+      toast('تمسحت المحادثة من هذا الجهاز.');
+      setTimeout(()=>location.reload(),350);return}
+    renderConvs();toast('تمسحت المحادثة من هذا الجهاز.');});}
 function openConv(id){const c=convs.find(x=>x.id===id);if(!c)return;syncActive();
   activeId=id;localStorage.setItem(ACTIVE_KEY,id);
   save('madindz-real-chat-v1',{msgs:c.msgs,lastIdea:c.title||'',savedAt:Date.now()});

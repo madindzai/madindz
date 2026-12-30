@@ -2052,7 +2052,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "767d9cf77c6f", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "139e6b525e13", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "958c68ad2626", "/i18n-dict.js": "943f81d709f8", "/i18n.js": "866f85ef8ebf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "24905ee3d424", "/madindz.css": "849dc1e78fc4", "/madindz.js": "b4fb3beacb2a", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "68a4b45f9ff3", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "768dd397d84a", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "25bca2415bf0", "/studio/sw.js": "94857b28279a", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "ed4970f79e37", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "9073e1713217", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "64ce980ef144", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "dd1717513489", "/i18n-dict.js": "981fefab1465", "/i18n.js": "0c9980a45c4c", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "04df0d29ca7a", "/madindz.css": "e5c7130ab966", "/madindz.js": "76f889d8eda2", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d60f34b73bd3", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "9a5940aceba4", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "c3e7be26c734", "/studio/sw.js": "15e493f2c5ab", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2297,7 +2297,7 @@ async function verifyTurnstileDetailed(request, env, token) {
       if (ip) form.append("remoteip", ip);
       const res = await fetchTimeout(
         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-        { method: "POST", body: form });
+        { method: "POST", body: form }, attempt === 0 ? 4000 : 3000);
       if (res.status >= 500 && attempt === 0) continue;
       if (!res.ok) return { ok: false, reason: "siteverify_http_" + res.status };
       const data = await res.json();
@@ -2986,6 +2986,23 @@ async function liveSearchUpstream(env, query) {
   // never spend). Keys are Pages Production secrets via secure entry only.
   // Zero Egress exception: query text goes to the chosen search provider;
   // documented in PRD, sources shown to the user in the answer.
+  // Hedged: Google starts only if Tavily has not answered in 2.5s, so a
+  // slow primary no longer stacks 5s + 5s before the model even starts;
+  // the first trusted result wins and quota is spent only when slow.
+  const tavily = liveSearchTavily(env, query);
+  const google = () => liveSearchGoogle(env, query);
+  const first = await Promise.race([tavily,
+    new Promise(res => setTimeout(() => res("slow"), 2500))]);
+  if (first !== "slow" && first) return first;
+  if (first === "slow") {
+    const both = await Promise.allSettled([tavily, google()]);
+    for (const r of both)
+      if (r.status === "fulfilled" && r.value) return r.value;
+    return null;
+  }
+  return google();
+}
+async function liveSearchTavily(env, query) {
   if (env.TAVILY_API_KEY) {
     try {
       const res = await fetchTimeout("https://api.tavily.com/search", {
@@ -3009,6 +3026,9 @@ async function liveSearchUpstream(env, query) {
       }
     } catch {}
   }
+  return null;
+}
+async function liveSearchGoogle(env, query) {
   if (env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH_CX) {
     try {
       /* Google Custom Search relevance params (official JSON API):
@@ -3800,7 +3820,8 @@ async function aiRun(env, model, inputs, opts = {}) {
     let timer;
     return Promise.race([race(p, opts.budget),
       new Promise((_, rej) => { timer = setTimeout(() =>
-        rej(new Error("ai_first_byte_timeout")), 20000); })])
+        rej(new Error("ai_first_byte_timeout")),
+        opts.firstByteMs || 10000); })])
       .finally(() => clearTimeout(timer));
   };
   try {
@@ -3825,6 +3846,11 @@ async function aiRun(env, model, inputs, opts = {}) {
 // Adding a key is the owner's explicit egress opt-in; keys live in Worker
 // Secrets, never code/chat. Gemini free may train on prompts and NVIDIA/
 // SambaNova free are preview/eval, so those also need an explicit allow flag.
+/* First-byte deadlines (heavy-reply hunt): a queued free provider must
+   fall through in seconds, not stack 15s + 20s + 20s before a token.
+   Groq/Gemini answer in ~1s when healthy; OpenRouter :free queues. */
+const FIRST_BYTE_MS = { groq: 7000, gemini: 7000, sambanova: 8000,
+  nvidia: 8000, openrouter: 9000 };
 const FREE_PROVIDERS = [
   { id:"groq", key:"GROQ_API_KEY", url:"https://api.groq.com/openai/v1/chat/completions",
     modelEnv:"GROQ_MODEL", caps:["text","transcribe","vision"],
@@ -3986,7 +4012,8 @@ async function geminiNativeChat(env, pr, messages, gen, plan, budget) {
             "x-goog-api-key": env[pr.key] },
           body: JSON.stringify(payload),
           signal: budget ? budget.signal : undefined,
-        }, budget ? budget.cap(15000) : 15000);
+        }, budget ? budget.cap(FIRST_BYTE_MS[pr.id] || 8000)
+          : (FIRST_BYTE_MS[pr.id] || 8000));
     } catch { if (budget && budget.aborted) return null; continue; }
     if (!res.ok || !res.body) {
       lastRes = res;
@@ -4090,7 +4117,8 @@ async function freeProviderChat(env, messages, gen, plan, budget) {
           max_tokens: gen.max_tokens, temperature: gen.temperature,
           top_p: gen.top_p ?? 0.9, frequency_penalty: gen.frequency_penalty ?? 0.2 }),
         signal: budget ? budget.signal : undefined,
-      }, budget ? budget.cap(15000) : 15000);
+      }, budget ? budget.cap(FIRST_BYTE_MS[pr.id] || 8000)
+        : (FIRST_BYTE_MS[pr.id] || 8000));
       if (res.ok && res.body) return { stream: res.body, provider: pr.id, model };
       coolProvider(pr.id, res);
     } catch {
@@ -4307,7 +4335,8 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null,
       frequency_penalty: gen.frequency_penalty ?? 0.2,
     }),
     signal: budget ? budget.signal : undefined,
-  }, budget ? budget.cap(20000) : 20000);
+  }, budget ? budget.cap(FIRST_BYTE_MS.openrouter)
+    : FIRST_BYTE_MS.openrouter);
   } catch (e) {
     if (!(budget && budget.aborted)) coolProvider("openrouter", null);
     throw e;
@@ -5930,9 +5959,12 @@ async function handleChat(request, env, ctx) {
     (async () => {
       if (body.memory === false || !validDevice(body.deviceId) || !lastUser)
         return "";
-      if (await memoryPaused(env, body.deviceId)) return "";
       memoryOn = true; // saving stays automatic; RECALL is current-task only
+      // Ordinary chat must not wait on a KV pause hop: the pause flag is
+      // checked only when recall runs, and again before any save lands
+      // (processMemoryJobs), so privacy is unchanged and reply is faster.
       if (!agentTools.includes("search_memory")) return "";
+      if (await memoryPaused(env, body.deviceId)) return "";
       return memoryContext(env, body.deviceId, lastUser.content, workspace, ctx, budget);
     })(),
     lastUser && agentTools.includes("live_info") ? toolsContext(env,
@@ -6119,14 +6151,22 @@ async function handleChat(request, env, ctx) {
     const keyOf = async k => SEMCACHE_V + uiLang + ":" +
       (await sha256(k)).slice(0, 40);
     try {
+      // Both cache keys resolve in parallel: two serial KV hops used to
+      // delay every single-turn chat before the model even started.
+      const cacheKeys = [];
       for (const [kind, k] of [["exact", exact], ["semantic", sem]]) {
         if (!k) continue;
         const hash = await keyOf(k);
         let hit = t1Get("sem:" + hash);
-        if (hit === undefined && env.CACHE) {
-          hit = await env.CACHE.get(hash);
-          if (hit) t1Set("sem:" + hash, hit, 1800);
+        cacheKeys.push({ kind, hash, hit });
+      }
+      await Promise.all(cacheKeys.map(async c => {
+        if (c.hit === undefined && env.CACHE) {
+          c.hit = await env.CACHE.get(c.hash);
+          if (c.hit) t1Set("sem:" + c.hash, c.hit, 1800);
         }
+      }));
+      for (const { kind, hash, hit } of cacheKeys) {
         if (hit) {
           budget.dispose();
           analytics(env, "cache_hit", kind, Date.now() - started);
@@ -6196,13 +6236,9 @@ async function handleChat(request, env, ctx) {
       if (alt) { stream = alt.stream; provider = "groq";
         providerModel = alt.model; }
     }
-    if (!stream && plan.qualityFirst && !budget.aborted) {
-      triedOpenRouter = true;
-      try { stream = await openRouterChat(env, skill, messages, gen, plan, budget); }
-      catch { stream = null; }
-      if (stream) { provider = "openrouter";
-        providerModel = openRouterModel(env, plan.task); }
-    }
+    /* Quality-first order after Groq is Workers-70B, not the OpenRouter
+       :free queue (heavy-reply hunt: its queue was the slowest hop).
+       OpenRouter stays in the fallback chain below if Workers fails. */
     // llama-3.3-70b on Workers AI is primary for complex (owner 28 Dec);
     // Groq/OpenRouter/free providers are fallbacks only if it fails.
     if (!stream) {
@@ -6323,14 +6359,14 @@ async function handleChat(request, env, ctx) {
         for (const line of lines) captureLine(line.trim());
         if (filtering && !suppress) {
           const cleanLen = cleanReply(captured).length;
-          if (!gateChecked && cleanLen >= 320) {
+          if (!gateChecked && cleanLen >= 120) {
             gateChecked = true;
             if (replyQualityBad(cleanReply(captured), gateMode,
                   { ...gateOpts, prefix: true })) suppress = true;
           } else if (qualityHold && cleanLen >= 120 &&
               replyQualityBad(cleanReply(captured), gateMode,
                 { ...gateOpts, prefix: true })) suppress = true;
-          // Held replies emit nothing until the 320-char prefix gate
+          // Held replies emit nothing until the 120-char prefix gate
           // passes; then they stream like ordinary chat so a heavy
           // phone sees the answer start instead of a frozen bubble.
           // A bad prefix still suppresses and retries unemitted, and
@@ -6354,7 +6390,7 @@ async function handleChat(request, env, ctx) {
           captured += "\n\n🔗 الروابط:\n" + searchResults.slice(0, 5)
             .map(r => "- " + r.title + ": " + r.url).join("\n");
         };
-        /* Final gate, always: a clean 320-char prefix no longer
+        /* Final gate, always: a clean 120-char prefix no longer
            exempts the rest of the reply. If part already streamed
            (ordinary chat), strip CJK contamination from the tail
            instead of duplicating the answer with a retry. */
@@ -7431,7 +7467,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T22:41:55.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T23:12:27.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -7928,6 +7964,11 @@ function ensureD1Schema(env) {
       env.DB.prepare("CREATE TABLE IF NOT EXISTS audit(" +
         "id INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, " +
         "detail TEXT, created_at INTEGER NOT NULL)"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS usage_daily(" +
+        "day TEXT, kind TEXT, n INTEGER, PRIMARY KEY(day, kind))"),
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS autopilot_control(" +
+        "device_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL, " +
+        "updated_at INTEGER NOT NULL)"),
     ]).then(() => true).catch(() => { d1SchemaReady = null; return false; });
   }
   return d1SchemaReady;
@@ -7937,7 +7978,7 @@ function ensureD1Schema(env) {
    HTML, health, route and static fallthrough never wait on D1 (the
    tables already exist in production; a fresh preview isolate still
    creates them in the background via waitUntil on API paths). */
-const D1_PATHS = new Set(["/api/chat", "/api/memory", "/api/sync",
+const D1_PATHS = new Set(["/api/memory", "/api/sync",
   "/api/chats/sync", "/api/usage", "/api/autopilot", "/api/ingest"]);
 export default {
   async fetch(request, env, ctx) {
