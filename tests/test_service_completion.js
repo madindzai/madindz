@@ -8,7 +8,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const main = read('madindz.js'), worker = read('_worker.js'),
   integrated = read('integrated.js'), extras = read('extras.js'),
   hybrid = read('hybrid.js'), index = read('index.html'),
-  studio = read('studio/studio.js'), today = read('today.js'),
+  studio = read('studio/studio.js') + read('studio/explain.js'), today = read('today.js'),
   tech = read('tech.js'), notFound = read('404.html');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 // Retry / duplicate question no longer 400s
@@ -41,7 +41,7 @@ ok(integrated.includes('لم أسمع كلاماً واضحاً'), 'empty transc
 ok(hybrid.includes('delete P[k]'), 'lazy load can retry');
 // Account state element exists; bridge honest with a next step
 ok(index.includes('id="gmailState"'), 'account state visible');
-ok(index.includes('هذا القسم لا يعمل بعد') && index.includes('جرّب <a href="/tech">تقني</a>'),
+ok(index.includes('لا يعمل بعد، وكل فعل بموافقتك وحدك') && index.includes('جرّب <a href="/tech">تقني</a>'),
   'bridge has a next step');
 // Today photo visible in result
 ok(today.includes("globalCompositeOperation='source-over'") &&

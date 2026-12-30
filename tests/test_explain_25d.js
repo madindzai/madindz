@@ -3,7 +3,8 @@
    one share, no technical numbers, no darija CTA, no green edge. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..');
-const js = fs.readFileSync(path.join(root, 'studio/studio.js'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'studio/studio.js'), 'utf8')
+  + fs.readFileSync(path.join(root, 'studio/explain.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'studio/index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, '_worker.js'), 'utf8');
 const skills = JSON.parse(fs.readFileSync(path.join(root, 'skills.json'), 'utf8')).skills;

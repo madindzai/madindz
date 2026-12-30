@@ -84,3 +84,4 @@ html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 
 .passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
+.passbar .navBadge{position:static;transform:none;inset-inline-end:auto;left:auto;right:auto;top:auto;max-width:100%;overflow:visible}

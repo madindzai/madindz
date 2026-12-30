@@ -35,7 +35,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   const labels = [...passbar.matchAll(/class="navLbl"[^>]*>([^<]+)</g)].map(m => m[1]);
   ok((html.match(/class="passbar"/g) || []).length === 1, 'exactly one static passbar');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
-  ok(JSON.stringify(destinations) === JSON.stringify(['chat']),
+  ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetSettings']),
      'bottom nav destinations chat Studio Poster settings');
   ok(JSON.stringify(labels) === JSON.stringify(['محادثة','استوديو','منشورات','تقني','جهازك','قائمة']),
      'bottom nav labels are clear with no subtitles');
@@ -65,7 +65,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!css.includes('.places') && !css.includes('#place') &&
      !css.includes('#sheetSettings .passbar') && !css.includes('position:sticky;top:30px'),
      'old places and in-sheet passbar CSS removed, not contradicted');
-  ok(js.includes("document.querySelectorAll('.passbar [data-pass],#navMenu [data-pass]')") &&
+  ok(js.includes("document.querySelectorAll('.passbar [data-pass]')") &&
      js.includes("b.setAttribute('aria-pressed',String(on))") &&
      js.includes("b.classList.toggle('here',on)"),
      'bottom nav active state and aria-pressed stay synchronised');
@@ -78,7 +78,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(js.includes("if(b.closest('.passbar'))returnFocus=b") &&
      js.includes("document.querySelector('.passbar [data-pass=\"chat\"]')"),
      'closing restores focus to nav instead of losing it');
-  ok(resilience.includes("document.querySelector('#navMenu [data-pass=\"sheetSettings\"]')"),
+  ok(resilience.includes("getElementById('navMenuBtn')"),
      'session banner opens settings through the one bottom nav');
   ok(integrated.includes("qa('.passbar .navLbl')") &&
      !integrated.includes('passSub'),
@@ -111,7 +111,7 @@ ok(integrated.includes('مرحبا بيك وين ما كنت') && integrated.inc
 // Icon labels visible in header + composer.
 for (const label of ['جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
-ok(html.includes('class="navLbl">الإعدادات<'), 'settings label visible in bottom nav');
+ok(html.includes('class="navLbl" id="navMenuLbl">قائمة<') && html.includes('aria-label="الإعدادات"'), 'settings one entry in bottom nav');
 ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
 
 // Composer: expanding textarea, send disabled when empty, Shift+Enter newline.

@@ -15,15 +15,30 @@ ok(nav.includes('لا يعمل بعد'), 'device badge honest');
 
 const css = r('madindz.css');
 ok(css.includes('.passbar>*{flex:1 1 0!important'), 'sections equal width');
-ok(css.includes('.passbar .navBadge{left:50%'), 'badge centered, not edge-clipped');
+ok(css.includes('.passbar .navBadge{position:static'), 'badge in-flow, never edge-clipped');
 ok(css.includes('html[lang=fr] .brand h1'), 'fr header title fits phone');
 ok(css.includes('@media(min-width:720px)') && css.includes('.passbar .navLbl{font-size:13px}'),
    'desktop sections sized to width');
 ok(css.includes('main{overscroll-behavior:contain}'), 'scroll contained');
 for (const f of ['tech.css', 'today.css', 'studio/studio.css'])
-  ok(r(f).includes('.passbar .navBadge{left:50%'), f + ' badge centered');
-ok(r('poster/index.html').includes('left:50%;transform:translateX(-50%)'),
-   'poster badge centered');
+  ok(r(f).includes('.passbar .navBadge{position:static'), f + ' badge in-flow');
+ok(r('poster/index.html').includes('.passbar .navBadge{position:static'),
+   'poster badge in-flow');
+// Six sections everywhere; settings has ONE entry (bottom menu),
+// never a floating duplicate above the composer.
+for (const f of ['tech.html', 'studio/index.html', 'poster/index.html', 'today.html']) {
+  const nav2 = r(f).match(/<nav class="passbar"[\s\S]*?<\/nav>/)[0];
+  ok((nav2.match(/navLbl/g) || []).length === 6, f + ' six sections');
+  ok(nav2.includes('قائمة') && nav2.includes('#settings'), f + ' menu section');
+}
+ok(!html.includes('id="navMenu"'), 'no floating settings duplicate');
+ok(html.includes('id="navMenuBtn" data-pass="sheetSettings"'), 'menu opens settings directly');
+ok(r('madindz.js').includes("location.hash==='#settings'"), 'settings deep link');
+// Explain tool loads lazily, not with the studio page.
+ok(fs.statSync('studio/studio.js').size < 195000, 'studio.js slimmed, got ' + fs.statSync('studio/studio.js').size);
+ok(r('studio/studio.js').includes('loadExplain'), 'explain lazy loader');
+ok(fs.existsSync('studio/explain.js') && r('studio/explain.js').includes('explainMakeVideo'),
+   'explain in lazy file');
 
 // Performance: i18n loader is tiny; dictionary loads only for fr/en.
 ok(fs.statSync('i18n.js').size < 3000, 'i18n loader under 3KB, got ' + fs.statSync('i18n.js').size);

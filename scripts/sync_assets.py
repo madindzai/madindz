@@ -163,6 +163,7 @@ def sync_html(mapping):
 
         text = re.sub(r'<script\b[^>]*\bsrc="[^"]+"[^>]*>', sub_tag, text)
         text = re.sub(r'<link\b[^>]*rel="stylesheet"[^>]*>', sub_tag, text)
+        text = re.sub(r'<link\b[^>]*rel="preload"[^>]*as="script"[^>]*>', sub_tag, text)
         p.write_text(text, encoding="utf-8")
 
 

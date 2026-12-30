@@ -54,7 +54,7 @@ ok(c.includes('prefers-reduced-motion') && c.includes('prefers-contrast'),
   'motion + contrast respected');
 ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h) && /\/tech\.js\?v=[0-9a-f]{12}/.test(h),
   'cache bumped');
-ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 6,
+ok((h.match(/class="passbar"[\s\S]*?<\/nav>/) || [''])[0].split('<a ').length === 7,
   'nav محادثة/استوديو/منشورات/تقني/جهازك');
 
 console.log(`tech_mission ${n - f}/${n}`);

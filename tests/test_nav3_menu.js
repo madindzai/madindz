@@ -7,8 +7,8 @@ ok(nav.includes('id="techNav"')&&nav.includes('id="bridgeNav"'),'tech+device bac
 ok(nav.includes('لا يعمل بعد')&&nav.includes('المساعد الآلي في جهازك — لا يعمل بعد'),'bridge honest لا يعمل بعد');
 ok(nav.includes('https://studio.madindz.eu.org/')&&nav.includes('https://poster.madindz.eu.org/'),'studio/poster direct, isolated');
 ok((nav.match(/class="icSvg"/g)||[]).length===6,'modern icon per section');
-const menu=h.match(/<div class="navMenu" id="navMenu" hidden[\s\S]*?<\/div>/)[0];
-ok(menu.includes('data-pass="sheetSettings"')&&!menu.includes('techNav'),'menu settings only, tech not buried');
+ok(!h.includes('id="navMenu"'),'no floating settings duplicate');
+ok(nav.includes('id="navMenuBtn" data-pass="sheetSettings"'),'menu opens settings directly, one entry');
 /* 360px measure: padding 2+2, gaps 5*2 => each section */
 const each=(360-4-10)/6;ok(each>=57&&each<58,'each section ~57.7px at 360: '+each.toFixed(1));
 ok(c.includes('.passbar>*{flex:1 1 0!important;min-width:0!important}'),'equal flex, studio/poster cannot stick');
@@ -20,5 +20,5 @@ ok(tc.includes('.passbar>a{flex:1 1 0'),'tech bar equal sections');
 ok(h.indexOf('.sheet{visibility:hidden}')<h.indexOf('madindz.css'),'anti-flash pre-css');
 ok(!h.includes('moreIdeas')&&!h.includes('أفكار أخرى'),'no competing more-ideas entry');
 ok(!/وان-كليك/.test(h+j+fs.readFileSync('integrated.js','utf8')),'no wan-click');
-ok(j.includes('navMenuBtn')&&j.includes('Escape'),'menu toggle');
+ok(!j.includes("getElementById('navMenu')"),'no floating menu toggle');
 console.log('nav_sections',n+'/'+n);
