@@ -473,10 +473,10 @@ function detectSkillIntent(text) {
   // A bare noun is a statement, not an order: «المنشور تاع البارح
   // عجبني» is chat. Writing needs a verb or a request marker.
   if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
-  if (/(دير|اعمل|اكتب|جهز|حضر|صاوب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
+  if (/(دير|اعمل|اكتب|جهز|حضر|صاوب|حاب|بغيت|نحب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
       /\bun titre\b|\ba title\b/i.test(s)) return "write";
   if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b|\b(?:kteb|aktab)\b/.test(s) ||
-      /(حاب|بغيت|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
+      /(حاب|بغيت|نحب|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
     return "write";
   return null;
 }
@@ -4833,7 +4833,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T04:31:06.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T04:34:23.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
