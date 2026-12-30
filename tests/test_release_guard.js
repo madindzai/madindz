@@ -32,8 +32,11 @@ for (const needle of ["Tests", "Preview", "rollback", "صوت مصطفى", "Turn
 }
 
 const release = read("scripts/check_release.py");
-for (const needle of ["SYNC-MANIFEST.json", "HUMAN_SKILLS", "SECRET_PATTERNS", "REQUIRED_GATES", "RELEASE_CHECK_OK"]) {
+for (const needle of ["SYNC-MANIFEST.json", "HUMAN_SKILLS", "SECRET_PATTERNS", "REQUIRED_GATES", "RELEASE_CHECK_OK", "RELEASE_CHECK_WARN", "الضرر الحقيقي فقط"]) {
   ok(release.includes(needle), "check_release: " + needle);
 }
 
+for (const needle of ["حراس المستقبل", "ضرر حقيقي فقط", "لا يوقفون اختبار أو دفع"]) {
+  ok(workflow.includes(needle), "WORKFLOW future guards: " + needle);
+}
 console.log(`release guard OK: ${checks} checks`);

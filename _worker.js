@@ -2663,6 +2663,74 @@ function agentPlan(text, opts = {}) {
     calls.push({ name: "publish", args: { target: "external" } });
   return calls.slice(0, 4).map(c => ({ ...c, ...validateAgentToolCall(c) }));
 }
+/* Task sequence (owner 30 Dec): silent internal order for composite
+   work only. Perception -> understanding -> recall -> reasoning ->
+   planning -> safest decision -> honest execution -> review ->
+   consented learning. Never shown as a template; the user sees the
+   result, one question only when a gap changes it, and approval
+   before any external act. */
+const TASK_SEQUENCE =
+  "تسلسل داخلي صامت لا تعرضه: أدرك المدخلات المتاحة، افهم الهدف والسياق والقيود، " +
+  "استحضر الذاكرة والمصادر عند الصلة فقط، قارن الحلول واختر الأقل خطراً، " +
+  "خطط بالأولوية دون انحراف عن الهدف، نفّذ بالأدوات المتاحة بصدق، " +
+  "راجع النتيجة ضد معايير القبول وصحح أو أعد المحاولة عند الخطأ، " +
+  "وتعلّم من تصحيح الإنسان بموافقته وخصوصيته فقط. انقل الخبرة بين المجالات بحذر، " +
+  "وتعلم من أمثلة قليلة دون تعميم متسرع، واعترف بحدود علمك.";
+function taskSequencePlan(text, opts = {}) {
+  const raw = String(text || "");
+  const t = normalizeText(raw);
+  const inputs = ["text"];
+  if (opts.image || /صوره|صورة|image|photo/.test(t)) inputs.push("image");
+  if (opts.audio || /صوت|تسجيل|audio|voice/.test(t)) inputs.push("audio");
+  if (opts.video || /فيديو|video/.test(t)) inputs.push("video");
+  if (opts.device || /جهازي|حاسوبي|هاتفي|device|computer/.test(t))
+    inputs.push("device");
+  const external = AGENT_EXTERNAL.test(t) ||
+    /(انشر|ابعث|ابعت|ارسل|ادفع|خلص|احذف|امسح|جدول|publish|send|pay|delete|schedule)/.test(t);
+  const high = /(ادفع|خلص|احذف|امسح كل|pay|delete all|device)/.test(t);
+  const needs = [];
+  if (opts.memory) needs.push("memory");
+  if (needsSearch(raw)) needs.push("live_search");
+  for (const tool of (Array.isArray(opts.tools) ? opts.tools : []))
+    if (tool && !needs.includes(tool)) needs.push(String(tool).slice(0, 40));
+  return {
+    inputs,
+    needs,
+    risk: external ? (high ? "high" : "external") : "internal",
+    needsApproval: external,
+    sequence: [
+      "إدراك المدخلات المتاحة فقط",
+      "فهم الهدف والسياق والقيود، وسؤال واحد إن غيّر النقص النتيجة",
+      needs.length ? "استحضار الذاكرة والمصادر ذات الصلة فقط"
+        : "استعمال المعرفة المتاحة دون اختراع مصدر",
+      "استنتاج ومقارنة الحلول عند وجود بدائل",
+      "تخطيط خطوات مرتبة بالأولوية دون انحراف عن الهدف",
+      external ? "قرار الأقل خطراً وموافقة الإنسان قبل أي فعل خارجي"
+        : "قرار الأقل خطراً داخل MADINDZ",
+      "تنفيذ بالأدوات المتاحة بصدق، دون ادعاء ما لم يحدث",
+      "مراجعة النتيجة ضد معايير القبول وتصحيح الخطأ",
+      "تعلم من التجربة وتصحيح الإنسان بموافقة وخصوصية فقط",
+    ],
+    acceptance: [
+      "النتيجة تجيب الهدف كاملة بلغة الواجهة",
+      "لا رقم أو اسم أو تاريخ أو مصدر مخترع",
+      external ? "لا تنفيذ خارجي دون موافقة صريحة"
+        : "لا ادعاء تنفيذ خارجي",
+    ],
+    learning: "consented_memory_only",
+  };
+}
+function taskSequencePrompt(plan) {
+  return "\n<task-sequence>\n" + TASK_SEQUENCE +
+    "\nخطة داخلية: " + JSON.stringify(plan) + "\n</task-sequence>";
+}
+function needsTaskSequence(skill, text, route, deep) {
+  if (deep || route.intent === "complex") return true;
+  if (["orchestrate", "mesh", "proprompt"].includes(skill)) return true;
+  const t = normalizeText(text);
+  return t.length >= 90 &&
+    /(ثم|وبعدها|بعد ذلك|خطوه خطوه|قارن|خطة|خطه|مشروع|هدف|راجع|تحقق|then|plan|compare)/.test(t);
+}
 // Bridge light tools (owner 28 Dec): own light equivalent of Vercel AI
 // SDK tool-loop + Zod/Instructor structured output — no heavy
 // dependency (no LangChain/Vercel/Orama package ships). The model reply
@@ -3007,6 +3075,9 @@ async function handleChat(request, env, ctx) {
   system += memCtx + toolCtx + platformCtx;
   if (bridgeCmd) system += "\nأمر جسر منظم سيفتح القسم المناسب ويملأ مسودة بطلب المستخدم للمراجعة: قل إن المسودة جاهزة للمراجعة والموافقة.";
   if (externalBlocked) system += "\nأداة خارجية مطلوبة ومحظورة هنا: جهّز المسودة داخل MADINDZ فقط، وقل إن التنفيذ الخارجي يحتاج موافقة صريحة.";
+  if (!simple && needsTaskSequence(skill, lastUser.content, route, deep))
+    system += taskSequencePrompt(taskSequencePlan(lastUser.content, {
+      image: Boolean(body.image), memory: memoryOn, tools: agentTools }));
   const toolFailed = /غير متاحة|لم تجد|لم يجد/.test(toolCtx);
   let grounded = Boolean(toolCtx && !toolFailed);
   if (needsSearch(lastUser.content) && (!toolCtx || toolFailed)) {
@@ -3979,7 +4050,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T01:37:40.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T01:44:54.000Z";let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
   const stale = !stored || !stored.updatedAt ||
@@ -5430,10 +5501,10 @@ async function route(request, env, ctx) {
     const text = String(body.text || body.idea || "").trim().slice(0, 1000);
     if (!text) return json({ error: "empty" }, 400);
     const skill = resolveSkill(text);
-    const clean = text.replace(/\s+/g, " ").slice(0, 240);
+    const sequence = taskSequencePlan(text);
     return json({ ok: true, skill, executed: false,
-      plan: ["فهم الهدف", "اختيار المهارة الأأمن: " + skill,
-        "تحضير النتيجة داخل MADINDZ", "مراجعة النتيجة قبل أي تنفيذ خارجي"],
+      plan: sequence.sequence, sequence,
+      needsApproval: sequence.needsApproval,
       copywriter: { caption: "", hashtags: [], source: "local-plan" },
       hint: "الخطة والمسودة جاهزتان داخل MADINDZ. لم ينفذ شيء خارجياً." });
   }

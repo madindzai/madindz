@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""MADINDZ release guard — تحصين التحديثات القادمة.
+"""MADINDZ release guard — حراس المستقبل (المالك 30 ديسمبر).
 
-يفشل (exit 1) إذا:
-- SYNC-MANIFEST.json ما يطابقش الملفات (مسار/حجم/MD5) ولا العدد/المجموع غالط.
-- لقينا نمط سر حقيقي في ملف نصي (مفتاح خاص، توكن GitHub/OpenAI/AWS/Slack، JWT).
-- skills.json نقصاتو الحوكمة ولا mode، ولا مهارة موافقة بشرية تبدلت بصمت.
-- ملفات البوابات الإجبارية غائبة (فحص الصوت، حارس الصوت، Turnstile الصامت، CODEOWNERS).
-بلا شبكة، بلا كتابة. يخدم في كل PR عبر فحص Tests المطلوب في حماية الفرع.
+يوقف (exit 1) الضرر الحقيقي فقط:
+- نمط سر حقيقي في ملف نصي، مهارة موافقة بشرية تبدلت لتلقائية بصمت،
+  حوكمة/mode ناقصة، بوابة إجبارية غائبة، ملف في manifest مفقود،
+  أو SRI ناقص/غير مطابق يكسر الحي.
+ينبّه فقط (RELEASE_CHECK_WARN، بلا إيقاف تطوير مأذون):
+- انحراف SYNC-MANIFEST (حجم/MD5/عدد/ملف جديد غير مدرج) — يُزامَن
+  بـscripts/sync_assets.py قبل النشر، ولا يوقف الاختبار أو الدفع.
+- عدد مهارات غير 28 — التطور مأذون ما دامت الحوكمة والموافقة ثابتة.
+بلا شبكة، بلا كتابة.
 """
 import base64
 import hashlib
@@ -47,8 +50,14 @@ def fail(msg):
     return 1
 
 
+def warn(msg):
+    print(f"RELEASE_CHECK_WARN {msg} (sync: scripts/sync_assets.py)")
+    return 1
+
+
 def main():
     errors = 0
+    warnings = 0
 
     manifest_path = ROOT / "SYNC-MANIFEST.json"
     if not manifest_path.exists():
@@ -56,7 +65,7 @@ def main():
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     files = manifest.get("files", [])
     if manifest.get("file_count") != len(files):
-        errors += fail(f"manifest file_count {manifest.get('file_count')} != {len(files)}")
+        warnings += warn(f"manifest file_count {manifest.get('file_count')} != {len(files)}")
     total = 0
     seen = set()
     for entry in files:
@@ -71,21 +80,21 @@ def main():
         data = path.read_bytes()
         total += len(data)
         if len(data) != entry["bytes"]:
-            errors += fail(f"manifest size {rel} {len(data)} != {entry['bytes']}")
+            warnings += warn(f"manifest size {rel} {len(data)} != {entry['bytes']}")
         if hashlib.md5(data).hexdigest() != entry["md5"]:
-            errors += fail(f"manifest md5 {rel}")
+            warnings += warn(f"manifest md5 {rel}")
     if manifest.get("total_bytes") != total:
-        errors += fail(f"manifest total_bytes {manifest.get('total_bytes')} != {total}")
+        warnings += warn(f"manifest total_bytes {manifest.get('total_bytes')} != {total}")
 
     for rel in REQUIRED_GATES:
         if not (ROOT / rel).is_file():
             errors += fail(f"required gate missing {rel}")
         if rel not in seen and rel != ".github/CODEOWNERS":
-            errors += fail(f"required gate not in manifest {rel}")
+            warnings += warn(f"required gate not in manifest {rel}")
 
     skills = json.loads((ROOT / "skills.json").read_text(encoding="utf-8")).get("skills", [])
     if len(skills) != 28:
-        errors += fail(f"skills count {len(skills)} != 28")
+        warnings += warn(f"skills count {len(skills)} != 28")
     for skill in skills:
         sid = skill.get("id", "?")
         if skill.get("mode") not in ("auto", "human"):
@@ -124,7 +133,7 @@ def main():
         if rel.endswith(".log") or "__pycache__" in rel:
             continue
         if rel not in seen:
-            errors += fail(f"manifest incomplete: {rel} not listed")
+            warnings += warn(f"manifest incomplete: {rel} not listed")
 
     # SRI: every local script/stylesheet in HTML must carry a sha384
     # integrity matching the file (Turnstile is external, exempt).
@@ -168,7 +177,7 @@ def main():
     print(
         f"RELEASE_CHECK_OK files={len(files)} bytes={total} "
         f"skills={len(skills)} human={sum(1 for s in skills if s.get('mode') == 'human')} "
-        f"gates={len(REQUIRED_GATES)} secrets=0"
+        f"gates={len(REQUIRED_GATES)} secrets=0 warnings={warnings}"
     )
     return 0
 

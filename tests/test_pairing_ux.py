@@ -64,7 +64,7 @@ html = (ROOT / "index.html").read_text()
 check("site no-code: bridge card present", "bridgeCard" in html)
 check("live bridge demo is guarded",
       'id="bridgeCard"' in html and 'id="bridgePlanBtn"' in html
-      and 'id="bridgeKill"' in html and "كل فعل وحدو" in html)
+      and 'id="bridgeKill"' in html and "كل فعل بموافقتك وحدك" in html)
 check("live settings expose no pairing token field",
       'id="pcToken"' not in html and 'id="pcMore"' not in html)
 check("bridge opens site without code in URL",
