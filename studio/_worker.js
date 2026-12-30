@@ -43,6 +43,12 @@ export default {
         headers: { ...HEADERS, allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" },
       });
     }
+    const u = new URL(request.url);
+    if (u.hostname === "madindz-studio.pages.dev")
+      return Response.redirect(
+        "https://studio.madindz.eu.org" + u.pathname + u.search, 301);
+    if (u.pathname === "/index.html")
+      return Response.redirect("https://studio.madindz.eu.org/", 301);
     const res = await env.ASSETS.fetch(request);
     const h = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);

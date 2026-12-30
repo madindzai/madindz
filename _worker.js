@@ -1871,7 +1871,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "6a6f3ffa0b41", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "6ca9b9ba2842", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "fc2842b215c3", "/i18n-dict.js": "fcd2a1f6abb9", "/i18n.js": "1778647681ce", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "28ed8d320eac", "/madindz.css": "af368eed4d3c", "/madindz.js": "937e13922e32", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "c033f089e781", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f11bc490c985", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d24822dac29a", "/studio/sw.js": "135a42111f67", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "6a6f3ffa0b41", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "6ca9b9ba2842", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "fc2842b215c3", "/i18n-dict.js": "fcd2a1f6abb9", "/i18n.js": "1778647681ce", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "28ed8d320eac", "/madindz.css": "af368eed4d3c", "/madindz.js": "937e13922e32", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d180e8bd5809", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f11bc490c985", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d24822dac29a", "/studio/sw.js": "135a42111f67", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -6472,7 +6472,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T14:21:34.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T14:26:48.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -7622,6 +7622,29 @@ async function route(request, env, ctx) {
   if (request.method !== "GET" && request.method !== "HEAD")
     return methodNotAllowed("GET, HEAD");
   if (!env.ASSETS) return json({ error: "not_found" }, 404);
+  /* Canonical host + old-URL cleanup (indexing): one URL per page.
+     Production pages.dev, .html and trailing-slash duplicates 301 to
+     the canonical; poster/studio paths on the main host go to their
+     own hosts. Query strings survive except on the .html cleanup. */
+  if (url.hostname === "madindz-dss.pages.dev" ||
+      url.hostname === "www.madindz.eu.org")
+    return Response.redirect(
+      "https://madindz.eu.org" + url.pathname + url.search, 301);
+  const CLEAN = { "/index.html": "/", "/privacy.html": "/privacy",
+    "/terms.html": "/terms", "/data-deletion.html": "/data-deletion",
+    "/today.html": "/today", "/privacy/": "/privacy",
+    "/terms/": "/terms", "/data-deletion/": "/data-deletion",
+    "/today/": "/today" };
+  if (url.hostname === "madindz.eu.org" && CLEAN[url.pathname])
+    return Response.redirect("https://madindz.eu.org" + CLEAN[url.pathname], 301);
+  if (url.hostname === "madindz.eu.org" &&
+      (url.pathname === "/poster" || url.pathname === "/poster/" ||
+       url.pathname === "/poster/index.html"))
+    return Response.redirect("https://poster.madindz.eu.org/", 301);
+  if (url.hostname === "madindz.eu.org" &&
+      (url.pathname === "/studio" || url.pathname === "/studio/" ||
+       url.pathname === "/studio/index.html"))
+    return Response.redirect("https://studio.madindz.eu.org/", 301);
   /* Deleted Tech section: old links land in chat, where coding lives. */
   if (url.hostname === "tech.madindz.eu.org" ||
       url.pathname === "/tech" || url.pathname === "/tech.html")

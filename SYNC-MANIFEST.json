@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 374,
- "total_bytes": 5181581,
+ "file_count": 375,
+ "total_bytes": 5182830,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 495226,
-   "md5": "3639c28fa5dc4707ecbe6bd60ba9efcf"
+   "bytes": 496575,
+   "md5": "386593402092be90c41c9872aa760db0"
   },
   {
    "path": "apple-touch-icon.png",
@@ -406,8 +406,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 32917,
-   "md5": "9d80caa874a077f60b41f9ee3f4d85be"
+   "bytes": 32596,
+   "md5": "c012abf7dc42ded0f9db2f4716419650"
   },
   {
    "path": "integrated.js",
@@ -556,8 +556,8 @@
   },
   {
    "path": "sitemap.xml",
-   "bytes": 1332,
-   "md5": "dd7bfef2fee943304f512d837186fdd6"
+   "bytes": 609,
+   "md5": "97851c583b57329063942e0953d5e5fd"
   },
   {
    "path": "skills/README.md",
@@ -1021,8 +1021,8 @@
   },
   {
    "path": "studio/_worker.js",
-   "bytes": 3814,
-   "md5": "c033f089e781639072079dcfdbcf7059"
+   "bytes": 4113,
+   "md5": "d180e8bd5809360cc28d40babc5de9fb"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1061,8 +1061,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 20726,
-   "md5": "bc45e5e6054971c383f9a30750ddfb31"
+   "bytes": 20400,
+   "md5": "c8fe4c7d6ccd6fdca03e288d4cdefe91"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1111,8 +1111,8 @@
   },
   {
    "path": "tests/test_access_seo_global.js",
-   "bytes": 1929,
-   "md5": "af0e1ad1ffd5835e779c80e78c0f6921"
+   "bytes": 1822,
+   "md5": "16ecbacfc245e67ac595fac42d4c4579"
   },
   {
    "path": "tests/test_account_identity.js",
@@ -1395,6 +1395,11 @@
    "md5": "580c89c7ab9e283b9c7354c9c8641bca"
   },
   {
+   "path": "tests/test_indexing_cleanup.js",
+   "bytes": 1105,
+   "md5": "c25299598011b5a606700f358ad622cb"
+  },
+  {
    "path": "tests/test_language_authority.js",
    "bytes": 5123,
    "md5": "b626af6cd8228d21603cccebc7b854c1"
@@ -1646,8 +1651,8 @@
   },
   {
    "path": "tests/test_seo_metadata_sitemap.js",
-   "bytes": 3999,
-   "md5": "64ea74fa6585d9d199578649180897a2"
+   "bytes": 3972,
+   "md5": "6e52f5fe455737573a2034ece3ddf0a8"
   },
   {
    "path": "tests/test_service_completion.js",

@@ -38,7 +38,7 @@ for(const u of Object.values(pages))ok(locs.includes(u),'sitemap has '+u);
 ok(!locs.includes('https://madindz.eu.org/tech'),'sitemap no duplicate /tech');
 ok(!locs.some(u=>u.includes('poster')),'sitemap no noindex poster');
 ok((sm.match(/<lastmod>2026-12-30<\/lastmod>/g)||[]).length===locs.length,'sitemap lastmod fresh');
-ok(sm.includes('hreflang="fr"')&&sm.includes('hreflang="x-default"'),'sitemap hreflang');
+ok(!sm.includes('hreflang'),'sitemap no hreflang duplicates');
 // No old identity anywhere in public metadata files.
 for(const f of ['robots.txt','sitemap.xml','manifest.webmanifest'])
  ok(!/blogger|ألعاب|games/i.test(read(f)),f+' clean identity');

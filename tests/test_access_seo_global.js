@@ -1,8 +1,7 @@
 const fs=require('fs'),assert=require('assert'),crypto=require('crypto');let n=0;const ok=(c,m)=>{assert(c,m);n++};
 const idx=fs.readFileSync('index.html','utf8'),int=fs.readFileSync('integrated.js','utf8'),hdr=fs.readFileSync('_headers','utf8'),shdr=fs.readFileSync('studio/_headers','utf8'),stu=fs.readFileSync('studio/index.html','utf8'),scss=fs.readFileSync('studio/studio.css','utf8'),terms=fs.readFileSync('terms.html','utf8'),sm=fs.readFileSync('sitemap.xml','utf8');
-for(const l of ['ar-DZ','fr','en','x-default'])ok(idx.includes('hreflang="'+l+'"'),'hreflang '+l);
-ok(idx.includes('?lang=fr')&&idx.includes('?lang=en'),'lang urls');
-ok(sm.includes('xmlns:xhtml')&&sm.includes('hreflang="fr"'),'sitemap hreflang');
+ok(!idx.includes('hreflang'),'no hreflang query duplicates');
+ok(!sm.includes('hreflang')&&!sm.includes('?lang='),'sitemap canonical only');
 ok(int.includes("URLSearchParams(location.search).get('lang')"),'query lang wins');
 ok(!int.includes('navigator.language'),'saved choice authority, no browser-lang flip');
 ok(idx.includes('<p id="heroSub">هنا نتيجة</p>'),'hero ar two lines');

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://madindz.eu.org/</loc><xhtml:link rel="alternate" hreflang="ar-DZ" href="https://madindz.eu.org/?lang=ar"/><xhtml:link rel="alternate" hreflang="fr" href="https://madindz.eu.org/?lang=fr"/><xhtml:link rel="alternate" hreflang="en" href="https://madindz.eu.org/?lang=en"/><xhtml:link rel="alternate" hreflang="x-default" href="https://madindz.eu.org/"/><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://studio.madindz.eu.org/</loc><xhtml:link rel="alternate" hreflang="ar-DZ" href="https://studio.madindz.eu.org/"/><xhtml:link rel="alternate" hreflang="fr" href="https://studio.madindz.eu.org/?lang=fr"/><xhtml:link rel="alternate" hreflang="en" href="https://studio.madindz.eu.org/?lang=en"/><xhtml:link rel="alternate" hreflang="x-default" href="https://studio.madindz.eu.org/"/><lastmod>2026-12-30</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://madindz.eu.org/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://studio.madindz.eu.org/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://madindz.eu.org/today</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://madindz.eu.org/data-deletion</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://madindz.eu.org/privacy</loc><lastmod>2026-12-30</lastmod></url>
