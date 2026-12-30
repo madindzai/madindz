@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 369,
- "total_bytes": 5123551,
+ "file_count": 370,
+ "total_bytes": 5139400,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 463098,
-   "md5": "cd8678ad3808c02443d4629be1ba707d"
+   "bytes": 472289,
+   "md5": "3de799c3f57dda719b693a8673c087c5"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1286,8 +1286,8 @@
   },
   {
    "path": "tests/test_expand_batch.js",
-   "bytes": 6448,
-   "md5": "935d987dd7c83466982a3787299476bc"
+   "bytes": 6445,
+   "md5": "8f13280b62044a8b9efdf5edeac90b3b"
   },
   {
    "path": "tests/test_explain_25d.js",
@@ -1313,6 +1313,11 @@
    "path": "tests/test_gemini_provider.js",
    "bytes": 4625,
    "md5": "37cb8043b0735cf36b3179a21cab93f1"
+  },
+  {
+   "path": "tests/test_golden_batch.js",
+   "bytes": 6662,
+   "md5": "9c620098cd322793626cc2b7aa871434"
   },
   {
    "path": "tests/test_google_custom_search.js",
@@ -1341,8 +1346,8 @@
   },
   {
    "path": "tests/test_hunt_batch.js",
-   "bytes": 4289,
-   "md5": "4cec6522e322938c9b5bdcbfdb82ef6b"
+   "bytes": 4288,
+   "md5": "0ce543df0be9d8e5d11f7b6c99b895d7"
   },
   {
    "path": "tests/test_icon_contrast.js",

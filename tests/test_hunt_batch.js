@@ -27,7 +27,7 @@ const ok = (c, l) => { n++; if (!c) fails.push(l); };
     ["صمملي شعار لمحل حلويات", "image", null, false],
     ["ارسملي صورة قطة", "image", null, false],
     ["اعطيني أفكار مشروع صغير", "projectideas", null, false],
-    ["تجديد جواز السفر", "admin", null, false],
+    ["تجديد جواز السفر", "admin", null, true],
     ["كيفاش نفتح سجل تجاري", "admin", null, false],
     ["طلب خطي لمدير المدرسة", "admin", null, false],
     ["حوّل 100 دولار للدينار", "chat", null, true],
