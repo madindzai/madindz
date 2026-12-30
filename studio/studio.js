@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=7cc1cc07023b';s.integrity='sha384-yl+zxS5cvLaWEtX88WeTkol3yQi0NtPO0vVS9XFGIR4jTRP9OtZwCoGunXjWCkJI';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=c35c01acbfa2';s.integrity='sha384-m13nrTmFW3qBv4IQsPFN6Lntlt+kopAxGksWa4D2piGJf30cf1S95oVNpW3WyfWh';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
