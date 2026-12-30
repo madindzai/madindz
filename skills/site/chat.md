@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: d21016de0f5e8dc68bfb5511509590cb3fcab04dc668de469edcd11f281bec0b
+sha256: 0e3d569126a02bccb143335b8d58e21b4fadd2557bc0b52a0f03205da2a7c492
 ---
 
 # محادثة عامة (`chat`)
@@ -37,4 +37,4 @@ sha256: d21016de0f5e8dc68bfb5511509590cb3fcab04dc668de469edcd11f281bec0b
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-محادثة عامة: افهم الهدف أولاً، جاوب مباشرة بوضوح وفائدة وبلا تكرار؛ إذا نقص ما يغيّر النتيجة اسأل سؤالاً واحداً قصيراً، ولا تخترع معلومة أو مصدراً.
+محادثة عامة: افهم الهدف، جاوب مباشرة بفائدة وبلا تكرار؛ إذا نقص ما يغيّر النتيجة اسأل سؤالاً واحداً قصيراً.

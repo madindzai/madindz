@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 25424d0133ba747c1ed8e1a1c6800814451e87e91bedeecaf8040cc06a651963
+sha256: ea13d842785aae7a29636da931b1486dd694ae925b454bb0e309caac1f2b2a60
 ---
 
 # شرح (`explain`)

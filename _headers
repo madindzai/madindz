@@ -9,7 +9,6 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   X-Permitted-Cross-Domain-Policies: none
-  Link: <https://challenges.cloudflare.com>; rel="preconnect"
 /*.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
@@ -42,13 +41,13 @@
   Cache-Control: public, max-age=0, must-revalidate
 /manifest.webmanifest
   ! Cache-Control
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate, stale-if-error=86400
 /robots.txt
   ! Cache-Control
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400
+  Cache-Control: public, max-age=0, must-revalidate, stale-if-error=86400
 /sitemap.xml
   ! Cache-Control
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400
+  Cache-Control: public, max-age=0, must-revalidate, stale-if-error=86400
 /madindz-bridge.zip
   ! Cache-Control
   Cache-Control: public, max-age=86400
@@ -58,3 +57,6 @@
 /studio/sw.js
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Link: </madindz.css?v=849dc1e78fc4>; rel="preload"; as="style", </resilience.css?v=74e2b32d2fb5>; rel="preload"; as="style", </boot.js?v=ed4970f79e37>; rel="preload"; as="script"

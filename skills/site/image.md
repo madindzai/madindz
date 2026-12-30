@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 86460eee023bcb8cfe0466f1bc73ba2f77ddff3b824ac5fc17efcd2c69bff84a
+sha256: fb5948ec617cae6c66b4aaed4c32ce7278fe682baace6977eefaccb4cda1430c
 ---
 
 # صور (`image`)
@@ -38,4 +38,4 @@ sha256: 86460eee023bcb8cfe0466f1bc73ba2f77ddff3b824ac5fc17efcd2c69bff84a
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة الصور: صِف الصورة المرفقة بدقة وجاوب عنها؛ وتوليد صورة جديدة من وصف نصي يمر بمسار الصور السريع (schnell افتراضياً، klein للجودة عند الطلب).
+مهارة الصور: صِف الصورة المرفقة بدقة وجاوب عنها؛ وتوليد صورة جديدة من وصف نصي يمر بمسار الصور داخل MADINDZ.

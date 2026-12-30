@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 95e37ce15f741d61808bc3d6cb3507d9aae5895fca55e203a21c448bbf79dacc
+sha256: 9ac336dc85c9a1a723188a25d9e678d737137adb5feb46bb29c90ea3bbbe276c
 ---
 
 # تكوين (`training`)

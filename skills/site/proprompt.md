@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: ca5957cd386c93955c7eb85706645b9eb780acde8bc21041e64fae85a6eb594f
+sha256: 1d827ca24ce0161b2504c7fb77ce2b1aef35323f349c1c95c880f45ea4ee4307
 ---
 
 # برومبت احترافي (`proprompt`)

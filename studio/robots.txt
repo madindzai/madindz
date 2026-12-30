@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://madindz.eu.org/sitemap.xml
+Sitemap: https://studio.madindz.eu.org/sitemap.xml

@@ -167,6 +167,21 @@ def sync_html(mapping):
         p.write_text(text, encoding="utf-8")
 
 
+def sync_headers(mapping):
+    """Early Hints preloads in _headers must carry current fingerprints,
+    or browsers preload a stale asset and download the real one again."""
+    hp = ROOT / "_headers"
+    if not hp.is_file():
+        return
+    text = hp.read_text(encoding="utf-8")
+    def sub(m):
+        path = m.group(1)
+        token = mapping.get(path)
+        return f"<{path}?v={token}>" if token else m.group(0)
+    text = re.sub(r"<(/[A-Za-z0-9_./-]+\.(?:js|css))\?v=[0-9a-f]+>", sub, text)
+    hp.write_text(text, encoding="utf-8")
+
+
 def sync_studio_sw():
     sw = ROOT / "studio" / "sw.js"
     studio_js = ROOT / "studio" / "studio.js"
@@ -244,6 +259,7 @@ def main():
     sync_studio_worker_map(mapping)
     mapping = sync_worker_map(asset_paths())
     sync_html(mapping)
+    sync_headers(mapping)
     count = sync_manifest()
     print(f"SYNC_ASSETS_OK fingerprints={len(mapping)} manifest_files={count}")
     return 0

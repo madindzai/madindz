@@ -1,6 +1,6 @@
 ---
 id: bac
-title: تعليم وباكالوريا
+title: درس وتمرين
 kind: site
 persona: general
 mode: auto
@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 912883d8f9199b63e3fb0a199c776e5327e9c4bba0b9b34f0f78fdc69a1bb072
+sha256: b9b87726c7d5cad2f7ff1768b5ccddcbeb2a77af246e1c5b571e441f258de995
 ---
 
 # تعليم وباكالوريا (`bac`)

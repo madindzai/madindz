@@ -1,6 +1,6 @@
 ---
 id: orchestrate
-title: العقل المدبر
+title: تنسيق مهمة مركبة
 kind: site
 persona: general
 mode: auto
@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: ab6b73e26cb5f66ac35e19e6ab459a23e5b8b5bef3a6dfa5546d4039ac6a8920
+sha256: 84d97b51a4e73a188eeb53029f2b7310a4accf8ce6562df8a3527c94f3c26b3e
 ---
 
 # العقل المدبر (`orchestrate`)
@@ -35,4 +35,4 @@ sha256: ab6b73e26cb5f66ac35e19e6ab459a23e5b8b5bef3a6dfa5546d4039ac6a8920
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة العقل المدبر: افهم خدمة كل واحد من كلامه الطبيعي، وزّع على المختصين والأجنحة في الخلفية، وارجع بنتيجة واحدة بسيطة بلا توجيه الزائر بين الأدوات.
+تنسيق مهمة مركبة: افهم الهدف، خطط بخطوات قصيرة، اختر الأداة الأأمن، تحقق من النتيجة قبل قول تم، وتوقف بصدق عند غياب دليل.

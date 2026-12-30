@@ -1,6 +1,6 @@
 ---
 id: darija
-title: دارجة جزائرية
+title: فهم الدارجة
 kind: site
 persona: general
 mode: auto
@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 554cecc6aac964539bbcf57ed244465611c7cb2aca61d1b93c96c849f8479527
+sha256: 2115b73a933d3ed1a0f6e481784bb79ddb289a183868bb3003d33e427e94d756
 ---
 
 # دارجة جزائرية (`darija`)
@@ -35,4 +35,4 @@ sha256: 554cecc6aac964539bbcf57ed244465611c7cb2aca61d1b93c96c849f8479527
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة الدارجة: جاوب بدارجة الزائر (جزائرية للجزائري، مغربية للمغربي) بكلام طبيعي بسيط، بلا كلمات دخيلة من لهجة أخرى، والنتيجة أولاً.
+قوتنا فهم الدارجة الجزائرية أولاً والفرانكو، وفهم التونسية والمغربية خدمة لا هوية، والجواب بالعربية الفصحى البسيطة فقط دون تكرار أو اختراع.

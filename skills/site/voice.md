@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 68a5cf683740d84ece95cc1ce08f9e695c14740259d884b7f3ff4f4c9066771c
+sha256: 4c4e152a6a1fadfe2af0b4f49ede3cfcabb6b10f038160dfe02de806c16a2e56
 ---
 
 # صوت الرد (`voice`)
@@ -35,4 +35,4 @@ sha256: 68a5cf683740d84ece95cc1ce08f9e695c14740259d884b7f3ff4f4c9066771c
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة الصوت: اقرأ الرد بصوت عربي من جهاز المستخدم عند الطلب؛ العينة الثابتة عينة فقط، بلا ادعاء استنساخ، وفشل القراءة يعلن بصراحة.
+صوت واضح قصير: نص قابل للاستماع بالفصحى البسيطة، جمل قصيرة، دون روابط أو رموز زائدة.

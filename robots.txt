@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /poster/
 
 Sitemap: https://madindz.eu.org/sitemap.xml

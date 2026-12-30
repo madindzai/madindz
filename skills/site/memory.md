@@ -1,6 +1,6 @@
 ---
 id: memory
-title: ذاكرة خدمتك
+title: الذاكرة
 kind: site
 persona: general
 mode: human
@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 2332c79d19917e97861f40e8e4986aea29fd556858b3ba4e27a6031c0fb8d474
+sha256: 7ecfb82b70e31902a87040a70da22f2af9604449658e9e3c4b8ea8b726d86d3c
 ---
 
 # ذاكرة خدمتك (`memory`)
@@ -35,4 +35,4 @@ sha256: 2332c79d19917e97861f40e8e4986aea29fd556858b3ba4e27a6031c0fb8d474
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة الذاكرة: احفظ نص خدمة المستخدم بموافقته الصريحة فقط، بلا صور ولا فيديو ولا بيانات زبائن ولا أسعار جملة، والنسيان بضغطة واحدة.
+ذاكرة بموافقة المستخدم فقط: استعمل المحفوظ عند الحاجة، وميّز المؤكد من غير المؤكد، ولا تخترع ذكرى.

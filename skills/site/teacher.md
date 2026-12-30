@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: deeb2f98b43a2d53597d79aeac270f4da1bb0c88825eea047ab2ac5c547ed737
+sha256: d69ee66034c3dae0087ab1c1d400d07ec4438e6afd0d2c8b988c0ea089919e20
 ---
 
 # أستاذ التعليم (`teacher`)

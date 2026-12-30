@@ -2058,7 +2058,7 @@ function assetCacheControl(url) {
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
     return HTML_CACHE;
   if (path === "/robots.txt" || path === "/sitemap.xml")
-    return "public, max-age=3600, stale-while-revalidate=86400, stale-if-error=86400";
+    return "public, max-age=0, must-revalidate, stale-if-error=86400";
   if (path === "/skills.json" || path === "/registry.json" ||
       path.startsWith("/updates/")) return REVALIDATE_CACHE;
   // ?v= is the fingerprint: versioned static assets are immutable,
@@ -7416,7 +7416,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T19:00:21.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T20:02:26.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

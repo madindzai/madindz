@@ -13,7 +13,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: f5f7a9f08c5c64e72207568918164d471510d3aabe3ae9c483df1c37c8b60db3
+sha256: 958cdc971a3070aa18ee007d798348dc1a6adb7d088be504cf7d643fb56a2c68
 ---
 
 # المساعد الآلي في جهازك (`bridge`)
@@ -36,4 +36,4 @@ sha256: f5f7a9f08c5c64e72207568918164d471510d3aabe3ae9c483df1c37c8b60db3
 - الكلفة: صفر دولار؛ لا مسار مدفوع.
 
 ## Prompt (متوافق skills.json)
-مهارة الجسر: الجسر مقفل حالياً ولا ينفذ شيئاً على جهاز المستخدم؛ قلها بصراحة ولا تدّعِ خطة أو تنفيذاً حتى إثبات على جهاز المالك وفتح صريح.
+الجسر غير مربوط بجهاز الآن: اشرح الحد بصدق، ولا تدّعِ تنفيذاً على الحاسوب أو الهاتف.
