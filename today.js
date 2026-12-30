@@ -8,7 +8,7 @@ const box=$('cats');
 function showError(text,fixLabel,fix){
  const b=$('errorBox');$('errorText').textContent=text;
  const f=$('errorFix');f.textContent=fixLabel||'';f.hidden=!fixLabel;
- f.onclick=fix||null;b.hidden=false;}
+ f.onclick=fix||null;b.hidden=false;b.focus({preventScroll:false});}
 function hideError(){$('errorBox').hidden=true;}
 cats.forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;
  b.setAttribute('aria-pressed','false');

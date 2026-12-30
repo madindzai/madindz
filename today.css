@@ -86,3 +86,13 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
 .passbar .navBadge{position:static;transform:none;inset-inline-end:auto;left:auto;right:auto;top:auto;max-width:100%;overflow:visible}
 [hidden]{display:none!important}
+
+/* Visual batch A: «لا يعمل بعد» readable (>=10px), clear contrast. */
+.passbar a{min-height:56px}
+.passbar .navBadge{font-size:10px;line-height:1.35;padding:1px 6px;background:rgba(123,77,219,.38);color:#fff}
+html[lang=fr] .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}
+/* Primary action and result actions never hide under the bottom bar. */
+html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.tool-go,.tool-actions a,.tool-actions button,.tool-error{scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom))}
+.tool-error:focus-visible{outline:3px solid #e2497f;outline-offset:2px}

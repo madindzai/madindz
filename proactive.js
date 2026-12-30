@@ -256,7 +256,8 @@ async function runPlan(path,idea){
  const consent=memoryConsent();
  if(mem.idea.length<2){mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><p class="proMeta">النص فيه غير معلومات ما تتحفظش (هاتف/سعر/سر) — ما تحفظ والو.</p>';audit('service-memory-refused-sensitive-only')}
  else if(consent==='no'){mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><p class="proMeta">الذاكرة موقوفة باختيارك — ما يتحفظ والو.</p>';audit('service-memory-off-by-consent')}
- else if(consent==='yes'){mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><div class="proStatus" role="status">نحفظ بموافقتك…</div>';
+ else if(window.MADINDZNoMemoryChat&&window.MADINDZNoMemoryChat()){mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><p class="proMeta">محادثة بلا ذاكرة — ما يتحفظ والو.</p>';audit('service-memory-no-memory-chat')}
+ else if(consent==='yes'&&!(window.MADINDZNoMemoryChat&&window.MADINDZNoMemoryChat())){mc.innerHTML='<p class="proLbl">ذاكرة خدمتك</p><div class="proStatus" role="status">نحفظ بموافقتك…</div>';
   const where=await saveServiceMemory(mem);audit('service-memory-saved-'+where);
   mc.querySelector('.proStatus').textContent=where==='server'
    ?'تحفظت بموافقتك — المرة الجاية نكملو من هنا.'

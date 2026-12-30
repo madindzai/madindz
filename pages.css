@@ -32,3 +32,19 @@ details>summary::after{content:"▾";margin-inline-start:auto}
 
 .langNav{display:flex;gap:14px;justify-content:center;padding:18px}.langNav a{display:inline-flex;align-items:center;min-height:48px;padding:10px}
 [hidden]{display:none!important}
+
+/* Visual batch A: return, navigation and language near the top. */
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.pageTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.pageTop .brand{font-weight:800;color:#fff;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;padding:10px 4px;margin-inline-end:auto}
+.pageTop .backPill{display:inline-flex;align-items:center;min-height:48px;padding:10px 16px;border:1px solid #3a3266;border-radius:999px;text-decoration:none;font-weight:700}
+.pageTop .langNav{margin:0;padding:0;gap:6px}
+@media (prefers-color-scheme:light){.pageTop .brand{color:#1d1838}.pageTop .backPill{border-color:#d8d0f5}}
+@media(max-width:560px){.pageTop .langNav{flex:1 1 100%;justify-content:flex-start}}
+
+.passbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,860px);display:flex;gap:2px;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:rgba(20,17,42,.97);border-top:1px solid #352d63;border-radius:20px 20px 0 0;z-index:60}
+.passbar a{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 1px;border-radius:14px;color:#f4f1ff;text-decoration:none;font-size:11px;font-weight:800}
+.passbar .icSvg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.passbar .navLbl{white-space:nowrap}
+.passbar .navBadge{position:static;white-space:nowrap;font-size:10px;line-height:1.35;padding:1px 6px;border-radius:99px;background:rgba(123,77,219,.38);color:#fff}
+html[lang=fr] .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}

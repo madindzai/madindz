@@ -16,3 +16,21 @@ main a{display:inline-flex;align-items:center;justify-content:center;min-height:
 
 .langNav{display:flex;gap:14px;justify-content:center;padding:18px}.langNav a{display:inline-flex;align-items:center;min-height:48px;padding:10px}
 [hidden]{display:none!important}
+
+/* Visual batch A: same identity as the site, strong return, bottom nav. */
+body{display:block;background:#14112a;color:#f4f1ff;padding:16px 16px calc(112px + env(safe-area-inset-bottom))}
+.pageTop{width:min(100%,640px);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pageTop .brand{font-weight:800;color:#fff;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;padding:10px 4px}
+.pageTop .langNav{padding:0;gap:6px}
+main{background:#201b3d;border-color:#3a3266;color:#f4f1ff}
+main a{color:#c9b8ff}
+main button{min-height:52px;width:100%;margin-top:20px;padding:12px 20px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+main button:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
+@media (prefers-color-scheme:light){body{background:#f4f1ff;color:#1d1838}.pageTop .brand{color:#1d1838}main{background:#fff;border-color:#d8d0f5;color:#1d1838}main a{color:#5b34b8}}
+
+.passbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,860px);display:flex;gap:2px;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:rgba(20,17,42,.97);border-top:1px solid #352d63;border-radius:20px 20px 0 0;z-index:60}
+.passbar a{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 1px;border-radius:14px;color:#f4f1ff;text-decoration:none;font-size:11px;font-weight:800}
+.passbar .icSvg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.passbar .navLbl{white-space:nowrap}
+.passbar .navBadge{position:static;white-space:nowrap;font-size:10px;line-height:1.35;padding:1px 6px;border-radius:99px;background:rgba(123,77,219,.38);color:#fff}
+html[lang=fr] .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}

@@ -334,3 +334,30 @@ html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
 .passbar .navBadge{position:static;transform:none;inset-inline-end:auto;left:auto;right:auto;top:auto;max-width:100%;overflow:visible}
+
+/* Visual batch A: lighter phone header, first action on first screen,
+   no text under 12px except the nav badge (>=10px), empty action speaks. */
+.passbar a{min-height:56px}
+.passbar .navBadge{font-size:10px;line-height:1.35;padding:1px 6px;background:rgba(123,77,219,.38);color:#fff}
+html[lang=fr] .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}
+.selfieTeams button small{font-size:12px}
+.runHint{margin:10px 0 0;font-weight:700;color:#ffb3c8}
+html[data-theme=light] .runHint{color:#b91c1c}
+#textPrompt[aria-invalid="true"]{border-color:#e2497f;outline:3px solid rgba(226,73,127,.30);outline-offset:1px}
+@media(max-width:560px){
+ .topbar{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;padding:8px 10px}
+ .brand{flex:1 1 auto;width:auto;min-width:0;gap:8px}
+ .mark{width:36px;height:36px;font-size:13px;border-radius:12px}
+ .brand h1{font-size:15px;line-height:1.35}
+ .actions{width:auto;flex:none;display:flex;flex-wrap:nowrap;gap:6px}
+ .langPick{min-height:44px;padding:4px 6px}
+ .langPick select{max-width:74px;font-size:13px;min-height:36px}
+ .themeBtn{min-height:44px;padding:8px 10px;font-size:14px}
+ .actions .back{min-height:44px;min-width:44px;padding:8px;justify-content:center}
+ .actions .back span{display:none}
+ .toolTabs{margin-top:12px;gap:6px}
+ .toolTabs button{min-height:48px;font-size:14px;padding-inline:2px}
+ .card{margin-top:12px;padding:16px}
+ .hint{font-size:15px;margin-bottom:10px}
+ .selfieTeams,.selfieStyles{margin:8px 0 6px}
+}

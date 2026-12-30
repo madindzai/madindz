@@ -96,8 +96,9 @@ window.MADINDZVoice={stopSpeak,get speaking(){return speaking},get ttsConfigured
 const settings=$('sheetSettings');
 const sec=document.createElement('div');sec.id='extrasSettings';
 sec.innerHTML=`
-<details class="settingsFold" data-settings-extra="memory"><summary><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> ذكرياتي المحفوظة</summary>
+<details class="settingsFold" data-settings-extra="memory"><summary><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg> يتذكر عني</summary>
 <div class="setcard settingsGroup settingsMemoryCard">
+ <div class="srow"><span class="tx"><b>محادثة بلا ذاكرة</b><span>هذه المحادثة لا تُحفظ ولا تستعمل الذاكرة</span></span><button type="button" class="switch" id="swNoMemory" role="switch" aria-checked="false" aria-label="محادثة بلا ذاكرة"></button></div>
  <p class="panel noBorder">نص برك، بموافقتك قبل الحفظ — لا صور لا فيديوهات. تقدر تعدّل ولا تمسح أي ذكرى.</p>
  <div id="memList"><p class="lead padInline">اضغط «جيب ذكرياتي» باش تشوف واش تحفظ.</p></div>
  <button type="button" class="srow" id="memLoad" data-feature="memory" hidden><span class="ic"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M8 7c2 1 2 3 0 4M16 7c-2 1-2 3 0 4M8 14c2 1 2 2 0 3M16 14c-2 1-2 2 0 3"/></svg></span><span class="tx"><b>جيب ذكرياتي</b><span id="memSource">من ذاكرتك المحفوظة إذا واجدة</span></span><span class="chev" aria-hidden="true">‹</span></button>
@@ -184,6 +185,15 @@ function renderMems(){const box=$('memList');
       if(it)it.text=text;save(MEM_LOCAL,all);
       toast('تبدّلت الذكرى على هذا الجهاز.');loadMems();};});}
 $('memLoad').onclick=loadMems;loadMems();
+/* No-memory chat: session-only, honest and reversible. madindz.js
+   gates memory use + chat persistence on this flag. */
+(()=>{const sw=$('swNoMemory');if(!sw)return;
+const sync=()=>{let on=false;try{on=sessionStorage.getItem('madindz-no-memory')==='1'}catch(e){}
+ sw.setAttribute('aria-checked',String(on))};
+sync();
+sw.onclick=()=>{let on=false;try{on=sessionStorage.getItem('madindz-no-memory')==='1';
+ if(on)sessionStorage.removeItem('madindz-no-memory');else sessionStorage.setItem('madindz-no-memory','1')}catch(e){}
+ sync();toast(on?'رجعت الذاكرة كما كانت.':'محادثة بلا ذاكرة — هذه المحادثة لا تُحفظ.');};})();
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
   if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
   if(!$('memConsent').checked){toast('وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}
@@ -273,8 +283,9 @@ $('syncImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   catch(err){toast('هذا الملف ليس من MADINDZ، فلم نستورد شيئاً.');}
   e.target.value='';};
 
-/* No service worker (22 Dec owner phone: dead-image trap). boot.js
-   unregisters any old SW + clears its caches; nothing re-registers. */
+/* Main service worker (/sw.js, registered in boot.js) is network-
+   first for the shell: fresh online, cached only offline. Foreign
+   or stale workers are still unregistered by boot.js. */
 /* Safe local draft engine (lazy): IndexedDB only, never uploaded.
    Text/idea/price/caption + thumbnail <=350KB, 24h expiry, sanitized. */
 (()=>{const S=window.MADINDZState;if(!S)return;
@@ -341,6 +352,88 @@ function trToast(t){const lang=window.__madindzLang||localStorage.getItem('madin
 const rawToast=window.toast;
 if(typeof rawToast==='function'){window.toast=t=>rawToast(trToast(t));}
 
+
+/* Smart touches (lazy): attachment plan, ?lang= offer, Escape folds.
+   Kept out of the first load; triggers live in madindz/integrated. */
+window.MADINDZAttachPlanRender=function(){
+ const p=$('pending'),files=window.MADINDZPendingFiles?MADINDZPendingFiles():[];
+ const old=document.getElementById('attachPlan');if(old)old.remove();
+ if(!p||!files.length)return;
+ const kinds=files.map(f=>/^image\//.test(f.type||'')||/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name||'')?'image':/\.csv$/i.test(f.name||'')?'csv':'text');
+ const kind=kinds.includes('image')?'image':kinds.includes('csv')?'csv':'text';
+ const kb=files.reduce((a,f)=>a+(f.size||0),0);
+ const size=kb>=1048576?(kb/1048576).toFixed(1)+' Mo':Math.max(1,Math.round(kb/1024))+' Ko';
+ const label=files.length>1?files.length+' ملفات · '+size:(files[0].name||'').slice(0,40)+' · '+size;
+ const plans={image:['صورة جاهزة — واش ندير بيها؟',[['اشرح الصورة','اشرح هذه الصورة ببساطة'],['حوّلها لإعلان','حوّل هذه الصورة إلى إعلان جاهز'],['استخرج النص','استخرج النص من هذه الصورة']]],
+ csv:['جدول جاهز — واش ندير بيه؟',[['لخّص الجدول','لخّص هذا الجدول'],['نظّم الجدول','نظّم هذا الجدول في نقاط واضحة'],['الأرقام المهمة','استخرج الأرقام المهمة من هذا الجدول']]],
+ text:['ملف جاهز — واش ندير بيه؟',[['لخّص الملف','لخّص هذا الملف'],['صحّح النص','صحّح هذا النص'],['حوّله لنقاط','حوّل هذا الملف إلى نقاط واضحة']]]};
+ const plan=plans[kind];
+ const box=document.createElement('div');box.className='acts';box.id='attachPlan';
+ box.setAttribute('data-attach-plan','');
+ const head=document.createElement('span');head.textContent=label+' — '+plan[0];
+ if(head.style)head.style.alignSelf='center';box.appendChild(head);
+ plan[1].forEach(([lbl,prompt])=>{const b=document.createElement('button');
+  b.type='button';b.className='shortcutAct';b.textContent=lbl;
+  b.onclick=()=>{const inp=$('inp');if(inp){inp.value=prompt;
+   delete inp.dataset.exampleMode;delete inp.dataset.exampleText;
+   if(window.MADINDZSyncComposer)MADINDZSyncComposer();inp.focus()}};
+  box.appendChild(b)});
+ if(p.parentNode)p.parentNode.insertBefore(box,p.nextSibling);};
+if(window.MADINDZPendingFiles&&MADINDZPendingFiles().length)MADINDZAttachPlanRender();
+
+/* ?lang= offer: saved choice stays; one clear tap accepts. */
+(()=>{try{const offer=window.__madindzLangOffer;if(!offer)return;
+ if(sessionStorage.getItem('mdz-lo-'+offer)==='1')return;
+ if(document.getElementById('langOffer'))return;
+ const names={ar:'العربية',fr:'Français',en:'English'};
+ const bar=document.createElement('div');bar.className='ctx show';bar.id='langOffer';
+ bar.setAttribute('role','status');
+ const txt=document.createElement('span');txt.textContent='رابط بلغة أخرى — تبدّل؟';
+ const yes=document.createElement('button');yes.type='button';yes.textContent=names[offer];
+ yes.onclick=()=>{bar.remove();
+  if(window.MADINDZIntegrated)MADINDZIntegrated.applyLang(offer)};
+ const no=document.createElement('button');no.type='button';no.textContent='ابْقَ على لغتي';
+ no.onclick=()=>{try{sessionStorage.setItem('mdz-lo-'+offer,'1')}catch(e){}bar.remove()};
+ bar.appendChild(txt);bar.appendChild(yes);bar.appendChild(no);
+ const host=$('chips')||$('hero');
+ if(host&&host.parentNode)host.parentNode.insertBefore(bar,host);
+ else document.body.prepend(bar);}catch(e){}})();
+
+/* Escape closes every panel, innermost first: an open fold inside
+   settings, then the sheet itself (madindz.js closeSheets). */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ const menu=$('composerMenu');
+ if(menu&&!menu.hidden)return;
+ const open=document.querySelectorAll('details[open]');
+ for(let i=open.length-1;i>=0;i--){const d=open[i];
+  if(d.closest&&d.closest('[hidden],[inert]'))continue;
+  d.removeAttribute('open');e.stopPropagation();e.preventDefault();return;}
+},true);
+
+/* One resume card for the latest unfinished work; never two. */
+function latestUnfinished(){const cands=[];const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const d=read('madindz-draft-sync-v1');if(d&&(d.idea||d.text)&&(!d.expiresAt||d.expiresAt>Date.now()))cands.push({kind:'draft',text:String(d.idea||d.text).slice(0,120),at:d.updatedAt||(d.expiresAt?d.expiresAt-86400000:0)});
+const m=read('madindz-service-memory');if(m&&m.idea)cands.push({kind:'service',text:String(m.idea).slice(0,120),at:Date.parse(m.at||'')||0});
+const c=read('madindz-real-chat-v1'),msgs=c&&Array.isArray(c.msgs)?c.msgs:[],last=msgs[msgs.length-1];
+if(last&&last.role==='user'&&last.content)cands.push({kind:'chat',text:String(last.content).slice(0,120),at:c.savedAt||0});
+cands.sort((a,b)=>b.at-a.at);return cands[0]||null}
+window.MADINDZLatestUnfinished=latestUnfinished;
+function showResumeCard(){try{
+if(sessionStorage.getItem('madindz-resume-dismissed')==='1')return;
+if(document.getElementById('resumeCard')||document.querySelector('.proResume'))return;
+const ctx=$('ctx');if(ctx&&!ctx.hidden&&ctx.classList.contains('show'))return;
+const item=latestUnfinished();if(!item)return;
+const host=$('chips')||$('hero');if(!host||!host.parentNode)return;
+const card=document.createElement('div');card.className='ctx show';card.id='resumeCard';
+const txt=document.createElement('span');txt.textContent='أكمل من حيث وقفت'+': '+item.text;
+const go=document.createElement('button');go.type='button';go.textContent='كمّل من هنا';
+go.onclick=()=>{card.remove();const inp=$('inp');if(inp){inp.value=item.text;delete inp.dataset.exampleMode;delete inp.dataset.exampleText;if(window.MADINDZSyncComposer)MADINDZSyncComposer();inp.focus();const chat=$('chat');if(chat)chat.scrollTo({top:0,behavior:'smooth'})}};
+const no=document.createElement('button');no.type='button';no.textContent='لا';no.setAttribute('aria-label','تجاهل');
+no.onclick=()=>{try{sessionStorage.setItem('madindz-resume-dismissed','1')}catch(e){}card.remove()};
+card.appendChild(txt);card.appendChild(go);card.appendChild(no);
+host.parentNode.insertBefore(card,host);}catch(e){}}
+window.MADINDZShowResumeCard=showResumeCard;setTimeout(showResumeCard,300);
 
 window.MADINDZExtras={renderConvs,loadMems,stopSpeak,get convs(){return convs}};
 })();

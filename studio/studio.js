@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=9cb2a6280979';s.integrity='sha384-Ist0MJFLjiY3oxOT1EuVoT2KjwyODp6nBMpI++Mwg/hrIqTcRTxHAgJ2TnIFQfU4';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=61b23b19ecb9';s.integrity='sha384-7yFo6xc4YWOZh/X2SZDFqqJ4VmA6gwtt4GTOVpzrB5zCJyItpf/qtoVv1bOXVNSY';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -2123,6 +2123,8 @@ async function runTextVideo(forceLite, skipPro){
   if (voiceState.recording) stopVoice();
   const prompt = $("textPrompt").value.trim().slice(0, 300);
   if (!prompt) {
+    const rh = $("runHint"); if (rh) rh.hidden = false;
+    $("textPrompt").setAttribute("aria-invalid", "true");
     status(mdzPick("اكتب جملة برك، والباقي علينا.",
       "Écris une phrase, on s’occupe du reste.",
       "Write one sentence, we do the rest."));
@@ -2276,6 +2278,10 @@ async function runTextVideo(forceLite, skipPro){
 
 
 $("runCmd").onclick = () => runTextVideo(false);
+{ const p = $("textPrompt"), rh = $("runHint");
+  if (p && rh) p.addEventListener("input", () => {
+    if (p.value.trim()) { rh.hidden = true; p.removeAttribute("aria-invalid"); }
+  }); }
 { const sel = $("langSelect");
   if (sel) sel.onchange = () => mdzApplyLanguage(sel.value, true);
   mdzApplyLanguage(MDZ_LANG, false); }

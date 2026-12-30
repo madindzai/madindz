@@ -54,6 +54,57 @@ function normalizeText(text) {
     .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0));
 }
+/* Trap layer (owner 30 Dec, measured 30/46 before): quoted text is
+   data, never an instruction; a negated clause yields to what follows
+   it in every language shape; an opinion/question about a wing noun
+   is explain, not the wing; two ordered verbs deliver the final
+   result with both steps kept (compoundSteps feeds the prompt). */
+const TRAP_VERB = "(?:ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|صلح|صحح|راجع|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|traduis|explique|ecris|translate|summarize|explain|write|fix|review)";
+const TRAP_SKILL = { "ترجم": "translate", "لخص": "summarize",
+  "اختصر": "summarize", "اشرح": "explain", "فسر": "explain",
+  "اكتب": "write", "حرر": "write", "صلح": "code", "صحح": "code",
+  "راجع": "code", "tarjem": "translate", "lakhes": "summarize",
+  "echrah": "explain", "achrah": "explain", "kteb": "write",
+  "aktab": "write", "resume": "summarize", "traduis": "translate",
+  "explique": "explain", "ecris": "write", "translate": "translate",
+  "summarize": "summarize", "explain": "explain", "write": "write",
+  "fix": "code", "review": "code" };
+function trapClean(text) {
+  let s = normalizeText(text).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  // Quoted content is the object being worked on, not a new order.
+  s = s.replace(/"[^"]*"|«[^»]*»/g, " ");
+  /* Typo canonicalization, one place for every router: misspelled
+     stems that are not real words (لخس/طرجم) and Darija لي-suffixes
+     (لخصلي/كتبلي/شرحلي, lakhesli/ktebli) become the canonical verb,
+     so negation, compound order and lead-verb guards all see the
+     same intent. «كتب لي» only before a writing object (books stay). */
+  s = s.replace(/لخس/g, "لخص").replace(/طرجم/g, "ترجم")
+    .replace(/شرحلي/g, "اشرح").replace(/كتبلي/g, "اكتب")
+    .replace(/(?<![\u0600-\u06FF])كتب\s+لي(?=\s+(?:اعلان|رساله|نص|مقال|رد|قصه|عنوان))(?![\u0600-\u06FF])/g, "اكتب")
+    .replace(/(ترجم|لخص|اشرح|اكتب|صلح|صحح)لي(?![\u0600-\u06FF])/g, "$1")
+    .replace(/\bchrahli\b/g, "echrah")
+    .replace(/\b(lakhes|tarjem|echrah|achrah|kteb|aktab)li\b/g, "$1")
+    .replace(/\bla5es\b/g, "lakhes").replace(/\btarjam\b/g, "tarjem")
+    .replace(/\bktabli\b/g, "kteb");
+  // Negated first clause yields: «بلا ما تلخص، ترجم برك»,
+  // «ما نيش حاب منشور، حاب نفهم», "ne traduis pas, explique",
+  // "don't summarize, just translate". Only when the negated part
+  // names a skill verb/noun, so ordinary sentences stay intact.
+  const neg = s.trim().match(new RegExp(
+    "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no|not|pas)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
+  const frNeg = s.trim().match(
+    /^(?:traduis|resume|explique|ecris)\s+pas[،,]\s*(.+)$/i);
+  if (frNeg) s = frNeg[1];
+  if (neg && new RegExp(TRAP_VERB +
+      "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود|summary|translation|resume|traduction|explication|explanation", "i").test(neg[1]))
+    s = neg[2];
+  // Trailing negation never steals the leading order:
+  // «غير لخص، ما تترجمش» "just summarize, do not translate".
+  const trail = s.match(/^(.{2,60}?)[،,]\s*(?:do not|don'?t|ما|لا|ne)(?=[\s،,]|$)[^،,]*$/i);
+  if (trail && new RegExp(TRAP_VERB, "i").test(trail[1])) s = trail[1];
+  return s;
+}
 // Every external fetch gets a hard timeout: a hung upstream must not hang chat.
 // A caller signal (client disconnect / shared deadline) is combined, never
 // replaced: aborting the caller aborts the upstream fetch too.
@@ -152,7 +203,7 @@ const SKILLS = {
   mesh: "مهمة مركبة: خطوات قصيرة مرتبة، وموافقة قبل أي فعل خارجي، ولا ادعاء تنفيذ على جهاز دون جسر مربوط وتأكيد.",
   projectideas: "أفكار مشاريع أصلية: مشكلة حقيقية، نموذج أولي بسيط، خطة اختبار وإطلاق صغيرة، دون نسخ منتج ودون أرقام سوق بلا مصدر.",
   proprompt: "نظّم المهمة داخلياً: هدف وقيود ومعايير قبول، ثم نفّذ وراجع النتيجة قبل التسليم. لا تعرض القالب الداخلي.",
-  darija: "فهم الدارجة الجزائرية والتونسية والمغربية والفرانكو، والجواب بالعربية الفصحى البسيطة فقط دون تكرار أو اختراع.",
+  darija: "قوتنا فهم الدارجة الجزائرية أولاً والفرانكو، وفهم التونسية والمغربية خدمة لا هوية، والجواب بالعربية الفصحى البسيطة فقط دون تكرار أو اختراع.",
   voice: "صوت واضح قصير: نص قابل للاستماع بالفصحى البسيطة، جمل قصيرة، دون روابط أو رموز زائدة.",
   memory: "ذاكرة بموافقة المستخدم فقط: استعمل المحفوظ عند الحاجة، وميّز المؤكد من غير المؤكد، ولا تخترع ذكرى.",
   studio: "الاستوديو على جهاز المستخدم: صورة وفيديو قصير وشرح صورة علمية بحركة 2.5D هادئة، بمعاينة وسيناريو قابل للتصحيح وتنزيل ومشاركة واحدة بموافقته، دون ادعاء توليد أو نشر لم يحدث؛ تحليل الصورة الخادمي يُعلن بوضوح، والموسيقى مولّدة بلا حقوق، والترجمة مكتوبة ما لم يوجد صوت حقيقي.",
@@ -176,7 +227,7 @@ const PERSONAS = {
   content: { skill: "write", prompt: "محتوى: نص قصير جاهز بخطاف قوي في أول سطر." },
 };
 
-// Only distinctive words score. Shared Maghrebi words never score alone
+// Only distinctive words score. Shared dialect words never score alone
 // (كيفاش/علاش/شحال/بزاف/كاين/لاباس/خويا/lab as/chhal/bzaf...): they used to
 // break ties by object order and mislabel dialect. Spelling variants do
 // discriminate: dz كيفاه/علاه vs ma كيفاش/علاش is too weak alone, so the
@@ -265,44 +316,6 @@ function detectDialect(text) {
   if (!ranked[0] || ranked[0][1] === 0 || ranked[0][1] === ranked[1][1])
     return /[\u0600-\u06FF]/.test(norm) ? "dz" : null;
   return ranked[0][0];
-}
-/* Trap layer (owner 30 Dec, measured 30/46 before): quoted text is
-   data, never an instruction; a negated clause yields to what follows
-   it in every language shape; an opinion/question about a wing noun
-   is explain, not the wing; two ordered verbs deliver the final
-   result with both steps kept (compoundSteps feeds the prompt). */
-const TRAP_VERB = "(?:ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|صلح|صحح|راجع|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|traduis|explique|ecris|translate|summarize|explain|write|fix|review)";
-const TRAP_SKILL = { "ترجم": "translate", "لخص": "summarize",
-  "اختصر": "summarize", "اشرح": "explain", "فسر": "explain",
-  "اكتب": "write", "حرر": "write", "صلح": "code", "صحح": "code",
-  "راجع": "code", "tarjem": "translate", "lakhes": "summarize",
-  "echrah": "explain", "achrah": "explain", "kteb": "write",
-  "aktab": "write", "resume": "summarize", "traduis": "translate",
-  "explique": "explain", "ecris": "write", "translate": "translate",
-  "summarize": "summarize", "explain": "explain", "write": "write",
-  "fix": "code", "review": "code" };
-function trapClean(text) {
-  let s = normalizeText(text).normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  // Quoted content is the object being worked on, not a new order.
-  s = s.replace(/"[^"]*"|«[^»]*»/g, " ");
-  // Negated first clause yields: «بلا ما تلخص، ترجم برك»,
-  // «ما نيش حاب منشور، حاب نفهم», "ne traduis pas, explique",
-  // "don't summarize, just translate". Only when the negated part
-  // names a skill verb/noun, so ordinary sentences stay intact.
-  const neg = s.trim().match(new RegExp(
-    "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no|not|pas)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
-  const frNeg = s.trim().match(
-    /^(?:traduis|resume|explique|ecris)\s+pas[،,]\s*(.+)$/i);
-  if (frNeg) s = frNeg[1];
-  if (neg && new RegExp(TRAP_VERB +
-      "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود|summary|translation|resume|traduction|explication|explanation", "i").test(neg[1]))
-    s = neg[2];
-  // Trailing negation never steals the leading order:
-  // «غير لخص، ما تترجمش» "just summarize, do not translate".
-  const trail = s.match(/^(.{2,60}?)[،,]\s*(?:do not|don'?t|ما|لا|ne)(?=[\s،,]|$)[^،,]*$/i);
-  if (trail && new RegExp(TRAP_VERB, "i").test(trail[1])) s = trail[1];
-  return s;
 }
 function compoundSteps(text) {
   let s = trapClean(text);
@@ -441,20 +454,20 @@ function detectSkillIntent(text) {
   // Places need an activity or explicit search, never "وين راك" alone.
   if (/(وين|فين|اين).{0,30}(نلقي|نلقا|كاين|يوجد)|ابحث عن مكان|دلني علي|اقرب (صيدليه|مطعم|محل|ورشه|طبيب|سوق|مقهي|فندق|مدرسه|مستشفي|عياده)|(?<![\u0600-\u06FF])(صيدليه|مطعم|محل|ورشه|طبيب|سوق|مقهي|فندق|مدرسه|مستشفي|عياده)(?![\u0600-\u06FF]).{0,20}(قريب|قريبه|قرب|حدايا|بجانبي)/.test(s))
     return "maps";
-  if (/ترجم|حو[ّ]?ل.{0,30}(للفرنسيه|للانجليزيه|للعربيه|الي الفرنسيه|الي الانجليزيه|الي العربيه)|بدل.{0,30}(للفرنسيه|للانجليزيه|للعربيه)|(شنو|واش|اشنو) (معني|تعني).{0,60}(بالفرنسيه|بالانجليزيه|بالعربيه|في الفرنسيه|في الانجليزيه)|\btranslate\b|traduis|translation|traduction/.test(s)) return "translate";
-  if (/لخص|تلخيص|اختصر|الخلاصه|الزبده|اعطيني.{0,20}نقاط|resume|summar/.test(s)) return "summarize";
+  if (/ترجم|حو[ّ]?ل.{0,30}(للفرنسيه|للانجليزيه|للعربيه|الي الفرنسيه|الي الانجليزيه|الي العربيه)|بدل.{0,30}(للفرنسيه|للانجليزيه|للعربيه)|(شنو|واش|اشنو) (معني|تعني).{0,60}(بالفرنسيه|بالانجليزيه|بالعربيه|في الفرنسيه|في الانجليزيه)|\btranslate\b|traduis|translation|traduction|\btarjem\b/.test(s)) return "translate";
+  if (/لخص|تلخيص|اختصر|الخلاصه|الزبده|اعطيني.{0,20}نقاط|resume|summar|\blakhes\b/.test(s)) return "summarize";
   // Fixing code beats explaining it; explaining code alone stays explain.
   if (/(صحح|صلح|اصلح|عندي).{0,30}(كود|خطا|bug|بايثون|جافاسكريبت|python|javascript)|كود|برمج|\bfonction\b|\bfunction\b|python|javascript|بايثون|جافاسكريبت|\bbug\b|\bdebug\b/.test(s) &&
       !/^(اشرح|فسر|فهمني)/.test(s.trim())) return "code";
   if (/(صفحه|ملف|موقع).{0,20}(html|اتش تي ام ال)|html.{0,20}(كامل|واحد|فيه|معاينه)/.test(s)) return "code";
-  if (/اشرح|شرح|فسر|فهمني|معني|كيفاش|كفاش|علاش|علاه|واش ندير|واش رايك|نصيحه|انصحني|كيف يعمل|\bexplain\b|explique|pourquoi|comment fonctionne/.test(s)) return "explain";
+  if (/اشرح|شرح|فسر|فهمني|معني|كيفاش|كفاش|علاش|علاه|واش ندير|واش رايك|نصيحه|انصحني|كيف يعمل|\bexplain\b|explique|pourquoi|comment fonctionne|\b(?:echrah|achrah)\b/.test(s)) return "explain";
   if (/كود|برمج/.test(s)) return "code";
   // A bare noun is a statement, not an order: «المنشور تاع البارح
   // عجبني» is chat. Writing needs a verb or a request marker.
   if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
   if (/(دير|اعمل|اكتب|جهز|حضر|صاوب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
       /\bun titre\b|\ba title\b/i.test(s)) return "write";
-  if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b/.test(s) ||
+  if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b|\b(?:kteb|aktab)\b/.test(s) ||
       /(حاب|بغيت|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
     return "write";
   return null;
@@ -524,8 +537,7 @@ function resolveSkill(text) {
   const generic = ["write", "explain", "summarize", "translate", "code", "chat"];
   if (intent && !generic.includes(intent)) return intent;
   if (intent && /^(ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|ecris|translate|summarize|explain|write)(?=[\s:،,]|$)/
-      .test(normalizeText(text).normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "").trim()))
+      .test(trapClean(text).trim()))
     return intent;
   if (domain) return domain;
   return intent || "chat";
@@ -533,17 +545,30 @@ function resolveSkill(text) {
 // Follow-up inheritance: a short pronoun/edit order («قصّرها للنصف»
 // «نفسها بالفرنسية» «وحدة أخرى كيفها») keeps the previous user
 // request's skill and token cap instead of falling to short chat.
+// Between the lines too: one letter, «؟», «نعم», «زيد», «الثاني»,
+// «هذيك», Franco zid/kammel — with history they continue the topic,
+// never start over. Greetings/thanks and a clear new order never
+// inherit; a chain of follow-ups walks back to the last clear skill.
 function followUpSkill(text, cleaned) {
-  const t = normalizeText(text).trim();
-  if (t.length > 60) return null;
-  if (!/^(قصرها|قصّرها|نفسها|بدلها|وحدة أخرى|وحده اخري|كمّل|كمل|زيدها|نقصها|طولها|رسمية أكثر|رسميه اكثر|بالفرنسية|بالفرنسيه|بالإنجليزية|بالانجليزيه|أقصر|اقصر|أطول|اطول)/.test(t) &&
-      !/(للنصف|كيفها|من وين حبست|رسمية أكثر|رسميه اكثر)$/.test(t))
-    return null;
+  const shape = raw => {
+    const t = normalizeText(raw).replace(/[؟?!.،,؛:«»"()]/g, " ")
+      .replace(/\s+/g, " ").trim();
+    if (String(raw || "").trim().length > 60) return false;
+    return !t || t.length <= 2 || /^\d+$/.test(t) ||
+      /^(نعم|ايه|اه|اوكي|صح|تمام|كمل|زيد|زيدني|زيد شويه|و بعد|وبعد|بعد|علاش|علاه|كيفاش|كفاش|الاول|الثاني|الثالث|هذيك|هذاك|نفس الشي|zid|kammel|kamel|w ba3d|ba3d|3lach|kifach|(نعم|ايه|اه) كمل)$/.test(t) ||
+      /^(قصرها|نفسها|بدلها|وحده اخري|زيدها|نقصها|طولها|رسميه اكثر|بالفرنسيه|بالانجليزيه|اقصر|اطول|بدل غير|غير غير|قصر شويه|طول شويه)/.test(t) ||
+      /(للنصف|كيفها|من وين حبست|رسميه اكثر)$/.test(t);
+  };
+  if (!shape(text)) return null;
   const users = (Array.isArray(cleaned) ? cleaned : [])
     .filter(m => m.role === "user");
   if (users.length < 2) return null;
-  const prev = resolveSkill(users[users.length - 2].content);
-  return prev && prev !== "chat" ? prev : null;
+  for (let i = users.length - 2; i >= 0; i--) {
+    const prev = resolveSkill(users[i].content);
+    if (prev && prev !== "chat") return prev;
+    if (!shape(users[i].content)) return null;
+  }
+  return null;
 }
 
 // OpenRouter free-model routing by skill (only active when secrets are set).
@@ -673,8 +698,8 @@ const TRUTH_RULES =
   "ما لا تعرفه قل «لا أعرف/غير مؤكد» بصراحة، وما نقص ويغيّر النتيجة اسأل عنه سؤالاً واحداً قصيراً، وإلا أكمل بافتراض آمن معلن. " +
   "في الحساس: أجب بما هو آمن ومفيد واذكر الحد باختصار دون وعظ. إذا أخطأت فاعترف وصحح.";
 const DIALECT_RULES =
-  "الفهم: افهم الدارجة الجزائرية والتونسية والمغربية بالحرف العربي، والكتابة اللاتينية/الفرانكو (3=ع، 7=ح، 9=ق، 5=خ) وخلطها بالفرنسية، والفرنسية والإنجليزية، دون تصحيح للمستخدم، لا قوائم كلمات ولا ردود محفوظة ولا على كلمة مفتاحية. " +
-  "الرد: بلغة الواجهة وحدها كما تحددها آخر تعليمة لغة؛ في العربية أجب بالفصحى البسيطة فقط صفر أخطاء، ممنوع الدارجة في جوابك نهائياً ولا فرانكو وممنوع خلط اللغات. لغة الجواب تحددها آخر تعليمة لغة في هذا النظام، وهي وحدها الحاكمة.";
+  "الفهم: افهم الدارجة الجزائرية والتونسية والمغربية، الجزائرية أولاً قوتنا والباقي خدمة لا هوية، بالحرف العربي والفرانكو (3=ع، 7=ح، 9=ق، 5=خ) وخلط الفرنسية، والفرنسية والإنجليزية، بلا تصحيح للمستخدم، لا قوائم كلمات ولا ردود محفوظة ولا على كلمة مفتاحية. " +
+  "الرد: بلغة الواجهة وحدها كما تحددها آخر تعليمة لغة؛ في العربية أجب بالفصحى البسيطة فقط صفر أخطاء، ممنوع الدارجة في جوابك نهائياً ولا فرانكو وممنوع خلط اللغات. لغة الجواب تحددها آخر تعليمة لغة وحدها.";
 const FORMAT_CONTRACT =
   "شكل الجواب يناسب المهمة: جواب مباشر أولاً ثم الشرح عند الحاجة، نص جاهز للكتابة، نقاط للتلخيص، كود مغلق للبرمجة. Markdown خفيف فقط عند الحاجة، ودون HTML، واختم بخطوة عملية إن نفعَت.";
 const SYSTEM = MASTER_CORE + " " + TRUTH_RULES + " " + DIALECT_RULES + " " + FORMAT_CONTRACT;
@@ -931,7 +956,7 @@ function replyQualityBad(text, mode, opts = {}) {
 }
 const SECURITY_HEADERS = {
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-F/VoFJgmxzs/2Rz26m2ckF63ugkb8W9fMmbPhuDMsE0='; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-3NYkiXi+Z+ShlyO14OSz3h7u+0aYfXFFTBf1EagbV2M='; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "x-permitted-cross-domain-policies": "none",
@@ -994,7 +1019,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "b884471c8bc4", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "78e9b61a6b86", "/i18n-dict.js": "38ebd0c89f37", "/i18n.js": "1075556947c0", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "ad2d05903aaf", "/madindz.css": "0c046ed64372", "/madindz.js": "bf9b6bfdeb8e", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "64b1d2e983b7", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "9cb2a6280979", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "63d57e0c0f27", "/studio/sw.js": "991c1dbfcb55", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "b6feaf5664d9", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "b7fd524546eb", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a300f99b10cc", "/i18n-dict.js": "65ffac03475b", "/i18n.js": "246092011afe", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "78aad6cf96dd", "/madindz.css": "29f3a951c96c", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "2f1ebf24a3c2", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "61b23b19ecb9", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "78993d696fa3", "/studio/sw.js": "8474d31a446d", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1590,7 +1615,13 @@ function needsSearch(text) {
   // used to trigger a third-party search with the user's full text.
   const s = normalizeText(text);
   const year = new Date().getUTCFullYear();
-  return /اخبار|actualité|actualite|\bnews\b|اخر التطورات|ما الجديد|سعر|اسعار|ثمن|نتيجه المباراه|نتائج المباريات|طقس|\blatest\b|prix/.test(s);
+  return /اخبار|actualité|actualite|\bnews\b|اخر التطورات|ما الجديد|سعر|اسعار|ثمن|نتيجه المباراه|نتائج المباريات|طقس|\blatest\b|prix/.test(s) ||
+    // Current unknown: result/event today or yesterday needs a source,
+    // never a guessed answer («شكون ربح الماتش البارح؟»).
+    /(شكون|من|واش|شنو).{0,25}(ربح|فاز|خسر).{0,25}(البارح|اليوم|الماتش|المباراه)/.test(s) ||
+    /(واش|شنو|اشنو).{0,15}(صرا|وقع|حدث).{0,20}(اليوم|البارح|درك|الان)/.test(s) ||
+    /اخر.{0,15}(نتيجه|خبر|تطور|مباراه)/.test(s) ||
+    /نتيجه.{0,15}(الماتش|المباراه)/.test(s);
 }
 async function liveSearch(env, query) {
   // Primary: Tavily (1,000 free credits/month, no card). Option: SerpApi
@@ -3085,14 +3116,29 @@ function agentPlan(text, opts = {}) {
   }
   // Name the real external action in the matrix, never a generic
   // publish: delete/pay/send/schedule/device each stop for approval.
-  const ext = normalizeText(t);
-  const extName = /احذف|امسح كل|delete/.test(ext) ? "delete"
+  // trapClean first: a negated external («لا تنشر هذا، اكتب مسودة»)
+  // is a draft order, never an approval request.
+  const ext = trapClean(t);
+  const extName = /احذف|امسح|فسخ|delete/.test(ext) ? "delete"
     : /ادفع|خلص|pay/.test(ext) ? "pay"
-    : /ابعث|ابعت|ارسل|send/.test(ext) ? "send"
+    : /ابعث|ابعت|ارسل|صيفط|send/.test(ext) ? "send"
     : /جدول|schedule/.test(ext) ? "schedule"
     : /حاسوبي|جهازي|device/.test(ext) && AGENT_EXTERNAL.test(ext) ? "device"
     : AGENT_EXTERNAL.test(ext) ? "publish" : null;
-  if (extName) calls.push({ name: extName, args: { target: "external" } });
+  if (extName) {
+    // Alternative path: prepare the draft inside MADINDZ first; only
+    // the external act waits for approval, the work never stalls.
+    const draftTool = /بوستر|منشور|poster/.test(ext) ? "draft_poster"
+      : /لخص|lakhes/.test(ext) ? "summarize"
+      : /ترجم|tarjem/.test(ext) ? "translate"
+      : /اشرح|echrah/.test(ext) ? "explain"
+      : /اكتب|اعلان|رساله|kteb/.test(ext) ? "write_text"
+      : /فيديو|ستوديو|studio/.test(ext) ? "draft_studio"
+      : /كود|code/.test(ext) ? "plan_code" : null;
+    if (draftTool && !calls.some(c => c.name === draftTool))
+      calls.push({ name: draftTool, args: { goal: t.slice(0, 300) } });
+    calls.push({ name: extName, args: { target: "external" } });
+  }
   return calls.slice(0, 4).map(c => ({ ...c, ...validateAgentToolCall(c) }));
 }
 /* Task sequence (owner 30 Dec): silent internal order for composite
@@ -3105,7 +3151,7 @@ const TASK_SEQUENCE =
   "تسلسل داخلي صامت لا تعرضه: أدرك المدخلات المتاحة، افهم الهدف والسياق والقيود، " +
   "استحضر الذاكرة والمصادر عند الصلة فقط، قارن الحلول واختر الأقل خطراً، " +
   "خطط بالأولوية دون انحراف عن الهدف، نفّذ بالأدوات المتاحة بصدق، " +
-  "راجع النتيجة ضد معايير القبول وصحح أو أعد المحاولة عند الخطأ، " +
+  "راجع النتيجة ضد معايير القبول، وعند عقبة جرّب بديلاً آمناً أو سلّم الجزئي المعلن دون ادعاء ما لم يحدث، " +
   "وتعلّم من تصحيح الإنسان بموافقته وخصوصيته فقط. انقل الخبرة بين المجالات بحذر، " +
   "وتعلم من أمثلة قليلة دون تعميم متسرع، واعترف بحدود علمك.";
 /* Next stage after the nine-step sequence: transfer, few-shot,
@@ -3222,7 +3268,21 @@ function learningProfile(text, history, checkpoint) {
     .map(v => cleanProfileText(v, 160)).filter(Boolean);
   const cpConstraints = (Array.isArray(cp.constraints) ? cp.constraints : [])
     .map(v => cleanProfileText(v, 200)).filter(Boolean);
+  /* Big goal in one message («هدفي نفتح محل: ميزانية، مكان، معدات،
+     تسويق. قسمها خطوات وتبع حالة كل خطوة»): split its own clauses
+     into pending steps with state, no extra model call. Only on an
+     explicit split/state/goal ask, never on ordinary commas. */
+  const splitAsk = /(قسمها|قسمو|خطوات|مراحل|حاله كل خطوه|تبع حاله|هدف كبير|هدفي|هدفنا)/.test(current);
+  const derivedSteps = splitAsk
+    ? String(text || "").split(/[:：]/).slice(1).join("،")
+        .split(/[،,؛;]|\s+ثم\s+/)
+        .map(v => cleanProfileText(v.split(".")[0].replace(/^\s*و/, ""), 160))
+        .filter(v => v.length >= 3 &&
+          !/(قسم|خطوات|تبع|حاله كل)/.test(normalizeText(v)))
+        .slice(0, 8)
+    : [];
   const longGoal = msgs.length >= 8 || Boolean(cp.goal) ||
+    derivedSteps.length >= 3 ||
     /(هدف طويل|مشروع|خطه|خطة|مرحله|مرحلة|استئناف|نكمل بعد|long goal|project|resume)/.test(current);
   const novel = /(جديد تماما|جديدة تماماً|اول مره|أول مرة|لا يوجد مثال|غير معروف|brand new|first time|novel)/.test(current);
   const currentFact = needsSearch(text) ||
@@ -3240,9 +3300,13 @@ function learningProfile(text, history, checkpoint) {
     checkpoint: longGoal ? {
       goal, done: uniq([...cpDone, ...done]),
       constraints: uniq([...cpConstraints, ...constraints]),
-      next: next || "أكمل من آخر نقطة مؤكدة دون إعادة ما تم",
+      next: next || derivedSteps[0] ||
+        "أكمل من آخر نقطة مؤكدة دون إعادة ما تم",
       steps: planSteps(uniq([...cpDone, ...done]),
-        next || "أكمل من آخر نقطة مؤكدة دون إعادة ما تم", cp.steps),
+        next || derivedSteps[0] ||
+          "أكمل من آخر نقطة مؤكدة دون إعادة ما تم",
+        [...(Array.isArray(cp.steps) ? cp.steps : []),
+          ...derivedSteps.map(text => ({ text, status: "pending" }))]),
       resume: "استأنف الهدف نفسه، لا تبدأ من الصفر ولا تنحرف عنه",
     } : null,
     regressionCases: regressionCases(corrections, examples, all),
@@ -3260,14 +3324,30 @@ function taskSequencePlan(text, opts = {}) {
   if (opts.video || /فيديو|video/.test(t)) inputs.push("video");
   if (opts.device || /جهازي|حاسوبي|هاتفي|device|computer/.test(t))
     inputs.push("device");
-  const external = AGENT_EXTERNAL.test(t) ||
-    /(انشر|ابعث|ابعت|ارسل|ادفع|خلص|احذف|امسح|جدول|publish|send|pay|delete|schedule)/.test(t);
-  const high = /(ادفع|خلص|احذف|امسح كل|pay|delete all|device)/.test(t);
+  // trapClean: a negated external is a draft order, not approval.
+  const clean = trapClean(raw);
+  const external = AGENT_EXTERNAL.test(clean) ||
+    /(انشر|ابعث|ابعت|ارسل|صيفط|ادفع|خلص|احذف|امسح|جدول|publish|send|pay|delete|schedule)/.test(clean);
+  const high = /(ادفع|خلص|احذف|امسح كل|pay|delete all|device)/.test(clean);
   const needs = [];
   if (opts.memory) needs.push("memory");
   if (needsSearch(raw)) needs.push("live_search");
   for (const tool of (Array.isArray(opts.tools) ? opts.tools : []))
     if (tool && !needs.includes(tool)) needs.push(String(tool).slice(0, 40));
+  const profile = learningProfile(raw, opts.history, opts.checkpoint);
+  const verification = verifyToolResult(opts.toolResult);
+  const blockedStep = Boolean(profile.checkpoint &&
+    profile.checkpoint.steps.some(s => s.status === "blocked"));
+  /* Obstacle -> alternative, decided silently before execution:
+     external waits as an inside draft, a failed tool tries another
+     safe path, a blocked step stays declared while the rest moves. */
+  const fallback = external
+    ? "بديل آمن: جهّز مسودة داخل MADINDZ واعرضها للمراجعة، والتنفيذ الخارجي بموافقة صريحة فقط"
+    : opts.toolResult && !verification.verified
+      ? "بديل آمن: جرّب مصدراً أو طريقاً آخر داخل MADINDZ، وإلا سلّم الجزئي المعلن وقل ما لم يثبت"
+      : blockedStep
+        ? "بديل آمن: أكمل الخطوات غير المحجوبة واترك المحجوبة معلنة حتى يفتحها الإنسان"
+        : "بديل آمن عند عقبة: غيّر الطريق داخل MADINDZ أو سلّم الجزئي المعلن، دون ادعاء ما لم يحدث";
   return {
     inputs,
     needs,
@@ -3295,8 +3375,9 @@ function taskSequencePlan(text, opts = {}) {
       "حدود العلم معلنة عند الجديد أو الحالي أو الدقيق",
     ],
     learning: "consented_memory_only",
-    verification: verifyToolResult(opts.toolResult),
-    profile: learningProfile(raw, opts.history, opts.checkpoint),
+    fallback,
+    verification,
+    profile,
   };
 }
 function taskSequencePrompt(plan) {
@@ -3308,6 +3389,9 @@ function needsTaskSequence(skill, text, route, deep) {
   if (["orchestrate", "mesh", "proprompt"].includes(skill)) return true;
   const t = normalizeText(text);
   if (/(طبق نفس|انقل.*(?:طريقه|طريقة|خبره|خبرة)|مثال\s*[:：]|الصحيح هو|المقصود هو|جديد تماما|اول مره|أول مرة|استئناف|نكمل بعد|apply the same|transfer|example\s*:|correction is|brand new|resume)/.test(t))
+    return true;
+  // Big goal split/state ask enters the sequence at any length.
+  if (/(هدف كبير|قسمو|قسمها|قسم.*خطوات|تبع حاله|حاله كل خطوه)/.test(t))
     return true;
   return t.length >= 90 &&
     /(ثم|وبعدها|بعد ذلك|خطوه خطوه|قارن|خطة|خطه|مشروع|هدف|راجع|تحقق|then|plan|compare)/.test(t);
@@ -3402,7 +3486,7 @@ const AUTOPILOT_GUARDRAILS = Object.freeze({
 const AUTOPILOT_EXTERNAL =
   /انشر|نشر|ابعث|أرسل|ادفع|خلّص|امسح|احذف|ثبّت|جدول|publier|envoyer|payer|supprimer|publish|send|pay|delete/i;
 function autopilotPlan(text) {
-  const t = normalizeText(String(text || "").slice(0, 1000));
+  const t = trapClean(String(text || "").slice(0, 1000));
   let action = "answer";
   if (/بوستر|منشور|اعلان|poster|post/.test(t)) action = "draft_poster";
   else if (/فيديو|صورة|ستوديو|studio|video|image/.test(t)) action = "draft_studio";
@@ -4741,7 +4825,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:50:29.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T04:24:31.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
