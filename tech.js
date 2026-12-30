@@ -150,7 +150,9 @@
     var copy=Object.assign({},techTask);
     techDb().then(function(db){
       if(!db)return;
-      try{db.transaction('tasks','readwrite').objectStore('tasks').put(copy);}catch(e){}
+      try{var store=db.transaction('tasks','readwrite').objectStore('tasks');store.put(copy);
+        var all=store.getAll();all.onsuccess=function(){var rows=(all.result||[]).sort(function(a,b){return b.at-a.at;});
+          rows.slice(20).forEach(function(r){try{store.delete(r.id);}catch(e){}});};}catch(e){}
     });
   }
   function techLoadLast(){
@@ -164,9 +166,11 @@
             techTask=rows[0];text.value=rows[0].text||'';
             if(answer)answer.hidden=false;
             techRenderAnswer(rows[0].result);
-            planReady=true;
-            if(approveBtn)approveBtn.disabled=false;
-            if(rejectBtn)rejectBtn.disabled=false;
+            planReady=rows[0].approval==='pending'||!rows[0].approval;
+            if(approveBtn)approveBtn.disabled=!planReady;
+            if(rejectBtn)rejectBtn.disabled=!planReady;
+            if(badge&&rows[0].approval==='approved')badge.textContent=tt('approved');
+            if(badge&&rows[0].approval==='rejected')badge.textContent=tt('rejected');
             if(status)status.textContent=tt('restored');
             syncPreview();
           }
@@ -186,16 +190,17 @@
       var codeHash=await techSha256(techTask.result||'');
       var r=await fetch('/api/tech/approve',{method:'POST',
         headers:{'content-type':'application/json'},
-        body:JSON.stringify({taskId:techTask.id,tool:'apply-result',codeHash:codeHash})});
+        body:JSON.stringify({taskId:techTask.id,tool:'apply-result',codeHash:codeHash,wing:techTask.wing,goal:(techTask.text||'').slice(0,500),result:(techTask.result||'').slice(0,8000)})});
       var j=await r.json().catch(function(){return {};});
       if(!r.ok||!j.ok)throw new Error('approve');
-      techTask.approval='approved';techTask.approvalSig=j.sig;techSave();
+      techTask.approval='approved';techTask.approvalSig=j.sig;techTask.approvalExp=j.exp;techTask.approvalNonce=j.nonce;techTask.approvalHash=j.codeHash;techSave();
       if(badge)badge.textContent=tt('approved');
       setState('',tt('approved'),2);
       if(status)status.textContent=tt('approveOk');
       if(techTask.wing==='poster'||techTask.wing==='studio'){
         var host=techTask.wing==='poster'?'https://poster.madindz.eu.org/':'https://studio.madindz.eu.org/';
-        window.open(host+'?goal='+encodeURIComponent((techTask.text||'').slice(0,200)),'_blank','noopener');
+        var opened=window.open(host+(j.handoff?'?handoff='+encodeURIComponent(j.handoff):'?goal='+encodeURIComponent((techTask.text||'').slice(0,200))),'_blank','noopener');
+        if(!opened&&status)status.textContent=tt('approveOk')+' '+(techTask.wing==='poster'?'poster.madindz.eu.org':'studio.madindz.eu.org');
       }
     }catch(e){
       approveBtn.disabled=false;rejectBtn.disabled=false;
@@ -208,6 +213,15 @@
     if(badge)badge.textContent=tt('rejected');
     if(status)status.textContent=tt('editRetry');
     text.focus();
+  });
+  var wipeBtn=document.getElementById('techWipe');
+  if(wipeBtn)wipeBtn.addEventListener('click',function(){
+    try{localStorage.removeItem('madindz-tech-draft');}catch(e){}
+    try{indexedDB.deleteDatabase('madindz-tech');}catch(e){}
+    techTask={id:'',wing:'madindz',mode:'build',lang:techLang,text:'',result:'',approval:'pending',at:0};
+    if(text)text.value='';if(answer)answer.hidden=true;resetApproval();syncPreview();
+    if(status)status.textContent=tt('ready');
+    wipeBtn.disabled=true;
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
     if(abortCtl){abortCtl.abort();}

@@ -33,7 +33,7 @@ ok(js.includes('حفظنا ما وصل'), 'partial saved on stop');
 /* guest IndexedDB, no account */
 ok(js.includes("indexedDB.open('madindz-tech'") && js.includes('techSave()') &&
    js.includes('techLoadLast()'), 'guest IndexedDB save/restore');
-ok(js.includes("window.open(host+'?goal='"), 'wing push only on approval');
+ok(js.includes("window.open(host+(j.handoff?'?handoff='"), 'wing push only on approval with result handoff');
 
 /* isolated sandbox */
 ok(js.includes("frame.setAttribute('sandbox','allow-scripts')") &&

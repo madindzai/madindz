@@ -132,7 +132,7 @@ const usageBtn=$('usageLoad');if(usageBtn)usageBtn.onclick=()=>{const el=$('usag
    for signed-in users. The old memory subroutes never existed
    server-side (405/404) and the fallback hid that behind a success
    toast, so no dead call is made here anymore. */
-const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local';
+const MEM_LOCAL='madindz-memories-local';let memItems=[],memFrom='local',serverMems=[];
 /* Same memory rule as proactive/worker: strip phone/email/secret/price/media */
 const cleanMemText=t=>String(t??'')
  .replace(/data:(?:image|video|audio)\/[^\s]+/gi,' ')
@@ -146,14 +146,30 @@ const validMems=v=>Array.isArray(v)?v.filter(m=>m&&typeof m==='object'&&typeof m
  .map(m=>({id:String(m.id),kind:typeof m.kind==='string'?m.kind:'note',text:cleanMemText(m.text)}))
  .filter(m=>m.text.length>=2):[];
 async function loadMems(){memItems=validMems(load(MEM_LOCAL,[]));memFrom='local';
-  $('memSource').textContent='ذكريات هذا الجهاز — تتزامن مع حسابك إن دخلت بـ Gmail';
-  renderMems();}
+  $('memSource').textContent='ذكريات هذا الجهاز والخادم — كل واحدة تُمسح وحدها';
+  renderMems();
+  try{const deviceId=localStorage.getItem('madindz-device')||'';
+    if(deviceId){const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'general',action:'list'})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&Array.isArray(d.memories)){serverMems=d.memories.filter(m=>m&&m.id&&m.text).map(m=>({id:String(m.id),text:cleanMemText(m.text)}));renderMems();}}
+  }catch(e){}}
 function renderMems(){const box=$('memList');
   box.innerHTML=memItems.length?memItems.map(m=>`<div class="convRow" data-mem="${esc(m.id)}">
     <span class="convOpen"><b>${esc(m.text)}</b><span>${esc(m.kind||'note')}</span></span>
     <button type="button" data-medit="${esc(m.id)}" aria-label="عدّل الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg></button>
     <button type="button" data-mdel="${esc(m.id)}" aria-label="امسح الذكرى"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('')
     :'<p class="lead padInline">ما عندكش ذكريات محفوظة درك.</p>';
+  if(serverMems.length)box.innerHTML+=serverMems.map(m=>`<div class="convRow" data-smem="${esc(m.id)}">
+    <span class="convOpen"><b>${esc(m.text)}</b><span>على الخادم</span></span>
+    <button type="button" data-smdel="${esc(m.id)}" aria-label="امسح هذه الذكرى من الخادم"><svg class="icSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></div>`).join('');
+  box.querySelectorAll('[data-smdel]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{const deviceId=localStorage.getItem('madindz-device')||'';
+      const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'general',action:'delete_one',id:b.dataset.smdel})});
+      if(!r.ok)throw new Error('del');
+      serverMems=serverMems.filter(x=>x.id!==b.dataset.smdel);
+      toast('تمسحت الذكرى من الخادم.');renderMems();
+    }catch(e){b.disabled=false;toast('ما تمسحتش الذكرى من الخادم. عاود بعد قليل.');}});
   box.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=async()=>{
     save(MEM_LOCAL,validMems(load(MEM_LOCAL,[])).filter(x=>x.id!==b.dataset.mdel));
     toast('تمسحت الذكرى من هذا الجهاز.');loadMems();});
