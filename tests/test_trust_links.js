@@ -26,6 +26,6 @@ ok(mixed.length===2,'only trusted remain '+JSON.stringify(mixed));
 ok(mixed[0].url.includes('gov.dz'),'official ranks first');
 ok(api.trustedResults([{title:'x',url:'http://x.example.com'}]).length===0,
  'all untrusted -> honest empty');
-ok(/trustedResults\(results\)/.test(w),'both providers filtered');
+ok((w.match(/trustedResults\(results, query\)/g)||[]).length>=3,'both providers filtered');
 if(fails.length){console.error('FAIL '+fails.length+'/'+n);fails.forEach(f=>console.error(' - '+f));process.exit(1);}
 console.log('test_trust_links OK '+n+'/'+n);

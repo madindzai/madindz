@@ -8,5 +8,5 @@ for(const w of ['بيتا','كشط','موسوم'])ok(!h.includes(w)&&!js.include
 ok(h.includes('<title>MADINDZ</title>')&&h.includes('rel="canonical" href="https://madindz.eu.org/"'),'identity+canonical');
 ok(h.includes('og:image')&&h.includes('twitter:image')&&h.includes('name="robots"'),'og/twitter/robots');
 ok(!/href="http:\/\//.test(h)&&!/src="http:\/\//.test(h),'no http assets');
-for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','https://studio.madindz.eu.org/'])ok(sm.includes(u),'sitemap '+u);
+for(const u of ['https://madindz.eu.org/','https://studio.madindz.eu.org/'])ok(sm.includes(u),'sitemap '+u);ok(!sm.includes('poster.madindz'),'sitemap no noindex poster');
 console.log(`nav_copy_seo ${n-f}/${n}`);process.exit(f?1:0);

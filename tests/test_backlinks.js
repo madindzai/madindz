@@ -3,7 +3,7 @@ const wings=['https://madindz.eu.org/','https://poster.madindz.eu.org/','https:/
 const pages=['index.html','studio/index.html','privacy.html','terms.html','data-deletion.html','today.html','poster/index.html','404.html','studio/404.html'];
 for(const p of pages){const s=fs.readFileSync(p,'utf8');for(const u of wings)ok(s.includes('href="'+u+'"'),p+' links '+u);
  ok(!/rel="nofollow"[^>]*madindz|madindz[^>]*rel="nofollow"/.test(s),p+' clean follow');}
-const sm=fs.readFileSync('sitemap.xml','utf8');for(const u of wings)ok(sm.includes('<loc>'+u+'</loc>'),'sitemap '+u);
+const sm=fs.readFileSync('sitemap.xml','utf8');for(const u of wings.filter(u=>!u.includes('poster')))ok(sm.includes('<loc>'+u+'</loc>'),'sitemap '+u);ok(!sm.includes('poster.madindz'),'sitemap no noindex poster');
 const idx=fs.readFileSync('index.html','utf8');
 ok((idx.match(/class="wingFoot"/g)||[]).length===1,'wing links once main');
 ok((idx.match(/class="followIcons"/g)||[]).length===1,'follow icons kept once');

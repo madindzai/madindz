@@ -27,7 +27,7 @@ for(const f of ['index.html','integrated.js','today.html','data-deletion.html','
  ok(!/(instagram|tiktok|youtube|twitter|x)\.com\//i.test(s),f+' no old external social account links');
  ok([...s.matchAll(/facebook\.com\/([^"/]+)/g)].every(m=>m[1]==='madindz.eu'),f+' only MADINDZ Facebook account linked');
 }
-ok(idx.includes('https://poster.madindz.eu.org/')&&read('sitemap.xml').includes('https://poster.madindz.eu.org/'),'Poster identity present on MADINDZ domain');
+ok(idx.includes('https://poster.madindz.eu.org/')&&!read('sitemap.xml').includes('poster.madindz'),'Poster identity linked, noindex stub out of sitemap');
 ok(!read('integrated.js').includes("fetch('/api/poster/mode')"),'no absent poster mode fetch');
 ok(read('integrated.js').includes('ما يتنشر والو برا'),'poster hint honest');
 const sm=read('sitemap.xml');

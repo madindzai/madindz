@@ -16,7 +16,7 @@ assert(hd.includes('Strict-Transport-Security')&&hd.includes("frame-ancestors 'n
 assert(p.includes('<h1>المنشورات'));
 assert(n.includes('name="description"')&&n.includes('noindex'));
 assert(s.includes('name="description"')&&s.includes('noindex'));
-assert(r.includes('Sitemap: https://madindz.eu.org/sitemap.xml')&&x.includes('poster.madindz.eu.org'));
+assert(r.includes('Sitemap: https://madindz.eu.org/sitemap.xml')&&!x.includes('poster.madindz.eu.org'));
 // honesty/copy locks from audit angles
 assert(!h.includes('وان-كليك')&&!h.includes('قلب واحد يفهم'));
 assert(/\?v=[0-9a-f]{12}/.test(h));
