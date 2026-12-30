@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 365,
- "total_bytes": 5065162,
+ "total_bytes": 5078719,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 434323,
-   "md5": "ac02c92c93941fec7fbba6fcc71bce71"
+   "bytes": 443312,
+   "md5": "e1a39cb577523fa51eb38142d2f0c799"
   },
   {
    "path": "apple-touch-icon.png",
@@ -956,8 +956,8 @@
   },
   {
    "path": "skills/site/proprompt.md",
-   "bytes": 3429,
-   "md5": "71fd5a4b76f9207dd2af806208a24534"
+   "bytes": 3997,
+   "md5": "6549e91414195a5d810f34e73322ffc5"
   },
   {
    "path": "skills/site/studio.md",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 26893,
-   "md5": "cb4e8993b2e47bb96994b517819d56c2"
+   "bytes": 27093,
+   "md5": "c257627921d8a11baad1b9eac4cbc0ec"
   },
   {
    "path": "studio/404.css",
@@ -1381,8 +1381,8 @@
   },
   {
    "path": "tests/test_maintenance_batch.js",
-   "bytes": 9276,
-   "md5": "4b07cc3c34a6851c8b53890d3fb3c05c"
+   "bytes": 9470,
+   "md5": "6cb5dad769980131978a345c23720b61"
   },
   {
    "path": "tests/test_master_prompt.js",
@@ -1546,8 +1546,8 @@
   },
   {
    "path": "tests/test_prompt_batch.js",
-   "bytes": 7887,
-   "md5": "2bd99b3e87926adb12f9c9842e23b378"
+   "bytes": 10736,
+   "md5": "9dec89fabb5e23ae51bc8ac6d08a1514"
   },
   {
    "path": "tests/test_prompt_routing_cache.js",
@@ -1556,8 +1556,8 @@
   },
   {
    "path": "tests/test_prompt_vocational.js",
-   "bytes": 5585,
-   "md5": "4b7771547d235a2275dee5d2b3b87c9f"
+   "bytes": 6340,
+   "md5": "a26c49d49a000034a7c482e37670c8b3"
   },
   {
    "path": "tests/test_public_surface.js",
@@ -1601,8 +1601,8 @@
   },
   {
    "path": "tests/test_search_batch.js",
-   "bytes": 9794,
-   "md5": "b4b5439f552cd45ca6dd8b498b300ffd"
+   "bytes": 9795,
+   "md5": "597f42d4b542064dd7b32e677a29a65b"
   },
   {
    "path": "tests/test_seo_metadata_sitemap.js",
@@ -1661,8 +1661,8 @@
   },
   {
    "path": "tests/test_speed_fast_reply.js",
-   "bytes": 4843,
-   "md5": "96fb24bbf6b77e9271d18e8b217be733"
+   "bytes": 4844,
+   "md5": "e20ff8d315538f9575d0ea9311e552c5"
   },
   {
    "path": "tests/test_state_truth.js",

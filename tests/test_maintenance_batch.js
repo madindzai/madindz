@@ -17,6 +17,7 @@ const api = new Function(
   ex("function needsSearch", "async function liveSearch") +
   ";return { maintIntent, maintContract, maintQuestion, maintFollowUp," +
   " resolveSkill, needsSearch, promptIntent, promptContract," +
+  " promptExecuteIntent, promptExecuteContract," +
   " complexityScore, genParams, replyQualityBad };")();
 let n = 0; const fails = [];
 function ok(c, label) { n++; if (!c) fails.push(label); }
@@ -111,8 +112,8 @@ eq(api.resolveSkill("درس صيانة صناعية مستوى 5"), "bac", "scho
 eq(api.resolveSkill("أستاذ صيانة سيارات يحضر درس للمتربصين مستوى 4"),
   "bac", "vocational teacher");
 eq(api.resolveSkill("فرض صيانة كهربائية تقني سامي"), "bac", "voc exam");
-eq(api.resolveSkill("وجدلي برومبت واجد نتع صيانة هاتف"), "proprompt",
-  "prompt not repair");
+eq(api.resolveSkill("وجدلي برومبت واجد نتع صيانة هاتف"), "explain",
+  "prompt executes repair diagnosis");
 eq(api.resolveSkill("اكتب إعلان صيانة هواتف"), "write", "ad writing");
 eq(api.resolveSkill("ترجم كلمة صيانة"), "translate", "translate word");
 ok(!api.maintIntent("حاب نفتح محل صيانة هواتف في الحي"),
@@ -123,15 +124,18 @@ ok(!api.maintIntent("اشرح كيف يعمل المكيف"), "how it works expl
 for (const q of ["ابحث عن مصلح ثلاجات في وهران",
   "شحال سعر تصليح شاشة هاتف", "وين نلقى قطع غيار غسالة"])
   eq(api.needsSearch(q), true, "search: " + q);
-/* Maintenance prompt carries every category + safety */
+/* Maintenance prompt executes diagnosis with safety, never a prompt */
 for (const q of ["وجدلي برومبت واجد نتع صيانة هاتف",
   "برومبت تشخيص عطل سيارة",
   "وجدلي برومبت واجد نتع صيانة إلكترونيات ومعدات"]) {
-  const c = api.promptContract(api.promptIntent(q), "ar", q);
-  ok(/موضوعه صيانة بكل فئاتها/.test(c) && /\[الفئة\]/.test(c) &&
-     /سلامة أولاً/.test(c) && /حد توقف عند مختص/.test(c) &&
-     /منع اختراع موديل أو رقم قطعة أو سعر/.test(c),
-    "prompt contract: " + q);
+  eq(api.promptIntent(q), null, "not prompt text: " + q);
+  const e = api.promptExecuteIntent(q);
+  ok(e && e.complete, "executes: " + q);
+  const c = api.promptExecuteContract("ar", e.underlying) +
+    api.maintContract(api.maintIntent(e.underlying), "ar");
+  ok(/ممنوع عرض البرومبت/.test(c) && /سلامة أولاً/.test(c) &&
+     /حد التوقف/.test(c) && /ممنوع اختراع موديل/.test(c),
+    "execute contract: " + q);
 }
 /* Quality gate catches generic / unsafe answers */
 eq(api.replyQualityBad(

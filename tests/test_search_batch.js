@@ -163,7 +163,7 @@ ok(!api.needsSearch('ترجم كلمة منتدى'), 'translate forum word no se
 /* Wiring: contract + deterministic links guarantee in the stream */
 ok(w.includes('عقد جواب البحث'), 'search answer contract wired');
 ok(w.includes('ensureLinks'), 'links guarantee wired');
-ok(w.includes('searchQuery(askText)'), 'shaped query wired');
+ok(w.includes('searchQuery(workText)'), 'shaped query wired');
 
 if (fails.length) { console.error('FAIL ' + fails.length + '/' + n);
   fails.forEach(f => console.error(' - ' + f)); process.exit(1); }

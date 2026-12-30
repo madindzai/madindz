@@ -74,7 +74,7 @@ ok(w.includes('const [genNs, genAll] = await Promise.all(['),
   'memory generations parallel');
 ok((w.match(/resolveSkill\(askText\)/g) || []).length === 1,
   'skill resolved once, one path');
-ok((w.match(/detectDomain\(askText\)/g) || []).length === 1,
+ok((w.match(/detectDomain\(workText\)/g) || []).length === 1,
   'domain detected once');
 
 console.log('test_speed_fast_reply: ' + n + ' checks passed');
