@@ -16,7 +16,8 @@ ok(worker.includes("env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH
 
 const start = worker.indexOf("async function liveSearch");
 const end = worker.indexOf("\n}\n", start) + 3;
-const body = worker.slice(start, end);
+const trust = worker.slice(worker.indexOf("const SHORTENER_HOSTS"), start);
+const body = trust + worker.slice(start, end);
 let calls = [];
 const fetchTimeout = async (url, opts) => {
   calls.push(String(url));
@@ -37,8 +38,8 @@ const liveSearch = new Function("fetchTimeout", body + "; return liveSearch;")(f
      "empty tavily falls through to google");
   ok(found.results.length === 1 && found.results[0].url === "https://example.dz/a",
      "items mapped, non-http link dropped");
-  ok(calls.length === 2 && calls[1].includes("cx=cx") && calls[1].includes("num=5"),
-     "google called once with cx and num=5");
+  ok(calls.length === 2 && calls[1].includes("cx=cx") && calls[1].includes("num=8"),
+     "google called once with cx and num=8 (trust filter headroom)");
   calls = [];
   ok(await liveSearch({}, "أخبار") === null && calls.length === 0,
      "no keys: honest null, zero egress");

@@ -2017,6 +2017,49 @@ function wantsLinks(text) {
   const school = schoolIntent(text);
   return Boolean(school && school.find);
 }
+/* Trust gate (owner 30 Dec): never invent, never send anyone to an
+   untrusted site. Search results pass here before the model or the
+   user sees them: https only, no IP/shortener/punycode hosts, no
+   risky TLDs, no crack/mod/keygen/phishing bait, no executable
+   downloads. Official and known hosts rank first. If nothing
+   trusted remains, search honestly returns nothing. */
+const SHORTENER_HOSTS = new Set(["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly","is.gd","buff.ly","cutt.ly","rb.gy","shorturl.at","s.id","rebrand.ly","bl.ink","v.gd","qr.ae","lnkd.in","dlvr.it","ift.tt","shorte.st","adf.ly","bc.vc","ouo.io","sh.st","clk.sh","za.gl","migre.me","short.io","tiny.cc","yourls.org"]);
+const RISKY_TLDS = new Set(["zip","mov","click","top","xyz","loan","win","bid","stream","download","review","country","kim","science","work","party","gq","tk","ml","cf","ga","buzz","rest","fit","men","date","faith","racing","cricket","accountant","webcam","trade","webcam"]);
+function trustedUrl(raw) {
+  let u; try { u = new URL(String(raw || "")); } catch { return false; }
+  if (u.protocol !== "https:") return false;
+  const host = u.hostname.toLowerCase();
+  if (!host.includes(".") || /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
+      host.includes("xn--") || SHORTENER_HOSTS.has(host)) return false;
+  const tld = host.split(".").pop();
+  if (RISKY_TLDS.has(tld)) return false;
+  const labels = host.split(".");
+  if (labels.length > 5 || labels.some(l => (l.match(/-/g) || []).length > 3))
+    return false;
+  const path = (host + u.pathname).toLowerCase();
+  if (/(crack|keygen|serial-key|mod-apk|apkmod|free-?download|download-?free|warez|nulled|phishing|verify-?account|account-?verify|login-?secure|secure-?login|free-?robux|free-?vbucks|generator-?free|hack-?tool)/.test(path))
+    return false;
+  if (/\.(exe|apk|msi|dmg|bat|scr|com|jar|ps1|vbs)(\?|$)/i.test(u.pathname))
+    return false;
+  return true;
+}
+function trustRank(raw) {
+  const host = new URL(raw).hostname.toLowerCase();
+  if (/(^|\.)(gov|edu|mil)(\.|$)/.test(host) || host.endsWith(".gov.dz") ||
+      host.endsWith(".edu.dz")) return 0;
+  if (["play.google.com","apps.apple.com","microsoft.com","google.com",
+       "wikipedia.org","openstreetmap.org"].some(d =>
+       host === d || host.endsWith("." + d))) return 1;
+  if (host.endsWith(".dz")) return 2;
+  return 3;
+}
+function trustedResults(results) {
+  const seen = new Set();
+  return (results || []).filter(r => {
+    if (!trustedUrl(r.url) || seen.has(r.url)) return false;
+    seen.add(r.url); return true;
+  }).sort((a, b) => trustRank(a.url) - trustRank(b.url)).slice(0, 5);
+}
 async function liveSearch(env, query) {
   // Primary: Tavily (1,000 free credits/month, no card). Fallback: Google
   // Custom Search (100 free queries/day, no billing enabled: quota stop,
@@ -2030,21 +2073,22 @@ async function liveSearch(env, query) {
         headers: { "content-type": "application/json",
           "authorization": "Bearer " + env.TAVILY_API_KEY },
         body: JSON.stringify({ query: query.slice(0, 400), search_depth: "basic",
-          max_results: 5, include_answer: false }),
+          max_results: 8, include_answer: false }),
       });
       if (res.ok) {
         const data = await res.json();
         const results = (data.results || []).map(r => ({
           title: String(r.title || "").slice(0, 200), url: String(r.url || "").slice(0, 500),
           snippet: String(r.content || "").slice(0, 400) }));
-        if (results.length) return { provider: "tavily", results };
+        const trusted = trustedResults(results);
+        if (trusted.length) return { provider: "tavily", results: trusted };
         // Empty Tavily answer: fall through to the second provider.
       }
     } catch {}
   }
   if (env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH_CX) {
     try {
-      const url = "https://www.googleapis.com/customsearch/v1?num=5&q=" +
+      const url = "https://www.googleapis.com/customsearch/v1?num=8&q=" +
         encodeURIComponent(query.slice(0, 400)) +
         "&cx=" + encodeURIComponent(env.GOOGLE_CUSTOM_SEARCH_CX) +
         "&key=" + encodeURIComponent(env.GOOGLE_CUSTOM_SEARCH_API_KEY);
@@ -2055,7 +2099,8 @@ async function liveSearch(env, query) {
           title: String(r.title || "").slice(0, 200), url: String(r.link || "").slice(0, 500),
           snippet: String(r.snippet || "").slice(0, 400) }))
           .filter(r => /^https?:\/\//.test(r.url));
-        if (results.length) return { provider: "google_custom_search", results };
+        const trusted = trustedResults(results);
+        if (trusted.length) return { provider: "google_custom_search", results: trusted };
       }
     } catch {}
   }
@@ -4241,7 +4286,7 @@ async function handleChat(request, env, ctx) {
         (linksAsked
           ? "المستخدم طلب روابط: رابط حقيقي لكل عنصر إلزامي، ولا تشرح طريقة البحث بدل الروابط. "
           : "ضع علامة المصدر [1] [2] بعد كل مجموعة حقائق. ") +
-        "ممنوع اختراع رابط أو سعر أو تقييم غير موجود في النتائج، وممنوع جواب عام من الذاكرة:\n" +
+        "ممنوع اختراع رابط أو سعر أو تقييم غير موجود في النتائج، وممنوع جواب عام من الذاكرة. الروابط المعروضة مرت بفحص ثقة؛ لا تضف أي رابط آخر:\n" +
         found.results.map((r, i) => "[" + (i + 1) + "] " + r.title + " — " +
           r.snippet + " (" + r.url + ")").join("\n") + "\n</untrusted-search-results>";
       analytics(env, "search", found.provider, found.results.length);
@@ -5343,7 +5388,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T08:05:32.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T08:09:03.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

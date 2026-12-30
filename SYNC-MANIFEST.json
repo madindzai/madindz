@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 358,
- "total_bytes": 4975160,
+ "file_count": 359,
+ "total_bytes": 4980219,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 390255,
-   "md5": "5d94751b735801624633b48b125934fe"
+   "bytes": 393071,
+   "md5": "c2f43f7356a45f5a50458327cc97af6e"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1301,8 +1301,8 @@
   },
   {
    "path": "tests/test_google_custom_search.js",
-   "bytes": 2328,
-   "md5": "c0df69bd0df6fd5ae65ac7c2ccec4eab"
+   "bytes": 2436,
+   "md5": "ae01c700e114cd2d2ea1972c8e112d3b"
   },
   {
    "path": "tests/test_header_overlap.js",
@@ -1673,6 +1673,11 @@
    "path": "tests/test_trap_golden.js",
    "bytes": 4638,
    "md5": "e983a29e86b76486930d506c0e9fb6f2"
+  },
+  {
+   "path": "tests/test_trust_links.js",
+   "bytes": 2135,
+   "md5": "ebc99d1185667363d14ebcc8a83547d8"
   },
   {
    "path": "tests/test_turnstile_loop.js",
