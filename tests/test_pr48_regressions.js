@@ -82,23 +82,20 @@ class El{
    'recipient alone is not invented as subject');
  }
 
- // 3) Voice player explains native 0:18 vs sped-up duration, dynamically.
- ok(html.includes('data-voice-duration-note>المدة الأصلية 0:18، عند 1.25× حوالي 0:15</p>')&&
-    !html.includes('data-voice-duration aria-hidden="true">0:15'),
-  'settings player has one clear original-vs-speed duration note');
+ // 3) Mustafa sample stays exactly as tuned: original duration, no speed.
+ ok(html.includes('data-voice-duration-note>المدة الأصلية 0:18</p>')&&
+    !html.includes('data-voice-rate'),
+  'settings player shows original duration and no speed control');
  {
-  const code='let voiceRate=1.25;'+
-   extract(js,'function voiceDurationLabel','function applyVoiceRate')+
+  const code='let voiceRate=1.25;' +
+   extract(js,'function voiceDurationLabel','/* Mustafa sample') +
    ';return{voiceDurationLabel,voiceDurationNote,setRate:v=>voiceRate=v};';
   const V=new Function(code)();
-  ok(V.voiceDurationNote()==='المدة الأصلية 0:18، عند 1.25× حوالي 0:15',
-   '1.25x note explains 0:18 original and about 0:15 playback');
-  V.setRate(1);
-  ok(V.voiceDurationNote()==='المدة الأصلية 0:18',
-   '1x note has no contradictory second duration');
+  ok(V.voiceDurationLabel()==='0:18'&&V.voiceDurationNote()==='المدة الأصلية 0:18',
+   'sample duration is the original 0:18');
   V.setRate(.75);
-  ok(V.voiceDurationNote()==='المدة الأصلية 0:18، عند 0.75× حوالي 0:24',
-   '0.75x note syncs playback duration');
+  ok(V.voiceDurationNote()==='المدة الأصلية 0:18',
+   'reply reading rate never changes the sample note');
  }
 
  // 4) Wipe silent (owner 28 Dec «مسح صامت»): one press wipes at once,

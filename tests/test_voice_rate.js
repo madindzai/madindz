@@ -1,4 +1,5 @@
-/* Runtime: Mustafa sample defaults to 1.25x, choice persists, every player syncs. */
+/* Runtime: Mustafa sample stays exactly as tuned — original 1x only,
+   no speed change, no pitch processing. Reply reading rate is separate. */
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=read('index.html'),js=read('madindz.js'),hybrid=read('hybrid.js');
@@ -21,15 +22,12 @@ class El{
 }
 function makeEnv(storage=new Map()){
  const settings=new El('fixedVoiceSettings');
- const duration=new El();duration.textContent='المدة الأصلية 0:18، عند 1.25× حوالي 0:15';
+ const duration=new El();duration.textContent='المدة الأصلية 0:18';
  const context=new El();
- const rates=[.75,1,1.25,1.5].map(rate=>{const b=new El();
-  b.dataset.voiceRate=String(rate);b.setAttribute('aria-pressed',String(rate===1.25));return b;});
  const els={fixedVoiceSettings:settings,swFont:new El(),swImprove:new El(),
   swCarry:new El(),swMemory:new El(),swAutopilot:new El()};
  const document={body:new El('body'),
   querySelectorAll(sel){
-   if(sel==='[data-voice-rate]')return rates;
    if(sel==='[data-voice-duration-note]')return [duration];
    if(sel==='[data-listen-voice]')return [context];
    return[];}};
@@ -40,76 +38,56 @@ function makeEnv(storage=new Map()){
  const code=extract('let fixedVoiceAudio=null,voiceRate=1.25','function toggleContextMemory()')+
   extract("const PREF_KEY='madindz-v7-prefs';",'try{restorePrefs()}')+
   ';return{get voiceRate(){return voiceRate},get fixedVoiceAudio(){return fixedVoiceAudio},'+
-  'setVoiceRate,syncVoiceRate,bindVoiceRate,toggleFixedVoice,restorePrefs,savePrefs,voiceDurationLabel};';
+  'setVoiceRate,syncVoiceRate,bindFixedVoice,applyFixedVoice,toggleFixedVoice,restorePrefs,savePrefs,voiceDurationLabel};';
  const api=new Function('document','$','localStorage','Audio','effectiveMemory',
   'toast','syncTheme','syncTone','setMode','carry','memoryConsent','setTimeout',
   'let tone="ودي",tech=false,autoImprove=true,autopilot=false,carryOn=true,memoryOn=false,confirmSave=true;'+code)(
   document,id=>els[id]||null,localStorage,Audio,()=>false,()=>{},()=>{},()=>{},
   ()=>{},()=>{},()=>'yes',f=>{f();return 0;});
- return{api,settings,duration,context,rates,storage,audios};
+ return{api,settings,duration,context,storage,audios};
 }
-const pressed=env=>env.rates.filter(b=>b.getAttribute('aria-pressed')==='true')
- .map(b=>+b.dataset.voiceRate);
-
-// HTML default is truthful before JS: 1.25x selected, 18.257/1.25 shown as 0:15.
 ok(html.includes('id="fixedVoiceSettings" data-fixed-voice')&&
-   html.includes('data-voice-rate="1.25" aria-pressed="true">1.25×')&&
-   html.includes('data-voice-duration-note>المدة الأصلية 0:18، عند 1.25× حوالي 0:15</p>')&&
-   html.includes('15 ثانية بسرعة 1.25'),
- 'settings player defaults visibly to 1.25x and 0:15');
-for(const rate of['0.75','1','1.25','1.5'])
- ok(html.includes(`data-voice-rate="${rate}"`),'speed control offers '+rate+'x');
-ok(js.includes("bindVoiceRate($('fixedVoiceSettings'));syncVoiceRate();")&&
+   html.includes('data-voice-duration-note>المدة الأصلية 0:18</p>')&&
+   html.includes('18 ثانية كما هي'),
+ 'settings player shows original sample as tuned');
+ok(!html.includes('data-voice-rate')&&!html.includes('سرعة صوت مصطفى'),
+ 'no speed control touches the sample');
+ok(!js.includes('preservesPitch')&&!js.includes('applyVoiceRate'),
+ 'no pitch processing anywhere on the sample path');
+ok(js.includes("bindFixedVoice($('fixedVoiceSettings'));syncVoiceRate();")&&
    /madindz\.js\?v=[0-9a-f]{12}/.test(html)&&/extras\.js\?v=[0-9a-f]{12}/.test(hybrid),
- 'cache bumped for voice-rate change');
-
-// No saved preference: restore applies 1.25x to settings + context players.
+ 'cache bumped for sample-speed fix');
 {
- const env=makeEnv();env.api.bindVoiceRate(env.settings);env.api.restorePrefs();env.api.toggleFixedVoice();
+ const env=makeEnv();env.api.bindFixedVoice(env.settings);env.api.restorePrefs();env.api.toggleFixedVoice();
  const contextAudio=env.audios[0];
- ok(env.api.voiceRate===1.25&&pressed(env).join()=== '1.25',
-  'default voice rate is 1.25x');
- ok(env.settings.playbackRate===1.25&&env.settings.defaultPlaybackRate===1.25&&
-    contextAudio.playbackRate===1.25&&contextAudio.defaultPlaybackRate===1.25,
-  'default 1.25x applies to settings and context players');
- ok(env.settings.preservesPitch&&env.settings.mozPreservesPitch&&
-    contextAudio.preservesPitch&&contextAudio.mozPreservesPitch,
-  'pitch preservation enabled where supported');
- ok(env.duration.textContent==='المدة الأصلية 0:18، عند 1.25× حوالي 0:15'&&env.api.voiceDurationLabel()==='0:15',
-  'displayed duration note explains original and 1.25x');
+ ok(env.settings.playbackRate===1&&env.settings.defaultPlaybackRate===1&&
+    contextAudio.playbackRate===1&&contextAudio.defaultPlaybackRate===1,
+  'sample is exactly 1x on every player');
+ ok(env.settings.preservesPitch===false&&contextAudio.preservesPitch===false,
+  'pitch processing never enabled');
+ ok(env.duration.textContent==='المدة الأصلية 0:18'&&env.api.voiceDurationLabel()==='0:18',
+  'duration note is the original 0:18');
+ env.api.setVoiceRate(.75);
+ ok(env.api.voiceRate===.75&&env.settings.playbackRate===1&&contextAudio.playbackRate===1,
+  'reply rate .75 leaves sample at 1x');
+ env.api.setVoiceRate(1.5);
+ ok(env.settings.playbackRate===1&&contextAudio.playbackRate===1,
+  'reply rate 1.5 leaves sample at 1x');
+ env.settings.playbackRate=1.25;env.settings.emit('ratechange');
+ ok(env.settings.playbackRate===1&&env.settings.defaultPlaybackRate===1,
+  'native 1.25 attempt forced back to 1x');
+ contextAudio.playbackRate=1.25;contextAudio.emit('play');
+ ok(contextAudio.playbackRate===1,'context 1.25 attempt forced back to 1x on play');
  env.api.toggleFixedVoice();
  ok(env.context.getAttribute('aria-label')==='اسمع الرد'&&
     env.context.getAttribute('aria-pressed')==='false',
   'reply listen icon is icon-only with honest aria label');
- // Changing speed updates both existing players and persists in prefs.
- env.api.setVoiceRate(.75);
- ok(env.settings.playbackRate===.75&&contextAudio.playbackRate===.75&&
-    env.duration.textContent==='المدة الأصلية 0:18، عند 0.75× حوالي 0:24'&&pressed(env).join()==='0.75',
-  '0.75x updates every player, duration and pressed control');
- ok(JSON.parse(env.storage.get('madindz-v7-prefs')).voiceRate===.75,
-  'chosen voice rate persists locally');
- env.api.setVoiceRate(2);
- ok(env.api.voiceRate===1.25&&env.settings.playbackRate===1.25&&
-    contextAudio.playbackRate===1.25,
-  'unsupported rate falls back safely to 1.25x');
- // Native player speed change to an offered rate syncs back and saves.
- env.settings.playbackRate=1.5;env.settings.emit('ratechange');
- ok(env.api.voiceRate===1.5&&contextAudio.playbackRate===1.5&&
-    env.duration.textContent==='المدة الأصلية 0:18، عند 1.5× حوالي 0:12'&&
-    JSON.parse(env.storage.get('madindz-v7-prefs')).voiceRate===1.5,
-  'native 1.5x change syncs context player, duration and prefs');
- // Reload with the same local prefs restores the user's choice everywhere.
- const reloaded=makeEnv(env.storage);reloaded.api.restorePrefs();
- reloaded.api.toggleFixedVoice();
- ok(reloaded.api.voiceRate===1.5&&reloaded.settings.playbackRate===1.5&&
-    reloaded.audios[0].playbackRate===1.5&&pressed(reloaded).join()==='1.5',
-  'saved 1.5x restores after reload on every player');
 }
-// Corrupt/unsupported saved rate cannot break playback: back to 1.25x.
 {
- const storage=new Map([['madindz-v7-prefs',JSON.stringify({voiceRate:9})]]);
- const env=makeEnv(storage);env.api.restorePrefs();
- ok(env.api.voiceRate===1.25&&env.settings.playbackRate===1.25,
-  'unsupported saved rate restores as 1.25x');
+ const storage=new Map([['madindz-v7-prefs',JSON.stringify({voiceRate:1.5})]]);
+ const env=makeEnv(storage);env.api.bindFixedVoice(env.settings);env.api.restorePrefs();
+ env.api.toggleFixedVoice();
+ ok(env.settings.playbackRate===1&&env.audios[0].playbackRate===1,
+  'saved reply rate restores without touching sample');
 }
-console.log('voice rate OK',n,'checks');
+console.log('voice sample original-speed OK',n,'checks');

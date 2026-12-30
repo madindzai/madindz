@@ -66,8 +66,8 @@ ok(!html.includes('التمرير والدعم المتبادل'), 'extra advanc
 
 // --- Voice sample + speeds folded; memory/dashboard/transfer folded
 ok(html.includes('<details class="settingsFold" id="voiceSampleFold"><summary>صوت مصطفى</summary>') &&
-   html.indexOf('voiceSampleFold') < html.indexOf('data-voice-rate='),
-   'voice sample and speeds behind one fold');
+   !html.includes('data-voice-rate='),
+   'voice sample behind one fold, original speed only');
 ok((extras.match(/<details class="settingsFold" data-settings-extra=/g) || []).length === 3,
    'memories, dashboard and transfer each folded');
 ok(extras.includes('id="memLoad" data-feature="memory" hidden') &&

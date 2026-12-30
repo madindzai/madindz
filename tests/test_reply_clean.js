@@ -47,8 +47,8 @@ ok(js.includes('window.__tone=next')&&js.includes('savePrefs()')&&
    'tone applies to replies and persists');
 
 // Voice name/speed in Settings only; chip text gone from JS card rendering.
-ok(html.includes('<summary>صوت مصطفى</summary>')&&html.includes('data-voice-rate="1.25"'),
-   'Mustafa name + speed control in settings');
+ok(html.includes('<summary>صوت مصطفى</summary>')&&!html.includes('data-voice-rate'),
+   'Mustafa sample in settings at original speed, no speed control');
 ok(!js.includes("'صوت مصطفى · '+voiceDurationLabel()"),
    'no voice chip text rendered on reply card');
 
