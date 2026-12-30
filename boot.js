@@ -20,9 +20,8 @@ var b=true;document.querySelectorAll&&document.querySelectorAll('[data-bridge-on
 if(document.addEventListener)document.addEventListener('input',function(e){if(e.target.id==='inp')needBridge(e.target.value)}); if(document.addEventListener)document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#send:not([disabled])')){var inp=document.getElementById('inp');needBridge(inp&&inp.value);setTimeout(reveal,0);}});
 if(document.addEventListener)document.addEventListener('madindz-auth',reveal);setTimeout(reveal,600);setTimeout(reveal,2500);reveal();})();
 
-/* Composer + menu: one compact row, actions organized above it. */
 (function(){var b=document.getElementById('plusBtn'),m=document.getElementById('composerMenu');if(!b||!m)return;
-function set(open){m.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false')}
+var t=0;function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o);clearTimeout(t);m.classList.remove('names');if(o){void m.offsetWidth;m.classList.add('names');t=setTimeout(()=>m.classList.remove('names'),2300)}}
 b.addEventListener('click',function(){set(m.hidden)});
 m.addEventListener('click',function(e){if(e.target.closest('#attach'))set(false)});
 document.addEventListener('click',function(e){if(!m.hidden&&!e.target.closest('.composer'))set(false)});
