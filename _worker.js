@@ -71,7 +71,10 @@ const TRAP_SKILL = { "ترجم": "translate", "لخص": "summarize",
   "fix": "code", "review": "code" };
 function trapClean(text) {
   let s = normalizeText(text).normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    // NFD splits ئ/ؤ into ي/و + U+0654: recompose, or every composed
+    // pattern (وظائف، غذائي، تهنئة، قائمة) silently never matches.
+    .replace(/ي\u0654/g, "ئ").replace(/و\u0654/g, "ؤ");
   // Quoted content is the object being worked on, not a new order.
   s = s.replace(/"[^"]*"|«[^»]*»/g, " ");
   /* Typo canonicalization, one place for every router: misspelled
@@ -309,7 +312,10 @@ function readyIntent(text) {
     kind = "letter"; skill = "admin";
   } else if (/استشاره|استشيرك|نصيحتك في|رايك في مشروع|مشوره|consultation|conseil pour|advice on/.test(s)) {
     kind = "consult"; skill = "explain";
-  } else if (verb && /(رساله (ل|الي|واتساب|لصديق|لزبون|تهنئه)|رد (مهذب|علي|لزبون)|اعلان (بيع|منتج|خدمه|وظيفه)|وصف منتج|دعوه|تهنئه|تعزيه|نص اعلاني|منشور بيع|عرض سعر|فاتوره|جدول (يومي|اسبوعي)|خطه يوم|قائمه مشتريات|وصفه)/.test(s)) {
+  } else if (verb && /(رساله (ل|الي|واتساب|لصديق|لزبون|تهنئه)|رد (مهذب|علي|لزبون)|اعلان (بيع|منتج|خدمه|وظيفه)|وصف منتج|دعوه|تهنئه|تعزيه|نص اعلاني|منشور بيع|عرض سعر|فاتوره|جدول (يومي|اسبوعي)|خطه يوم|قائمه مشتريات|قصيده|قصه|اعتذار|حكمه)/.test(s)) {
+    kind = "daily"; skill = "write";
+  } else if (/^(قصيده|قصه|تهنئه|اعتذار|تعزيه|دعوه|قائمه مشتريات|خطه يوم|حكمه)(?=[\s:،,]|$)/.test(lead) ||
+      /(اعطيني|عطيني|حاب|نحب|بغيت|خصني|نحتاج|وجدلي).{0,20}(قصيده|قصه|تهنئه|اعتذار|قائمه مشتريات|حكمه)/.test(s)) {
     kind = "daily"; skill = "write";
   } else if (/^(اكتب|حرر|حضر|وجد|وجدلي)(لي)?\s+(لي\s+)?(رساله|طلب|نص)\s*[؟?!.]*$/.test(lead)) {
     kind = "letter"; skill = "admin";
@@ -567,7 +573,7 @@ const MAINT_CATS = [
   ["gas", "غاز وتدفئة", /تسرب غاز|ريحه غاز|غاز يسرب|سخان غاز|مدفاه غاز|قاروره غاز|انبوب غاز/],
   ["phone", "هواتف", /هاتف|هواتف|سمارتفون|ايفون|iphone|سامسونج|samsung|شاومي|ريدمي|سماعات|شاحن الهاتف/],
   ["computer", "حاسوب ومعدات مكتبية", /حاسوب|كمبيوتر|لابتوب|laptop|ويندوز|windows|طابعه|شاشه الحاسوب|ماوس|لوحه مفاتيح|شاشه زرقاء|الزرقاء/],
-  ["network", "شبكات واتصالات", /راوتر|واي فاي|wifi|مودم|شبكه|انترنت يقطع|اتصال يقطع/],
+  ["network", "شبكات واتصالات", /راوتر|واي فاي|ويفي|wifi|مودم|شبكه|انترنت|اتصال يقطع/],
   ["electronics", "إلكترونيات", /الكترونيات|لوحه الكترونيه|دائره الكترونيه|تلفاز|رسيفر|كاميرا|جهاز الكتروني|مكبر صوت/],
   ["car", "سيارات وميكانيك", /سياره|محرك|فرامل|عجله|اطار|زيت السياره|بطاريه السياره|دراجه|شاحنه|علبه سرعات|قير السياره/],
   ["cooling", "تبريد وتكييف", /مكيف|ثلاجه|فريزر|تبريد|تكييف|climatiseur|frigo|refrigerateur/],
@@ -579,7 +585,7 @@ const MAINT_CATS = [
   ["tools", "عدد وأدوات", /مثقاب|منشار|مفك كهربائي|اداه كهربائيه/],
   ["device", "جهاز/آلة", /جهاز|اله(?![\u0600-\u06FF])|معدات/],
 ];
-const MAINT_FAULT = /عطل|تصليح|صيانه|ما يخدم|ما تخدم|ما تدور|ما تبرد|ما تعصر|ما تطبع|ما يقلع|ما يتصل|ما يشتغل|لا يعمل|ما يشعل|ما يبرد|ما يدور|ما يطبع|ما يشحن|ما يعصر|ما يسخن|تكسر|مكسور|مكسر|يسيل|تسرب|يقطر|يسخن|يطفي|تطفي|يقطع|تقطع|بطيء|انسداد|ينتفخ|تنتفخ|منتفخ|انتفاخ|ريحه|يصفر|تصفر|ترمش|يفصل|يحرق|دخان|شرار|طاح في الماء|وقع في الماء|ما يتغلق|توقف|خربان|تفرغ|شاشه زرقاء|كيفاش نصلح|كيف اصلح|تشخيص عطل|panne|reparer|repair|broken|not working|ne fonctionne|ne refroidit|not draining|دوريه|جدول صيانه|تنظيف فلتر|تبديل زيت|نبدل زيت|تغيير زيت|وقائيه|شاشه الزرقاء/;
+const MAINT_FAULT = /عطل|تصليح|صيانه|ما يخدم|ما تخدم|ما تدور|ما تبرد|ما تعصر|ما تطبع|ما يقلع|ما يتصل|ما يشتغل|لا يعمل|ما يشعل|ما يبرد|ما يدور|ما يطبع|ما يشحن|ما يعصر|ما يسخن|تكسر|مكسور|مكسر|يسيل|تسرب|يقطر|يسخن|يطفي|تطفي|يقطع|تقطع|بطيء|انسداد|ينتفخ|تنتفخ|منتفخ|انتفاخ|ريحه|يصفر|تصفر|ترمش|يفصل|يحرق|دخان|شرار|طاح في الماء|وقع في الماء|ما يتغلق|توقف|خربان|تفرغ|شاشه زرقاء|كيفاش نصلح|كيف اصلح|تشخيص عطل|panne|reparer|repair|broken|not working|ne fonctionne|ne refroidit|not draining|دوريه|جدول صيانه|تنظيف فلتر|تبديل زيت|نبدل زيت|تغيير زيت|وقائيه|شاشه الزرقاء|تهتز|اهتزاز|تستهلك|استهلاك (بنزين|وقود|كهرباء)|شاشه سوداء|سوداء|ما تبان|ما تبانش|صوت غريب|ضجيج|رائحه كريهه|ما تسخنش|ما تبردش|تفرغ بسرعه|تشحن ببطء/;
 const MAINT_DANGER = /تسرب غاز|ريحه غاز|غاز يسرب|ينتفخ|تنتفخ|منتفخ|انتفاخ البطاريه|دخان|شرار|ريحه حريق|مقبس يحرق|يحرق|ماء.*كهرباء|كهرباء.*ماء|فرامل ما تخدم|الفرامل لا تعمل|اول اكسيد الكربون|صداع.*مدفاه|مدفاه.*صداع/;
 function maintIntent(text) {
   const s = trapClean(text);
@@ -641,6 +647,69 @@ function maintFollowUp(cleaned) {
       .test(normalizeText(last)))
     return prev + " " + last;
   return "";
+}
+
+
+/* Expansion (owner 30 Dec «توسع»): a 100-example sweep of every daily
+   category showed whole families falling to short generic chat
+   (280 tokens): cooking, diet/fitness plans, business feasibility/
+   marketing, agriculture, pets, travel/visa, law/rights, religion/
+   zakat, family/children, account security, calculation, comparison.
+   One parser, same complete-result rule: structured ready result on
+   the strong tier, assumptions declared, no invented numbers/law/
+   hadith/prices; changing facts (visa, law) search trusted first.
+   School/ready/maintenance/prompt keep their own paths. */
+const EXPAND_CATS = [
+  ["cooking", "explain", /وصفه|كيفاش نطيب|كيف نطيب|طريقه تحضير|افكار (عشاء|غداء|فطور)|recette|recipe|نطيب|الطبخ/],
+  ["healthplan", "explain", /انقاص الوزن|نقص الوزن|برنامج غذائي|حميه|ريجيم|تمارين (كارديو|عضلات|بطن|منزليه)|لياقه|صحي متوازن|regime|diet plan|workout/],
+  ["business", "projectideas", /دراسه جدوي|خطه تسويق|تسويق لمحل|نفتح محل(?! صيانه)|افتح محل(?! صيانه)|نبيع في|تجاره الكترونيه|مشروع (مقهي|محل|تجاري)|business plan|marketing plan/],
+  ["agriculture", "explain", /زراعه|العنايه بنبته|نبته|تربيه (الدجاج|النحل|الاغنام|الابقار)|سقي|سماد|agriculture|jardinage/],
+  ["pets", "explain", /قطي|كلبي|حيواني|قطه مريضه|كلب مريض|تطعيم (القط|الكلب)|بيطري|veterinaire|veterinary/],
+  ["travel", "explain", /سفر ل|فيزا|تاشيره|حقيبه سفر|افضل وقت لزياره|وثائق السفر|شروط السفر|voyage|visa|travel/],
+  ["law", "explain", /قانون (العمل|الكراء|التجاري)|حقوق (المستاجر|العامل|المستهلك)|عقد كراء|نموذج عقد|استشاره قانونيه|droit du travail|legal advice/],
+  ["religion", "explain", /دعاء|حديث عن|حديث نبوي|حساب الزكاه|زكاه المال|تفسير ايه|ايه عن|مواقيت الافطار|ليله القدر/],
+  ["family", "explain", /طفلي|ابني|بنتي|المراهق|العاب تعليميه للاطفال|تربيه الاطفال|ما يحبش يقرا|واش نلبس|هديه ل|افكار هديه|enfant|parenting/],
+  ["security", "explain", /امن حسابي|حمايه (حسابي|الهاتف)|اختراق|نسيت كلمه السر|كلمه سر قويه|securite du compte|account security|hacked/],
+  ["calc", "explain", /^(احسب|حسبلي|قسم|اضرب|اجمع|اطرح)(?=[\s:،,]|$)|حو[ّ]?ل \d+(?!.*(دولار|يورو|اورو|دينار|درهم|جنيه))|تحويل وحدات|شحال الساعه في/],
+  ["compare", "explain", /قارن بين|مقارنه بين|الفرق بين|compare|comparer|versus|\bvs\b/],
+];
+function expandIntent(text) {
+  const s = trapClean(text);
+  const lead = s.trim();
+  if (/^(ترجم|لخص|اختصر|tarjem|lakhes|resume|traduis|translate|summarize)(?=[\s:،,]|$)/.test(lead))
+    return null;
+  if (promptIntent(text) || readyIntent(text) || schoolIntent(text) ||
+      maintIntent(text)) return null;
+  // A statement is not an order: «الوصفة عجبتني», «سافرت البارح».
+  if (/(عجبتني|عجبني|سافرت|زرعت|طبخت)($|[\s،,.])/.test(s) &&
+      !/(اعطيني|حاب|نحب|كيفاش|كيف|وجدلي|حضر|اكتب)/.test(s)) return null;
+  const cat = EXPAND_CATS.find(([, , re]) => re.test(s));
+  if (!cat) return null;
+  return { kind: cat[0], skill: cat[1], complete: true };
+}
+function expandContract(expand, lang) {
+  if (!expand || !expand.complete) return "";
+  const head = lang === "fr"
+    ? "\nContrat d'expansion: résultat complet et structuré, prêt à appliquer, jamais une réponse générique courte. "
+    : lang === "en"
+    ? "\nExpansion contract: a complete structured result ready to apply, never a short generic answer. "
+    : "\nعقد التوسيع: نتيجة كاملة منظمة جاهزة للتطبيق، لا جواباً عاماً قصيراً. ";
+  const body = {
+    cooking: "وصفة كاملة: المقادير بكميات واضحة، التحضير خطوة بخطوة بالترتيب، الوقت التقريبي معلناً افتراضاً، بديل عند غياب مكوّن، وتنبيه سلامة/حساسية إن لزم.",
+    healthplan: "خطة عملية آمنة: هدف ومدة، وجبات/تمارين مرتبة بالأيام أو الأسابيع، تقدّم تدريجي، حدود صريحة: ليست تشخيصاً ولا وصفة طبية، ومتى تُراجع طبيباً (ألم صدر، دوخة، مرض مزمن، حمل). لا أرقام سعرات/وزن مخترعة عن المستخدم؛ الافتراض معلن.",
+    business: "خطة كاملة: الفكرة والزبون، عرض القيمة، خطوات إطلاق صغيرة مرتبة، تكاليف ومخاطر بفراغات/افتراضات معلنة لا أرقام سوق مخترعة، اختبار أول رخيص، وقناة بيع واحدة تبدأ بها. لا وعد ربح.",
+    agriculture: "إرشاد كامل مرتب: الموسم والتربة/المكان، خطوات الزراعة أو التربية بالترتيب، سقي/غذاء ووتيرة، آفات/أمراض شائعة وعلاماتها، وحصاد/متابعة. الافتراض المناخي معلن.",
+    pets: "إرشاد آمن: ما يُلاحظ الآن، علامات خطر تستدعي بيطرياً فوراً (خمول، قيء متكرر، صعوبة تنفس، نزيف، عدم أكل طويل)، رعاية منزلية آمنة فقط، ولا دواء ولا جرعة ولا تشخيص مؤكد.",
+    travel: "خطة كاملة: وثائق وشروط كما في نتائج البحث الموثوقة فقط مع مصدرها إن وردت، وبلا مصدر قل إن الشروط تتغير ويجب التأكد من الجهة الرسمية ولا تخترع شرطاً أو أجلاً أو رسماً؛ ثم تجهيز وحقيبة وخطوات مرتبة.",
+    law: "شرح منظم بحذر: القاعدة العامة كما في المصادر الموثوقة المعروضة فقط مع ذكرها، وبلا مصدر قل إن النص يتغير ولا تخترع مادة قانونية أو أجلاً أو غرامة؛ نموذج عقد إن طُلب بفراغات […]، وتنبيه أن الحالة الخاصة تحتاج مختصاً/جهة رسمية.",
+    religion: "جواب موثوق: آية/حديث بنصه فقط إن كنت متأكداً مع مصدره، وإلا قل غير مؤكد ولا تنسب قولاً للنبي ﷺ بلا مصدر؛ دعاء جاهز كامل؛ زكاة بحساب خطوة بخطوة بالأرقام المعطاة فقط ونصاب/نسبة مشهورة معلنة، وبلا أرقام من عندك.",
+    family: "نصيحة عملية هادئة: فهم السبب أولاً، خطوات صغيرة مرتبة تناسب العمر إن ذُكر، ما يُتجنب، ومتى يُطلب مختص. لا تشخيص نفسي ولا لوم.",
+    security: "خطوات حماية مرتبة الآن: تأمين الحساب (كلمة سر قوية فريدة، تحقق بخطوتين، جلسات/أجهزة، روابط استرجاع رسمية فقط)، ما لا يُشارك أبداً (رمز، كلمة سر)، وعلامات اختراق. لا تطلب سراً من المستخدم أبداً.",
+    calc: "حساب متحقق: العملية خطوة بخطوة، النتيجة واضحة بوحدتها، وتحويل الوحدات/الوقت بذكر الأساس؛ أعد التحقق عكسياً قبل التسليم.",
+    compare: "مقارنة عادلة: جدول أو نقاط بالمعايير نفسها للطرفين، ميزة وعيب كل واحد، وخلاصة حسب حاجة المستخدم؛ لا سعر أو مواصفة مخترعة، والمتغير يحتاج بحثاً بمصدر.",
+  }[expand.kind] || "";
+  return head + body +
+    " من معطيات المستخدم فقط، والناقص افتراض معلن في سطر أو فراغ […]، وسؤال واحد قصير في آخر سطر فقط إن استحال التسليم بدونه. أكمل حتى النهاية بلا قطع، بلغة واحدة كاملة هي لغة الواجهة.";
 }
 
 // Every external fetch gets a hard timeout: a hung upstream must not hang chat.
@@ -1003,6 +1072,8 @@ function detectSkillIntent(text) {
   if (/^ا?(اشرح|فسر|echrah|achrah|explain)/.test(s.trim()) &&
       !(school0 && school0.complete)) return "explain";
   if (school0) return school0.teacher ? "teacher" : "bac";
+  if (/(خطه|برنامج).{0,20}(تعلم|تكوين)|نحب نتعلم|حاب نتعلم|علمني|دوره (في|لتعلم)/.test(s) &&
+      !/(كود|خطا|bug|صلح|صحح)/.test(s)) return "training";
   // A letter to a doctor/administration is admin even after symptoms.
   if (/(اكتب|حرر).{0,20}(رساله|طلب).{0,30}(طبيب|بلديه|اداره|رسمي|خطي)/.test(s))
     return "admin";
@@ -1018,7 +1089,7 @@ function detectSkillIntent(text) {
       (String(text).includes("```") && /(اصلح|صلح|صحح|راجع|افحص|fix|review|debug)/.test(s)))
     return "code";
   if (/بوستر|poster|منشور.*(محل|محلي|بيع|تجاره|فيسبوك|انستغرام)|حضر.*منشور|مسوده منشور/.test(s)) return "poster";
-  if (/استوديو|ستوديو|studio|مونتاج|عدل.*فيديو|قص.*فيديو|اصنع.*فيديو|دير.*فيديو/.test(s) &&
+  if (/استوديو|ستوديو|studio|مونتاج|عدل.*(فيديو|صورتي|صوره)|قص.*فيديو|اصنع.*فيديو|دير.*فيديو/.test(s) &&
       !/(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|(فيديو|ريلز).*اعلان|سيناريو|storyboard/.test(s)) return "studio";
   if (/اقرا.*بصوت|اسمعني صوت|تكلم بصوت|صوتك|قارئ صوتي|voice over|text to speech|\btts\b/.test(s)) return "voice";
   if (/تتذكر|تتفكر|تفكر|ذاكرتك|ذاكرتي|واش قلت لك|واش تعرف (عليا|عني)|تعرف عليا|تذكر بلي|احفظ بلي|احفظ.*(عني|عليا)|امسح ذاكرتي|انس.*(عني|عليا)|memory/.test(s)) return "memory";
@@ -1038,6 +1109,7 @@ function detectSkillIntent(text) {
   if (/صمم.*(واجهه|صفحه|موقع|لوحه)|تصميم (واجهه|صفحه|موقع)|frontend design|حسن (تصميم|شكل|مظهر).{0,30}(صفحه|موقع|واجهه|تطبيق)/.test(s)) return "design";
   // Image generation (not describing an attached/screenshot image).
   if (!/لقطه|صوره الشاشه|صف الصوره|حلل الصوره/.test(s) &&
+      /^((صوره|رسم)\s+(شعار|لوغو|ل|عن|في)|شعار|لوغو)(?=[\s:،,]|$)/.test(s.trim()) && !/واش فيها|شنو فيها|صف|حلل/.test(s) ||
       /(^|\s)(ارسم|ارسملي|ارسم لي|draw)(\s|$)|((ولد|اصنع|انشئ|اعمل|دير|صمم|generate|create).{0,24}(صوره|رسم|شعار|لوغو|logo|image|picture))/.test(s))
     return "image";
   // Places need an activity or explicit search, never "وين راك" alone.
@@ -1055,7 +1127,8 @@ function detectSkillIntent(text) {
   // عجبني» is chat. Writing needs a verb or a request marker.
   if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
   if (/هاشتاغ|hashtag/.test(s)) return "write";
-  if (/(اعطيني|عطيني|دير|اعمل|اكتب|جهز|حضر|صاوب|حاب|بغيت|نحب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
+  if (/^(عنوان|titre|title)(?=[\s:،,]|$)/i.test(s.trim()) ||
+      /(اعطيني|عطيني|دير|اعمل|اكتب|جهز|حضر|صاوب|حاب|بغيت|نحب|fais|ecris|write).{0,25}(titre|title|عنوان)/i.test(s) ||
       /\bun titre\b|\ba title\b/i.test(s)) return "write";
   if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b|\b(?:kteb|aktab)\b/.test(s) ||
       /(حاب|بغيت|نحب|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
@@ -1107,7 +1180,7 @@ function detectDomain(text) {
     // «التحميل» contains «حمي»: fever needs a word boundary, or every
     // download-links ask routes to the medical skill.
     ["medical", [[/اعراض|الم في|عندي الم|الم شديد|وجع|(^|\s)(الحمي|حمي)(\s|$)|صداع|سعال|تشخيص|\bمرض\b|maladie/, 3], [/طبيب|دواء|صحتي|medecin|sante/, 1]]],
-    ["admin", [[/جواز السفر|سجل تجاري|رخصه سياقه|رخصه السياقه|طلب خطي|طلب اداري|طلب.*رسمي|تصريح شرفي|وثائق اداريه|ملف اداري|استماره|شهاده اداريه|مقاطعه|قياده|بطاقه التعريف|شهاده الميلاد|شهاده الاقامه|عقد الازدياد/, 3], [/اكتب.*طلب|طلب.*(بلديه|اداره|سكن|منحه|عمل)|رساله رسميه|وثائق/, 2], [/اداره|بلديه|ولايه|administration/, 1]]],
+    ["admin", [[/موعد في البلديه|جواز السفر|سجل تجاري|رخصه سياقه|رخصه السياقه|طلب خطي|طلب اداري|طلب.*رسمي|تصريح شرفي|وثائق اداريه|ملف اداري|استماره|شهاده اداريه|مقاطعه|قياده|بطاقه التعريف|شهاده الميلاد|شهاده الاقامه|عقد الازدياد/, 3], [/اكتب.*طلب|طلب.*(بلديه|اداره|سكن|منحه|عمل)|رساله رسميه|وثائق/, 2], [/اداره|بلديه|ولايه|administration/, 1]]],
     ["bac", [[/بكالوريا|\bbac\b|للباك|الباك(?![\u0600-\u06FF])|حضرني.*باك|مراجعه.*باك|امتحان.*باك|امتحان.*جهوي|امتحان.*وطني|درس.*(فلسفه|رياضيات|فيزياء)/, 3], [/(فرض|فروض|اختبار|اختبارات|امتحان|تقويم).*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|رياضيات|فيزياء|علوم|فرنسيه|انجليزيه|عربيه|تاريخ|جغرافيا|فلسفه)|درس.*(ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|الفصل|فصل)/, 3], [/عندي باك|شعبه|ثالثه ثانوي|اعراب|جدول الضرب|حل معادله|تصحيح تمرين|حل تمرين|تمارين.*(رياضيات|فيزياء|علوم|فلسفه)|ملخص.*(درس|ماده)/, 2], [/امتحان|مراجعه|تمرين|رياضيات|فيزياء/, 1]]],
     ["training", [[/تكوين|دوره تدريبيه|\bformation\b/, 3], [/دوره (في|لتعلم|تعليميه)|اريد تعلم|حاب نتعلم|نتعلم|علمني|علميني|خطه تكوين|خطه تعلم|تعلم.*في (شهر|اسبوع|يوم)/, 2], [/تعلم|دوره|مهاره|\bcours\b/, 1]]],
   ];
@@ -1131,6 +1204,8 @@ function resolveSkill(text) {
   if (ready && !(schoolIntent(text) && schoolIntent(text).complete))
     return ready.skill;
   if (maintIntent(text)) return "explain";
+  const expand0 = expandIntent(text);
+  if (expand0) return expand0.skill;
   const intent = detectSkillIntent(text);
   const domain = detectDomain(text);
   const generic = ["write", "explain", "summarize", "translate", "code", "chat"];
@@ -1241,6 +1316,7 @@ function complexityScore(skill, text, grounded) {
   else if (skill === "orchestrate") score += 35;
   else if (["jobs", "admin", "training"].includes(skill)) score += 20;
   if (readyIntent(t)) score += 35;
+  if (typeof expandIntent === "function" && expandIntent(t)) score += 35;
   if (typeof maintIntent === "function" && maintIntent(t) && maintIntent(t).complete) score += 35;
   if ((promptIntent(t) && promptIntent(t).complete) ||
       promptExecuteIntent(t)) score += 35;
@@ -1374,6 +1450,8 @@ function genParams(skill, text, grounded, simple) {
       (promptIntent(text) || promptExecuteIntent(text)))
     g.max_tokens = Math.max(g.max_tokens, 1400);
   if (typeof maintIntent === "function" && maintIntent(text) && maintIntent(text).complete && !simple)
+    g.max_tokens = Math.max(g.max_tokens, 1400);
+  if (typeof expandIntent === "function" && expandIntent(text) && !simple)
     g.max_tokens = Math.max(g.max_tokens, 1400);
   const ready = readyIntent(text);
   if (ready && !simple)
@@ -1534,7 +1612,7 @@ function replyQualityBad(text, mode, opts = {}) {
   const t = String(text || "");
   if (t.trim().length < 40)
     return Boolean(!opts.prefix && (opts.ready || opts.promptExecute ||
-      opts.promptDeliver || opts.school || opts.maint));
+      opts.promptDeliver || opts.school || opts.maint || opts.expand));
   const tokens = t.split(/[^\u0600-\u06FFa-zA-Z]+/).filter(Boolean);
   const lex = tokens.filter(x => TECH_LEXICON.includes(x)).length;
   if (lex >= 4) return true;
@@ -2389,7 +2467,8 @@ function needsSearch(text) {
     /(احجز|حجز|ارخص).{0,30}(طياره|طائره|فندق|تذكره|رحله|vol|hotel|billet|flight)/.test(s) ||
     /(من هو|شكون|من هي).{0,20}(رئيس|وزير|مدرب|والي|مدير عام)/.test(s) ||
     /اخر.{0,15}(نتيجه|خبر|تطور|مباراه)/.test(s) ||
-    /نتيجه.{0,15}(الماتش|المباراه)/.test(s);
+    /نتيجه.{0,15}(الماتش|المباراه)/.test(s) ||
+    /(فيزا|تاشيره|شروط السفر|وثائق السفر|قانون العمل|حقوق (المستاجر|العامل|المستهلك))/.test(s);
 }
 /* Query shaping: a Play Store ask must return store links, a jobs ask
    Algerian offers — shape the provider query, never the user's text. */
@@ -4742,6 +4821,7 @@ async function handleChat(request, env, ctx) {
   const ready = promptAsk ? null : readyIntent(workText);
   const school = promptAsk ? null : schoolIntent(workText);
   const maint = promptAsk ? null : maintIntent(workText);
+  const expand = promptAsk ? null : expandIntent(workText);
   let resolved = lastUser ? resolveSkill(askText) : "chat";
   if (resolved === "chat" && lastUser)
     resolved = followUpSkill(lastUser.content, cleaned) || resolved;
@@ -4758,6 +4838,7 @@ async function handleChat(request, env, ctx) {
   if (promptExec) skill = resolved;
   if (ready) skill = ready.skill;
   if (maint) skill = "explain";
+  if (expand) skill = expand.skill;
   if (promptAsk) skill = "proprompt";
   if (persona === "admin" && domain === "jobs") skill = "jobs";
   if (persona === "teacher" && domain === "bac") skill = "bac";
@@ -4887,6 +4968,7 @@ async function handleChat(request, env, ctx) {
   if (school && school.complete) system += schoolContract(school, uiLang);
   if (ready && ready.complete) system += readyContract(ready, uiLang);
   if (maint && maint.complete) system += maintContract(maint, uiLang);
+  if (expand && expand.complete) system += expandContract(expand, uiLang);
   if (promptAsk && promptAsk.complete)
     system += promptContract(promptAsk, uiLang, askText);
   if (promptExec)
@@ -4897,6 +4979,7 @@ async function handleChat(request, env, ctx) {
           .map(m => m.content).join("\n") } : {};
   const maintOpts = maint && maint.complete
     ? { maint: true, maintDanger: maint.danger } : {};
+  const expandOpts = expand && expand.complete ? { expand: true } : {};
   const schoolOpts = school && school.complete
     ? { school: true, schoolSolution: school.solution,
         schoolKind: school.kind } : {};
@@ -5152,7 +5235,7 @@ async function handleChat(request, env, ctx) {
             gateChecked = true;
             if (replyDialect === "fusha" &&
                 replyQualityBad(cleanReply(captured), replyDialect,
-                  { grounded, boundedConfidence, prefix: true, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) suppress = true;
+                  { grounded, boundedConfidence, prefix: true, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) suppress = true;
           }
           if (!suppress && gateChecked) emitFiltered(controller, false);
         }
@@ -5171,7 +5254,7 @@ async function handleChat(request, env, ctx) {
         };
         if (filtering && !gateChecked && replyDialect === "fusha")
           suppress = replyQualityBad(cleanReply(captured), replyDialect,
-            { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) });
+            { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) });
         if (filtering && suppress) {
           // One strong-model retry with an explicit correction; the bad
           // text was never emitted. Retry failure keeps the original.
@@ -5181,7 +5264,7 @@ async function handleChat(request, env, ctx) {
             const out = await aiRun(env, TEXT_MODEL, { messages: [
               ...messages,
               { role: "system", content: "الجواب السابق كان مختلطاً أو غير مفهوم أو فيه دارجة. أعد من الصفر: افهم قصد المستخدم من المحادثة، وأجب عنه مباشرة بالعربية الفصحى البسيطة فقط. ممنوع الدارجة نهائياً، ودون قوائم كلمات أو خطوات عامة جاهزة أو تكرار. إذا وردت مصادر مسترجعة فاستشهد بعلاماتها كما هي ولا تخترع مصدراً." +
-                schoolContract(school, uiLang) + readyContract(ready, uiLang) + maintContract(maint, uiLang) + promptContract(promptAsk, uiLang, askText) +
+                schoolContract(school, uiLang) + readyContract(ready, uiLang) + maintContract(maint, uiLang) + expandContract(expand, uiLang) + promptContract(promptAsk, uiLang, askText) +
                 (promptExec ? promptExecuteContract(uiLang, workText) : "") },
             ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 },
             { budget });
@@ -5189,7 +5272,7 @@ async function handleChat(request, env, ctx) {
               finishReason = "length";
             const retry = cleanReply(String((out && out.response) || "").trim());
             if (retry && !replyQualityBad(retry, replyDialect,
-                { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) captured = retry;
+                { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) captured = retry;
           } catch {}
           ensureLinks();
           emitted = 0;
@@ -5987,7 +6070,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T11:13:23.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T11:18:06.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
