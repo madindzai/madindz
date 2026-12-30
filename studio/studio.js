@@ -220,7 +220,7 @@ function logProgress(phase, pct){
   }
   if (running) status(phase + " " + v + "%");
 }
-const resultState = { blob:null, name:"madindz-text-video.mp4", mime:"video/mp4" };
+const resultState = { blob:null, name:"madindz-text-video.mp4", mime:"video/mp4", caption:"" };
 /* One result per tool: switching tools never loses or mixes results. */
 const resultByTool = {};
 const toolOfHost = h => h === "reframeCard" ? "reframe"
@@ -290,7 +290,6 @@ function showFix(label, fn){
   b.textContent = mdzStatusText(label); b.hidden = false;
   b.onclick = () => { showFix(null); if (fn) fn(); };
 }
-
 /* Tool tabs: one heavy tool visible at a time (owner UI list 28 Dec
    2026). Deep link by #selfie/#video/#reframe or ?tool=, existing
    links keep working; assistant handoff/autostart opens video. */
@@ -350,7 +349,6 @@ function probeBlob(blob){
     v.src = url;
   });
 }
-
 /* Smart video: upload -> automatic analysis -> one-click result.
    Local facts first (duration/resolution/orientation), then 3 small
    frames for vision scenes/title. Failure keeps local suggestions. */
@@ -615,7 +613,6 @@ $("cancelBtn").onclick = () => {
   ffmpeg = null; loading = null;
   status("أوقفت المعالجة. يمكنك البدء من جديد.");
 };
-
 $("download").addEventListener("click", e => {
   e.preventDefault();
   downloadResult();
@@ -632,7 +629,7 @@ async function shareResult(platform){
       if (platform)
         status(mdzPick("تفتح قائمة مشاركة جهازك، اختر منها.","La liste de partage de ton appareil s’ouvre, choisis-y.","Your device share list opens; choose from it."));
       await navigator.share({files:[f], title:kind + " MADINDZ",
-        text: platform ? kind + " جاهز لـ " + platform : kind + " جاهز"});
+        text: resultState.caption || (platform ? kind + " جاهز لـ " + platform : kind + " جاهز")});
       status(mdzPick("تمت مشاركة النتيجة.","Résultat partagé.","Result shared."));
     } else {
       status(mdzPick("المشاركة المباشرة لا تعمل هنا. نزّل النتيجة وشاركها من جهازك.",
@@ -707,6 +704,43 @@ function textKeyword(scene){
   if (num) return num;
   return words.filter(w => w.length >= 4).sort((x, y) => y.length - x.length)[0] || "";
 }
+/* Viral by calculation; score=readiness, never a views guarantee. */
+function viralCTA(scenes){const t=(scenes||[]).join(" ");
+if(/لغز|شكون أنا|جاوب|؟|\?/.test(t))return "جاوب في التعليقات وشاركه";
+if(/اشرح|شرح|درس|خطوات|كيفاش|تعلم|معلوم|نقاط/.test(t))
+  return "احفظه وشاركه مع من يحتاج إليه";
+if(/مشروع|بيع|زبون|منتج|خدمة|تجارة/.test(t))return "شاركه مع صاحب مشروع";
+return "شاركه مع من يحتاج إليه";
+}
+function viralCaption(scenes){return [sceneBodyWords((scenes||[])[0]||"").join(" ").slice(0,90),
+  viralCTA(scenes),"#الجزائر #دارجة #MADINDZ"].filter(Boolean).join("\n");
+}
+function viralBeat(t){return Math.exp(-(Math.max(0,t||0)%1.5)*4.5);}
+function viralTiming(scenes,voiceSec,td){if(voiceSec>0)return sceneTiming(scenes,voiceSec,td);
+const list=Array.isArray(scenes)&&scenes.length?scenes:[""],gap=td==null?.3:td;
+const roles=list.length===4?[2.2,2.7,3.1,3.5]:[2.35,3.05,3.55,3.2,3.5];
+const durations=list.map((sc,i)=>Math.max(1.9,Math.min(4.2,
+  roles[Math.min(i,roles.length-1)]+
+  Math.max(-.25,Math.min(.65,(sceneBodyWords(sc).length-6)*.12)))));
+const starts=durations.map((d,i)=>i?durations.slice(0,i).reduce((a,b)=>a+b,0)-i*gap:0);
+return{durations,starts,total:durations.reduce((a,b)=>a+b,0)-gap*(list.length-1)};
+}
+function viralScore(scenes,timing){const list=Array.isArray(scenes)?scenes.filter(Boolean):[];
+const bodies=list.map(sc=>sceneBodyWords(sc)),hookW=bodies[0]||[];
+const lastW=bodies[bodies.length-1]||[],total=timing?.total||0;
+const wps=total?bodies.reduce((n,w)=>n+w.length,0)/total:0;
+let hook=hookW.length>=3&&hookW.length<=9?15:hookW.length?8:0;
+if(/؟|\?|سر|علاش|كيفاش|ماشي|أغلب|قبل|خطوة|[0-9٠-٩]/.test(list[0]||""))hook+=10;
+let pacing=(total>=7&&total<=16?10:total?5:0)+
+  (wps>=1.1&&wps<=3.4?10:wps?5:0);
+let payoff=lastW.length>=3&&list[list.length-1]!==list[0]?12:lastW.length?6:0;
+if(/نتيجة|هدف|وصل|نجاح|خلاصة|العبرة|أقرب|تبدّل|يبدّل/.test(list[list.length-1]||""))payoff+=8;
+const first=new Set(hookW.filter(w=>w.length>=4));
+const loop=12+(lastW.some(w=>first.has(w))?3:0),cta=viralCTA(list)?10:0;
+const safe=bodies.length&&bodies.every(w=>w.length<=16)?10:5;
+return{score:Math.max(0,Math.min(100,hook+pacing+payoff+loop+cta+safe)),
+  hook,pacing,payoff,loop,cta,safe,total,wps};
+}
 /* Structured handoff (assistant -> Studio): hook + 3 scenes, built
    deterministically from the user's own words — nothing invented.
    Stored once on the same origin, read once, then erased. */
@@ -754,7 +788,6 @@ function progressPct(done, total){
   if (!(total > 0)) return 0;
   return Math.max(0, Math.min(100, Math.round(done / total * 100)));
 }
-
 /* Natural motion: easing, keyword->visual units (1.5-2.5s each). */
 function easeOutCubic(t){ t=Math.max(0,Math.min(1,t)); return 1-Math.pow(1-t,3); }
 function easeOutBack(t){ t=Math.max(0,Math.min(1,t));
@@ -853,7 +886,6 @@ function drawKeywordVisual(x,kind,at,style,grad,cx,cy,pulse){
   }
   x.restore();
 }
-
 /* Optional voice layer (28 Dec 2026): pure PCM helpers, on-device only.
    Silence trim + light enhance + ducking mix into the SAME unified PCM
    that feeds Pro (AAC) and FFmpeg (WAV). No voice = music only. */
@@ -1015,6 +1047,9 @@ function captionMusicCues(scenes, timing){
     });
     if (!words.length) cues.push({ t: start, scene: si, word: 0, accent: true });
   });
+  const loopT=timing?.total?timing.total-.45:0;
+  if(loopT>1){while(cues.length&&loopT-cues.at(-1).t<.42)cues.pop();
+    cues.push({t:loopT,scene:0,word:0,accent:true,loop:true});}
   return cues;
 }
 /* Split screen + audio-reactive zoom (28 Dec 2026): pure helpers.
@@ -1099,7 +1134,7 @@ function textDrawWords(x, lines, cx, cy, lh, base, hi, keyword, t, act){
       const at = total > 1 ? seen / total : 0;
       const isActive = seen === activeIdx;
       const local = t == null ? 1
-        : Math.max(0, Math.min(1, (t - at * .45) / .18));
+        : Math.max(0, Math.min(1, (t + .14 - at * .45) / .18));
       seen++;
       if (local > 0) {
         const pop = easeOutBack(local) * (isActive ? 1.14 : 1);
@@ -1156,11 +1191,11 @@ function drawBrandName(x, style){
   x.fillStyle = style === "manuscript"
     ? "rgba(90,58,20,.55)" : "rgba(8,16,38,.55)";
   x.beginPath();
-  if (x.roundRect) x.roundRect(540 - w / 2, 1786, w, 58, 29);
-  else x.rect(540 - w / 2, 1786, w, 58);
+  if (x.roundRect) x.roundRect(540 - w / 2, 1619, w, 58, 29);
+  else x.rect(540 - w / 2, 1619, w, 58);
   x.fill();
   x.fillStyle = style === "manuscript" ? "#f7e8c8" : "#ffffff";
-  x.fillText(name, 540, 1816);
+  x.fillText(name, 540, 1649);
   x.restore();
 }
 /* Poster eye-catch (owner order 28 Dec 2026): backlight halo, glowing
@@ -1261,7 +1296,8 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   const at = anim ? Math.max(0, Math.min(1, anim.t)) : 1;
   x.save(); x.scale(k, k);
   if (anim) { /* slow continuous zoom, centred, no layout jump */
-    const z = 1 + .12 * easeOutCubic(at); /* Ken Burns 1.0 -> 1.12 */
+    const z = 1 + .12 * easeOutCubic(at) +
+      .028 * (anim.beat || 0) * (idx === 0 ? 1 : .7); /* Ken Burns 1.0 -> 1.12 + beat */
     x.translate(540 + (at - .5) * 26, 960); x.scale(z, z);
     x.translate(-540, -960);
   }
@@ -1441,11 +1477,11 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
     x.fillRect(-13, -13, 26, 26);
     x.restore();
   }
-  let px = 88, lines = [];
+  let px = idx === 0 ? 98 : 88, lines = [];
   while (px > 40) {
     x.font = "800 " + px + "px " + fontFam;
     lines = textWrap(x, sceneText, maxW);
-    if (lines.length <= 5) break;
+    if (lines.length <= (idx === 0 ? 4 : 5)) break;
     px -= 8;
   }
   textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi,
@@ -1454,17 +1490,18 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   drawKeywordVisual(x, visualAt(sceneText, anim ? at : .5), anim ? at : .5,
     style, grad, W / 2, split ? lay.visualCy : style === "explain" ? 985 : 330,
     pulse);
-  if (anim && idx === (anim.n || 3) - 1 && at > .62) {
+  if (anim && idx === (anim.n || 3) - 1 && at > .55) {
     /* Ending: clear CTA + identity, fades in with easing. */
     const cta = (opts && opts.cta) || "شاركه مع من يحتاج إليه";
-    x.save(); x.globalAlpha = easeOutCubic((at - .62) / .3);
+    x.save(); x.globalAlpha = easeOutCubic((at - .55) / .3);
     x.font = "800 46px " + fontFam; x.textAlign = "center";
     x.textBaseline = "middle";
     const cw = Math.min(840, x.measureText(cta).width + 90);
     x.fillStyle = grad; x.beginPath();
-    if (x.roundRect) x.roundRect(W / 2 - cw / 2, 1648, cw, 92, 46);
-    else x.rect(W / 2 - cw / 2, 1648, cw, 92);
-    x.fill(); x.fillStyle = "#ffffff"; x.fillText(cta, W / 2, 1696);
+    const ctaY = split ? 318 : 1548;
+    if (x.roundRect) x.roundRect(W / 2 - cw / 2, ctaY - 46, cw, 92, 46);
+    else x.rect(W / 2 - cw / 2, ctaY - 46, cw, 92);
+    x.fill(); x.fillStyle = "#ffffff"; x.fillText(cta, W / 2, ctaY);
     x.restore();
   }
   drawBrandMark(x);
@@ -1506,16 +1543,23 @@ function drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td, opts){
     (t - starts[idx]) / (durations[idx] || dur || 3.5)));
   const pulse = pulseAt(opts && opts.pulse, t);
   drawTextScene(canvas, scenes[idx], style, idx,
-    { t: local, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
+    { t: local, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length,
+      pulse, beat: viralBeat(t) }, opts);
   const nextAt = idx < scenes.length - 1 ? starts[idx + 1] : Infinity;
   if (blend && style !== "explain" && idx < scenes.length - 1 &&
       t >= nextAt - td) { /* 0.3s crossfade into next scene */
     const a = easeOutCubic((t - (nextAt - td)) / td);
     drawTextScene(blend, scenes[idx + 1], style, idx + 1,
-      { t: 0, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length, pulse }, opts);
+      { t: 0, sec: t, g: totalDur ? t / totalDur : 0, n: scenes.length,
+        pulse, beat: viralBeat(t) }, opts);
     const bx = canvas.getContext("2d");
     bx.save(); bx.globalAlpha = a; bx.drawImage(blend, 0, 0); bx.restore();
   }
+  if(blend&&scenes.length>1&&totalDur>3&&t>=totalDur-.45){
+    drawTextScene(blend,scenes[0],style,0,{t:0,sec:0,g:0,n:scenes.length,pulse,beat:1},opts);
+    const bx=canvas.getContext("2d");bx.save();
+    bx.globalAlpha=easeOutCubic((t-(totalDur-.45))/.45)*.92;
+    bx.drawImage(blend,0,0);bx.restore();}
   return idx;
 }
 /* Music composed mathematically on the caption clock: a low soft
@@ -1653,10 +1697,10 @@ function applyHandoff(d){
 function currentTiming(scenes, td){
   const voiceSec = voiceState.pcm && voiceState.pcm.length
     ? voiceState.pcm.length / (voiceState.sr || 44100) : 0;
-  return sceneTiming(scenes, voiceSec, td);
+  return viralTiming(scenes, voiceSec, td);
 }
-function frameOpts(pulseEnv){
-  return { cta: handoffState.cta || "", split: textState.split,
+function frameOpts(pulseEnv,scenes){
+  return{cta:handoffState.cta||viralCTA(scenes||[]),split:textState.split,
     pulse: pulseEnv || null };
 }
 /* Preview pulse: same unified PCM, computed once per style/duration/
@@ -1705,11 +1749,11 @@ function textPreviewDraw(){
     const t = ((now - previewT0) / 1000) % (totalDur + .6);
     drawFrame(cv, previewBlend, scenes, style,
       Math.min(t, totalDur - .01), totalDur, dur, td,
-      frameOpts(previewPulse.env));
+      frameOpts(previewPulse.env, scenes));
     previewRaf = requestAnimationFrame(tick);
   };
   drawFrame(cv, previewBlend, scenes, style, .4, totalDur, dur, td,
-    frameOpts(previewPulse.env));
+    frameOpts(previewPulse.env, scenes));
   previewRaf = requestAnimationFrame(tick);
 }
 /* Style thumbnails: tiny canvases drawn by the same drawTextScene —
@@ -2005,7 +2049,7 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite, timing
     if (vError) throw vError;
     const t = f / FPS;
     drawFrame(canvas, blend, scenes, style, t, totalDur, dur, td,
-      frameOpts(pulseEnv));
+      frameOpts(pulseEnv, scenes));
     const frame = new VideoFrame(canvas, {
       timestamp: Math.round(f * 1000000 / FPS),
       duration: Math.round(1000000 / FPS),
@@ -2092,7 +2136,6 @@ async function proEncodeTextVideo(scenes, style, dur, td, totalDur, lite, timing
   return { bytes, width: W, height: H, music: !!audio,
     voice: !!(audio && musicVoice) };
 }
-
 /* FFmpeg path: same unified frames, only compression differs.
    Frames render in a Web Worker + OffscreenCanvas when supported;
    any failure falls back to the main thread honestly (log says so). */
@@ -2105,7 +2148,7 @@ async function renderFramesMain(scenes, style, dur, td, totalDur, W, H, fps, pul
   for (let f = 0; f < total; f++) {
     if (cancelled) throw new Error("cancelled");
     drawFrame(canvas, blend, scenes, style, f / fps, totalDur, dur, td,
-      frameOpts(pulseEnv));
+      frameOpts(pulseEnv, scenes));
     const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .82));
     if (!blob) throw new Error("frame-blob");
     out.push(new Uint8Array(await blob.arrayBuffer()));
@@ -2123,7 +2166,7 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, p
   const fns = [easeOutCubic, easeOutBack, posterHook, posterSmokePuffs,
     drawPosterFX, keywordVisuals, visualAt,
     drawKeywordVisual, textSeedRand, textWrap, textDrawWords,
-    drawBrandMark, drawBrandName, textKeyword, splitLayout, pulseAt,
+    drawBrandMark, drawBrandName, textKeyword, viralBeat, splitLayout, pulseAt,
     pulseScale, drawTextScene, drawFrame];
   const src = "let brandIdentity=" + JSON.stringify(brandIdentity) + ";\n" +
     "const POSTER_PARTICLE_CAP=" + POSTER_PARTICLE_CAP +
@@ -2167,7 +2210,7 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, p
       wk.onerror = e => { clearInterval(poll); clearTimeout(timer);
         wk.terminate(); reject(new Error("worker-error")); };
       wk.postMessage({ scenes, style, dur, td, totalDur, W, H, fps,
-        cta: handoffState.cta || "", split: textState.split,
+        cta: handoffState.cta || viralCTA(scenes), split: textState.split,
         pulse: pulseEnv ? { hop: pulseEnv.hop,
           values: Array.from(pulseEnv.values) } : null });
     });
@@ -2231,6 +2274,9 @@ async function runTextVideo(forceLite, skipPro){
   const scenes = currentScenes(prompt, style);
   const td = 0.3, timing = currentTiming(scenes, td);
   const dur = timing.durations, totalDur = timing.total;
+  const viral = viralScore(scenes, timing);
+  resultState.caption = viralCaption(scenes);
+  const readyMsg=mdzPick("الفيديو جاهز • قوة الانتشار "+viral.score+"/100. نزّله أو شاركه.","Vidéo prête • force de diffusion "+viral.score+"/100. Télécharge-la ou partage-la.","Video ready • spread strength "+viral.score+"/100. Download or share it.");
   cancelled = false; showFix(null);
   setFlowStep(3); setRunning(true); setBar(0); $("step3").scrollIntoView({behavior:"smooth",block:"start"});
   const written = [];
@@ -2258,7 +2304,7 @@ async function runTextVideo(forceLite, skipPro){
         const shown = publishResult(blob, "madindz-text-video.mp4",
           "video/mp4", URL.createObjectURL(blob));
         setBar(100); setFlowStep(4);
-        status(mdzPick("الفيديو جاهز. نزّله أو شاركه.","La vidéo est prête. Télécharge-la ou partage-la.","Your video is ready. Download or share it."));
+        status(readyMsg);
         if (shown) {
           $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
           setTimeout(() => $("download").focus({preventScroll:true}), 350);
@@ -2343,7 +2389,7 @@ async function runTextVideo(forceLite, skipPro){
     const shown = publishResult(blob, "madindz-text-video.mp4",
       "video/mp4", URL.createObjectURL(blob));
     setBar(100); setFlowStep(4);
-    status(mdzPick("الفيديو جاهز. نزّله أو شاركه.","La vidéo est prête. Télécharge-la ou partage-la.","Your video is ready. Download or share it."));
+    status(readyMsg);
     if (shown) {
       $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
       setTimeout(() => $("download").focus({preventScroll:true}), 350);
@@ -2368,9 +2414,6 @@ async function runTextVideo(forceLite, skipPro){
     setRunning(false);
   }
 }
-
-
-
 $("runCmd").onclick = () => runTextVideo(false);
 { const p = $("textPrompt"), rh = $("runHint");
   if (p && rh) p.addEventListener("input", () => {
@@ -2445,8 +2488,6 @@ textPreviewDraw();
 if (!handoffState.scenes) status(mdzPick("اكتب جملة واضغط «اصنع الفيديو».",
   "Écris une phrase, puis crée ci-dessous.",
   "Write a sentence, then create below."));
-
-
 /* Optional voice recording: permission only when the button is tapped,
    voice stays on this device, never uploaded. Failure = honest Darija
    message and the video continues with generated music only. */
@@ -2984,7 +3025,6 @@ $("reframeGo").onclick = () => {
   if (reframeState.lastFile) runReframe(reframeState.lastFile);
   else $("reframeFile").click();
 };
-
 /* ===== Selfie poster: one button, team colours, quick styles =====
    Owner order 28 Dec 2026. Honest on-device Canvas composition (no
    generative AI claim, no upload, no official club logos): the user's
@@ -3952,15 +3992,12 @@ $("selfieBg").onclick = async () => {
   } finally { btn.disabled = false; }
 };
 const _sd=$("selfieDownload"); if(_sd)_sd.hidden=true; const _ss=$("selfieShare"); if(_ss)_ss.hidden=true;
-
-
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */
 {const kbFields=["textPrompt","scene1","scene2","scene3","brandName"];
  const liftField=el=>{setTimeout(()=>{try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){el.scrollIntoView()}},280)};
  document.addEventListener("focusin",e=>{if(kbFields.includes(e.target.id))liftField(e.target)});
  if(window.visualViewport){let kbT;visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&kbFields.includes(a.id)){clearTimeout(kbT);kbT=setTimeout(()=>liftField(a),120)}})}}
-
 /* PWA: installable Studio, offline after the first visit. Registered
    late and guarded — failure (in-app browser, old engine) changes
    nothing, the studio keeps working exactly as before. */
@@ -3974,13 +4011,12 @@ if ("serviceWorker" in navigator) {
       }).catch(() => {});
   });
 }
-
 /* Explain tool (~31KB) loads lazily on first open, not with the page. */
 let explainLoaded=false;
 function loadExplain(){
   if(explainLoaded) return; explainLoaded=true;
   const s=document.createElement("script");
-  s.src="explain.js?v=6b4c7f27a059"; s.defer=true;
+  s.src="explain.js?v=5f092cdfd8c4"; s.defer=true;
   s.onerror=()=>{explainLoaded=false;};
   document.head.append(s);
 }

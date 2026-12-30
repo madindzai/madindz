@@ -218,7 +218,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   // saved identity drawn small at bottom, hide toggle respected
   D.setBrand('@حسابي',true);
   const withBrand=draw('cards',.2);
-  ok(withBrand.some(x=>x.t==='@حسابي'&&x.y>1750&&x.y<1880),'brand name small at video bottom');
+  ok(withBrand.some(x=>x.t==='@حسابي'&&x.y>1580&&x.y<1700),'brand name small above platform bottom UI zone');
   D.setBrand('@حسابي',false);
   ok(!draw('cards',.2).some(x=>x.t==='@حسابي'),'brand hidden when toggle off');
   D.setBrand('',true);
@@ -391,10 +391,10 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('audioPulseEnvelope(music.ch, music.sr)')&&
      js.includes('audioPulseEnvelope(audioPCM.ch, audioPCM.sr)'),
     'pro and ffmpeg envelope from unified PCM');
-  ok(js.includes('schedulePreviewPulse')&&js.includes('frameOpts(previewPulse.env)'),
+  ok(js.includes('schedulePreviewPulse')&&js.includes('frameOpts(previewPulse.env, scenes)'),
     'preview same pulse, debounced once per style/voice');
-  ok(js.includes('frameOpts(pulseEnv)')&&
-     (js.match(/frameOpts\(pulseEnv\)/g)||[]).length>=2,
+  ok(js.includes('frameOpts(pulseEnv, scenes)')&&
+     (js.match(/frameOpts\(pulseEnv, scenes\)/g)||[]).length>=2,
     'both engines draw with same pulse opts');
   ok(js.includes('split:d.split,pulse:d.pulse')&&
      js.includes('values: Array.from(pulseEnv.values)'),

@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 377,
- "total_bytes": 5211851,
+ "file_count": 378,
+ "total_bytes": 5220982,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_worker.js",
    "bytes": 505761,
-   "md5": "eb6d957e807cfa2b6190003f90dfc2be"
+   "md5": "f3775231412ec70e5c3861297465bd90"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1022,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 4113,
-   "md5": "bf897f9d44dfcd19eb6be490156938ee"
+   "md5": "d680a5e3bc198ae86c4b1e75493da655"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1036,8 +1036,8 @@
   },
   {
    "path": "studio/explain.js",
-   "bytes": 18441,
-   "md5": "6b4c7f27a0593ca701a481c8ba3dc9e8"
+   "bytes": 19537,
+   "md5": "5f092cdfd8c44bc3921162cbb247999a"
   },
   {
    "path": "studio/favicon.ico",
@@ -1062,7 +1062,7 @@
   {
    "path": "studio/index.html",
    "bytes": 20444,
-   "md5": "8a8f0eeece0212ff8a31ec35b173819d"
+   "md5": "ee0f217135d509cbbfe274726109bdfe"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1091,13 +1091,13 @@
   },
   {
    "path": "studio/studio.js",
-   "bytes": 191647,
-   "md5": "c2f472bfc1b2199c8ac1a3a40c49cbf0"
+   "bytes": 194971,
+   "md5": "f44e0cdb7850b69ecc17240f2a473154"
   },
   {
    "path": "studio/sw.js",
    "bytes": 3233,
-   "md5": "9da0e91afbcca11deaf7c9aa97633382"
+   "md5": "0cd3a2cfb1b15864ae4ea03482ac1f8b"
   },
   {
    "path": "sw.js",
@@ -1736,8 +1736,8 @@
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 64425,
-   "md5": "a26576c15cde32f66628e2d7eef60a7f"
+   "bytes": 64463,
+   "md5": "7d305c9f012eb43c97c9a9bb4ae72d6e"
   },
   {
    "path": "tests/test_sync_registered.js",
@@ -1783,6 +1783,11 @@
    "path": "tests/test_usage_counters.js",
    "bytes": 2286,
    "md5": "60ab189bfee0679413f5bb4efc3dd95c"
+  },
+  {
+   "path": "tests/test_viral_calculated.js",
+   "bytes": 4673,
+   "md5": "f8ef09169301bf3531cb97a8ed8c7678"
   },
   {
    "path": "tests/test_vision_agree.js",

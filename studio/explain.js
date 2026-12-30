@@ -155,8 +155,12 @@ function explainWrap(x, text, maxW) {
 }
 function explainDrawFrame(x, W, H, t, scenes) {
   const img = explainState.img;
-  const idx = Math.min(scenes.length - 1, Math.floor(t / scenes[0].dur));
-  const sc = scenes[idx], local = Math.max(0, Math.min(1, (t - idx * sc.dur) / sc.dur));
+  const starts = scenes.map((sc, i) => scenes.slice(0, i)
+    .reduce((n, x) => n + x.dur, 0));
+  let idx = scenes.length - 1;
+  while (idx > 0 && t < starts[idx]) idx--;
+  const sc = scenes[idx],
+    local = Math.max(0, Math.min(1, (t - starts[idx]) / sc.dur));
   const ease = local * local * (3 - 2 * local);
   x.fillStyle = "#0b1226"; x.fillRect(0, 0, W, H);
   /* Parallax depth: blurred enlarged copy drifts behind, sharp original
@@ -212,9 +216,20 @@ function explainDrawFrame(x, W, H, t, scenes) {
   x.font = "600 38px system-ui, sans-serif"; x.fillStyle = "#dbeafe";
   explainWrap(x, sc.note, W - 120)
     .forEach((ln, i) => x.fillText(ln, W / 2, 1125 + i * 50));
-  x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(64, H - 44, W - 128, 8);
+  const totalDur = scenes.reduce((n, x) => n + x.dur, 0);
+  x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(64, 18, W - 128, 8);
   x.fillStyle = grad;
-  x.fillRect(64, H - 44, (W - 128) * Math.min(1, t / (scenes.length * sc.dur)), 8);
+  x.fillRect(64, 18, (W - 128) * Math.min(1, t / totalDur), 8);
+  if (idx === scenes.length - 1 && local > .55) {
+    const cta = mdzPick("احفظه وشاركه مع من يحتاج إليه",
+      "Enregistre-le et partage-le", "Save it and share it");
+    x.font = "800 34px system-ui, sans-serif";
+    const cw = Math.min(W - 120, x.measureText(cta).width + 64);
+    x.fillStyle = grad; x.beginPath();
+    if (x.roundRect) x.roundRect(W / 2 - cw / 2, 1168, cw, 68, 34);
+    else x.rect(W / 2 - cw / 2, 1168, cw, 68);
+    x.fill(); x.fillStyle = "#ffffff"; x.fillText(cta, W / 2, 1203);
+  }
 }
 async function explainMakeVideo() {
   const parts = explainCleanParts(explainState.parts).filter(p => p.name);
@@ -227,12 +242,11 @@ async function explainMakeVideo() {
   explainState.busy = true;
   explainStatus(mdzPick("نصنع الفيديو على جهازك…", "Création de la vidéo sur ton appareil…", "Making the video on your device…"));
   try {
-    const dur = 2.6;
-    const scenes = [{ head: explainState.title || parts[0].name, note: "", dur },
-      ...parts.map(p => ({ head: p.name, note: p.note, part: p, dur })),
+    const scenes = [{ head: explainState.title || parts[0].name, note: "", dur: 2.2 },
+      ...parts.map(p => ({ head: p.name, note: p.note, part: p, dur: 2.6 })),
       { head: mdzPick("الخلاصة", "Conclusion", "Summary"),
-        note: explainState.summary || parts.map(p => p.name).join(" · "), dur }];
-    const total = scenes.length * dur, W = 720, H = 1280;
+        note: explainState.summary || parts.map(p => p.name).join(" · "), dur: 3.4 }];
+    const total = scenes.reduce((n, x) => n + x.dur, 0), W = 720, H = 1280;
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     const x = canvas.getContext("2d");
@@ -248,15 +262,17 @@ async function explainMakeVideo() {
       lp.frequency.value = 620; lp.Q.value = .35;
       master.connect(lp); lp.connect(dest);
       const roots = [220, 196, 261.63, 233.08];
+      let musicAt = 0;
       scenes.forEach((sc, i) => {
-        const t0 = audioCtx.currentTime + i * dur;
+        const t0 = audioCtx.currentTime + musicAt;
+        musicAt += sc.dur;
         [1, 1.189, 1.498].forEach(ratio => {
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = "sine"; o.frequency.value = roots[i % roots.length] * ratio / 2;
           g.gain.setValueAtTime(0, t0);
           g.gain.linearRampToValueAtTime(.42, t0 + .5);
-          g.gain.linearRampToValueAtTime(0, t0 + dur);
-          o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur);
+          g.gain.linearRampToValueAtTime(0, t0 + sc.dur);
+          o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + sc.dur);
         });
       });
       dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
@@ -271,12 +287,21 @@ async function explainMakeVideo() {
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const done = new Promise(resolve => { rec.onstop = resolve; });
     rec.start(250);
+    const blend = document.createElement("canvas");
+    blend.width = W; blend.height = H;
+    const bx = blend.getContext("2d");
     const t0 = performance.now();
     await new Promise(resolve => {
       const tick = () => {
         const t = (performance.now() - t0) / 1000;
         if (t >= total) { explainDrawFrame(x, W, H, total - .01, scenes); resolve(); return; }
         explainDrawFrame(x, W, H, t, scenes);
+        if (t >= total - .45) {
+          explainDrawFrame(bx, W, H, 0, scenes);
+          x.save();
+          x.globalAlpha = Math.min(1, (t - (total - .45)) / .45) * .92;
+          x.drawImage(blend, 0, 0); x.restore();
+        }
         requestAnimationFrame(tick);
       };
       tick();
