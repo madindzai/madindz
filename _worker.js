@@ -1739,7 +1739,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "ec56726ea21c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "1d358b2d7eee", "/i18n.js": "43fbf24b0df4", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "9fae15271479", "/madindz.css": "693f5cf3d80b", "/madindz.js": "1fd513d414e2", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "e53cecc91add", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "632fe328946e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d169935683af", "/studio/sw.js": "062c7aa3b2e6", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "ec56726ea21c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "1d358b2d7eee", "/i18n.js": "43fbf24b0df4", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "9fae15271479", "/madindz.css": "693f5cf3d80b", "/madindz.js": "1fd513d414e2", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "9e5e45e14159", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "632fe328946e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d169935683af", "/studio/sw.js": "649d775549bb", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1928,6 +1928,15 @@ async function rateLimit(request, env, bucket, limit) {
   if (LOCAL_RATE.size > 5000) {
     for (const k of LOCAL_RATE.keys())
       if (!k.endsWith(":" + minute)) LOCAL_RATE.delete(k);
+    /* Same-minute flood from many IPs: evict the oldest quarter too,
+       so this map can never grow without bound inside the isolate. */
+    if (LOCAL_RATE.size > 5000) {
+      let drop = Math.ceil(LOCAL_RATE.size / 4);
+      for (const k of LOCAL_RATE.keys()) {
+        if (drop-- <= 0) break;
+        LOCAL_RATE.delete(k);
+      }
+    }
   }
   if (localCount > limit) return false;
   if (!env.CACHE) return true;
@@ -2452,7 +2461,119 @@ function trustedResults(results) {
     seen.add(r.url); return true;
   }).sort((a, b) => trustRank(a.url) - trustRank(b.url)).slice(0, 5);
 }
-async function liveSearch(env, query) {
+
+/* Two-Tier Eviction Cache (owner 30 Dec): pressure must self-clean
+   without spending free quota or memory. Tier 1 is a bounded in-isolate
+   LRU (entry + byte caps together, short TTL, oldest quarter evicted
+   under pressure, never clear-all). Tier 2 is caches.default (free, no
+   write quota, colo-local, GET keys only) with s-maxage +
+   stale-while-revalidate/stale-if-error; Cloudflare evicts it under
+   pressure itself. KV stays for durable small data only: no KV write
+   per search/model request. Public reusable data only here: never
+   personal, memory, auth, or secret-bearing values. Single-flight
+   coalescing stops a burst spending Tavily/Google/model quota twice,
+   and a short negative entry stops failure hammering. */
+const T1_MAX_ENTRIES = 256, T1_MAX_BYTES = 4 * 1024 * 1024;
+const T1 = new Map(); let T1_BYTES = 0;
+function t1Size(v) {
+  try { return JSON.stringify(v).length * 2 + 64; } catch { return 1024; }
+}
+function t1Drop(key) {
+  const e = T1.get(key);
+  if (e) { T1_BYTES -= e.size; T1.delete(key); }
+}
+function t1Evict(pressure) {
+  const now = Date.now();
+  for (const [k, e] of T1) if (e.exp <= now) t1Drop(k);
+  if (!pressure || !T1.size) return;
+  let drop = Math.max(1, Math.ceil(T1.size / 4));
+  for (const k of T1.keys()) { if (drop-- <= 0) break; t1Drop(k); }
+}
+function t1Get(key) {
+  const e = T1.get(key);
+  if (!e) return undefined;
+  if (e.exp <= Date.now()) { t1Drop(key); return undefined; }
+  T1.delete(key); T1.set(key, e); // LRU touch
+  return e.value;
+}
+function t1Set(key, value, ttlSec) {
+  const size = t1Size(value);
+  if (size > T1_MAX_BYTES / 4) return; // one huge value never evicts all
+  t1Drop(key);
+  while (T1.size >= T1_MAX_ENTRIES || T1_BYTES + size > T1_MAX_BYTES) {
+    const before = T1.size;
+    t1Evict(true);
+    if (T1.size === before) break;
+  }
+  T1.set(key, { value, exp: Date.now() + ttlSec * 1000, size });
+  T1_BYTES += size;
+}
+function t2Request(key) {
+  return new Request("https://cache.madindz.internal/v1/" +
+    encodeURIComponent(key));
+}
+async function t2Get(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return undefined;
+    const hit = await caches.default.match(t2Request(key));
+    if (!hit) return undefined;
+    const data = await hit.json();
+    return data && "value" in data ? data.value : undefined;
+  } catch { return undefined; }
+}
+async function t2Set(key, value, ttlSec) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return;
+    const body = JSON.stringify({ value });
+    if (body.length > 512 * 1024) return;
+    await caches.default.put(t2Request(key), new Response(body, {
+      headers: { "content-type": "application/json",
+        "cache-control": "public, s-maxage=" + ttlSec +
+          ", stale-while-revalidate=300, stale-if-error=3600" } }));
+  } catch {}
+}
+const CACHE_IN_FLIGHT = new Map();
+const CACHE_IN_FLIGHT_MAX = 256;
+function coalesce(key, fn) {
+  const existing = CACHE_IN_FLIGHT.get(key);
+  if (existing) return existing;
+  /* Bounded tracking: under extreme distinct-key pressure run direct
+     (backpressure already caps expensive routes) instead of growing
+     this map without limit inside the isolate. */
+  if (CACHE_IN_FLIGHT.size >= CACHE_IN_FLIGHT_MAX)
+    return Promise.resolve().then(fn);
+  const promise = Promise.resolve().then(fn).finally(() => {
+    if (CACHE_IN_FLIGHT.get(key) === promise) CACHE_IN_FLIGHT.delete(key);
+  });
+  CACHE_IN_FLIGHT.set(key, promise);
+  return promise;
+}
+async function twoTierCache(key, ttlSec, fn, ctx, negTtlSec = 60) {
+  const t1 = t1Get(key);
+  if (t1 !== undefined) return t1;
+  const t2 = await t2Get(key);
+  if (t2 !== undefined) { t1Set(key, t2, Math.min(ttlSec, 300)); return t2; }
+  return coalesce(key, async () => {
+    const again = t1Get(key);
+    if (again !== undefined) return again;
+    let value = null;
+    try { value = await fn(); } catch { value = null; }
+    const ttl = value ? ttlSec : negTtlSec;
+    t1Set(key, value, ttl);
+    const put = t2Set(key, value, ttl);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+    return value;
+  });
+}
+async function liveSearch(env, query, ctx) {
+  const norm = normalizeText(query).replace(/\s+/g, " ").trim().slice(0, 400);
+  if (!norm) return null;
+  /* Hashed key: the raw query never sits in a cache listing. 10 min
+     fresh keeps news honest while repeated asks cost zero quota. */
+  const key = "search:" + (await sha256(norm)).slice(0, 40);
+  return twoTierCache(key, 600, () => liveSearchUpstream(env, query), ctx, 60);
+}
+async function liveSearchUpstream(env, query) {
   // Primary: Tavily (1,000 free credits/month, no card). Fallback: Google
   // Custom Search (100 free queries/day, no billing enabled: quota stop,
   // never spend). Keys are Pages Production secrets via secure entry only.
@@ -2500,27 +2621,27 @@ async function liveSearch(env, query) {
 }
 
 
-const CACHE_IN_FLIGHT = new Map();
-function coalesce(key, fn) {
-  const existing = CACHE_IN_FLIGHT.get(key);
-  if (existing) return existing;
-  const promise = Promise.resolve().then(fn).finally(() => {
-    if (CACHE_IN_FLIGHT.get(key) === promise) CACHE_IN_FLIGHT.delete(key);
-  });
-  CACHE_IN_FLIGHT.set(key, promise);
-  return promise;
-}
 async function cachedJson(env, key, ttl, fn, ctx) {
   // Hash the key: raw keys exposed user place/city queries in KV listings.
   // Public reference data only (geo/prayer/weather/quran/news/places);
   // never chat, memory, secrets, or authorization-bearing responses.
   const hashed = "c:" + (await sha256(key)).slice(0, 32);
+  const tierKey = "j:" + hashed;
+  const t1 = t1Get(tierKey);
+  if (t1 !== undefined) return t1;
+  const t2 = await t2Get(tierKey);
+  if (t2 !== undefined) { t1Set(tierKey, t2, Math.min(ttl, 300)); return t2; }
   let stale = null;
   if (env.CACHE) {
     try {
       const hit = await env.CACHE.get(hashed, "json");
       if (hit && hit.__mdz_cache === 1 && "value" in hit) {
-        if (Date.now() - Number(hit.at || 0) < ttl * 1000) return hit.value;
+        if (Date.now() - Number(hit.at || 0) < ttl * 1000) {
+          t1Set(tierKey, hit.value, Math.min(ttl, 300));
+          const put = t2Set(tierKey, hit.value, ttl);
+          if (ctx && ctx.waitUntil) ctx.waitUntil(put);
+          return hit.value;
+        }
         stale = hit.value;
       } else if (hit) stale = hit; // legacy entry: serve, refresh behind it
     } catch {}
@@ -2528,7 +2649,15 @@ async function cachedJson(env, key, ttl, fn, ctx) {
   const refresh = () => coalesce(hashed, async () => {
     let value = null;
     try { value = await fn(); } catch { value = null; }
-    if (!value) return stale;
+    if (!value) {
+      /* Short negative entry: a failing upstream is not hammered by
+         every visitor, and stale (when present) still answers. */
+      if (!stale) t1Set(tierKey, null, 60);
+      return stale;
+    }
+    t1Set(tierKey, value, Math.min(ttl, 300));
+    const t2put = t2Set(tierKey, value, ttl);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(t2put);
     if (env.CACHE) {
       const staleWindow = Math.min(604800, Math.max(3600, ttl));
       try { await kvPut(env,hashed, JSON.stringify(
@@ -4831,7 +4960,7 @@ async function handleChat(request, env, ctx) {
   // Exact/semantic cache: single-turn public general chat only, never
   // with memory/tools/search/image/deep/shortcut/autopilot context.
   let cacheStoreKey = null, cacheState = "off";
-  if (!image && env.CACHE && skill === "chat" && cleaned.length === 1 &&
+  if (!image && skill === "chat" && cleaned.length === 1 &&
       !memCtx && !toolCtx && !platformCtx && !grounded && !deep && !shortcut && !autopilot) {
     const exact = exactCacheKey(lastUser.content);
     const sem = exact ? null : semCacheKey(lastUser.content);
@@ -4841,7 +4970,11 @@ async function handleChat(request, env, ctx) {
       for (const [kind, k] of [["exact", exact], ["semantic", sem]]) {
         if (!k) continue;
         const hash = await keyOf(k);
-        const hit = await env.CACHE.get(hash);
+        let hit = t1Get("sem:" + hash);
+        if (hit === undefined && env.CACHE) {
+          hit = await env.CACHE.get(hash);
+          if (hit) t1Set("sem:" + hash, hit, 1800);
+        }
         if (hit) {
           budget.dispose();
           analytics(env, "cache_hit", kind, Date.now() - started);
@@ -5086,8 +5219,11 @@ async function handleChat(request, env, ctx) {
             captured.trim().length > 20 && captured.length < 4000 &&
             !replyQualityBad(captured, replyDialect,
               { grounded, boundedConfidence }))
-          ctx.waitUntil(kvPut(env,cacheStoreKey, captured,
-            { expirationTtl: 21600 }).catch(() => {}));
+          t1Set("sem:" + cacheStoreKey, captured, 1800),
+          ctx.waitUntil(env.CACHE
+            ? kvPut(env,cacheStoreKey, captured,
+                { expirationTtl: 21600 }).catch(() => {})
+            : Promise.resolve());
       },
     });
     return new Response(stream.pipeThrough(capture), {
@@ -5851,7 +5987,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T10:30:06.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T10:35:53.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

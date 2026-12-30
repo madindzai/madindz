@@ -24,6 +24,32 @@ const SHELL = [
   "/favicon.svg",
   "/icon-192.png",
 ];
+
+/* Bounded runtime cache: fingerprinted variants and images must not
+   grow without limit on the user's phone. Oldest entries evict first
+   (cache.keys() is insertion order); the shell itself is kept. */
+const RUNTIME_MAX = 60;
+async function trimCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length <= RUNTIME_MAX) return;
+    const shellPaths = new Set(SHELL.map(u =>
+      new URL(u, self.location.origin).pathname));
+    let excess = keys.length - RUNTIME_MAX;
+    for (const req of keys) {
+      if (excess <= 0) break;
+      if (shellPaths.has(new URL(req.url).pathname) && !req.url.includes("?v="))
+        continue;
+      await cache.delete(req);
+      excess--;
+    }
+  } catch {}
+}
+async function putBounded(req, res) {
+  const cache = await caches.open(CACHE);
+  await cache.put(req, res);
+  await trimCache(cache);
+}
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
@@ -61,7 +87,7 @@ self.addEventListener("fetch", event => {
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then(cache => cache.put(req, copy));
+            putBounded(req, copy);
           }
           return res;
         })
@@ -77,7 +103,7 @@ self.addEventListener("fetch", event => {
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put(req, copy));
+          putBounded(req, copy);
         }
         return res;
       }))

@@ -14,10 +14,11 @@ ok(worker.indexOf("api.tavily.com/search") <
 ok(worker.includes("env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH_CX"),
    "both google vars required");
 
-const start = worker.indexOf("async function liveSearch");
+const start = worker.indexOf("async function liveSearchUpstream");
 const end = worker.indexOf("\n}\n", start) + 3;
-const trust = worker.slice(worker.indexOf("const SHORTENER_HOSTS"), start);
-const body = trust + worker.slice(start, end);
+const trust = worker.slice(worker.indexOf("const SHORTENER_HOSTS"),
+  worker.indexOf("/* Two-Tier Eviction Cache"));
+const body = trust + worker.slice(start, end).replace("liveSearchUpstream", "liveSearch");
 let calls = [];
 const fetchTimeout = async (url, opts) => {
   calls.push(String(url));
