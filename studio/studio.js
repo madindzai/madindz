@@ -716,17 +716,6 @@ function textKeyword(scene){
    Stored once on the same origin, read once, then erased. */
 const HANDOFF_KEY = "madindz-studio-handoff";
 const HANDOFF_STYLES = ["manuscript", "cards", "wave", "info", "explain"];
-function buildStudioHandoff(prompt){
-  const clean = String(prompt || "").replace(/\s+/g, " ").trim().slice(0, 300);
-  if (!clean) return null;
-  const style = /دين|قرآن|حديث|إيمان|تاريخ|حضارة/.test(clean) ? "manuscript"
-    : textStyleFromPrompt(clean);
-  const ex = style === "explain" ? textExplainScenes(clean) : null;
-  const scenes = ex ? [ex[0], ex[1], ex[3]] : textScenes(clean);
-  const first = clean.split(/[.!؟?،,؛;:\n]+/).map(x => x.trim()).filter(Boolean)[0] || clean;
-  return { hook: first.slice(0, 90), scenes, style,
-    cta: "شاركه مع من يحتاج إليه", autostart: false };
-}
 function cleanStudioHandoff(d){
   if (!d || typeof d !== "object" || !Array.isArray(d.scenes)) return null;
   const scenes = d.scenes.slice(0, 3)
@@ -2292,82 +2281,6 @@ async function runTextVideo(forceLite, skipPro){
   }
 }
 
-/* JSON-to-FFmpeg compiler: the director emits a scene JSON plan; only this
-   allowlist compiler turns it into FFmpeg args. No free text, shell, filter
-   strings, URLs or paths from the plan are ever executed. */
-function compileTextPlan(plan){
-  const fail = m => { throw new Error("plan:" + m); };
-  if (!plan || plan.version !== 1) fail("version");
-  const lite = plan.quality === "lite";
-  const W = lite ? 720 : 1080, H = lite ? 1280 : 1920, FPS = lite ? 24 : 30;
-  const SW = lite ? 810 : 1216, SH = lite ? 1440 : 2160;
-  if (!Array.isArray(plan.scenes) || plan.scenes.length < 3 || plan.scenes.length > 5) fail("scenes");
-  const MOTION = {
-    "zoom-in": f => "zoompan=z='min(zoom+0.0012,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
-    "zoom-out": f => "zoompan=z='if(eq(on,1),1.14,max(zoom-0.0012,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
-    "pan": f => "zoompan=z='1.08':x='(iw-iw/zoom)*on/" + Math.max(1, f - 1) + "':y='ih/2-(ih/zoom/2)':d=" + f,
-    "none": f => "zoompan=z='1':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=" + f,
-  };
-  const TRANS = ["fade","slideleft","slideright","wipeleft","circleopen"];
-  const args = [], parts = [];
-  let total = 0;
-  plan.scenes.forEach((sc, i) => {
-    if (!new RegExp("^scene" + i + "\\.(jpg|jpeg|png|webp|gif|bmp|avif)$").test(sc.input || "")) fail("input" + i);
-    if (sc.overlay !== "scenecap" + i + ".png") fail("overlay" + i);
-    if (!MOTION[sc.motion]) fail("motion" + i);
-    const dur = Number(sc.duration);
-    if (!(dur >= 1 && dur <= 10)) fail("duration" + i);
-    total += dur;
-    /* Single still frame: zoompan d=frames expands it. Looping the input
-       made zoompan generate frames-per-input-frame x looped frames
-       (~87x105) then trim — the main slowness/OOM cause in WASM. */
-    args.push("-i",sc.input);
-  });
-  plan.scenes.forEach(sc => args.push("-i", sc.overlay));
-  let audioIdx = plan.scenes.length * 2;
-  const audio = plan.audio || {};
-  if (audio.kind === "generated") {
-    if (!/^textvoice\.[a-z0-9]{2,5}$/.test(audio.input || "")) fail("voice");
-    args.push("-i", audio.input);
-  } else if (audio.kind === "silence") {
-    args.push("-f","lavfi","-t","60","-i","anullsrc=channel_layout=stereo:sample_rate=48000");
-  } else fail("audio");
-  const trans = Array.isArray(plan.transitions) ? plan.transitions : [];
-  if (trans.length !== plan.scenes.length - 1) fail("transitions");
-  let transTotal = 0;
-  trans.forEach((t, i) => {
-    if (!TRANS.includes(t.type)) fail("transition" + i);
-    const d = Number(t.duration);
-    if (!(d >= 0.1 && d <= 2)) fail("transition_duration" + i);
-    transTotal += d;
-  });
-  const totalDur = total - transTotal;
-  plan.scenes.forEach((sc, i) => {
-    const frames = Math.round(Number(sc.duration) * FPS);
-    parts.push("[" + i + ":v]scale=" + SW + ":" + SH + ":force_original_aspect_ratio=increase," +
-      "crop=" + SW + ":" + SH + "," + MOTION[sc.motion](frames) +
-      ":s=" + W + "x" + H + ":fps=" + FPS + ",trim=duration=" + Number(sc.duration) +
-      ",setpts=PTS-STARTPTS,format=yuv420p[v" + i + "]");
-    parts.push("[v" + i + "][" + (i + plan.scenes.length) + ":v]overlay=(W-w)/2:H-h-120[s" + i + "]");
-  });
-  let acc = Number(plan.scenes[0].duration), prev = "[s0]";
-  trans.forEach((t, i) => {
-    const out = i === trans.length - 1 ? "[vx]" : "[x" + (i + 1) + "]";
-    parts.push(prev + "[s" + (i + 1) + "]xfade=transition=" + t.type +
-      ":duration=" + Number(t.duration) + ":offset=" +
-      (acc - Number(t.duration)).toFixed(2) + out);
-    acc += Number(plan.scenes[i + 1].duration) - Number(t.duration);
-    prev = out;
-  });
-  const vlabel = "[vx]";
-  parts.push("[" + audioIdx + ":a]aresample=48000,apad,atrim=0:" + totalDur.toFixed(2) +
-    (audio.kind === "generated" && !lite ? ",loudnorm=I=-14:TP=-1.5:LRA=11" : "") + "[aout]");
-  args.push("-filter_complex", parts.join(";"), "-map", vlabel, "-map", "[aout]",
-    "-t", totalDur.toFixed(2), "-c:v","libx264","-preset", lite ? "ultrafast" : "superfast","-crf", lite ? "24" : "21",
-    "-pix_fmt","yuv420p","-c:a","aac","-b:a","128k",
-    "-movflags","+faststart","out.mp4");
-  return { args, totalDur };
-}
 
 
 $("runCmd").onclick = () => runTextVideo(false);

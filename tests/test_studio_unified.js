@@ -34,10 +34,9 @@ ok(!/textAudioPCM[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
 const pure=slice('/*textgen-start*/','/*textgen-end*/')
   +slice('function compileFramesPlan','async function runTextVideo')
-  +slice('function compileTextPlan','\$("runCmd")');
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
-const api=new Function(pure+muxPure+';return {compileTextPlan,compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,buildStudioHandoff,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
-assert.throws(()=>api.compileTextPlan({version:1,quality:'lite',scenes:[{input:'../evil.jpg',overlay:'scenecap0.png',duration:3,motion:'zoom-in'}],transitions:[],audio:{kind:'silence'}}));
+const api=new Function(pure+muxPure+';return {compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
+assert.throws(()=>api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:9,audio:{kind:'generated',input:'../evil.wav'}}));
 n++;
 ok(api.textStyleFromPrompt('حكمة جزائرية عن الصبر والنجاح')==='manuscript','style manuscript');
 ok(api.textStyleFromPrompt('إعلان تخفيضات 50% لمتجر أحذية')==='cards','style cards');
@@ -87,8 +86,8 @@ for(let i=0;i<3;i++)run(['-f','lavfi','-i',`color=c=${['red','green','blue'][i]}
 for(let i=0;i<3;i++)run(['-f','lavfi','-i','color=c=black@0.6:s=1080x190:d=0.1,format=rgba','-frames:v','1',`scenecap${i}.png`]);
 // text-only pipeline: drawn scenes + generated wav through same compiler
 run(['-f','lavfi','-i','sine=frequency=440:d=9.5','-c:a','pcm_s16le','textvoice.wav']);
-const textPlan={version:1,quality:'lite',scenes:[0,1,2].map(i=>({input:`scene${i}.jpg`,overlay:`scenecap${i}.png`,duration:3.5,motion:['zoom-in','none','pan'][i]})),transitions:[{type:'fade',duration:.5},{type:'slideleft',duration:.5}],audio:{kind:'generated',input:'textvoice.wav'}};
-run(api.compileTextPlan(textPlan).args);
+run(['-f','lavfi','-i','color=c=purple:s=720x1280:r=15:d=9.5','-frames:v','143','f%04d.jpg']);
+run(api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:9.5,audio:{kind:'generated',input:'textvoice.wav'}}).args);
 let probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_type','-show_entries','format=duration','-of','json','out.mp4'],{cwd:dir,encoding:'utf8'});
 let info=JSON.parse(probe.stdout);
 ok(info.streams.some(s=>s.width===720&&s.height===1280),'text video 720x1280');
@@ -145,8 +144,8 @@ ok(Number(info.format.duration)>8,'text video duration '+info.format.duration);
 // real FFmpeg: 4-scene explainer plan (one journey to the goal)
 run(['-f','lavfi','-i','color=c=purple:s=1215x2160:d=0.1','-frames:v','1','scene3.jpg']);
 run(['-f','lavfi','-i','color=c=black@0.6:s=1080x190:d=0.1,format=rgba','-frames:v','1','scenecap3.png']);
-const exPlan={version:1,quality:'lite',scenes:[0,1,2,3].map(i=>({input:`scene${i}.jpg`,overlay:`scenecap${i}.png`,duration:3.5,motion:'pan'})),transitions:[0,1,2].map(()=>({type:'fade',duration:.5})),audio:{kind:'generated',input:'textvoice.wav'}};
-run(api.compileTextPlan(exPlan).args);
+run(['-f','lavfi','-i','color=c=teal:s=720x1280:r=15:d=12','-frames:v','180','f%04d.jpg']);
+run(api.compileFramesPlan({version:2,quality:'lite',fps:15,totalDur:12,audio:{kind:'generated',input:'textvoice.wav'}}).args);
 probe=cp.spawnSync('ffprobe',['-v','error','-show_entries','stream=width,height,codec_type','-show_entries','format=duration','-of','json','out.mp4'],{cwd:dir,encoding:'utf8'});
 info=JSON.parse(probe.stdout);
 ok(info.streams.some(x=>x.width===720&&x.height===1280),'explainer 720x1280');
@@ -157,12 +156,7 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
 
 // structured handoff: hook + 3 scenes from user's words, read once + erased
 {
-  const h=api.buildStudioHandoff('إعلان تخفيضات 50%، أحذية رياضية جديدة، التوصيل لكل الولايات');
-  ok(h&&h.hook.includes('تخفيضات')&&h.scenes.length===3&&h.scenes.every(x=>x.trim()),'handoff hook+3 scenes '+JSON.stringify(h));
-  ok(h.style==='cards','handoff style detected');
-  const hx=api.buildStudioHandoff('اشرح الطاقة الشمسية: الشمس تعطي ضوء، اللوح يحولو كهرباء، والدار تخدم بلا انقطاع');
-  ok(hx.scenes.length===3&&hx.scenes[2].includes('الهدف'),'explain handoff still reaches goal');
-  ok(api.buildStudioHandoff('  ')===null,'empty idea no handoff');
+  ok(!js.includes('buildStudioHandoff'),'dead handoff builder deleted');
   const c=api.cleanStudioHandoff({hook:'عنوان',scenes:['أ','ب','ج'],style:'evil'});
   ok(c&&c.style===''&&c.scenes.length===3,'handoff style whitelist');
   ok(api.cleanStudioHandoff({hook:'x',scenes:['أ','ب']})===null,'handoff needs exactly 3 scenes');
@@ -297,8 +291,6 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(integrated.includes('studioCorrectText'),'local honest correction');
   ok(js.includes('handoffState.autostart')&&js.includes('runTextVideo(false), 400'),
     'studio autostart on approval');
-  const h=api.buildStudioHandoff('الدين');
-  ok(h.style==='manuscript','religious topic manuscript style');
   const c=api.cleanStudioHandoff({hook:'x',scenes:['أ','ب','ج'],style:'cards',autostart:true,cta:'شاركها'});
   ok(c.autostart===true&&c.cta==='شاركها','handoff autostart+cta cleaned');
   assert.throws(()=>api.compileFramesPlan({version:2,quality:'lite',fps:99,totalDur:9,audio:{kind:'silence'}})); n++;
