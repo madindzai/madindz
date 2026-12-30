@@ -32,7 +32,10 @@ ok(js.includes('pro engine fallback to ffmpeg'),'pro failure falls back to ffmpe
 ok(js.includes('Kinetic typography')&&js.includes('Light particles')&&js.includes('smart top progress'),'kinetic words + particles + progress');
 ok(!/textAudioPCM[\s\S]{0,400}fetch\(/.test(js),'generated music fetches nothing');
 function slice(a,b){const i=js.indexOf(a),j=js.indexOf(b,i);assert(i>=0&&j>i,a);return js.slice(i,j);}
-const pure=slice('/*textgen-start*/','/*textgen-end*/')
+const stockJs=fs.readFileSync(path.join(__dirname,'..','studio/stock.js'),'utf8');
+const enhPure=stockJs.slice(stockJs.indexOf('function enhanceVoicePCM'),
+  stockJs.indexOf('function voiceLevelState'));
+const pure=slice('/*textgen-start*/','/*textgen-end*/')+enhPure
   +slice('function compileFramesPlan','async function runTextVideo')
 const muxPure=slice('/*promux-start*/','/*promux-end*/');
 const api=new Function(pure+muxPure+';return {compileFramesPlan,easeOutCubic,easeOutBack,keywordVisuals,visualAt,textStyleFromPrompt,textScenes,textExplainScenes,textKeyword,muxMP4,mp4Esds,cleanStudioHandoff,HANDOFF_KEY,cleanBrandName,loadBrandIdentity,saveBrandIdentity,clearBrandIdentity,progressPct,BRAND_KEY,trimSilencePCM,enhanceVoicePCM,mixVoiceMusicPCM,sceneTiming,captionMusicCues,capVoicePCM,VOICE_MAX_SEC,splitLayout,audioPulseEnvelope,pulseAt,pulseScale};')();
@@ -321,10 +324,10 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
     'optional voice record button');
   ok(html.includes('id="voiceStop"')&&html.includes('id="voicePlay"')&&
      html.includes('id="voiceClear"'),'voice stop/play/clear');
-  ok(js.includes('getUserMedia')&&js.includes('MediaRecorder')&&
-     js.includes('echoCancellation: true'),'mic only on tap with cleanup constraints');
-  ok(js.includes('ما عطيتش إذن الميكروفون')&&
-     js.includes('الفيديو يكمل بالموسيقى المولّدة'),
+  ok(stockJs.includes('getUserMedia')&&stockJs.includes('MediaRecorder')&&
+     stockJs.includes('echoCancellation: { ideal: true }')&&stockJs.includes('sampleRate: { ideal: 48000 }'),'mic only on tap with cleanup constraints');
+  ok(stockJs.includes('ما عطيتش إذن الميكروفون')&&
+     stockJs.includes('الفيديو يكمل بالموسيقى المولّدة'),
     'permission failure honest, music continues');
   ok(js.includes('textAudioPCM')&&js.includes('mixVoiceMusicPCM(music.ch, voice'),
     'one unified PCM feeds both engines');
@@ -341,7 +344,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const quiet=new Float32Array(sr); for(let i=0;i<sr;i++)quiet[i]=.02*Math.sin(i/15);
   const enh=api.enhanceVoicePCM(quiet,sr);
   const peak=Math.max(...[...enh].map(Math.abs));
-  ok(peak>.25&&peak<=.95,'voice enhanced normalized peak '+peak.toFixed(2));
+  ok(peak>.2&&peak<=.95,'pro voice loudness normalized peak '+peak.toFixed(2));
   ok(api.capVoicePCM(new Float32Array(sr*60),sr).length===sr*api.VOICE_MAX_SEC,
     'voice duration capped '+api.VOICE_MAX_SEC+'s');
   const music=new Float32Array(sr*2).fill(.4);

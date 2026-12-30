@@ -361,3 +361,13 @@ html[data-theme=light] .runHint{color:#b91c1c}
  .hint{font-size:15px;margin-bottom:10px}
  .selfieTeams,.selfieStyles{margin:8px 0 6px}
 }
+
+.stockRow{display:grid;gap:6px;margin:12px 0}
+.stockRow button{min-height:48px;font-size:16px;font-weight:800}
+.stockRow button.selected{outline:3px solid var(--accent,#7b4ddb);outline-offset:2px}
+.stockRow .hint{margin:0}
+.voiceMeter{height:14px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.voiceMeter i{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,#0b5ed7,#10b981);transition:width .08s linear}
+.voiceMeter[data-level="quiet"] i{background:#64748b}
+.voiceMeter[data-level="loud"] i{background:#f59e0b}
+.voiceMeter[data-level="clip"] i{background:#dc2626}

@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=f63f36c65610';s.integrity='sha384-ns9R1HaXEuZeGYX3mByqq/AZr1nyFndSCxjkQtScFaIz2oKsOgDXGodDEy1X0YEq';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=7cc1cc07023b';s.integrity='sha384-yl+zxS5cvLaWEtX88WeTkol3yQi0NtPO0vVS9XFGIR4jTRP9OtZwCoGunXjWCkJI';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -929,24 +929,6 @@ function trimSilencePCM(ch, sr){
   if (gapStart >= 0) for (let j = gapStart; j < end; j++) out.push(ch[j]);
   return Float32Array.from(out);
 }
-function enhanceVoicePCM(ch, sr){
-  if (!ch || !ch.length) return new Float32Array(0);
-  const out = new Float32Array(ch.length);
-  const rc = 1 / (2 * Math.PI * 80), dt = 1 / sr, alpha = rc / (rc + dt);
-  let y = 0, prev = 0, peak = 0, sum = 0;
-  for (let i = 0; i < ch.length; i++) {
-    y = alpha * (y + ch[i] - prev); prev = ch[i]; /* gentle highpass */
-    let v = y;
-    const a = Math.abs(v); /* soft compressor above -18dB-ish */
-    if (a > .12) v = Math.sign(v) * (.12 + (a - .12) * .45);
-    out[i] = v; peak = Math.max(peak, Math.abs(v)); sum += v * v;
-  }
-  const rms = Math.sqrt(sum / out.length) || 1;
-  const gain = Math.min(.89 / Math.max(peak, 1e-6), .18 / rms, 16);
-  for (let i = 0; i < out.length; i++)
-    out[i] = Math.max(-.95, Math.min(.95, out[i] * gain));
-  return out;
-}
 function mixVoiceMusicPCM(music, voice, sr, totalSec){
   const n = Math.floor(totalSec * sr);
   const out = new Float32Array(n);
@@ -1091,10 +1073,26 @@ function pulseAt(env, t){
 function pulseScale(p){
   return 1 + .035 * Math.max(0, Math.min(1, p || 0)); /* cap +3.5% */
 }
+
+function stockCreditLine(img){
+  if (!img) return "";
+  return [img.creator, img.license, img.provider].filter(Boolean)
+    .join(" · ").slice(0, 90);
+}
+function stockCaptionCredits(images, madeWith){
+  const lines = (images || []).map(img =>
+    (img.attribution || stockCreditLine(img)) +
+    (img.sourceUrl ? " " + img.sourceUrl : "")).filter(Boolean);
+  if (madeWith) lines.push(madeWith);
+  return lines.length ? "\n" + [...new Set(lines)].join("\n") : "";
+}
 /*textgen-end*/
 const textState = { style: "auto", split: false };
 const voiceState = { pcm: null, sr: 44100, url: "", recording: false,
-  stream: null, recorder: null, chunks: [], timer: null, started: 0 };
+  stream: null, recorder: null, chunks: [], timer: null, started: 0,
+  analyser: null, meterCtx: null, meterRaf: 0, levelText: "" };
+const stockState = { enabled: true, key: "", query: "", images: [],
+  bitmaps: [], buffers: [], credits: [], madeWith: "", busy: false };
 function textSeedRand(seed){
   let a = seed >>> 0;
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -1309,7 +1307,29 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   let textY = 960, maxW = 880, sceneText = scene;
   const split = !!(opts && opts.split), lay = splitLayout();
   const pulse = anim && anim.pulse || 0;
-  if (style === "manuscript") {
+  const stockImg = opts && opts.stockImages && opts.stockImages[idx];
+  if (stockImg) {
+    const nl = String(scene || "").indexOf("\n");
+    sceneText = nl > 0 ? String(scene).slice(nl + 1) : scene;
+    const iw = stockImg.width || 1080, ih = stockImg.height || 1920;
+    const sc = Math.max(W / iw, H / ih) * 1.08;
+    const dw = iw * sc, dh = ih * sc;
+    x.drawImage(stockImg, (W - dw) / 2 + (at - .5) * 36,
+      (H - dh) / 2 + (at - .5) * -24, dw, dh);
+    const shade = x.createLinearGradient(0, 0, 0, H);
+    shade.addColorStop(0, "rgba(4,10,28,.22)");
+    shade.addColorStop(.55, "rgba(4,10,28,.34)");
+    shade.addColorStop(1, "rgba(4,10,28,.82)");
+    x.fillStyle = shade; x.fillRect(0, 0, W, H);
+    textY = split ? lay.textY : 1240; maxW = 820;
+    x.fillStyle = "rgba(4,10,28,.52)";
+    x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 2;
+    x.beginPath();
+    const plateY = split ? 1080 : 900, plateH = split ? 720 : 700;
+    if (x.roundRect) x.roundRect(70, plateY, W - 140, plateH, 44);
+    else x.rect(70, plateY, W - 140, plateH);
+    x.fill(); x.stroke();
+  } else if (style === "manuscript") {
     const bg = x.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, "#f4e3bc"); bg.addColorStop(1, "#dfc088");
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -1487,7 +1507,7 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   textDrawWords(x, lines, W / 2, textY, px * 1.45, base, hi,
     textKeyword(sceneText), anim ? at : null,
     style === "manuscript" ? "#b91c1c" : "#ffd166");
-  drawKeywordVisual(x, visualAt(sceneText, anim ? at : .5), anim ? at : .5,
+  if (!stockImg) drawKeywordVisual(x, visualAt(sceneText, anim ? at : .5), anim ? at : .5,
     style, grad, W / 2, split ? lay.visualCy : style === "explain" ? 985 : 330,
     pulse);
   if (anim && idx === (anim.n || 3) - 1 && at > .55) {
@@ -1506,6 +1526,20 @@ function drawTextScene(canvas, scene, style, idx, anim, opts){
   }
   drawBrandMark(x);
   if (!opts || !opts.noBrand) drawBrandName(x, style);
+  const credit = opts && opts.stockCredits && opts.stockCredits[idx];
+  if (credit) {
+    x.save();
+    x.font = "600 25px system-ui,Arial,sans-serif";
+    x.textAlign = "left"; x.textBaseline = "middle";
+    const cw = Math.min(700, x.measureText(credit).width + 36);
+    x.fillStyle = "rgba(4,10,28,.58)";
+    x.beginPath();
+    if (x.roundRect) x.roundRect(56, 72, cw, 44, 22);
+    else x.rect(56, 72, cw, 44);
+    x.fill(); x.fillStyle = "rgba(255,255,255,.92)";
+    x.fillText(credit, 74, 95, cw - 36);
+    x.restore();
+  }
   if (anim) {
     /* Light particles drifting up + smart top progress (scene ticks). */
     const prnd = textSeedRand(9871 + idx * 131);
@@ -1701,7 +1735,8 @@ function currentTiming(scenes, td){
 }
 function frameOpts(pulseEnv,scenes){
   return{cta:handoffState.cta||viralCTA(scenes||[]),split:textState.split,
-    pulse: pulseEnv || null };
+    pulse: pulseEnv || null, stockImages: stockState.bitmaps,
+    stockCredits: stockState.credits };
 }
 /* Preview pulse: same unified PCM, computed once per style/duration/
    voice (debounced while typing), then the preview breathes exactly
@@ -1783,6 +1818,7 @@ if ($("splitBtn")) $("splitBtn").onclick = () => {
   textPreviewDraw();
 };
 if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
+  clearStock(false);
   if (handoffState.scenes) {
     handoffState.scenes = null; handoffState.hook = "";
     $("hookCard").hidden = true; $("sceneFields").hidden = true;
@@ -1791,7 +1827,8 @@ if ($("textPrompt")) $("textPrompt").addEventListener("input", () => {
 });
 [1, 2, 3].forEach(i => {
   const el = $("scene" + i);
-  if (el) el.addEventListener("input", textPreviewDraw);
+  if (el) el.addEventListener("input", () => { clearStock(false);
+    textPreviewDraw(); });
 });
 /* Ready hooks (Viral Hooks بالدارجة): one tap fills a strong Darija
    sentence and the live preview starts at once. Moral/advice/riddle
@@ -1823,6 +1860,45 @@ document.querySelectorAll("[data-hook]").forEach(b => b.onclick = () => {
   promptEl.dispatchEvent(new Event("input", { bubbles: true }));
   promptEl.scrollIntoView({ block: "center", behavior: "smooth" });
 });
+
+
+/* Lazy stock/templates/meter module (stock.js): first load stays
+   light; loaded when options open, recording starts, or creating. */
+let stockModulePromise = null;
+function loadStockModule(){
+  if (window.MDZ_STOCK) return Promise.resolve(true);
+  if (stockModulePromise) return stockModulePromise;
+  stockModulePromise = new Promise(resolve => {
+    const sc = document.createElement("script");
+    sc.src = "stock.js?v=1ffe30018725"; sc.defer = true;
+    sc.onload = () => resolve(!!window.MDZ_STOCK);
+    sc.onerror = () => { stockModulePromise = null; resolve(false); };
+    document.head.append(sc);
+  });
+  return stockModulePromise;
+}
+function clearStock(say){
+  if (window.MDZ_STOCK) { window.MDZ_STOCK.clear(say); return; }
+  stockState.key = ""; stockState.images = []; stockState.credits = [];
+  stockState.buffers = []; stockState.madeWith = "";
+  for (const b of stockState.bitmaps) { try { b.close(); } catch (e) {} }
+  stockState.bitmaps = [];
+}
+async function ensureStock(scenes, prompt){
+  if (!stockState.enabled) return false;
+  if (!(await loadStockModule())) return false;
+  return window.MDZ_STOCK.ensure(scenes, prompt);
+}
+function startVoiceMeter(){
+  if (window.MDZ_STOCK) window.MDZ_STOCK.meterStart();
+}
+function stopVoiceMeter(){
+  if (window.MDZ_STOCK) window.MDZ_STOCK.meterStop();
+}
+if ($("moreOptions")) $("moreOptions").addEventListener("toggle", e => {
+  if (e.target.open) loadStockModule();
+});
+
 /* Saved identity wiring: device-only, sanitised on every keystroke. */
 {
   const saved = loadBrandIdentity(localStorage);
@@ -2175,10 +2251,12 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, p
       ([k, re]) => [k, re.source])) + ".map(([k,s])=>[k,new RegExp(s)]);\n" +
     fns.map(f => f.toString()).join("\n") + "\n" +
     "onmessage=async e=>{try{const d=e.data;" +
+    "const stockImages=[];for(const s of (d.stockBuffers||[]))" +
+    "stockImages.push(await createImageBitmap(new Blob([s.buf],{type:s.mime})));" +
     "const c=new OffscreenCanvas(d.W,d.H),b=new OffscreenCanvas(d.W,d.H);" +
     "const total=Math.round(d.totalDur*d.fps),bufs=[];" +
     "for(let f=0;f<total;f++){" +
-    "drawFrame(c,b,d.scenes,d.style,f/d.fps,d.totalDur,d.dur,d.td,{cta:d.cta,split:d.split,pulse:d.pulse});" +
+    "drawFrame(c,b,d.scenes,d.style,f/d.fps,d.totalDur,d.dur,d.td,{cta:d.cta,split:d.split,pulse:d.pulse,stockImages,stockCredits:d.stockCredits});" +
     "const blob=await c.convertToBlob({type:'image/jpeg',quality:.82});" +
     "bufs.push(await blob.arrayBuffer());" +
     "if(f%15===0)postMessage({type:'progress',done:f,total});}" +
@@ -2209,10 +2287,14 @@ async function renderFramesWorker(scenes, style, dur, td, totalDur, W, H, fps, p
       };
       wk.onerror = e => { clearInterval(poll); clearTimeout(timer);
         wk.terminate(); reject(new Error("worker-error")); };
+      const stockBuffers = stockState.buffers.map(b =>
+        ({ buf: b.buf.slice(0), mime: b.mime }));
       wk.postMessage({ scenes, style, dur, td, totalDur, W, H, fps,
         cta: handoffState.cta || viralCTA(scenes), split: textState.split,
+        stockBuffers, stockCredits: stockState.credits,
         pulse: pulseEnv ? { hop: pulseEnv.hop,
-          values: Array.from(pulseEnv.values) } : null });
+          values: Array.from(pulseEnv.values) } : null },
+        stockBuffers.map(b => b.buf));
     });
   } finally { URL.revokeObjectURL(url); }
 }
@@ -2279,6 +2361,15 @@ async function runTextVideo(forceLite, skipPro){
   const readyMsg=mdzPick("الفيديو جاهز • قوة الانتشار "+viral.score+"/100. نزّله أو شاركه.","Vidéo prête • force de diffusion "+viral.score+"/100. Télécharge-la ou partage-la.","Video ready • spread strength "+viral.score+"/100. Download or share it.");
   cancelled = false; showFix(null);
   setFlowStep(3); setRunning(true); setBar(0); $("step3").scrollIntoView({behavior:"smooth",block:"start"});
+  if (stockState.enabled) {
+    status(mdzPick("نجيب صور حقيقية مرخصة…",
+      "Recherche d’images réelles licenciées…",
+      "Fetching licensed real images…"));
+    await ensureStock(scenes, prompt);
+    if (cancelled) { setRunning(false); return; }
+    resultState.caption = viralCaption(scenes) +
+      stockCaptionCredits(stockState.images, stockState.madeWith);
+  }
   const written = [];
   let ff = null;
   try {
@@ -2515,110 +2606,12 @@ function clearVoice(silent){
     "Voix effacée de l’appareil. Musique générée seulement.",
     "Voice erased from this device. Generated music only."));
 }
-async function decodeVoiceBlob(blob, keepRate){
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) throw new Error("audio-context-missing");
-  const ctx = keepRate ? new AC() : new AC({ sampleRate: 44100 });
-  try {
-    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-    const sr = buf.sampleRate, n = buf.length;
-    const mono = new Float32Array(n);
-    for (let c = 0; c < buf.numberOfChannels; c++) {
-      const d = buf.getChannelData(c);
-      for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels;
-    }
-    if (keepRate || sr === 44100) return { sr, ch: mono };
-    const out = new Float32Array(Math.floor(n * 44100 / sr));
-    for (let i = 0; i < out.length; i++) {
-      const x = i * sr / 44100, j = Math.floor(x), f = x - j;
-      out[i] = (mono[j] || 0) * (1 - f) + (mono[j + 1] || 0) * f;
-    }
-    return { sr: 44100, ch: out };
-  } finally { try { ctx.close(); } catch (e) {} }
-}
-async function finishVoice(){
-  const blob = new Blob(voiceState.chunks,
-    { type: voiceState.recorder && voiceState.recorder.mimeType || "audio/webm" });
-  voiceState.chunks = [];
-  try {
-    const dec = await decodeVoiceBlob(blob);
-    const capped = capVoicePCM(dec.ch, dec.sr, VOICE_MAX_SEC);
-    const trimmed = trimSilencePCM(capped, dec.sr);
-    if (trimmed.length < dec.sr * .3) throw new Error("voice-too-quiet");
-    voiceState.pcm = enhanceVoicePCM(trimmed, dec.sr);
-    voiceState.sr = dec.sr;
-    if (voiceState.url) URL.revokeObjectURL(voiceState.url);
-    voiceState.url = URL.createObjectURL(new Blob(
-      [pcmToWAV(dec.sr, voiceState.pcm)], { type: "audio/wav" }));
-    const secs = Math.max(1, Math.round(voiceState.pcm.length / dec.sr));
-    voiceStatus(mdzPick(
-      "صوتك واجد ✓ " + secs + " ثوانٍ، تنقّى الصمت وتحسّن على جهازك. الموسيقى تنقص كي تهدر.",
-      "Voix prête ✓ " + secs + " s, nettoyée sur ton appareil.",
-      "Voice ready ✓ " + secs + "s, cleaned on your device."));
-  } catch (e) {
-    voiceState.pcm = null;
-    voiceStatus(mdzPick(
-      "ما تسمعش صوت واضح، عاود قرّب من الميكرو. الفيديو يكمل بالموسيقى المولّدة.",
-      "Voix pas claire, réessaie près du micro. Musique générée quand même.",
-      "Voice not clear, retry near the mic. Music still works."));
-  }
-  voiceUi();
-}
-async function startVoice(){
-  if (voiceState.recording) return;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
-      !window.MediaRecorder) {
-    voiceStatus(mdzPick(
-      "التسجيل ما يخدمش في هذا المتصفح. الفيديو يكمل بالموسيقى المولّدة، ولا جرّب Chrome.",
-      "Enregistrement indisponible ici. Musique générée quand même.",
-      "Recording unavailable here. Generated music still works."));
-    return;
-  }
-  try {
-    voiceState.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true,
-        autoGainControl: true } });
-  } catch (e) {
-    voiceStatus(mdzPick(
-      "ما عطيتش إذن الميكروفون، معليش. الفيديو يكمل بالموسيقى المولّدة برك.",
-      "Micro refusé, pas grave. Musique générée seulement.",
-      "Mic permission denied, no problem. Generated music only."));
-    return;
-  }
-  voiceState.chunks = [];
-  voiceState.recorder = new MediaRecorder(voiceState.stream);
-  voiceState.recorder.ondataavailable = e => {
-    if (e.data && e.data.size) voiceState.chunks.push(e.data);
-  };
-  voiceState.recorder.onstop = () => {
-    voiceState.recording = false;
-    clearInterval(voiceState.timer);
-    if (voiceState.stream)
-      voiceState.stream.getTracks().forEach(t => t.stop());
-    voiceState.stream = null;
-    finishVoice();
-  };
-  voiceState.recording = true;
-  voiceState.started = Date.now();
-  voiceState.recorder.start(250);
-  voiceUi();
-  const tick = () => {
-    const s = Math.floor((Date.now() - voiceState.started) / 1000);
-    voiceStatus(mdzPick("راني نسجّل… " + s + " / " + VOICE_MAX_SEC +
-      " ثوانٍ. صوتك يبقى في جهازك، ما يترفعش.",
-      "Enregistrement… " + s + " / " + VOICE_MAX_SEC + " s.",
-      "Recording… " + s + " / " + VOICE_MAX_SEC + "s."));
-    if (s >= VOICE_MAX_SEC) stopVoice();
-  };
-  tick();
-  voiceState.timer = setInterval(tick, 500);
-}
-function stopVoice(){
-  if (voiceState.recorder && voiceState.recording)
-    try { voiceState.recorder.stop(); } catch (e) {}
-}
-$("voiceBtn").onclick = startVoice;
-$("voiceStop").onclick = stopVoice;
+$("voiceBtn").onclick = async () => {
+  if (await loadStockModule()) window.MDZ_STOCK.startVoice();
+};
+$("voiceStop").onclick = () => {
+  if (window.MDZ_STOCK) window.MDZ_STOCK.stopVoice();
+};
 $("voiceClear").onclick = () => clearVoice(false);
 $("voicePlay").onclick = () => {
   const a = $("voiceAudio");

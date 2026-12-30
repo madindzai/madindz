@@ -1873,7 +1873,7 @@ function withSecurity(res, request) {
      still required; origin pinned to our own studio subdomain). */
   try {
     const u = new URL(request.url);
-    if ((u.pathname === "/api/transcribe" || u.pathname === "/api/story-vision" || u.pathname === "/api/feature") &&
+    if ((u.pathname === "/api/transcribe" || u.pathname === "/api/story-vision" || u.pathname === "/api/stock-images" || u.pathname === "/api/feature") &&
         request.headers.get("origin") === "https://studio.madindz.eu.org") {
       h.set("access-control-allow-origin", "https://studio.madindz.eu.org");
       h.set("access-control-allow-methods", "GET, POST, OPTIONS");
@@ -1917,7 +1917,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "b22fa1d47976", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "bdfdbf8b7859", "/i18n.js": "c6365974fe4d", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "aef9649131f2", "/madindz.css": "559b7277ee56", "/madindz.js": "d85caa91d9f1", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d680a5e3bc19", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f63f36c65610", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "f44e0cdb7850", "/studio/sw.js": "0cd3a2cfb1b1", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "98d7018f244a", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "3195087f2e9a", "/i18n.js": "dbfd15b76e10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "e34d9c478b71", "/madindz.css": "559b7277ee56", "/madindz.js": "d85caa91d9f1", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "67fee829b67d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "7cc1cc07023b", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "f4beb834d840", "/studio/studio.js": "4d771687bf19", "/studio/sw.js": "167b5b789c68", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1960,7 +1960,7 @@ async function jsonPublic(request, obj, policy, extraHeaders = {}) {
 const IN_FLIGHT = new Map();
 const BACKPRESSURE_LIMITS = { "/api/chat": 24, "/api/transcribe": 6, "/api/voice": 6,
   "/api/image-gen": 6, "/api/story-vision": 6, "/api/places": 12,
-  "/api/studio-bg": 4,
+  "/api/studio-bg": 4, "/api/stock-images": 6,
   "/api/tts": 12, "/api/ingest": 6 };
 function holdSlotUntilBodyDone(res, release) {
   if (!res.body) { release(); return res; }
@@ -6129,6 +6129,206 @@ async function handleStudioBg(request, env, ctx) {
   }
 }
 
+
+/* Licensed stock visuals for Studio (owner order 30 Dec 2026):
+   Openverse is the free no-key default (WordPress/CC ecosystem),
+   filtered to commercial + modification licences only (CC0/PDM/BY/
+   BY-SA; never NC or ND), with creator + licence + source kept for
+   attribution in the frame and the share caption. Pexels is used
+   first only when its free API key is configured as a secret; no
+   key ever reaches the browser. Images are proxied as bounded data
+   so Studio COEP/CSP stays strict and canvas is never tainted.
+   Candidate metadata is cached (small); image bytes are not stored. */
+/*stock-start*/
+const STOCK_LICENSES = new Set(["cc0", "pdm", "by", "by-sa"]);
+const STOCK_QUERY_MAP = [
+  [/وقت|ساعة|تنظيم|خدمة|عمل|مهام/, "person working desk clock productivity"],
+  [/نجاح|هدف|صبر|حكمة|قصة|تعب|كمّل|كمل/, "person mountain sunrise achievement journey"],
+  [/مشروع|بيع|زبون|منتج|تجارة|متجر|محل|إعلان/, "small business shop customer product"],
+  [/مال|دراهم|فلوس|سعر|ميزانية|ادخار/, "money savings planning desk"],
+  [/هاتف|تيليفون|واتساب|تقنية|حاسوب|برمجة|ذكاء/, "person smartphone technology city"],
+  [/درس|تعلم|دراسة|كتاب|مدرسة|جامعة|شرح/, "student studying books library"],
+  [/صحة|رياضة|جري|تمرين|أكل صحي/, "healthy lifestyle exercise outdoors"],
+  [/طبخ|وصفة|كسكس|طعام|مطبخ/, "traditional food cooking kitchen"],
+  [/سفر|رحلة|مدينة|بحر|جبل|صحراء|الجزائر|وهران|بجاية|جيجل|قسنطينة/, "Algeria city sea mountains travel"],
+  [/طبيعة|شجرة|ماء|نهر|شمس|طاقة/, "nature river sunlight landscape"],
+  [/عائلة|طفل|أم|أب|بيت|دار/, "family home warm light"],
+  [/سيارة|طريق|نقل|سائق/, "car road journey city"],
+  [/كرة|ملعب|فريق|رياضة/, "football stadium fans night"],
+  [/لغز|سؤال|سر|معلومة/, "mystery question light shadow"],
+];
+function stockQuery(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim().slice(0, 240);
+  for (const [re, q] of STOCK_QUERY_MAP) if (re.test(t)) return q;
+  const latin = t.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/)
+    .filter(w => w.length > 2).slice(0, 6).join(" ");
+  return latin || "Algeria people city vertical";
+}
+function stockClean(v, max) {
+  return String(v || "").replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, max || 180);
+}
+function stockHttps(v) {
+  try { const u = new URL(String(v || ""));
+    return u.protocol === "https:" ? u.href : ""; } catch { return ""; }
+}
+function stockAllowedLicense(license) {
+  return STOCK_LICENSES.has(String(license || "").toLowerCase());
+}
+async function stockCandidatesOpenverse(query) {
+  const base = "https://api.openverse.org/v1/images/?" +
+    "license_type=commercial&aspect_ratio=tall&size=large" +
+    "&filter_dead=true&page_size=20&q=" + encodeURIComponent(query);
+  const fallback = "https://api.openverse.org/v1/images/?" +
+    "license_type=commercial&page_size=20&q=" + encodeURIComponent(query);
+  for (const url of [base, fallback]) {
+    try {
+      const res = await fetchTimeout(url, { headers: {
+        accept: "application/json",
+        "user-agent": "MADINDZ Studio (https://studio.madindz.eu.org)" } }, 12000);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const out = (Array.isArray(data.results) ? data.results : [])
+        .filter(r => r && stockAllowedLicense(r.license) &&
+          stockHttps(r.url) && Number(r.width) >= 600 &&
+          Number(r.height) >= 600 && r.mature !== true)
+        .sort((a, b) =>
+          ((b.height / Math.max(1, b.width)) - (a.height / Math.max(1, a.width))) ||
+          (Math.min(b.width, b.height) - Math.min(a.width, a.height)))
+        .map(r => ({ url: stockHttps(r.url),
+          altUrl: stockHttps(r.thumbnail),
+          title: stockClean(r.title, 140) || "Licensed image",
+          creator: stockClean(r.creator, 100),
+          license: String(r.license).toUpperCase() +
+            (r.license_version ? " " + stockClean(r.license_version, 12) : ""),
+          licenseUrl: stockHttps(r.license_url),
+          sourceUrl: stockHttps(r.foreign_landing_url),
+          attribution: stockClean(r.attribution, 320),
+          width: Number(r.width) || 0, height: Number(r.height) || 0,
+          provider: "Openverse" }));
+      if (out.length) return out;
+    } catch {}
+  }
+  return [];
+}
+async function stockCandidatesPexels(env, query) {
+  if (!env.PEXELS_API_KEY) return [];
+  try {
+    const url = "https://api.pexels.com/v1/search?orientation=portrait" +
+      "&size=large&per_page=15&query=" + encodeURIComponent(query);
+    const res = await fetchTimeout(url, { headers: {
+      accept: "application/json", authorization: env.PEXELS_API_KEY } }, 12000);
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (Array.isArray(data.photos) ? data.photos : [])
+      .filter(r => r && r.src && stockHttps(r.src.portrait || r.src.large2x))
+      .map(r => ({ url: stockHttps(r.src.portrait || r.src.large2x),
+        altUrl: stockHttps(r.src.large),
+        title: stockClean(r.alt, 140) || "Pexels photo",
+        creator: stockClean(r.photographer, 100),
+        license: "Pexels License",
+        licenseUrl: "https://www.pexels.com/license/",
+        sourceUrl: stockHttps(r.url),
+        attribution: "Photo by " + stockClean(r.photographer, 100) +
+          " on Pexels",
+        width: Number(r.width) || 0, height: Number(r.height) || 0,
+        provider: "Pexels" }));
+  } catch { return []; }
+}
+async function stockCandidates(env, query, ctx) {
+  const key = "stock:" + (await sha256(query)).slice(0, 40);
+  const cached = await twoTierCache(key, 21600, async () => {
+    const pexels = await stockCandidatesPexels(env, query);
+    if (pexels.length) return pexels;
+    const openverse = await stockCandidatesOpenverse(query);
+    return openverse.length ? openverse : null;
+  }, ctx, 120);
+  return Array.isArray(cached) ? cached : [];
+}
+async function stockImageData(url) {
+  const res = await fetchTimeout(url, { headers: {
+    accept: "image/jpeg,image/png,image/webp",
+    "user-agent": "MADINDZ Studio (https://studio.madindz.eu.org)" } }, 15000);
+  if (!res.ok || !res.body) throw new Error("stock_http");
+  const mime = (res.headers.get("content-type") || "")
+    .split(";")[0].trim().toLowerCase();
+  if (!["image/jpeg", "image/png", "image/webp"].includes(mime))
+    throw new Error("stock_type");
+  const reader = res.body.getReader(), chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > 1_900_000) { try { await reader.cancel(); } catch {}
+      throw new Error("stock_big"); }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total); let off = 0;
+  for (const c of chunks) { bytes.set(c, off); off += c.byteLength; }
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 32768)
+    bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return { data: btoa(bin), mime, bytes: total };
+}
+async function handleStockImages(request, env, ctx) {
+  if (request.headers.get("origin") !== "https://studio.madindz.eu.org")
+    return json({ error: "origin" }, 403);
+  if (!(await rateLimit(request, env, "stock-images", 20)))
+    return rateLimited();
+  const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
+  if (error) return json({ error }, status);
+  if (!(await verifyTurnstile(request, env, body.turnstile)))
+    return json({ error: "turnstile" }, 403);
+  const scenes = Array.isArray(body.scenes)
+    ? body.scenes.slice(0, 4).map(x => stockClean(x, 240)).filter(Boolean)
+    : [];
+  const prompt = stockClean(body.query || body.prompt, 300);
+  const texts = scenes.length ? scenes : [prompt || "الجزائر"];
+  const queries = texts.map(stockQuery);
+  const used = new Set(), images = [];
+  for (const query of queries) {
+    const candidates = await stockCandidates(env, query, ctx);
+    let picked = null;
+    for (const c of candidates) {
+      const id = c.sourceUrl || c.url;
+      if (used.has(id)) continue;
+      try {
+        let got;
+        try { got = await stockImageData(c.url); }
+        catch { if (!c.altUrl || c.altUrl === c.url) continue;
+          got = await stockImageData(c.altUrl); }
+        picked = { ...c, ...got, query };
+        used.add(id); break;
+      } catch {}
+    }
+    if (picked) images.push(picked);
+  }
+  if (images.length < queries.length) {
+    const extra = await stockCandidates(env, queries[0], ctx);
+    for (const c of extra) {
+      if (images.length >= queries.length) break;
+      const id = c.sourceUrl || c.url;
+      if (used.has(id)) continue;
+      try {
+        const got = await stockImageData(c.url).catch(() =>
+          c.altUrl ? stockImageData(c.altUrl) : Promise.reject());
+        images.push({ ...c, ...got, query: queries[0] });
+        used.add(id);
+      } catch {}
+    }
+  }
+  if (!images.length)
+    return json({ ok: false, error: "stock_unavailable",
+      hint: "الصور المرخصة ما وصلتش درك، الفيديو المرسوم يكمل عادي." }, 502);
+  analytics(env, "stock_images", images[0].provider, images.length);
+  return json({ ok: true, provider: images[0].provider,
+    madeWith: images[0].provider === "Openverse"
+      ? "Made with Openverse" : "Photos provided by Pexels",
+    images });
+}
+/*stock-end*/
+
 async function deleteVectors(env, ids) {
   if (!env.VECTORIZE || !ids.length) return 0;
   let deleted = 0;
@@ -6626,7 +6826,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T15:31:44.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T15:50:24.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -7625,8 +7825,9 @@ async function route(request, env, ctx) {
     "/api/image-gen": handleImageGen,
     "/api/studio-bg": handleStudioBg,
     "/api/story-vision": handleStoryVision,
+    "/api/stock-images": handleStockImages,
   };
-  if ((url.pathname === "/api/transcribe" || url.pathname === "/api/story-vision" || url.pathname === "/api/feature") && request.method === "OPTIONS")
+  if ((url.pathname === "/api/transcribe" || url.pathname === "/api/story-vision" || url.pathname === "/api/stock-images" || url.pathname === "/api/feature") && request.method === "OPTIONS")
     return new Response(null, { status: 204 });
   if (Object.hasOwn(postOnly, url.pathname)) {
     if (request.method !== "POST") return methodNotAllowed("POST");
