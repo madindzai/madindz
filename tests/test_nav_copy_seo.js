@@ -5,7 +5,7 @@ const bar=h.slice(h.indexOf('class="passbar"'),h.indexOf('</nav>',h.indexOf('cla
 ok(h.includes('data-pass="chat" aria-pressed="true" aria-current="page"'),'chat current initially');
 ok(js.includes("setAttribute('aria-current','page')")&&js.includes('document.title='),'aria-current+title update');
 for(const w of ['بيتا','كشط','موسوم'])ok(!h.includes(w)&&!js.includes(w),'no jargon '+w);
-ok(h.includes('مساعد ذكي يفهم الدارجة')&&h.includes('rel="canonical" href="https://madindz.eu.org/"'),'identity+canonical');
+ok(h.includes('<title>MADINDZ</title>')&&h.includes('rel="canonical" href="https://madindz.eu.org/"'),'identity+canonical');
 ok(h.includes('og:image')&&h.includes('twitter:image')&&h.includes('name="robots"'),'og/twitter/robots');
 ok(!/href="http:\/\//.test(h)&&!/src="http:\/\//.test(h),'no http assets');
 for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','https://studio.madindz.eu.org/'])ok(sm.includes(u),'sitemap '+u);

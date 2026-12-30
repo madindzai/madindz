@@ -99,14 +99,14 @@ ok(integrated.includes("if(!$('oneClick')||$('ocHost'))return"),
 
 
 // Simple open chat: one conversation, every field, no category wall first.
-ok(html.includes('واش حاب تدير؟') && html.includes('اكتب بكلامك، النتيجة هنا.'),'five-second hero: what, where, trust');
+ok(html.includes('واش حاب تدير؟') && html.includes('<p id="heroSub">هنا نتيجة</p>'),'five-second hero: two lines only');
 ok(!html.includes('moreIdeas'),'no folded competing block');
 ok(html.indexOf('id="hero"') < html.indexOf('id="chips"') && html.indexOf('id="chips"') < html.indexOf('id="msgs"'),'hero, chips, then messages');
 ok(html.includes('placeholder="اكتب طلبك هنا…"'),'clear open input');
-ok(html.includes('النتيجة هنا'),'ready result promised in place');
+ok(html.includes('هنا نتيجة'),'ready result promised in place');
 ok(css.includes('.hero{margin-top:clamp(12px,4vh,36px)'),'simple chat CSS contract');
 ok(!js.includes('moreIdeas'),'no dead folded-block wiring');
-ok(integrated.includes('مرحبا بيك وين ما كنت') && integrated.includes('Welcome, wherever you are'),'short hero wording in Darija and English');
+ok(integrated.includes('هنا نتيجة') && integrated.includes('Result here'),'short hero wording in Darija and English');
 
 // Icon labels visible in header + composer.
 for (const label of ['جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
@@ -542,4 +542,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('إليك نتيجة جاهزة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===3&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(!h2.includes('إليك نتيجة جاهزة')&&h2.includes('هنا نتيجة'),'clean header, hero two lines');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===3&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}

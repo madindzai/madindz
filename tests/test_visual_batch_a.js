@@ -99,9 +99,9 @@ ok(sj.includes('rh.hidden = true; p.removeAttribute("aria-invalid")'),
 /* 7. Home: privacy trust line first screen, centred hero/chips, no dup. */
 const idx = read('index.html'), mc = read('madindz.css');
 const trust = 'لا نبيع بياناتك، ولا يوجد تتبع خفي أو إعلانات مخفية.';
-ok(idx.includes('<p class="trustLine">' + trust + '</p>'), 'trust line on home');
-ok(idx.indexOf('class="trustLine"') < idx.indexOf('id="chips"'),
-  'trust line in first screen hero');
+ok(!idx.includes('class="trustLine"'), 'owner removed writing under hero');
+ok(idx.includes('<h1 id="heroTitle">واش حاب تدير؟</h1><p id="heroSub">هنا نتيجة</p>'),
+  'hero is only the two short lines');
 ok(read('dict-main.js').includes('"' + trust + '"'),
   'trust line already in dictionary');
 ok(!idx.includes('id="heroTrust"'), 'duplicated phrase stays removed');
