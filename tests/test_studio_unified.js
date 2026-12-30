@@ -643,10 +643,10 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('selfiePersonLayer')&&js.includes('jacket cut below the neckline')&&js.includes('destination-out'),'person mask cut below neckline, jacket replaced by trico');
   ok(js.includes('Integrated trico torso')&&js.includes('collar touching'),'integrated trico, collar meets neck');
   ok(!js.includes('tiered arcs')&&!js.includes('ellipse(540, 900'),'no cartoon stadium arcs');
-  ok(js.includes('blurred crowd texture')&&js.includes('LED ribbon')&&js.includes('Floodlight arrays')&&js.includes('mowing stripes'),'rich stadium: crowd depth, LED, floodlights, pitch');
-  ok(js.includes('Glowing smoke columns')&&js.includes('spark streaks')&&js.includes('Foreground blurred crowd'),'smoke columns, sparks, foreground crowd depth');
+  ok(js.includes('Clean modern poster')&&js.includes('two-tone team field')&&!js.includes('LED ribbon')&&!js.includes('mowing stripes'),'clean poster: two-tone field, no clip-art stadium');
+  ok(!js.includes('Glowing smoke columns')&&!js.includes('spark streaks')&&js.includes('huge behind the person'),'no smoke/sparks clutter, big team typography');
   ok(js.includes('Side stadium light on the face')&&js.includes('Fabric weave'),'side face light + fabric weave, no photorealism claim');
-  ok(!js.includes('t.glow, .34')&&js.includes('t.glow, .17'),'backlight halo halved');
+  ok(!js.includes('t.glow, .34')&&js.includes('t.glow + ",.17)"'),'backlight halo halved');
   const crop=S.selfieCoverCrop(4000,3000,780,1080,.3);
   ok(Math.abs(crop.w/crop.h-780/1080)<.01&&crop.x>=0&&crop.y>=0&&crop.x+crop.w<=4000&&crop.y+crop.h<=3000,'cover crop inside photo');
   ok(S.selfieCoverCrop(0,0,780,1080).w>0,'degenerate photo size safe');
@@ -705,7 +705,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      'bg request carries no user photo');
   ok(bgSeg.includes('تعذّر جلب خلفية أقوى')&&bgSeg.includes('صورتك لم تُرفع'),
      'honest soon fallback, drawn poster kept');
-  ok(js.includes('bgImg')&&js.includes('end drawn stadium'),
+  ok(js.includes('bgImg')&&js.includes('Clean modern poster'),
      'generated bg replaces drawn stadium, cutout composites over it');
   const worker=fs.readFileSync(path.join(root,'..','_worker.js'),'utf8');
   ok(worker.includes('"/api/studio-bg": handleStudioBg'),'studio-bg route wired');
@@ -729,8 +729,8 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('contrast(.94) saturate(1.24)')&&js.includes('blur(14px)'),'cartoon softer colours and edges');
   const css4=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css4.includes('.selfiePick{')&&css4.includes('min-height:56px'),'selfie tap target 56px');
-  ok(css4.includes('.selfieTeams button{width:64px;min-width:44px;min-height:64px'),'team icon tap targets at least 44px');
-  ok(css4.includes('#selfieCanvas{')&&css4.includes('aspect-ratio:9/16'),'poster preview vertical 9:16');
+  ok(css4.includes('.selfieTeams button{min-width:44px;min-height:96px'),'large team tiles, tap targets above 44px');
+  ok(css4.includes('#selfieCanvas{')&&css4.includes('width:min(420px,92vw)')&&css4.includes('aspect-ratio:9/16'),'large poster preview vertical 9:16');
   /* owner screenshot: topbar no overlap + one-line section hints */
   ok(css4.includes('.topbar{flex-direction:column;align-items:stretch;gap:8px}')&&
      css4.includes('.brand>span{flex:1 1 auto;min-width:0}')&&
@@ -755,7 +755,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "explain", "reframe"]')&&
      js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
   ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
-  ok((html.match(/صورتك مع فريقك/g)||[]).length===1&&html.includes('صوّر واصنع البوستر'),'selfie CTA not duplicated');
+  ok((html.match(/صورتك مع فريقك/g)||[]).length===2&&html.includes('صوّر واصنع البوستر'),'selfie heading + preview aria, CTA once');
   ok(!html.includes('المشاركة تفتح قائمة جهازك'),'no share hint clutter');
   ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
   for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])

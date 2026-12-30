@@ -245,16 +245,16 @@ summary{display:flex;align-items:center;min-height:48px}
 
 /* Selfie poster (28 Dec 2026): one button at the top, team + style
    quick picks, result preview and instant share. Bento card, 48px+. */
-.selfieTeams,.selfieStyles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.selfieTeams{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}.selfieStyles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
 .selfieStyles button{min-height:48px;font-size:16px;font-weight:700;border-radius:99px;padding:10px 16px}
-.selfieTeams button{width:64px;min-width:44px;min-height:64px;border-radius:18px;padding:6px;display:grid;place-items:center;gap:2px}.selfieTeams button small{font-size:10px;line-height:1.2;text-align:center}
-.teamIcon{width:30px;height:30px;border-radius:50%;background:linear-gradient(90deg,var(--c1) 50%,var(--c2) 50%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
-.selfieTeams button.selected{outline:3px solid var(--accent,#7b4ddb);outline-offset:2px}
+.selfieTeams button{min-width:44px;min-height:96px;border-radius:18px;padding:8px 4px;display:grid;place-items:center;gap:4px}.selfieTeams button small{font-size:12px;font-weight:700;line-height:1.25;text-align:center}
+.teamIcon{width:48px;height:52px;background:repeating-linear-gradient(90deg,var(--c1) 0 12px,var(--c2) 12px 24px);clip-path:polygon(30% 0,70% 0,100% 18%,86% 42%,78% 34%,78% 100%,22% 100%,22% 34%,14% 42%,0 18%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.selfieTeams button.selected{outline:3px solid var(--c1,#7b4ddb);outline-offset:2px}
 .selfieRow{display:grid;gap:8px;margin-top:12px}
 .selfiePick{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:18px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);cursor:pointer;padding:10px 14px;text-align:center}
 .selfieRow .hint{margin:0}
-#selfieCanvas{display:block;width:min(300px,72vw);aspect-ratio:9/16;height:auto;margin:10px auto;border-radius:20px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
-.selfieActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#selfieCanvas{display:block;width:min(420px,92vw);aspect-ratio:9/16;height:auto;margin:10px auto;border-radius:24px;border:1px solid var(--border);box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.selfieActions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;position:sticky;bottom:8px;z-index:3;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--card,#12142b) 88%,transparent);backdrop-filter:blur(12px)}.selfieRetake{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;border:1px solid var(--border);cursor:pointer;text-align:center}
 .selfieActions button{min-height:52px;font-size:16px;font-weight:800;border-radius:14px}
 #selfieDownload{background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);border-color:transparent;color:#fff}
 .selfieActions .hint{grid-column:1/-1;text-align:center}
@@ -302,7 +302,7 @@ summary{display:flex;align-items:center;min-height:48px}
   .toolTabs button{font-size:14px;padding-inline:2px}
   .flowSteps b{display:none}
   .flowSteps li{padding-inline:4px}
-  .selfieTeams button{width:calc(25% - 6px)}
+ 
   .selfieTeams button small{font-size:11px}
   .langPick>span{display:none}
  }

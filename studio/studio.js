@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=c35c01acbfa2';s.integrity='sha384-m13nrTmFW3qBv4IQsPFN6Lntlt+kopAxGksWa4D2piGJf30cf1S95oVNpW3WyfWh';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=768dd397d84a';s.integrity='sha384-X86O4e9PVKOZTdmavLgiaSCBCFr5M3+PU/CIvYFP/hBo8Wxy/jYRO/MMoJN5mtSd';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -3333,206 +3333,60 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.save(); x.scale(canvas.width / W, canvas.height / H);
   const scene = selfieSceneLight(teamKey, styleKey,
     bgImg ? selfieSampleStats(bgImg, null) : null);
+  /* Clean modern poster (owner 30 Dec 2026): two-tone team field,
+     one soft halo, team name huge behind the person like sports
+     typography, fine grain from the grade. No clip-art clutter:
+     no rays, smoke, sparks, LED, pitch stripes or crowd dots. */
   if (bgImg) {
-    /* Optional generated stadium background (server prompt from team/
-       style enums only; user photo never uploaded). Blurred depth
-       base + sharp centre, shade so the person stays the hero. */
     drawSelfieGeneratedBg(x, bgImg, W, H);
     const shade = x.createLinearGradient(0, 0, 0, H);
-    shade.addColorStop(0, "rgba(4,8,24,.25)");
-    shade.addColorStop(.55, "rgba(4,8,24,0)");
+    shade.addColorStop(0, "rgba(4,8,24,.30)");
+    shade.addColorStop(.55, "rgba(4,8,24,.08)");
     shade.addColorStop(1, "rgba(4,8,24,.55)");
     x.fillStyle = shade; x.fillRect(0, 0, W, H);
   } else {
-  /* Night sky + team-tinted depth */
-  const sky = x.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#040818"); sky.addColorStop(.45, "#0a1430");
-  sky.addColorStop(1, "#05070f");
-  x.fillStyle = sky; x.fillRect(0, 0, W, H);
-  if (styleKey === "galaxy") {
-    for (let i = 0; i < 170; i++) {
-      x.globalAlpha = .25 + rnd() * .75; x.fillStyle = "#ffffff";
-      x.beginPath(); x.arc(rnd() * W, rnd() * 1150, .8 + rnd() * 2.2, 0, 6.29); x.fill();
-    }
-    x.globalAlpha = 1;
-    x.save(); x.translate(880, 300); x.rotate(-.35);
-    x.strokeStyle = "rgba(168,85,247,.75)"; x.lineWidth = 10;
-    x.beginPath(); x.ellipse(0, 0, 150, 42, 0, 0, 6.29); x.stroke();
-    x.fillStyle = "#7b4ddb";
-    x.beginPath(); x.arc(0, 0, 62, 0, 6.29); x.fill(); x.restore();
-  }
-  /* Stadium depth, no cartoon arcs: layered perspective tiers,
-     blurred crowd texture, LED ribbon (colours only), roof shadow,
-     realistic floodlight arrays with soft volumetric beams, glowing
-     haze and a mown pitch. Deterministic and capped for weak phones. */
-  const roof=x.createLinearGradient(0,120,0,430);
-  roof.addColorStop(0,"rgba(2,5,16,.92)");roof.addColorStop(1,"rgba(2,5,16,0)");
-  x.fillStyle=roof;x.fillRect(0,110,W,330);
-  for(let tier=0;tier<4;tier++){
-    const ty=300+tier*118,th=118;
-    const tg=x.createLinearGradient(0,ty,0,ty+th);
-    tg.addColorStop(0,"rgba("+(tier%2?"22,34,72":"16,26,58")+","+(.92-tier*.10)+")");
-    tg.addColorStop(1,"rgba(5,9,24,.96)");
-    x.fillStyle=tg;
+    const field = x.createLinearGradient(0, 0, W, H);
+    field.addColorStop(0, "#070d24");
+    field.addColorStop(.58, "#0a1430");
+    field.addColorStop(1, "#05070f");
+    x.fillStyle = field; x.fillRect(0, 0, W, H);
+    x.save();
     x.beginPath();
-    x.moveTo(-40-tier*18,ty+th);x.lineTo(70+tier*26,ty);
-    x.lineTo(W-70-tier*26,ty);x.lineTo(W+40+tier*18,ty+th);
-    x.closePath();x.fill();
-    x.fillStyle="rgba(0,0,0,.42)";x.fillRect(0,ty+th-10,W,10);
-    x.fillStyle="rgba(190,214,255,.10)";x.fillRect(0,ty,W,3);
-  }
-  const crowdN=styleKey==="stands"?2600:1900;
-  for(let i=0;i<crowdN;i++){
-    const cy=318+Math.pow(rnd(),.82)*438;
-    const spread=(cy-300)/470, cx2=540+(rnd()-.5)*(760+spread*430);
-    if(cx2<8||cx2>W-8)continue;
-    const sz=1.6+rnd()*3.4*(0.55+spread);
-    x.globalAlpha=.10+rnd()*.42;
-    x.fillStyle=i%17===0?t.c1:i%23===0?t.c2:
-      ["#aebadd","#7787b8","#d7deef","#5d6d9e"][i%4];
-    x.fillRect(cx2,cy,sz,sz*1.25);
-  }
-  x.globalAlpha=1;
-  const crowdHaze=x.createLinearGradient(0,300,0,790);
-  crowdHaze.addColorStop(0,"rgba(10,18,44,.08)");
-  crowdHaze.addColorStop(.72,"rgba(10,18,44,.30)");
-  crowdHaze.addColorStop(1,"rgba(4,8,22,.78)");
-  x.fillStyle=crowdHaze;x.fillRect(0,300,W,500);
-  if(styleKey==="stands"){ /* plain colour flags in the crowd, no crests */
-    for(const [fx,fy,fc] of [[118,452,t.c1],[178,492,t.c2],[884,452,t.c2],[828,494,t.c1]]){
-      x.save();x.globalAlpha=.88;x.fillStyle=fc;
-      x.beginPath();x.moveTo(fx,fy);x.quadraticCurveTo(fx+48,fy-14,fx+94,fy+6);
-      x.quadraticCurveTo(fx+48,fy+30,fx,fy+52);x.closePath();x.fill();
-      x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=3;
-      x.beginPath();x.moveTo(fx,fy);x.lineTo(fx,fy+112);x.stroke();x.restore();
+    x.moveTo(0, 1180); x.lineTo(W, 760); x.lineTo(W, H); x.lineTo(0, H);
+    x.closePath();
+    x.fillStyle = "rgba(" + t.glow + ",.16)"; x.fill();
+    x.strokeStyle = "rgba(" + t.glow + ",.55)"; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(0, 1180); x.lineTo(W, 760); x.stroke();
+    x.restore();
+    if (styleKey === "galaxy") {
+      for (let i = 0; i < 90; i++) {
+        x.globalAlpha = .2 + rnd() * .6; x.fillStyle = "#ffffff";
+        x.beginPath(); x.arc(rnd() * W, rnd() * 900, .8 + rnd() * 1.8, 0, 6.29); x.fill();
+      }
+      x.globalAlpha = 1;
     }
   }
-  /* LED ribbon: team gradient only, no words or logos */
-  const led=x.createLinearGradient(0,0,W,0);
-  led.addColorStop(0,t.c1);led.addColorStop(.5,"rgba("+t.glow+",.95)");
-  led.addColorStop(1,t.accent);
-  x.save();x.globalAlpha=.82;x.fillStyle=led;x.fillRect(0,786,W,26);
-  x.globalAlpha=.28;x.fillStyle="#ffffff";x.fillRect(0,786,W,4);x.restore();
-  /* Floodlight arrays: housing + lamp grid + soft beams */
-  for(const fx of [118,386,694,962]){
-    const beam=x.createLinearGradient(fx,238,540,1040);
-    beam.addColorStop(0,"rgba(235,244,255,.20)");
-    beam.addColorStop(1,"rgba(235,244,255,0)");
-    x.fillStyle=beam;x.beginPath();
-    x.moveTo(fx-44,244);x.lineTo(fx+44,244);
-    x.lineTo(540+(fx-540)*.30+250,1120);
-    x.lineTo(540+(fx-540)*.30-250,1120);x.closePath();x.fill();
-    const lamp=x.createRadialGradient(fx,218,0,fx,218,118);
-    lamp.addColorStop(0,"rgba(255,255,255,.72)");
-    lamp.addColorStop(.35,"rgba(210,228,255,.24)");
-    lamp.addColorStop(1,"rgba(210,228,255,0)");
-    x.fillStyle=lamp;x.beginPath();x.arc(fx,218,118,0,6.29);x.fill();
-    x.fillStyle="rgba(8,13,30,.92)";x.fillRect(fx-52,188,104,58);
-    x.strokeStyle="rgba(200,218,255,.45)";x.lineWidth=2;
-    x.strokeRect(fx-52,188,104,58);
-    for(let r=0;r<3;r++)for(let c=0;c<5;c++){
-      x.fillStyle=r===1?"#ffffff":"#dbe9ff";
-      x.beginPath();x.arc(fx-36+c*18,202+r*16,5.2,0,6.29);x.fill();
-    }
-  }
-  /* Pitch with mowing stripes in perspective */
-  const pitch=x.createLinearGradient(0,1490,0,H);
-  pitch.addColorStop(0,"#11663a");pitch.addColorStop(1,"#042b18");
-  x.fillStyle=pitch;x.fillRect(0,1490,W,H-1490);
-  for(let i=0;i<8;i++){
-    x.fillStyle=i%2?"rgba(255,255,255,.055)":"rgba(0,0,0,.10)";
-    x.beginPath();
-    x.moveTo(540+(i-4)*92,1490);x.lineTo(540+(i-3)*92,1490);
-    x.lineTo(540+(i-3)*190,H);x.lineTo(540+(i-4)*190,H);
-    x.closePath();x.fill();
-  }
-  x.strokeStyle="rgba(255,255,255,.38)";x.lineWidth=5;
-  x.beginPath();x.moveTo(0,1588);x.lineTo(W,1588);x.stroke();
-  x.beginPath();x.ellipse(540,1995,560,225,0,Math.PI,6.29);x.stroke();
-  } /* end drawn stadium */
-  /* Backlight halo in team colours + identity, rays */
-  x.save(); x.globalCompositeOperation = "lighter";
-  for (const [hx, hy, hr, rgb, ha] of [[540, 900, 700, t.glow, .17],
-      [120, 620, 520, "11,94,215", .08], [960, 620, 520, "226,73,127", .08],
-      [540, 1780, 620, st.smoke, .11]]) {
-    const g = x.createRadialGradient(hx, hy, 0, hx, hy, hr);
-    g.addColorStop(0, "rgba(" + rgb + "," + ha + ")");
-    g.addColorStop(1, "rgba(" + rgb + ",0)");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-  }
-  x.lineCap = "round";
-  for (let i = 0; i < 12; i++) {
-    const a = i * Math.PI / 6 + .3;
-    x.strokeStyle = i % 2 ? "rgba(255,255,255,.6)" : "rgba(" + t.glow + ",.7)";
-    x.globalAlpha = .05 * st.rays + .02; x.lineWidth = 15;
-    x.beginPath(); x.moveTo(540, 900);
-    x.lineTo(540 + Math.cos(a) * 1020, 900 + Math.sin(a) * 1020); x.stroke();
-  }
-  x.globalAlpha = 1;
-  /* Glowing smoke columns at the sides + low haze + spark streaks:
-     closest honest on-device approach to a photo stadium, drawn
-     depth only — no photorealism claim. */
-  for(let i=0;i<20;i++){
-    const sideCol=i%2?1:-1;
-    const px2=540+sideCol*(330+rnd()*190), py2=620+rnd()*980;
-    const pr=120+rnd()*240;
-    const g=x.createRadialGradient(px2,py2,0,px2,py2,pr);
-    const rgb=i%3?st.smoke:((t.kit&&t.kit.smoke)||t.glow);
-    g.addColorStop(0,"rgba("+rgb+","+(.10+rnd()*.08)+")");
-    g.addColorStop(.6,"rgba("+rgb+",.05)");
-    g.addColorStop(1,"rgba("+rgb+",0)");
-    x.fillStyle=g;x.beginPath();x.arc(px2,py2,pr,0,6.29);x.fill();
-  }
-  for(let i=0;i<10;i++){
-    const px2=60+rnd()*960,py2=1250+rnd()*560,pr=170+rnd()*260;
-    const g=x.createRadialGradient(px2,py2,0,px2,py2,pr);
-    const rgb=i%2?st.smoke:t.glow;
-    g.addColorStop(0,"rgba("+rgb+",.12)");g.addColorStop(1,"rgba("+rgb+",0)");
-    x.fillStyle=g;x.beginPath();x.arc(px2,py2,pr,0,6.29);x.fill();
-  }
-  x.lineCap="round";
-  for(let i=0;i<st.sparks;i++){
-    const sx2=rnd()*W,sy2=460+rnd()*1400,len=4+rnd()*16;
-    x.globalAlpha=.30+rnd()*.70;
-    x.strokeStyle=i%3?"#ffb35c":"#ffffff";x.lineWidth=1.2+rnd()*2.2;
-    x.beginPath();x.moveTo(sx2,sy2);
-    x.lineTo(sx2+(rnd()-.5)*10,sy2-len);x.stroke();
-    if(i%4===0){x.fillStyle="#ffd9a0";
-      x.beginPath();x.arc(sx2,sy2,1.6+rnd()*2.6,0,6.29);x.fill();}
-  }
-  x.globalAlpha = 1; x.restore();
-  /* Foreground blurred crowd heads at the corners: photo depth */
-  x.save();
-  for(const [bx,by,br] of [[40,1760,150],[190,1860,190],[1040,1760,150],
-      [890,1870,200],[-30,1560,110],[1110,1560,110]]){
-    const bg2=x.createRadialGradient(bx,by,0,bx,by,br);
-    bg2.addColorStop(0,"rgba(6,10,26,.62)");
-    bg2.addColorStop(.72,"rgba(6,10,26,.34)");
-    bg2.addColorStop(1,"rgba(6,10,26,0)");
-    x.fillStyle=bg2;x.beginPath();x.arc(bx,by,br,0,6.29);x.fill();
-  }
-  x.restore();
+  const halo = x.createRadialGradient(540, 900, 0, 540, 900, 700);
+  halo.addColorStop(0, "rgba(" + t.glow + ",.17)");
+  halo.addColorStop(1, "rgba(" + t.glow + ",0)");
+  x.fillStyle = halo; x.fillRect(0, 0, W, H);
+  const styleWash = x.createRadialGradient(540, 1780, 0, 540, 1780, 620);
+  styleWash.addColorStop(0, "rgba(" + st.smoke + ",.11)");
+  styleWash.addColorStop(1, "rgba(" + st.smoke + ",0)");
+  x.fillStyle = styleWash; x.fillRect(0, 0, W, H);
   drawSelfieDepth(x, W, H, scene);
-  if (styleKey === "stands") { /* confetti */
-    for (let i = 0; i < 130; i++) {
-      x.save(); x.translate(rnd() * W, rnd() * 1300); x.rotate(rnd() * 3.14);
-      x.globalAlpha = .5 + rnd() * .5;
-      x.fillStyle = [t.c1, t.c2, "#ffffff", "#e2497f"][i % 4];
-      x.fillRect(-7, -3, 14, 6); x.restore();
-    }
-    x.globalAlpha = 1;
-  }
-  /* Team name (words only, no official crest) under the small logo */
+  /* Team name huge behind the person, then clear at the top */
   x.save();
-  x.font = "900 96px system-ui,'Segoe UI',Arial,sans-serif";
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.lineWidth = 14; x.strokeStyle = "rgba(3,8,24,.85)";
-  if (x.strokeText) x.strokeText(t.label, 540, 300);
-  const nameGrad = x.createLinearGradient(240, 0, 840, 0);
-  nameGrad.addColorStop(0, "#ffffff"); nameGrad.addColorStop(.55, t.c2 === "#ffffff" ? "#e8f5ee" : t.c2);
-  nameGrad.addColorStop(1, "#ffffff");
-  x.fillStyle = nameGrad; x.fillText(t.label, 540, 300);
-  x.fillStyle = t.accent; x.fillRect(390, 368, 300, 12);
+  x.globalAlpha = .15; x.fillStyle = "#ffffff";
+  x.font = "900 168px system-ui,'Segoe UI',Arial,sans-serif";
+  x.fillText(t.label, 540, 760);
+  x.globalAlpha = 1;
+  x.font = "900 92px system-ui,'Segoe UI',Arial,sans-serif";
+  x.lineWidth = 12; x.strokeStyle = "rgba(3,8,24,.85)";
+  if (x.strokeText) x.strokeText(t.label, 540, 252);
+  x.fillStyle = "#ffffff"; x.fillText(t.label, 540, 252);
+  x.fillStyle = t.accent; x.fillRect(420, 316, 240, 10);
   x.restore();
   /* Person on the stadium: segmented cutout directly over the
      poster (no full-photo frame, curtain gone), team-colour rim
@@ -3552,10 +3406,11 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     x.closePath();
   };
   const src = cutout || img;
-  const iw = src.naturalWidth || src.width || pw,
-        ih = src.naturalHeight || src.height || ph;
-  const crop = selfieFaceCrop(iw, ih, pw, ph, faceBox);
-  const harmonize = selfieHarmonize(scene, selfieSampleStats(src, crop));
+  const iw = (src && (src.naturalWidth || src.width)) || pw,
+        ih = (src && (src.naturalHeight || src.height)) || ph;
+  const crop = src ? selfieFaceCrop(iw, ih, pw, ph, faceBox) : null;
+  const harmonize = selfieHarmonize(scene,
+    src ? selfieSampleStats(src, crop) : null);
   /* Optional soft cartoon look (Pixar-like mood, honest): warmer,
      softer colours and edges on the poster grade only — the real
      face is never claimed to become a cartoon character. */
@@ -3571,7 +3426,17 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.fillStyle = ground;
   x.beginPath(); x.ellipse(540, 1665, 470, 100, 0, 0, 6.29); x.fill();
   x.restore();
-  if (cutout) {
+  if (!img) {
+    /* Live preview before any photo: honest silhouette in the team
+       kit, so the result is visible before shooting. */
+    x.save();
+    x.fillStyle = "rgba(255,255,255,.20)";
+    x.beginPath(); x.arc(body.cx, body.neckY - 330, 215, 0, 6.29); x.fill();
+    x.beginPath();
+    x.ellipse(body.cx, body.shoulderY + 130, body.shoulderW / 2, 300, 0, Math.PI, 6.29);
+    x.fill();
+    x.restore();
+  } else if (cutout) {
     /* Thin rim only (halo halved after owner photo): one soft wrap
        at half alpha/blur + one rim pass, never a green aura. */
     const layer = selfiePersonLayer(src, crop, pw, ph,
@@ -3766,10 +3631,17 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   /* Identity: small logo top, saved account capsule bottom */
   drawBrandMark(x);
   drawBrandName(x, "cards");
-  /* Poster frame in identity gradient */
-  const edge = x.createLinearGradient(0, 0, W, H);
-  edge.addColorStop(0, "#0b5ed7"); edge.addColorStop(.55, "#7b4ddb"); edge.addColorStop(1, "#e2497f");
-  x.strokeStyle = edge; x.lineWidth = 10; x.strokeRect(14, 14, W - 28, H - 28);
+  /* Modern bottom name plate, no gradient frame */
+  x.save();
+  x.fillStyle = "rgba(4,8,24,.58)";
+  x.beginPath();
+  if (x.roundRect) x.roundRect(290, 1686, 500, 88, 44);
+  else x.rect(290, 1686, 500, 88);
+  x.fill();
+  x.font = "800 44px system-ui,'Segoe UI',Arial,sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = "#ffffff"; x.fillText(t.label, 540, 1732);
+  x.restore();
   x.restore();
 }
 /*selfie-end*/
@@ -3892,6 +3764,11 @@ async function selfieRender(){
   log("selfie poster " + selfieState.team + "/" + selfieState.style +
     " prompt: " + selfiePrompt(selfieState.team, selfieState.style));
 }
+function selfiePreview(){
+  if (selfieState.img) return;
+  drawSelfiePoster($("selfieCanvas"), null, selfieState.team,
+    selfieState.style, null, null, null, selfieState.look);
+}
 function selfiePick(attr, key){
   document.querySelectorAll("[data-selfie-" + attr + "]").forEach(b => {
     const on = b.dataset["selfie" + attr[0].toUpperCase() + attr.slice(1)] === key;
@@ -3901,7 +3778,7 @@ function selfiePick(attr, key){
 }
 document.querySelectorAll("[data-selfie-team]").forEach(b => b.onclick = () => {
   selfieState.team = b.dataset.selfieTeam; selfiePick("team", selfieState.team);
-  if (selfieState.img) selfieRender().catch(() => {});
+  if (selfieState.img) selfieRender().catch(() => {}); else selfiePreview();
 });
 $("selfieLook").onclick = () => {
   selfieState.look = selfieState.look === "cartoon" ? "real" : "cartoon";
@@ -3915,7 +3792,7 @@ $("selfieLook").onclick = () => {
 };
 document.querySelectorAll("[data-selfie-style]").forEach(b => b.onclick = () => {
   selfieState.style = b.dataset.selfieStyle; selfiePick("style", selfieState.style);
-  if (selfieState.img) selfieRender().catch(() => {});
+  if (selfieState.img) selfieRender().catch(() => {}); else selfiePreview();
 });
 $("selfieFile").addEventListener("change", async e => {
   const file = e.target.files && e.target.files[0];
@@ -3984,6 +3861,7 @@ $("selfieBg").onclick = async () => {
       : "تعذّر جلب خلفية أقوى الآن، فبقيت الخلفية المرسومة، وصورتك لم تُرفع.");
   } finally { btn.disabled = false; }
 };
+selfiePreview();
 const _sd=$("selfieDownload"); if(_sd)_sd.hidden=true; const _ss=$("selfieShare"); if(_ss)_ss.hidden=true;
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */

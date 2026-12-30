@@ -38,7 +38,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
 
-<link rel="stylesheet" href="studio.css?v=e2251baf8961" integrity="sha384-V220VhExMmHkB1//BR/X56SjEEE2Lw7Og4fjlrOQftsjIEoEojuNBB2K9uR15OvW" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=b4fb483071ea" integrity="sha384-pbArLgF6cVHG7Pxf5YaakvJZIKmT+PWpIE6XCrQvcGl2QCNYfRFxT8/Lx05AtYGC" crossorigin="anonymous">
 <meta name="twitter:title" content="Studio — فيديوك يبقى عندك"><meta name="twitter:description" content="ميزة داخل MADINDZ للصور والفيديو: خدم على جهازك، راجع النتيجة، ونزّلها."><meta name="twitter:image" content="https://studio.madindz.eu.org/og.png?v=af79b1dbbe97"></head>
 <body>
 <main>
@@ -90,13 +90,13 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
     <h2 class="step"><span class="badge"></span> صورتك مع فريقك</h2>
     <p class="hint">التقط صورة، اختر فريقك، والملصق يُجهَّز على جهازك دون رفع.</p>
     <div class="selfieTeams" role="group" aria-label="اختر فريقك">
-      <button type="button" class="selected" data-selfie-team="national" aria-pressed="true" aria-label="المنتخب الوطني" title="المنتخب الوطني"><span class="teamIcon tc-national" aria-hidden="true"></span><small>المنتخب الوطني</small></button>
-      <button type="button" data-selfie-team="mouloudia" aria-pressed="false" aria-label="مولودية الجزائر" title="مولودية الجزائر"><span class="teamIcon tc-mouloudia" aria-hidden="true"></span><small>مولودية الجزائر</small></button>
-      <button type="button" data-selfie-team="usma" aria-pressed="false" aria-label="اتحاد العاصمة" title="اتحاد العاصمة"><span class="teamIcon tc-usma" aria-hidden="true"></span><small>اتحاد العاصمة</small></button>
-      <button type="button" data-selfie-team="crb" aria-pressed="false" aria-label="شباب بلوزداد" title="شباب بلوزداد"><span class="teamIcon tc-crb" aria-hidden="true"></span><small>شباب بلوزداد</small></button>
-      <button type="button" data-selfie-team="ess" aria-pressed="false" aria-label="وفاق سطيف" title="وفاق سطيف"><span class="teamIcon tc-ess" aria-hidden="true"></span><small>وفاق سطيف</small></button>
-      <button type="button" data-selfie-team="jsk" aria-pressed="false" aria-label="شبيبة القبائل" title="شبيبة القبائل"><span class="teamIcon tc-jsk" aria-hidden="true"></span><small>شبيبة القبائل</small></button>
-      <button type="button" data-selfie-team="harrach" aria-pressed="false" aria-label="اتحاد الحراش" title="اتحاد الحراش"><span class="teamIcon tc-harrach" aria-hidden="true"></span><small>اتحاد الحراش</small></button>
+      <button type="button" class="selected tc-national" data-selfie-team="national" aria-pressed="true" aria-label="المنتخب الوطني" title="المنتخب الوطني"><span class="teamIcon tc-national" aria-hidden="true"></span><small>المنتخب الوطني</small></button>
+      <button type="button" class="tc-mouloudia" data-selfie-team="mouloudia" aria-pressed="false" aria-label="مولودية الجزائر" title="مولودية الجزائر"><span class="teamIcon tc-mouloudia" aria-hidden="true"></span><small>مولودية الجزائر</small></button>
+      <button type="button" class="tc-usma" data-selfie-team="usma" aria-pressed="false" aria-label="اتحاد العاصمة" title="اتحاد العاصمة"><span class="teamIcon tc-usma" aria-hidden="true"></span><small>اتحاد العاصمة</small></button>
+      <button type="button" class="tc-crb" data-selfie-team="crb" aria-pressed="false" aria-label="شباب بلوزداد" title="شباب بلوزداد"><span class="teamIcon tc-crb" aria-hidden="true"></span><small>شباب بلوزداد</small></button>
+      <button type="button" class="tc-ess" data-selfie-team="ess" aria-pressed="false" aria-label="وفاق سطيف" title="وفاق سطيف"><span class="teamIcon tc-ess" aria-hidden="true"></span><small>وفاق سطيف</small></button>
+      <button type="button" class="tc-jsk" data-selfie-team="jsk" aria-pressed="false" aria-label="شبيبة القبائل" title="شبيبة القبائل"><span class="teamIcon tc-jsk" aria-hidden="true"></span><small>شبيبة القبائل</small></button>
+      <button type="button" class="tc-harrach" data-selfie-team="harrach" aria-pressed="false" aria-label="اتحاد الحراش" title="اتحاد الحراش"><span class="teamIcon tc-harrach" aria-hidden="true"></span><small>اتحاد الحراش</small></button>
     </div>
     <div class="selfieStyles" role="group" aria-label="خيّر الأسلوب">
       <button type="button" class="selected" data-selfie-style="fire" aria-pressed="true">ملحمي ناري </button>
@@ -106,13 +106,14 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <button type="button" id="selfieLook" aria-pressed="false" title="أسلوب كرتوني ناعم على البوستر، وجهك يبقى حقيقي">كرتوني</button>
     </div>
     <div class="selfieRow">
+      <canvas id="selfieCanvas" width="1080" height="1920" aria-label="معاينة حية لبوستر صورتك مع فريقك"></canvas>
       <label class="selfiePick">صوّر واصنع البوستر<input type="file" id="selfieFile" accept="image/*" capture="user" hidden></label>
-      <p class="hint" id="selfieStatus" role="status" aria-live="polite">اضغط الزر، صوّر، والبوستر يجهز وحدو على جهازك.</p>
-      <canvas id="selfieCanvas" width="1080" height="1920" hidden aria-label="معاينة بوستر السالفي"></canvas>
+      <p class="hint" id="selfieStatus" role="status" aria-live="polite">شوف النتيجة قبل ما تصوّر، بدّل الفريق والأسلوب والمعاينة تتبدل.</p>
       <div class="selfieActions" id="selfieActions" hidden>
         <button type="button" id="selfieBg">خلفية ملعب </button>
         <button type="button" id="selfieDownload">نزّل الصورة</button>
         <button type="button" id="selfieShare">شارك الصورة</button>
+        <label class="selfieRetake" for="selfieFile">عاود صوّر</label>
       </div>
     </div>
   </section>
@@ -240,6 +241,6 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
   </section>
 <footer class="wingFoot" aria-label="أجنحة MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a><a href="https://poster.madindz.eu.org/">المنشورات</a><a href="https://studio.madindz.eu.org/" aria-current="page">Studio</a><a href="https://madindz.eu.org/privacy">الخصوصية</a><a href="https://madindz.eu.org/terms">الشروط</a></footer>
 </main>
-<script defer src="studio.js?v=a5e43023c5d7" integrity="sha384-RZ3wJZod1R2jTGu7ZanDEgXJ1xsLTfBNzB15qAK6goDLb6gZOUENKKnBJ0CASSMo" crossorigin="anonymous"></script>
+<script defer src="studio.js?v=f38055f267dd" integrity="sha384-/g7KmZlRBV7sp+T7mStFT4QcJjBl9bpr9ZFzK0DOO8wh/+6TWQCaEYyCvbTizfEx" crossorigin="anonymous"></script>
 <nav class="passbar" aria-label="التنقل الرئيسي"><a href="https://madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><span class="navLbl">محادثة</span></a><a class="on" aria-current="page" href="https://studio.madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span class="navLbl">استوديو</span></a><a href="https://poster.madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="navLbl">منشورات</span></a><a aria-label="المساعد الآلي في جهازك — لا يعمل بعد" href="https://madindz.eu.org/#bridge"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span class="navLbl">جهازك</span><span class="navBadge">لا يعمل بعد</span></a><a href="https://madindz.eu.org/#settings"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="navLbl">قائمة</span></a></nav></body>
 </html>
