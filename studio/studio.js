@@ -3055,7 +3055,7 @@ const SELFIE_TEAMS = {
 };
 const SELFIE_STYLES = {
   fire:      { label: "ملحمي ناري", smoke: "255,110,40", sparks: 110, rays: .5 },
-  cinematic: { label: "أسطوري سينمائي", smoke: "123,77,219", sparks: 55, rays: 1 },
+  cinematic: { label: "أسطوري سينمائي", smoke: "190,220,255", sparks: 55, rays: 1 },
   stands:    { label: "وسط المدرجات", smoke: "255,255,255", sparks: 40, rays: .35 },
   galaxy:    { label: "عالم خيالي", smoke: "168,85,247", sparks: 90, rays: .6 },
 };
@@ -3282,9 +3282,9 @@ function drawSelfieGrade(x, W, H, scene, rnd, look){
   split.addColorStop(1, "rgba(10,80,120,.55)");
   x.fillStyle = split; x.fillRect(0, 0, W, H);
   const wash = x.createLinearGradient(0, 0, W, H);
-  wash.addColorStop(0, "rgba(11,94,215,.30)");
-  wash.addColorStop(.55, "rgba(123,77,219,.22)");
-  wash.addColorStop(1, "rgba(226,73,127,.30)");
+  wash.addColorStop(0, "rgba(11,94,215,.12)");
+  wash.addColorStop(.55, "rgba(123,77,219,.08)");
+  wash.addColorStop(1, "rgba(226,73,127,.12)");
   x.fillStyle = wash; x.fillRect(0, 0, W, H);
   x.restore();
   const v = x.createRadialGradient(540, 880, 360, 540, 960, 1220);
@@ -3326,6 +3326,113 @@ function drawSelfieGeneratedBg(x, bgImg, W, H){
     return false;
   }
 }
+function drawSelfieStadium(x, W, H, t, st, rnd, styleKey){
+  /* Original cinematic night stadium drawn on-device: roof arc,
+     floodlight banks, tiered crowd bokeh, team-colour haze and a
+     perspective pitch. Same visual level as a generated sports
+     poster, no copied image and no upload. */
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#02040c"); sky.addColorStop(.42, "#071126");
+  sky.addColorStop(.72, "#0a1020"); sky.addColorStop(1, "#03050a");
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  /* Roof structure */
+  x.save();
+  x.strokeStyle = "rgba(190,220,255,.20)"; x.lineWidth = 3;
+  for (let i = 0; i < 9; i++) {
+    x.beginPath(); x.moveTo(-80 + i * 155, 430);
+    x.quadraticCurveTo(540, 40 + i * 8, 1160 - i * 155, 430); x.stroke();
+  }
+  x.strokeStyle = "rgba(255,255,255,.34)"; x.lineWidth = 7;
+  x.beginPath(); x.moveTo(-40, 455);
+  x.quadraticCurveTo(540, 120, 1120, 455); x.stroke();
+  x.restore();
+  /* Floodlight banks + volumetric beams */
+  const banks = [[118, 360], [300, 285], [780, 285], [962, 360]];
+  for (const [bx, by] of banks) {
+    const beam = x.createLinearGradient(bx, by, 540, 1180);
+    beam.addColorStop(0, "rgba(235,246,255,.20)");
+    beam.addColorStop(1, "rgba(235,246,255,0)");
+    x.fillStyle = beam; x.beginPath();
+    x.moveTo(bx - 54, by); x.lineTo(bx + 54, by);
+    x.lineTo(540 + (bx - 540) * .35 + 230, 1240);
+    x.lineTo(540 + (bx - 540) * .35 - 230, 1240);
+    x.closePath(); x.fill();
+    const glow = x.createRadialGradient(bx, by, 0, bx, by, 190);
+    glow.addColorStop(0, "rgba(255,255,255,.95)");
+    glow.addColorStop(.18, "rgba(205,232,255,.55)");
+    glow.addColorStop(1, "rgba(205,232,255,0)");
+    x.fillStyle = glow; x.beginPath(); x.arc(bx, by, 190, 0, 6.29); x.fill();
+    x.fillStyle = "#ffffff";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      x.beginPath(); x.arc(bx - 44 + c * 22, by - 20 + r * 20, 6.5, 0, 6.29); x.fill();
+    }
+  }
+  /* Tiered stands: dark bands, crowd bokeh, team banners */
+  for (let tier = 0; tier < 4; tier++) {
+    const y = 500 + tier * 168, h = 150;
+    const band = x.createLinearGradient(0, y, 0, y + h);
+    band.addColorStop(0, "rgba(10,15,30,.82)");
+    band.addColorStop(1, "rgba(5,8,18,.94)");
+    x.fillStyle = band; x.fillRect(0, y, W, h);
+    x.fillStyle = "rgba(" + t.glow + "," + (.20 - tier * .025) + ")";
+    x.fillRect(0, y, W, 5);
+    for (let i = 0; i < 520; i++) {
+      const cx = rnd() * W, cy = y + 14 + rnd() * (h - 24);
+      const warm = rnd() > .72;
+      x.globalAlpha = .10 + rnd() * .42;
+      x.fillStyle = warm ? "#ffd9a8" : (rnd() > .82 ? t.c1 : "#dbeafe");
+      x.beginPath(); x.arc(cx, cy, 1.2 + rnd() * 3.4, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  const standShade = x.createRadialGradient(540, 900, 120, 540, 900, 820);
+  standShade.addColorStop(0, "rgba(2,5,14,.58)");
+  standShade.addColorStop(.62, "rgba(2,5,14,.28)");
+  standShade.addColorStop(1, "rgba(2,5,14,0)");
+  x.fillStyle = standShade; x.fillRect(0, 430, W, 980);
+  x.save(); x.globalAlpha = .82;
+  x.fillStyle = t.c1; x.fillRect(0, 826, 250, 74); x.fillRect(830, 826, 250, 74);
+  x.fillStyle = t.c2; x.fillRect(0, 900, 250, 18); x.fillRect(830, 900, 250, 18);
+  x.restore();
+  /* Team haze + embers behind the person */
+  for (let i = 0; i < 7; i++) {
+    const hx = 120 + rnd() * 840, hy = 930 + rnd() * 520;
+    const haze = x.createRadialGradient(hx, hy, 0, hx, hy, 260 + rnd() * 180);
+    const hc = styleKey === "galaxy" ? st.smoke : t.glow;
+    haze.addColorStop(0, "rgba(" + hc + ",.22)");
+    haze.addColorStop(1, "rgba(" + hc + ",0)");
+    x.fillStyle = haze; x.beginPath(); x.arc(hx, hy, 440, 0, 6.29); x.fill();
+  }
+  for (let i = 0; i < Math.min(90, st.sparks || 50); i++) {
+    x.globalAlpha = .25 + rnd() * .65;
+    x.fillStyle = i % 3 ? "#ffb066" : "#ffffff";
+    x.beginPath(); x.arc(rnd() * W, 760 + rnd() * 820, 1 + rnd() * 2.6, 0, 6.29); x.fill();
+  }
+  x.globalAlpha = 1;
+  /* Perspective pitch */
+  const pitch = x.createLinearGradient(0, 1510, 0, H);
+  pitch.addColorStop(0, "#123d24"); pitch.addColorStop(1, "#04150b");
+  x.fillStyle = pitch; x.beginPath();
+  x.moveTo(0, 1585); x.lineTo(W, 1585); x.lineTo(W, H); x.lineTo(0, H);
+  x.closePath(); x.fill();
+  x.save(); x.globalAlpha = .20; x.fillStyle = "#ffffff";
+  for (let i = 0; i < 6; i++) if (i % 2 === 0) {
+    x.beginPath();
+    x.moveTo(i * 180 - 80, H); x.lineTo(i * 180 + 70, 1585);
+    x.lineTo(i * 180 + 160, 1585); x.lineTo(i * 180 + 100, H);
+    x.closePath(); x.fill();
+  }
+  x.globalAlpha = .5; x.strokeStyle = "#ffffff"; x.lineWidth = 5;
+  x.beginPath(); x.ellipse(540, 1815, 430, 92, 0, 0, 6.29); x.stroke();
+  x.restore();
+  if (styleKey === "galaxy") {
+    for (let i = 0; i < 90; i++) {
+      x.globalAlpha = .2 + rnd() * .6; x.fillStyle = "#ffffff";
+      x.beginPath(); x.arc(rnd() * W, rnd() * 620, .8 + rnd() * 1.8, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+}
 function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg, look){
   const x = canvas.getContext("2d");
   const W = 1080, H = 1920, t = selfieTeam(teamKey), st = selfieStyle(styleKey);
@@ -3345,26 +3452,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     shade.addColorStop(1, "rgba(4,8,24,.55)");
     x.fillStyle = shade; x.fillRect(0, 0, W, H);
   } else {
-    const field = x.createLinearGradient(0, 0, W, H);
-    field.addColorStop(0, "#070d24");
-    field.addColorStop(.58, "#0a1430");
-    field.addColorStop(1, "#05070f");
-    x.fillStyle = field; x.fillRect(0, 0, W, H);
-    x.save();
-    x.beginPath();
-    x.moveTo(0, 1180); x.lineTo(W, 760); x.lineTo(W, H); x.lineTo(0, H);
-    x.closePath();
-    x.fillStyle = "rgba(" + t.glow + ",.16)"; x.fill();
-    x.strokeStyle = "rgba(" + t.glow + ",.55)"; x.lineWidth = 4;
-    x.beginPath(); x.moveTo(0, 1180); x.lineTo(W, 760); x.stroke();
-    x.restore();
-    if (styleKey === "galaxy") {
-      for (let i = 0; i < 90; i++) {
-        x.globalAlpha = .2 + rnd() * .6; x.fillStyle = "#ffffff";
-        x.beginPath(); x.arc(rnd() * W, rnd() * 900, .8 + rnd() * 1.8, 0, 6.29); x.fill();
-      }
-      x.globalAlpha = 1;
-    }
+    drawSelfieStadium(x, W, H, t, st, rnd, styleKey);
   }
   const halo = x.createRadialGradient(540, 900, 0, 540, 900, 700);
   halo.addColorStop(0, "rgba(" + t.glow + ",.17)");
@@ -3430,11 +3518,18 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
     /* Live preview before any photo: honest silhouette in the team
        kit, so the result is visible before shooting. */
     x.save();
-    x.fillStyle = "rgba(255,255,255,.20)";
-    x.beginPath(); x.arc(body.cx, body.neckY - 330, 215, 0, 6.29); x.fill();
-    x.beginPath();
-    x.ellipse(body.cx, body.shoulderY + 130, body.shoulderW / 2, 300, 0, Math.PI, 6.29);
-    x.fill();
+    const skin = x.createLinearGradient(body.cx - 220, 0, body.cx + 220, 0);
+    skin.addColorStop(0, "#101827"); skin.addColorStop(.42, "#2b3448");
+    skin.addColorStop(.62, "#3a4358"); skin.addColorStop(1, "#0b111f");
+    x.fillStyle = skin;
+    x.beginPath(); x.ellipse(body.cx - 198, body.neckY - 318, 30, 54, 0, 0, 6.29); x.fill();
+    x.beginPath(); x.ellipse(body.cx + 198, body.neckY - 318, 30, 54, 0, 0, 6.29); x.fill();
+    x.beginPath(); x.ellipse(body.cx, body.neckY - 330, 194, 238, 0, 0, 6.29); x.fill();
+    x.fillRect(body.cx - 68, body.neckY - 150, 136, 195);
+    x.strokeStyle = "rgba(255,255,255,.38)"; x.lineWidth = 5;
+    x.beginPath(); x.ellipse(body.cx, body.neckY - 330, 194, 238, 0, Math.PI * 1.08, Math.PI * 1.72); x.stroke();
+    x.strokeStyle = "rgba(" + t.glow + ",.55)";
+    x.beginPath(); x.ellipse(body.cx, body.neckY - 330, 194, 238, 0, -Math.PI * .28, Math.PI * .22); x.stroke();
     x.restore();
   } else if (cutout) {
     /* Thin rim only (halo halved after owner photo): one soft wrap
@@ -3563,8 +3658,8 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.closePath(); x.fill();
   /* Scene light on fabric: side falloff + chest light in scene rgb */
   const fabric = x.createLinearGradient(jx - sh - 110, 0, jx + sh + 110, 0);
-  fabric.addColorStop(0, "rgba(0,0,0,.46)"); fabric.addColorStop(.30, "rgba(255,255,255,.13)");
-  fabric.addColorStop(.55, "rgba(0,0,0,.08)"); fabric.addColorStop(1, "rgba(0,0,0,.48)");
+  fabric.addColorStop(0, "rgba(0,0,0,.58)"); fabric.addColorStop(.28, "rgba(255,255,255,.20)");
+  fabric.addColorStop(.52, "rgba(255,255,255,.05)"); fabric.addColorStop(.72, "rgba(0,0,0,.22)"); fabric.addColorStop(1, "rgba(0,0,0,.60)");
   x.fillStyle = fabric; x.fillRect(jx - sh - 140, jy - 10, body.shoulderW + 280, by - jy + 60);
   const sceneWash = x.createRadialGradient(jx, jy + 260, 0, jx, jy + 260, 430);
   sceneWash.addColorStop(0, "rgba(" + scene.rgb + ",.20)");
@@ -3645,7 +3740,7 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   x.restore();
 }
 /*selfie-end*/
-const selfieState = { team: "national", style: "fire", look: "real", img: null, face: undefined, cutout: undefined, bg: null, bgKey: "" };
+const selfieState = { team: "national", style: "cinematic", look: "real", img: null, face: undefined, cutout: undefined, bg: null, bgKey: "", bgTried: "" };
 function selfieStatus(m){
   const el = $("selfieStatus"); if (el) el.textContent = mdzStatusText(m);
 }
@@ -3763,6 +3858,12 @@ async function selfieRender(){
     "، صُنع على جهازك دون رفع. نزّله أو شاركه.");
   log("selfie poster " + selfieState.team + "/" + selfieState.style +
     " prompt: " + selfiePrompt(selfieState.team, selfieState.style));
+  const bgWant = selfieState.team + "/" + selfieState.style;
+  if (selfieState.style === "cinematic" && selfieState.bgKey !== bgWant &&
+      selfieState.bgTried !== bgWant) {
+    selfieState.bgTried = bgWant;
+    setTimeout(() => { const b = $("selfieBg"); if (b && !b.disabled) b.click(); }, 350);
+  }
 }
 function selfiePreview(){
   if (selfieState.img) return;
@@ -3825,6 +3926,31 @@ $("selfieFile").addEventListener("change", async e => {
     selfieStatus("ما قدرناش نقراو هذي الصورة في المتصفح. جرّب صورة JPG ولا PNG أخرى، صورتك ما ترفعتش.");
   }
 });
+async function selfieTurnstileToken(){
+  if (!window.turnstile) {
+    await new Promise(resolve => {
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      sc.async = true; sc.onload = resolve; sc.onerror = resolve;
+      document.head.appendChild(sc); setTimeout(resolve, 6000);
+    });
+  }
+  if (!window.turnstile) return "";
+  return new Promise(resolve => {
+    let done = false;
+    const finish = t => { if (!done) { done = true; resolve(t || ""); } };
+    try {
+      const id = turnstile.render("#selfieTs", {
+        sitekey: "0x4AAAAAAGzCIG4gfYKCul8Q", size: "flexible",
+        language: MDZ_LANG, action: "madindz", execution: "execute",
+        appearance: "interaction-only", retry: "never",
+        callback: finish, "error-callback": () => finish(""),
+        "expired-callback": () => finish(""),
+        "timeout-callback": () => finish("") });
+      turnstile.execute(id); setTimeout(() => finish(""), 60000);
+    } catch (e) { finish(""); }
+  });
+}
 $("selfieBg").onclick = async () => {
   /* Optional stronger background: sends ONLY team/style enums to
      /api/studio-bg — the selfie itself never leaves this device.
@@ -3833,12 +3959,13 @@ $("selfieBg").onclick = async () => {
   const btn = $("selfieBg"); btn.disabled = true;
   selfieStatus("راني نطلب خلفية ملعب أقوى بألوان فريقك… صورتك تبقى على جهازك.");
   try {
+    const token = await selfieTurnstileToken();
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 50000);
     const r = await fetch("https://madindz.eu.org/api/studio-bg", { method: "POST",
       signal: ctl.signal, headers: { "content-type": "application/json" },
       body: JSON.stringify({ team: selfieState.team,
-        style: selfieState.style }) });
+        style: selfieState.style, turnstile: token }) });
     clearTimeout(timer);
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.ok || !d.image) throw new Error(d.reply || "bg");

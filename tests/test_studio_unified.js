@@ -698,7 +698,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const bgSeg=seg.slice(seg.indexOf('$("selfieBg")'));
   ok(bgSeg.includes('fetch("https://madindz.eu.org/api/studio-bg"'),'bg request to main api (studio worker is GET-only)');
   ok(bgSeg.includes('JSON.stringify({ team: selfieState.team,')&&
-     bgSeg.includes('style: selfieState.style })'),'bg body is team/style enums only');
+     bgSeg.includes('style: selfieState.style, turnstile: token })'),'bg body is team/style enums + turnstile only');
   const bgFetch=bgSeg.slice(bgSeg.indexOf('fetch("https://madindz.eu.org/api/studio-bg"'),
     bgSeg.indexOf('const d ='));
   ok(!/selfieState\.img|FormData|blob|canvas/.test(bgFetch),
