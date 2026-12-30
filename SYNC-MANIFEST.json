@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 356,
- "total_bytes": 4925934,
+ "file_count": 357,
+ "total_bytes": 4952243,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -116,8 +116,8 @@
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 118961,
-   "md5": "ac17137e8a78241fe460129779b9a6d0"
+   "bytes": 119872,
+   "md5": "be062e0ab0b8859e0d959a8204e3ff4f"
   },
   {
    "path": "README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 364670,
-   "md5": "2aaadf3efd806c8a4165442fc571b5ba"
+   "bytes": 377749,
+   "md5": "1987e169698b484008294aaade3d9a10"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 23394,
-   "md5": "ad5f9d0ce64599ca81ecf4941392d128"
+   "bytes": 23659,
+   "md5": "d27e1457a8eac3a36078a5639f29476c"
   },
   {
    "path": "studio/404.css",
@@ -1556,8 +1556,8 @@
   },
   {
    "path": "tests/test_root_result.js",
-   "bytes": 1660,
-   "md5": "3c49e3a5e257cddfbca39c3b5bbc9eca"
+   "bytes": 1650,
+   "md5": "9191528e95ae15d376780049d5c60f72"
   },
   {
    "path": "tests/test_samba_github_identity.js",
@@ -1565,9 +1565,14 @@
    "md5": "ee3a13a6df3099776d907b6dd8b0e13d"
   },
   {
+   "path": "tests/test_school_batch.js",
+   "bytes": 12093,
+   "md5": "b872e018ba014fa88e4f954cd285c2d0"
+  },
+  {
    "path": "tests/test_search_batch.js",
-   "bytes": 8913,
-   "md5": "f84a57cb2be6f889db2903a91b0c6812"
+   "bytes": 8904,
+   "md5": "bcb4696672460f1d16a9eeee259fd89c"
   },
   {
    "path": "tests/test_seo_metadata_sitemap.js",
@@ -1626,8 +1631,8 @@
   },
   {
    "path": "tests/test_speed_fast_reply.js",
-   "bytes": 4810,
-   "md5": "f32c901b0af34bb8717f76130b837c44"
+   "bytes": 4790,
+   "md5": "d80e8cf23aa03eafba9c965e217d5ce0"
   },
   {
    "path": "tests/test_state_truth.js",

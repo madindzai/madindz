@@ -71,9 +71,9 @@ ok(w.includes('const [withinLimit, verdict] = await Promise.all(['),
 ok(w.includes('ctx.waitUntil(put)'), 'memory cache put non-blocking');
 ok(w.includes('const [genNs, genAll] = await Promise.all(['),
   'memory generations parallel');
-ok((w.match(/resolveSkill\(lastUser\.content\)/g) || []).length === 1,
+ok((w.match(/resolveSkill\(askText\)/g) || []).length === 1,
   'skill resolved once, one path');
-ok((w.match(/detectDomain\(lastUser\.content\)/g) || []).length === 1,
+ok((w.match(/detectDomain\(askText\)/g) || []).length === 1,
   'domain detected once');
 
 console.log('test_speed_fast_reply: ' + n + ' checks passed');

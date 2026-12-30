@@ -4,7 +4,7 @@ const w=read('_worker.js'),m=read('madindz.js'),i=read('integrated.js'),e=read('
 let n=0;const ok=(x,msg)=>{assert(x,msg);n++};
 // One skill path, result is the judge.
 ok(w.includes('function resolveSkill(text)'),'single resolveSkill path');
-ok((w.match(/resolveSkill\(lastUser\.content\)/g)||[]).length===1,'chat resolves once');
+ok((w.match(/resolveSkill\(askText\)/g)||[]).length===1,'chat resolves once');
 ok(w.includes('const effSkill0 = resolveSkill(text)'),'route same path');
 // Tier follows complexity band, never forced complex on simple.
 ok(w.includes('const tier = complexity.band === "complex" ? "complex" : "fast"'),'tier from band');
