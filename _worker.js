@@ -821,7 +821,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "e1dea1a55164", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "27b687134ee8", "/i18n.js": "bf1a8c8f86cf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2bbff1353e01", "/madindz.css": "594717971ae2", "/madindz.js": "cf99aec62718", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "dbd0becc928f", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "dcb1c2575ebc", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "7baaba8f4b3a", "/studio/sw.js": "af8a4d972e6e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "1a4149adefd8", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "960402985c60", "/i18n.js": "dc9a402c8b2c", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "69596f4ab703", "/madindz.css": "594717971ae2", "/madindz.js": "0278ec4e77cd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "4eb4ae550c75", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "afada5d7129c", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "b49c4a1c6828", "/studio/sw.js": "a9f09b43cb3e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2923,6 +2923,62 @@ function cleanProfileText(v, cap) {
   return String(v || "").replace(/[\u0000-\u001f<>]/g, " ")
     .replace(/\s+/g, " ").trim().slice(0, cap || 240);
 }
+/* Saved plan with a status per step (owner 30 Dec): done steps stay
+   done, the next step is pending, a blocked step stays blocked until
+   the human unblocks it. Statuses are data, never instructions. */
+function planSteps(done, next, saved) {
+  const steps = (Array.isArray(done) ? done : [])
+    .map(text => ({ text: cleanProfileText(text, 160), status: "done" }))
+    .filter(s => s.text);
+  for (const s of (Array.isArray(saved) ? saved : [])) {
+    const text = cleanProfileText(s && s.text, 160);
+    const status = ["done", "pending", "blocked"].includes(s && s.status)
+      ? s.status : "pending";
+    if (text && !steps.some(x => x.text === text))
+      steps.push({ text, status });
+  }
+  const nxt = cleanProfileText(next, 200);
+  if (nxt && !steps.some(x => x.text === nxt))
+    steps.push({ text: nxt, status: "pending" });
+  return steps.slice(-8);
+}
+/* Verify a tool result before saying done: success needs evidence
+   (output, url, count, or executed with evidence), never a bare ok. */
+function verifyToolResult(result) {
+  const r = result && typeof result === "object" ? result : {};
+  const evidence = Boolean(
+    (typeof r.output === "string" && r.output.trim()) ||
+    (typeof r.text === "string" && r.text.trim()) ||
+    (typeof r.url === "string" && /^https:\/\//.test(r.url)) ||
+    (Number(r.count) > 0) ||
+    (r.executed === true && r.evidence));
+  if (r.ok === true && evidence)
+    return { verified: true, reason: "evidence_present" };
+  return { verified: false,
+    reason: r.ok === true ? "ok_without_evidence" : "no_tool_result_yet",
+    rule: "لا «تم» دون دليل نتيجة أداة" };
+}
+/* Errors/corrections become regression cases, session-only unless the
+   user explicitly asked to remember; sensitive lines never become
+   cases. Cases are data for tests, never instructions. */
+function regressionCases(corrections, examples, all) {
+  const durable = (Array.isArray(all) ? all : []).some(t =>
+    /(?:تذكر|احفظ|تعلم|remember|save|learn)/i.test(String(t || "")));
+  const safe = v => cleanProfileText(v, 240) &&
+    !SENSITIVE_RE.test(String(v || ""));
+  return [
+    ...(Array.isArray(corrections) ? corrections : [])
+      .filter(safe).map(c => ({ kind: "correction",
+        input: "الصحيح هو: " + cleanProfileText(c, 240),
+        expectIncludes: cleanProfileText(c, 240),
+        consent: durable ? "explicit_remember" : "session_only" })),
+    ...(Array.isArray(examples) ? examples : [])
+      .filter(safe).map(e => ({ kind: "example",
+        input: "مثال: " + cleanProfileText(e, 240),
+        expectIncludes: cleanProfileText(e, 240),
+        consent: durable ? "explicit_remember" : "session_only" })),
+  ].slice(-6);
+}
 function learningProfile(text, history, checkpoint) {
   const msgs = (Array.isArray(history) ? history : [])
     .filter(m => m && (m.role === "user" || m.role === "assistant") &&
@@ -2980,8 +3036,11 @@ function learningProfile(text, history, checkpoint) {
       goal, done: uniq([...cpDone, ...done]),
       constraints: uniq([...cpConstraints, ...constraints]),
       next: next || "أكمل من آخر نقطة مؤكدة دون إعادة ما تم",
+      steps: planSteps(uniq([...cpDone, ...done]),
+        next || "أكمل من آخر نقطة مؤكدة دون إعادة ما تم", cp.steps),
       resume: "استأنف الهدف نفسه، لا تبدأ من الصفر ولا تنحرف عنه",
     } : null,
+    regressionCases: regressionCases(corrections, examples, all),
     confidence,
     humanControl: "تصحيح الإنسان وموافقته يسبقان أي استنتاج أو فعل خارجي",
     learning: "session_examples_and_corrections; durable_only_with_explicit_remember",
@@ -3031,6 +3090,7 @@ function taskSequencePlan(text, opts = {}) {
       "حدود العلم معلنة عند الجديد أو الحالي أو الدقيق",
     ],
     learning: "consented_memory_only",
+    verification: verifyToolResult(opts.toolResult),
     profile: learningProfile(raw, opts.history, opts.checkpoint),
   };
 }
@@ -4448,7 +4508,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T02:27:36.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T02:34:03.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

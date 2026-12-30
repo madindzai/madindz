@@ -54,7 +54,7 @@ done:pick(/(?:تم|كملت|أكملت|اكملت|وصلت إلى|وصلت ال�
 constraints:pick(/^([^\n]{3,200})$/i,200).filter(u=>/(لازم|يجب|شرط|دون|بلا|ممنوع|لا تنشر|لا تحذف|must|never|without)/i.test(u)).slice(-3),
 corrections:pick(/(?:الصحيح(?: هو)?|المقصود(?: هو)?|correction is|correct is)\s*[:：]?\s*([^\n]{3,200})/i,200),
 examples:pick(/(?:مثال|example|exemple)\s*[:：]\s*([^\n]{3,240})/i,240),
-next:''};}
+next:'',steps:[...pick(/(?:تم|كملت|أكملت|اكملت|done|finished)\s*[:：]?\s*([^\n]{2,160})/i,160).map(text=>({text,status:'done'})),{text:'أكمل من آخر نقطة مؤكدة دون إعادة ما تم',status:'pending'}]};}
 function persistChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({
 msgs:conversation.slice(-60),lastIdea,goalCheckpoint:goalCheckpoint(),surface:typeof adaptiveMode!=='undefined'?adaptiveMode:'general',savedAt:Date.now()}))}catch(e){}}
 
