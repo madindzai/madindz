@@ -1354,6 +1354,10 @@ function complexityScore(skill, text, grounded) {
   if (["code", "teacher"].includes(skill)) score += 40;
   else if (skill === "medical") score += 35;
   else if (skill === "bac") score += 25;
+  // Quality routing (owner screenshots 30 Dec): an explanation is
+  // never fast-tier work — «اشرح دورة الماء» scored 0 and fell to the
+  // weakest model, which mixed Chinese words into the Arabic.
+  else if (skill === "explain") score += 35;
   // A complete exam/lesson/pack is never fast-tier work.
   if (["bac", "teacher"].includes(skill) && schoolIntent(t)) score += 25;
   else if (skill === "orchestrate") score += 35;
@@ -1365,9 +1369,10 @@ function complexityScore(skill, text, grounded) {
       promptExecuteIntent(t)) score += 35;
   if (skill === "jobs" && t.trim().length > 45 &&
       !/سطرين|قصير|مختصر/.test(s)) score += 15;
-  else if (["write", "poster", "design", "cinematic", "mesh", "toolconnect",
-      "findskills", "projectideas", "proprompt", "studio", "image"]
-      .includes(skill)) score += 20;
+  else if (["write", "poster", "design", "cinematic", "projectideas"]
+      .includes(skill)) score += 35;
+  else if (["mesh", "toolconnect", "findskills", "proprompt", "studio",
+      "image"].includes(skill)) score += 20;
   if (/حلل|قارن|برهن|استنتج|خطه مفصله|بالتفصيل|analyse|compare|démontr|pourquoi.*(et|و)|علاش.*و/.test(s))
     score += 25;
   if (/(ثم|بعدها|وبعد|وزيد|ومن بعد|and also|ensuite)/.test(s)) score += 12;
@@ -1379,6 +1384,12 @@ function complexityScore(skill, text, grounded) {
   if (/```|function|debug|stack trace|traceback|exception|خطا في الكود/.test(s))
     score += 15;
   if ((t.match(/\d+/g) || []).length >= 4) score += 8;
+  // Explicitly short/simple asks stay fast even in quality skills:
+  // «إعلان قصير» / «اشرح ببساطة» are labelled simple in the eval.
+  if (/(قصير|قصيرة|مختصر|ببساط[ةه]|سطرين|\bshort\b|\bbrief\b)/.test(s) &&
+      !schoolIntent(t) && !(promptIntent(t) && promptIntent(t).complete) &&
+      !(maintIntent(t) && maintIntent(t).complete))
+    score -= 25;
   // Grounded factual formatting is safe on the fast tier when short.
   if (grounded && t.length < 200) score -= 15;
   if (skill === "chat" && t.trim().length < 40) score -= 10;
@@ -1409,11 +1420,24 @@ function modelPlan(skill, text, dialect, grounded) {
   // when its secret is present in the SERVING env (Pages production,
   // not only the dormant Worker), saving Workers neurons; complex
   // keeps Workers-70B primary with Groq the first fallback.
+  // Quality-first: complex explain/write/prompt/ready work goes to the
+  // strongest free providers first (Groq Qwen-27B Darija / gpt-oss-120b
+  // reasoning, then OpenRouter :free), Workers-70B next — measured on
+  // the owner's own requests, not a rename. Ordinary complex chat
+  // keeps Workers-70B primary; every step falls silently, $0 guard on.
+  const qualityFirst = tier === "complex" &&
+    (["explain", "write", "poster", "proprompt", "bac", "teacher",
+      "medical", "admin", "jobs", "training"].includes(skill) ||
+     Boolean(readyIntent(t)) || Boolean(expandIntent(t)) ||
+     Boolean(promptIntent(t) && promptIntent(t).complete) ||
+     Boolean(promptExecuteIntent(t)));
   const chain = tier === "fast"
     ? ["groq", "workers-fast", "workers-70b", "gemini", "openrouter", "nvidia", "sambanova"]
+    : qualityFirst
+    ? ["groq", "openrouter", "workers-70b", "gemini", "nvidia", "sambanova", "workers-fast"]
     : ["workers-70b", "groq", "openrouter", "gemini", "nvidia", "sambanova", "workers-fast"];
   return { task, tier, complexity, dialect: dialect || null,
-    grounded: Boolean(grounded), chain };
+    grounded: Boolean(grounded), chain, qualityFirst };
 }
 
 // Master prompt, separated (owner 28 Dec): CORE identity/reply-art,
@@ -1661,12 +1685,34 @@ function replyQualityBad(text, mode, opts = {}) {
   const t = String(text || "");
   if (t.trim().length < 40)
     return Boolean(!opts.prefix && (opts.ready || opts.promptExecute ||
-      opts.promptDeliver || opts.school || opts.maint || opts.expand));
+      opts.promptDeliver || opts.school || opts.maint || opts.expand ||
+      opts.explain));
   const tokens = t.split(/[^\u0600-\u06FFa-zA-Z]+/).filter(Boolean);
   const lex = tokens.filter(x => TECH_LEXICON.includes(x)).length;
   if (lex >= 4) return true;
   const n = normalizeText(t);
   if (/خطوات عامه للعمل|تحقق من الامان.*اختيار الادوات|اختيار الادوات المناسبه.*التخطيط والتنظيم/.test(n)) return true;
+  /* Language contamination (owner screenshot: 发生/自然 inside an
+     Arabic water-cycle explanation): Han/Kana/Hangul in an ar/fr/en
+     answer is bad at prefix and final alike, unless the user asked
+     for that language. Code fences and quoted examples are exempt. */
+  const bareScript = t.replace(/```[\s\S]*?```/g, " ")
+    .replace(/«[^»]*»|"[^"]*"/g, " ");
+  const userText = String(opts.userText || "");
+  const cjkWanted = /[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(userText) ||
+    /(الصينية|اليابانية|الكورية|chinois|japonais|coréen|chinese|japanese|korean)/i.test(userText);
+  if (!cjkWanted &&
+      /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]/.test(bareScript))
+    return true;
+  /* Result owed, interrogation delivered (owner screenshot: a prompt
+     ask answered with 4 clarifying questions): bad even as a prefix,
+     so the retry delivers the result instead (golden rule). */
+  if ((opts.promptDeliver || opts.ready || opts.expand) &&
+      /(يرجى توضيح|بانتظار تفاصيل|قبل أن أبدأ|دعني أسألك|please clarify|waiting for your details|veuillez préciser)/i.test(t))
+    return true;
+  if (opts.expand && (t.match(/[؟?]/g) || []).length >= 3) return true;
+  if (!opts.prefix && opts.expand && t.trim().length < 350) return true;
+  if (!opts.prefix && opts.explain && t.trim().length < 180) return true;
   if (mode === "fusha") {
     // Owner ban: any Darija in the assistant reply is bad. Quoted speech
     // and code are not the assistant speaking, so they are stripped first.
@@ -1871,7 +1917,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "6a6f3ffa0b41", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "fcd2a1f6abb9", "/i18n.js": "1778647681ce", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "28ed8d320eac", "/madindz.css": "559b7277ee56", "/madindz.js": "56b5f6fc8d67", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d180e8bd5809", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f11bc490c985", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "d24822dac29a", "/studio/sw.js": "135a42111f67", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "b22fa1d47976", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "50b76c882bbf", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "1c144824be87", "/i18n-dict.js": "bdfdbf8b7859", "/i18n.js": "c6365974fe4d", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "aef9649131f2", "/madindz.css": "559b7277ee56", "/madindz.js": "d85caa91d9f1", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "97806bafff00", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "f63f36c65610", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "cd05844a939c", "/studio/sw.js": "f4d689ff42c5", "/sw.js": "036ca5dca6c4", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -3932,6 +3978,29 @@ async function freeProviderText(env, messages, gen, plan, budget) {
       model: alt.model, truncated } : null;
   } catch { return null; }
 }
+// Collect an SSE stream (OpenRouter/Workers shape) into text for the
+// quality-gate retry; null/empty keeps the caller's original reply.
+async function collectStreamText(stream) {
+  if (!stream) return null;
+  try {
+    const raw = await new Response(stream).text();
+    let out = "", truncated = false;
+    for (const line of raw.split("\n")) {
+      const d = line.trim();
+      if (!d.startsWith("data:")) continue;
+      const data = d.slice(5).trim();
+      if (!data || data === "[DONE]") continue;
+      try { const j = JSON.parse(data);
+        out += j.response || (j.choices && j.choices[0] &&
+          (((j.choices[0].delta || {}).content) ||
+           ((j.choices[0].message || {}).content) || "")) || "";
+        if (j.truncated || (j.choices && j.choices[0] &&
+            j.choices[0].finish_reason === "length")) truncated = true;
+      } catch {}
+    }
+    return out.trim() ? { text: out.trim(), truncated } : null;
+  } catch { return null; }
+}
 // MDZ_VISION_PURE_START
 function visionText(out){
   const c=out&&out.choices&&out.choices[0]&&out.choices[0].message&&out.choices[0].message.content;
@@ -5386,9 +5455,34 @@ async function handleChat(request, env, ctx) {
   const schoolOpts = school && school.complete
     ? { school: true, schoolSolution: school.solution,
         schoolKind: school.kind } : {};
+  /* One gate contract for prefix, final and retry — the old code
+     checked a 320-char prefix and then never the final text, so
+     contamination/questions after char 320 reached the owner.
+     Quality-sensitive replies are held whole until the final gate
+     passes (or the retry replaces them); ordinary chat streams. */
+  const gateOpts = { grounded: false, boundedConfidence: false,
+    news: newsAnswer, posterNews,
+    readyResult: ["write", "poster"].includes(skill),
+    needsLinks: linksAsked && searchResults.length > 0,
+    userText: lastUser.content,
+    explain: skill === "explain" &&
+      /اشرح|شرح|explain|explique|pourquoi|علاش|كيفاش|كيف تعمل|كيف يعمل/i.test(workText),
+    ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts,
+    promptDeliver: Boolean(promptAsk && promptAsk.complete &&
+      promptAsk.kind !== "internal"),
+    promptExecute: Boolean(promptExec) };
+  const gateMode = ["fr", "en"].includes(uiLang) ? uiLang : "fusha";
+  const qualityHold = deep ||
+    Boolean(promptAsk && promptAsk.complete) || Boolean(promptExec) ||
+    Boolean(ready && ready.complete) || Boolean(school && school.complete) ||
+    Boolean(maint && maint.complete) || Boolean(expand && expand.complete) ||
+    ["explain", "write", "poster", "proprompt", "bac", "teacher", "code",
+     "medical", "admin", "jobs", "training"].includes(skill);
   const boundedConfidence = !grounded &&
     learningProfile(lastUser.content, cleaned, body.goalCheckpoint)
       .confidence.level === "bounded";
+  gateOpts.grounded = grounded;
+  gateOpts.boundedConfidence = boundedConfidence;
   const sourceCount =
     (memCtx.match(/\[ذاكرة \d+\]/g) || []).length +
     (platformCtx.match(/\[منصة \d+\]/g) || []).length +
@@ -5506,6 +5600,9 @@ async function handleChat(request, env, ctx) {
           visionTruncated = Boolean(alt.truncated); }
       }
       reply = fixDialect(sanitizeReply(reply, lastUser.content), replyDialect);
+      if (!/[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(lastUser.content) &&
+          !/(الصينية|اليابانية|الكورية|chinese|japanese|korean)/i.test(lastUser.content))
+        reply = reply.replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]+/g, "");
       analytics(env, "chat_image", skill, Date.now() - started);
       if (memoryOn && !budget.aborted)
         enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
@@ -5517,13 +5614,22 @@ async function handleChat(request, env, ctx) {
     }
 
     let stream = null, provider = "workers-ai", providerModel = model, triedOpenRouter = false;
-    // Fast tier: Groq first when ready (speed + neuron saving); any
-    // failure/cooldown falls through to Workers below, never blocks.
-    if (plan.tier === "fast" && !budget.aborted) {
+    // Fast tier: Groq first when ready (speed + neuron saving).
+    // Quality-first complex work: strongest free first (Groq, then
+    // OpenRouter :free); any failure/cooldown falls through to
+    // Workers below, never blocks, never pays.
+    if ((plan.tier === "fast" || plan.qualityFirst) && !budget.aborted) {
       const alt = await freeProviderChat(env, messages, gen,
         { ...plan, chain: ["groq"] }, budget);
       if (alt) { stream = alt.stream; provider = "groq";
         providerModel = alt.model; }
+    }
+    if (!stream && plan.qualityFirst && !budget.aborted) {
+      triedOpenRouter = true;
+      try { stream = await openRouterChat(env, skill, messages, gen, plan, budget); }
+      catch { stream = null; }
+      if (stream) { provider = "openrouter";
+        providerModel = openRouterModel(env, plan.task); }
     }
     // llama-3.3-70b on Workers AI is primary for complex (owner 28 Dec);
     // Groq/OpenRouter/free providers are fallbacks only if it fails.
@@ -5634,13 +5740,17 @@ async function handleChat(request, env, ctx) {
         pending = lines.pop() || "";
         for (const line of lines) captureLine(line.trim());
         if (filtering && !suppress) {
-          if (!gateChecked && cleanReply(captured).length >= 320) {
+          const cleanLen = cleanReply(captured).length;
+          if (!gateChecked && cleanLen >= 320) {
             gateChecked = true;
-            if (replyDialect === "fusha" &&
-                replyQualityBad(cleanReply(captured), replyDialect,
-                  { grounded, boundedConfidence, prefix: true, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) suppress = true;
-          }
-          if (!suppress && gateChecked) emitFiltered(controller, false);
+            if (replyQualityBad(cleanReply(captured), gateMode,
+                  { ...gateOpts, prefix: true })) suppress = true;
+          } else if (qualityHold && cleanLen >= 120 &&
+              replyQualityBad(cleanReply(captured), gateMode,
+                { ...gateOpts, prefix: true })) suppress = true;
+          // Held replies emit nothing until the final gate in flush.
+          if (!suppress && gateChecked && !qualityHold)
+            emitFiltered(controller, false);
         }
       },
       async flush(controller) {
@@ -5655,28 +5765,69 @@ async function handleChat(request, env, ctx) {
           captured += "\n\n🔗 الروابط:\n" + searchResults.slice(0, 5)
             .map(r => "- " + r.title + ": " + r.url).join("\n");
         };
-        if (filtering && !gateChecked && replyDialect === "fusha")
-          suppress = replyQualityBad(cleanReply(captured), replyDialect,
-            { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) });
+        /* Final gate, always: a clean 320-char prefix no longer
+           exempts the rest of the reply. If part already streamed
+           (ordinary chat), strip CJK contamination from the tail
+           instead of duplicating the answer with a retry. */
+        if (filtering && emitted > 0 && !gateOpts.userText.match(/[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/))
+          captured = captured.replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]+/g, "");
+        if (filtering && emitted === 0)
+          suppress = suppress || replyQualityBad(cleanReply(captured),
+            gateMode, gateOpts);
         if (filtering && suppress) {
-          // One strong-model retry with an explicit correction; the bad
-          // text was never emitted. Retry failure keeps the original.
-          try {
+          /* Quality retry chain: the bad text was never emitted.
+             Try a different strong free provider than the one that
+             failed (OpenRouter :free, Workers-70B, Groq/Gemini/
+             SambaNova), first reply passing the same final gate
+             wins; total failure keeps the original, never silence. */
+          const correction = (uiLang === "fr"
+            ? "La réponse précédente était mélangée ou posait des questions au lieu du résultat. Recommence: réponds directement en français simple uniquement, aucun caractère chinois/japonais/coréen, aucune liste de questions: livre le résultat complet maintenant, le manquant en [...] ou hypothèse annoncée. Cite les sources récupérées telles quelles, n'invente rien."
+            : uiLang === "en"
+            ? "The previous reply was mixed-language or asked questions instead of delivering. Start over: answer directly in simple English only, no Chinese/Japanese/Korean characters, no list of questions: deliver the complete result now, missing data as [...] or a declared assumption. Cite retrieved sources as-is, invent nothing."
+            : "الجواب السابق كان مختلطاً أو فيه دارجة أو أسئلة بدل النتيجة. أعد من الصفر: افهم قصد المستخدم وأجب مباشرة بالعربية الفصحى البسيطة فقط. ممنوع الدارجة نهائياً، وممنوع أي حرف صيني أو ياباني أو كوري، وممنوع قائمة أسئلة بدل النتيجة: سلّم النتيجة كاملة الآن، والناقص فراغ [...] أو افتراض معلن. دون قوائم كلمات أو خطوات عامة أو تكرار، وإذا وردت مصادر فاستشهد بعلاماتها كما هي ولا تخترع مصدراً.") +
+            schoolContract(school, uiLang) + readyContract(ready, uiLang) +
+            maintContract(maint, uiLang) + expandContract(expand, uiLang) +
+            promptContract(promptAsk, uiLang, askText) +
+            (promptExec ? promptExecuteContract(uiLang, workText) : "");
+          const retryMessages = [...messages,
+            { role: "system", content: correction }];
+          const retryGen = { max_tokens: gen.max_tokens, temperature: 0.15,
+            top_p: 0.85, frequency_penalty: 0.2 };
+          const workersRetry = async () => {
             if ((providerCooldown.get("workers") || 0) > Date.now())
-              throw new Error("workers_cooling");
-            const out = await aiRun(env, TEXT_MODEL, { messages: [
-              ...messages,
-              { role: "system", content: "الجواب السابق كان مختلطاً أو غير مفهوم أو فيه دارجة. أعد من الصفر: افهم قصد المستخدم من المحادثة، وأجب عنه مباشرة بالعربية الفصحى البسيطة فقط. ممنوع الدارجة نهائياً، ودون قوائم كلمات أو خطوات عامة جاهزة أو تكرار. إذا وردت مصادر مسترجعة فاستشهد بعلاماتها كما هي ولا تخترع مصدراً." +
-                schoolContract(school, uiLang) + readyContract(ready, uiLang) + maintContract(maint, uiLang) + expandContract(expand, uiLang) + promptContract(promptAsk, uiLang, askText) +
-                (promptExec ? promptExecuteContract(uiLang, workText) : "") },
-            ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 },
-            { budget });
-            if (out && (out.truncated || out.finish_reason === "length"))
-              finishReason = "length";
-            const retry = cleanReply(String((out && out.response) || "").trim());
-            if (retry && !replyQualityBad(retry, replyDialect,
-                { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts, promptDeliver: Boolean(promptAsk && promptAsk.complete && promptAsk.kind !== "internal"), promptExecute: Boolean(promptExec) })) captured = retry;
-          } catch {}
+              return null;
+            const out = await aiRun(env, TEXT_MODEL,
+              { messages: retryMessages, ...retryGen }, { budget });
+            return { text: String((out && out.response) || ""),
+              truncated: Boolean(out && (out.truncated ||
+                out.finish_reason === "length")) };
+          };
+          const retryAttempts = [];
+          if (!provider.startsWith("openrouter"))
+            retryAttempts.push(async () => {
+              const st = await openRouterChat(env, skill, retryMessages,
+                retryGen, plan, budget);
+              return collectStreamText(st);
+            });
+          if (provider !== "workers-ai") retryAttempts.push(workersRetry);
+          retryAttempts.push(() => freeProviderText(env, retryMessages,
+            retryGen, { ...plan, tier: "complex",
+              chain: provider === "groq"
+                ? ["gemini", "sambanova", "nvidia"]
+                : ["groq", "gemini", "sambanova"] }, budget));
+          if (provider === "workers-ai") retryAttempts.push(workersRetry);
+          for (const attempt of retryAttempts.slice(0, 3)) {
+            if (budget.aborted) break;
+            try {
+              const r = await attempt();
+              const retry = cleanReply(String((r && r.text) || "").trim());
+              if (retry && !replyQualityBad(retry, gateMode, gateOpts)) {
+                captured = retry;
+                if (r.truncated) finishReason = "length";
+                break;
+              }
+            } catch {}
+          }
           ensureLinks();
           emitted = 0;
           controller.enqueue(encoder.encode("data: " +
@@ -5703,8 +5854,8 @@ async function handleChat(request, env, ctx) {
         budget.dispose();
         if (cacheStoreKey && !suppress && provider !== "local-safe-fallback" &&
             captured.trim().length > 20 && captured.length < 4000 &&
-            !replyQualityBad(captured, replyDialect,
-              { grounded, boundedConfidence }))
+            !replyQualityBad(captured, gateMode,
+              { grounded, boundedConfidence, userText: lastUser.content }))
           t1Set("sem:" + cacheStoreKey, captured, 1800),
           ctx.waitUntil(env.CACHE
             ? kvPut(env,cacheStoreKey, captured,
@@ -6475,7 +6626,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T14:55:38.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T15:08:29.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

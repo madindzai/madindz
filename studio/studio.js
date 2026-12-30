@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=f11bc490c985';s.integrity='sha384-xwMkdWWH4FOybxbBUU1joDUNviEAWK5FfbdJxSiq3k2X3Yopl4NT4Y6vF3b4FZQb';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=f63f36c65610';s.integrity='sha384-ns9R1HaXEuZeGYX3mByqq/AZr1nyFndSCxjkQtScFaIz2oKsOgDXGodDEy1X0YEq';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -2702,21 +2702,34 @@ async function runReframe(file){
     let withAudio = false;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC && v.captureStream) {
+      if (AC) {
         audioCtx = new AC();
-        const src = audioCtx.createMediaStreamSource(v.captureStream());
+        if (audioCtx.resume) await audioCtx.resume().catch(() => {});
+        /* captureStream() from a muted element is silence in
+           Chromium, yet a track exists — the old code claimed the
+           original sound while recording none. MediaElementSource
+           takes ownership: recorder gets full volume, speakers get
+           gain 0. Element stays muted only until play() starts
+           (autoplay policy), then unmutes into the graph. */
+        const src = audioCtx.createMediaElementSource(v);
         const dest = audioCtx.createMediaStreamDestination();
         src.connect(dest);
+        const silencer = audioCtx.createGain();
+        silencer.gain.value = 0;
+        src.connect(silencer);
+        silencer.connect(audioCtx.destination);
         dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
         withAudio = dest.stream.getAudioTracks().length > 0;
       }
-    } catch (e) { withAudio = false; }
+    } catch (e) { withAudio = false; v.muted = true; }
     const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
       "video/webm;codecs=vp9,opus", "video/webm"]
       .find(m => { try { return MediaRecorder.isTypeSupported(m); }
         catch (e) { return false; } }) || "";
     const rec = new MediaRecorder(stream,
-      mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+      mime ? { mimeType: mime, audioBitsPerSecond: 128000,
+        videoBitsPerSecond: Math.max(4000000,
+          Math.min(12000000, outW * outH * 8)) } : undefined);
     const chunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const done = new Promise(res => { rec.onstop = res; });
@@ -2751,9 +2764,31 @@ async function runReframe(file){
     reframeStatus(already
       ? "الفيديو عمودي أصلاً، راني نجهزو 9:16 كيما هو…"
       : "راني نحوّل على جهازك، القصّ يتبع الموضوع… خلي الصفحة مفتوحة.");
-    rec.start(250);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    const drawFrame = () => {
+      const c = reframeCrop(vw, vh, cx);
+      ctx.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, outW, outH);
+      /* Identity integration: the saved account name lands on the
+         cropped video by itself (small capsule, same renderer
+         coordinates as text videos); with no name, only the small
+         lens logo stays at the top — no MADINDZ word in frames. */
+      ctx.save();
+      ctx.scale(outW / 1080, outH / 1920);
+      drawBrandMark(ctx);
+      drawBrandName(ctx, "cards");
+      ctx.restore();
+    };
     v.currentTime = 0;
+    await new Promise(res => {
+      if (v.readyState >= 2) return res();
+      v.onloadeddata = res;
+      setTimeout(res, 2000);
+    });
+    drawFrame(); /* first frame on canvas: no black intro */
+    rec.start(250);
     await v.play();
+    if (withAudio) v.muted = false; /* into the graph, speakers gain 0 */
     await new Promise(resolve => {
       const step = async () => {
         if (reframeState.stop || v.ended || v.currentTime >= dur - .03) {
@@ -2793,17 +2828,7 @@ async function runReframe(file){
           }
           if (target != null) cx = smoothCropX(cx, target, .25);
         }
-        const c = reframeCrop(vw, vh, cx);
-        ctx.drawImage(v, c.x, c.y, c.w, c.h, 0, 0, outW, outH);
-        /* Identity integration: the saved account name lands on the
-           cropped video by itself (small capsule, same renderer
-           coordinates as text videos); with no name, only the small
-           lens logo stays at the top — no MADINDZ word in frames. */
-        ctx.save();
-        ctx.scale(outW / 1080, outH / 1920);
-        drawBrandMark(ctx);
-        drawBrandName(ctx, "cards");
-        ctx.restore();
+        drawFrame();
         const pct = Math.round(t / dur * 100);
         logProgress("تحويل لعمودي", pct);
         if (pct !== reframeState.pct && pct % 10 === 0) {
