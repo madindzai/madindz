@@ -9,13 +9,16 @@ function ex(a, b) { const i = w.indexOf(a), j = w.indexOf(b, i);
 const api = new Function(
   'const platformIntent=()=>false,detectTools=()=>[],needsSearch=()=>false,' +
   'autopilotPlan=()=>({action:"answer"}),kvPut=(e,k,v,o)=>e.CACHE.put(k,v,o),' +
-  'sha256=async s=>s,json=(o,s)=>new Response(JSON.stringify(o),{status:s});' +
+  'sha256=async s=>s;' +
   ex('function normalizeText', 'function dynamicPrompt') +
+  ex('function historySummary', '// Anti-gibberish gate') +
+  ex('const TECH_LEXICON', '/* Backpressure') +
   ex('const AGENT_TOOLS', '/* Task sequence') +
   ex('const IN_FLIGHT', '// CSRF/abuse guard') +
   ex('const LOCAL_RATE', '/* Detailed verdict') +
   ';return { resolveSkill, compoundSteps, validateAgentToolCall,' +
-  ' agentPlan, holdSlotUntilBodyDone, rateLimit, IN_FLIGHT };')();
+  ' agentPlan, holdSlotUntilBodyDone, rateLimit, IN_FLIGHT,' +
+  ' replyQualityBad, followUpSkill, historySummary };')();
 let n = 0;
 const cases = [
   ['no summary, just explain', 'explain'],
@@ -59,6 +62,29 @@ assert.strictEqual(api.validateAgentToolCall({ name: 'nope' }).allowed, false); 
 // External action is named truthfully, not generic publish.
 const plan = api.agentPlan('احذف كل شيء');
 assert.ok(plan.some(c => c.name === 'delete' && c.needsApproval), 'delete named'); n++;
+// Citation gate accepts every form the system orders; prefix defers.
+const long = 'هذه نتيجة موثقة من المصادر الحديثة مع تفاصيل كافية للمراجعة والتحقق قبل الاعتماد عليها في القرار النهائي اليوم. ';
+for (const cite of ['[1]', '[ذاكرة 1]', '[منصة 2]', '(مصدر: Aladhan)', 'https://example.com']) {
+  assert.strictEqual(api.replyQualityBad(long + cite, 'fusha', { grounded: true }),
+    false, 'citation accepted ' + cite); n++;
+}
+assert.strictEqual(api.replyQualityBad(long, 'fusha', { grounded: true }), true,
+  'uncited grounded rejected'); n++;
+assert.strictEqual(api.replyQualityBad(long, 'fusha', { grounded: true, prefix: true }),
+  false, 'prefix defers citation'); n++;
+// Follow-up inherits previous skill; history summary follows window.
+const hist = [{ role: 'user', content: 'اكتب إعلان لمحل هواتف' },
+  { role: 'assistant', content: 'إعلان' },
+  { role: 'user', content: 'نفسها بالفرنسية' }];
+assert.strictEqual(api.followUpSkill('نفسها بالفرنسية', hist), 'write'); n++;
+assert.strictEqual(api.followUpSkill('قصّرها للنصف',
+  [{ role: 'user', content: 'لخص هذا المقال الطويل' },
+   { role: 'assistant', content: 'ملخص' },
+   { role: 'user', content: 'قصّرها للنصف' }]), 'summarize'); n++;
+const many = Array.from({ length: 8 }, (_, i) =>
+  ({ role: i % 2 ? 'assistant' : 'user', content: 'موضوع' + i }));
+assert.ok(api.historySummary(many, 4).includes('موضوع2'),
+  'fast window topic survives in summary'); n++;
 (async () => {
   // Backpressure: cancel and error both release the slot.
   for (const mode of ['cancel', 'error']) {

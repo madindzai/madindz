@@ -67,7 +67,7 @@ ok(w.includes('cacheStoreKey') && !w.includes('x-madindz-cache'), 'cache lookup 
 ok(w.includes('providerCooldown.set("workers"') && w.includes('workers_cooling'), 'workers circuit breaker');
 ok(!w.includes('x-madindz-intent') && w.includes('analytics(env, "route_" + route.intent'), 'observability in analytics, not headers');
 ok(!w.includes('داخل <think>') && w.includes('const cleanReply'), 'no think tax, sanitizer in stream');
-ok(w.includes('historySummary(cleaned)') && w.includes('dynamicPrompt(route,'), 'summary + dynamic prompt wired');
+ok(w.includes('historySummary(cleaned,') && w.includes('dynamicPrompt(route,'), 'summary + dynamic prompt wired');
 ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump o');
 
 console.log('backend_strategies ' + n + '/' + n);

@@ -18,7 +18,7 @@ function tr(v,l){const dict=DICT[l];const key=String(v).trim();if(!key||!/[\u060
    const before=at>0?out[at-1]:'',after=out[at+k.length]||'';
    if(/[\u0600-\u06FF]/.test(before)||/[\u0600-\u06FF]/.test(after)){res+=out.slice(idx,at+k.length);idx=at+k.length;continue}
    res+=out.slice(idx,at)+dict[k];idx=at+k.length}out=res}return out}
-const files=['index.html','madindz.js','hybrid.js','auth.js','resilience.js','boot.js','extras.js','proactive.js','dynamic-voice.js','today.html','today.js','studio/index.html','privacy.html','terms.html','data-deletion.html','404.html'];
+const files=['index.html','madindz.js','hybrid.js','auth.js','resilience.js','boot.js','extras.js','proactive.js','dynamic-voice.js','poster-media.js','today.html','today.js','studio/index.html','privacy.html','terms.html','data-deletion.html','404.html'];
 const seen=new Map();
 for(const f of files){const src=fs.readFileSync(f,'utf8');
  const re=/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"|`((?:\\.|[^`\\])*)`/g;let mm;

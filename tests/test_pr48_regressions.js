@@ -145,7 +145,7 @@ class El{
      techDeleted===1,
    'wipe done: tech db deleted with await, undo offered in place');
   await handler(); // undo press
-  ok(store.get('chat')==='old'&&toasts.includes('رجعت ذاكرتك.'),
+  ok(store.get('chat')==='old'&&toasts.includes('رجعت محادثتك على هذا الجهاز.'),
    'undo restores memory; legacy tech storage stays erased');
  }
 
