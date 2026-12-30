@@ -418,9 +418,8 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   ok(rl.language === "en" && rl.message.includes("Too many requests"),
     "rate-limit notice follows client language");
   ok(worker.includes("const uiLang = clientLanguage(body,") &&
-     worker.includes("techLang(body.language || body.lang)") &&
      worker.includes("localSafeStream(uiLang)"),
-    "chat, tech and notices use the client language");
+    "chat and notices use the client language");
 
   ok(worker.includes("remote_bridge: false") &&
      !worker.includes("remote_bridge: true"),

@@ -2,7 +2,7 @@
 id: mesh
 title: نواة الوكلاء الهجينة
 kind: site
-persona: tech
+persona: general
 mode: human
 source: app.js Hybrid Agent Mesh + GenUI + bridge ws://127.0.0.1:8765
 license: Apache-2.0
@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: c630f0fd99ad49860c237faa6cadc1a8b0171e20742825470b9aef4355fc79ef
+sha256: bdaea1a9a072b2cc32f0bf88f47cb672df9aae88e0b078f72509f9f07f8500c9
 ---
 
 # نواة الوكلاء الهجينة (`mesh`)
@@ -22,7 +22,7 @@ sha256: c630f0fd99ad49860c237faa6cadc1a8b0171e20742825470b9aef4355fc79ef
 
 ## الأوامر المسموحة
 - «مهمة مركبة: حوسلي على ورشات، فلتر الملاح، وديرلهم فيديو إعلاني»
-- مهمة «مهمة مركبة» في تقني وحاسوب (وضع المحترفين)
+- مهمة «مهمة مركبة» في المحادثة
 - بطاقات GenUI: اكتب لي / ديرلي فيديو / ابحث عن مكان (اختيار ونقرة بلا برومبت طويل)
 
 ## المدخلات المطلوبة

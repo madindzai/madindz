@@ -12,7 +12,7 @@ for (const [path, token] of Object.entries(map)) {
 }
 ok(map["/i18n.js"] === md5("i18n.js"), "i18n fingerprinted");
 const refs = [];
-for (const f of ["index.html", "tech.html", "today.html", "404.html", "privacy.html", "terms.html", "data-deletion.html", "hybrid.js", "studio/index.html"]) {
+for (const f of ["index.html", "today.html", "404.html", "privacy.html", "terms.html", "data-deletion.html", "hybrid.js", "studio/index.html"]) {
   const t = fs.readFileSync(f, "utf8");
   for (const m of t.matchAll(/([A-Za-z0-9_./-]+\.(?:js|css|png|svg|ico))\?v=([0-9a-f]+)/g)) {
     let p = m[1].replace(/^\/\/studio\.madindz\.eu\.org/, "/studio").replace(/^\/\/madindz\.eu\.org/, "");

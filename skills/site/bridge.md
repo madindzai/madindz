@@ -1,8 +1,8 @@
 ---
 id: bridge
-title: الجسر التقني
+title: المساعد الآلي في جهازك
 kind: bridge
-persona: tech
+persona: general
 mode: human
 tier: medium
 source: skills.json (مصدر مسترجع 2026-12-25) + منفذ الموقع/الجسر
@@ -13,13 +13,13 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: bfa89a55ff32569c0e23ee88f499ee5766732f4590f604b87583f649349752f0
+sha256: f5f7a9f08c5c64e72207568918164d471510d3aabe3ae9c483df1c37c8b60db3
 ---
 
-# الجسر التقني (`bridge`)
+# المساعد الآلي في جهازك (`bridge`)
 
 ## الوصف
-الجسر التقني مقفل حالياً: لا تنفيذ ولا خطة تنفيذ حتى إثبات على جهاز المالك.
+المساعد الآلي في جهازك مقفل حالياً: لا تنفيذ ولا خطة تنفيذ حتى إثبات على جهاز المالك.
 
 ## الأوامر المسموحة
 - إعلان أن الجسر مقفل بصدق

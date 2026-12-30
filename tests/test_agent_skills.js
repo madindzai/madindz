@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(r
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
 const skills = ['madindz-chat-quality', 'madindz-studio-video', 'madindz-poster',
-  'madindz-tech', 'madindz-speed-quality', 'madindz-publish'];
+'madindz-speed-quality', 'madindz-publish'];
 const secretRe = /-----BEGIN|gh[pousr]_[A-Za-z0-9]{36,}|sk-(?:proj-)?[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}/;
 for (const s of skills) {
   const f = '.agents/skills/' + s + '/SKILL.md';

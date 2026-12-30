@@ -101,7 +101,7 @@ class El{
  const bar=new El(),barText=new El(),barDel=new El(),cardDel=new El();
  let cardHidden=false;cardDel.closest=()=>cardHidden?new El():null;
  const store={};
- const stateCode=extract(js,'const MADINDZState=','let tech=false');
+ const stateCode=extract(js,'const MADINDZState=','let tone=');
  const S=new Function('window','document','$','inp','localStorage','fetch',
   'setTimeout','clearTimeout',stateCode+';return MADINDZState;')(
   {},{documentElement:{dataset:{}},body:{dataset:{}},

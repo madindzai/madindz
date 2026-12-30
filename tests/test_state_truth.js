@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const js=read('madindz.js'),integrated=read('integrated.js'),html=read('index.html'),auth=read('auth.js'),extras=read('extras.js'),css=read('madindz.css'),res=read('resilience.js');
 let n=0;const ok=(c,m)=>{assert(c,m);n++};
-const a=js.indexOf('const MADINDZState='),b=js.indexOf(';let tech=',a);
+const a=js.indexOf('const MADINDZState='),b=js.indexOf(';let tone=',a);
 assert(a>=0&&b>a,'core extract');
 const core=js.slice(a,b);
 const inp={value:'',dataset:{}};

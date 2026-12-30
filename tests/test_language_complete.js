@@ -18,7 +18,7 @@ function tr(v,l){const dict=DICT[l];const key=String(v).trim();if(!key||!/[\u060
    const before=at>0?out[at-1]:'',after=out[at+k.length]||'';
    if(/[\u0600-\u06FF]/.test(before)||/[\u0600-\u06FF]/.test(after)){res+=out.slice(idx,at+k.length);idx=at+k.length;continue}
    res+=out.slice(idx,at)+dict[k];idx=at+k.length}out=res}return out}
-const files=['index.html','madindz.js','hybrid.js','auth.js','resilience.js','boot.js','extras.js','proactive.js','dynamic-voice.js','tech.html','tech.js','today.html','today.js','studio/index.html','privacy.html','terms.html','data-deletion.html','404.html'];
+const files=['index.html','madindz.js','hybrid.js','auth.js','resilience.js','boot.js','extras.js','proactive.js','dynamic-voice.js','today.html','today.js','studio/index.html','privacy.html','terms.html','data-deletion.html','404.html'];
 const seen=new Map();
 for(const f of files){const src=fs.readFileSync(f,'utf8');
  const re=/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"|`((?:\\.|[^`\\])*)`/g;let mm;
@@ -36,7 +36,7 @@ ok(tr('امسح','fr')==='Effacer','exact word, no mangling');
 ok(!/[\u0600-\u06FF]/.test(tr('واش حاب تدير؟','fr')),'hero fr complete');
 ok(!/[\u0600-\u06FF]/.test(tr('قائمة','en')),'menu en complete');
 // Pages without language layer now have it; studio sets dir; settings open in LTR
-for(const f of ['tech.html','today.html','privacy.html','terms.html','data-deletion.html','404.html'])
+for(const f of ['today.html','privacy.html','terms.html','data-deletion.html','404.html'])
   ok(fs.readFileSync(f,'utf8').includes('/i18n.js?v='),f+' loads i18n');
 ok(i18n.includes("document.documentElement.dir=lang==='ar'?'rtl':'ltr'"),'i18n dir switch');
 const studio=fs.readFileSync('studio/studio.js','utf8');
@@ -65,7 +65,7 @@ const studioDict=fs.readFileSync('studio/dict-studio.js','utf8');
 const studioPairs=JSON.parse(studioDict.match(/Object\.assign\(window\.MDZ_UI_TEXT_DATA,(\{[\s\S]*?\})\);\nObject\.assign\(window\.MDZ_UI_TEXT_DATA,\{"،"/)[1]);
 ok(Object.keys(REMAIN.fr).every(k=>studioPairs[k]&&studioPairs[k][0]===REMAIN.fr[k]&&studioPairs[k][1]===REMAIN.en[k]),'studio dict == main dict');
 // French must not be English in disguise; dangerous mistranslation fixed.
-const sameOk=new Set(['Studio','WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija','Annaba','MADINDZ — Tech','Menu · Tech','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
+const sameOk=new Set(['Studio','WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija','Annaba','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
 for(const k of Object.keys(REMAIN.fr))
   ok(REMAIN.fr[k]!==REMAIN.en[k]||sameOk.has(REMAIN.fr[k]),'fr not english: '+k+' => '+REMAIN.fr[k]);
 ok(REMAIN.fr['اضغط مرتين للتأكيد']==='Appuie deux fois pour confirmer','wipe confirm fr honest');

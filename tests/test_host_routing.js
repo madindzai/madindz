@@ -7,14 +7,12 @@ const worker = read('_worker.js'), js = read('madindz.js'), html = read('index.h
 let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } };
 
-// Tech root serves the tech page in place (no redirect, no loop).
-ok(worker.includes('url.pathname === "/" && url.hostname === "tech.madindz.eu.org"'),
-   'tech host root remapped');
-ok(worker.includes('wing.pathname = "/tech.html"') &&
-   worker.includes('fetchAsset(new Request(wing, request), env)'),
-   'tech root rewrites to tech.html asset');
+// Deleted tech section: old links land in chat.
+ok(worker.includes('url.hostname === "tech.madindz.eu.org"') &&
+   worker.includes('Response.redirect("https://madindz.eu.org/", 301)'),
+   'old tech links redirect to chat');
 // Only root is remapped: API/auth/sync routing stays before the asset tail.
-const tail = worker.indexOf('Wing hosts open their wing');
+const tail = worker.indexOf('Deleted Tech section');
 ok(worker.indexOf('url.pathname === "/api/sync"') < tail &&
    worker.indexOf('url.pathname.startsWith("/api/auth/")') < tail &&
    worker.indexOf('url.pathname.startsWith("/api/poster/")') < tail,

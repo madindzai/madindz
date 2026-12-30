@@ -1,22 +1,20 @@
-const fs=require('fs');const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('madindz.css','utf8'),j=fs.readFileSync('madindz.js','utf8'),t=fs.readFileSync('tech.html','utf8'),tc=fs.readFileSync('tech.css','utf8');
+const fs=require('fs');const h=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('madindz.css','utf8'),j=fs.readFileSync('madindz.js','utf8');
 let n=0;const ok=(cnd,m)=>{if(!cnd)throw new Error(m);n++};
 const nav=h.match(/<nav class="passbar"[\s\S]*?<\/nav>/)[0];
-ok((nav.match(/<button/g)||[]).length===4&&(nav.match(/class="passLink"/g)||[]).length===2,'six sections: chat/studio/poster/tech/device/menu');
-for(const l of ['محادثة','استوديو','منشورات','تقني','جهازك','قائمة'])ok(nav.includes('>'+l+'</span>'),'label '+l);
-ok(nav.includes('id="techNav"')&&nav.includes('id="bridgeNav"'),'tech+device back in sections, no branch');
+ok((nav.match(/<button/g)||[]).length===3&&(nav.match(/class="passLink"/g)||[]).length===2,'five sections: chat/studio/poster/device/menu');
+for(const l of ['محادثة','استوديو','منشورات','جهازك','قائمة'])ok(nav.includes('>'+l+'</span>'),'label '+l);
+ok(!nav.includes('id="techNav"')&&nav.includes('id="bridgeNav"'),'no tech section, device in sections');
 ok(nav.includes('لا يعمل بعد')&&nav.includes('المساعد الآلي في جهازك — لا يعمل بعد'),'bridge honest لا يعمل بعد');
 ok(nav.includes('https://studio.madindz.eu.org/')&&nav.includes('https://poster.madindz.eu.org/'),'studio/poster direct, isolated');
-ok((nav.match(/class="icSvg"/g)||[]).length===6,'modern icon per section');
+ok((nav.match(/class="icSvg"/g)||[]).length===5,'modern icon per section');
 ok(!h.includes('id="navMenu"'),'no floating settings duplicate');
 ok(nav.includes('id="navMenuBtn" data-pass="sheetSettings"'),'menu opens settings directly, one entry');
 /* 360px measure: padding 2+2, gaps 5*2 => each section */
-const each=(360-4-10)/6;ok(each>=57&&each<58,'each section ~57.7px at 360: '+each.toFixed(1));
+const each=(360-4-8)/5;ok(each>=69&&each<70,'each section ~69.6px at 360: '+each.toFixed(1));
 ok(c.includes('.passbar>*{flex:1 1 0!important;min-width:0!important}'),'equal flex, studio/poster cannot stick');
 ok(c.includes('.passbar{display:flex!important;gap:2px')&&c.includes('transition:none'),'stable bar, no change on scroll');
 ok(c.includes('html[lang=fr] .passbar .navLbl{font-size:9.5px'),'fr Publications fits');
 ok(j.includes("getElementById('bridgeNav')")&&j.includes("selectSettingsTab('settingsBridge')")&&j.includes("location.hash==='#bridge'"),'device opens honest locked section');
-ok(t.includes('جهازك')&&t.includes('لا يعمل بعد')&&t.includes('https://madindz.eu.org/#bridge'),'tech page same sections');
-ok(tc.includes('.passbar>a{flex:1 1 0'),'tech bar equal sections');
 ok(h.indexOf('.sheet{visibility:hidden}')<h.indexOf('madindz.css'),'anti-flash pre-css');
 ok(!h.includes('moreIdeas')&&!h.includes('أفكار أخرى'),'no competing more-ideas entry');
 ok(!/وان-كليك/.test(h+j+fs.readFileSync('integrated.js','utf8')),'no wan-click');

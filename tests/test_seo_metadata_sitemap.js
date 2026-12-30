@@ -6,7 +6,6 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const pages={
  'index.html':'https://madindz.eu.org/',
  'today.html':'https://madindz.eu.org/today',
- 'tech.html':'https://tech.madindz.eu.org/',
  'privacy.html':'https://madindz.eu.org/privacy',
  'terms.html':'https://madindz.eu.org/terms',
  'data-deletion.html':'https://madindz.eu.org/data-deletion',

@@ -74,7 +74,7 @@ ok(!href.includes('lang='), 'explicit link navigates without stale param');
 
 // 5. Every surface reads saved before ?lang=; no browser-language
 //    default; uiLang never reads the URL; dead handler gone.
-for (const f of ['integrated.js', 'i18n.js', 'i18n-dict.js', 'tech.js', 'studio/studio.js']) {
+for (const f of ['integrated.js', 'i18n.js', 'i18n-dict.js', 'studio/studio.js']) {
   const s = read(f);
   ok(!s.includes('navigator.language'), f + ': no browser-language default');
   const savedAt = s.indexOf("localStorage.getItem('madindz-lang')") >= 0

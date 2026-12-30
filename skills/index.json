@@ -48,12 +48,12 @@
   },
   {
    "id": "bridge",
-   "title": "الجسر التقني",
+   "title": "المساعد الآلي في جهازك",
    "kind": "bridge",
    "version": 1,
    "sha256": "bfa89a55ff32569c0e23ee88f499ee5766732f4590f604b87583f649349752f0",
    "path": "skills/site/bridge.md",
-   "persona": "tech",
+   "persona": "general",
    "tier": "medium",
    "mode": "human",
    "governance": {
@@ -118,7 +118,7 @@
    "title": "برمجة",
    "kind": "site",
    "version": 1,
-   "sha256": "4925e571b6a9129b1699a295c75dababb55d54799c1781d4c421619204269246",
+   "sha256": "2f56cf9526e515b6cfb9cac1f51955152fe7ee8c5e92beace4cdfedfbb1c6156",
    "path": "skills/site/code.md",
    "persona": "general",
    "mode": "auto",
@@ -340,7 +340,7 @@
    "version": 1,
    "sha256": "c630f0fd99ad49860c237faa6cadc1a8b0171e20742825470b9aef4355fc79ef",
    "path": "skills/site/mesh.md",
-   "persona": "tech",
+   "persona": "general",
    "mode": "human",
    "governance": {
     "license": "Apache-2.0",

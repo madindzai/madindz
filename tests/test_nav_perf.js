@@ -8,8 +8,8 @@ const r = f => fs.readFileSync(f, 'utf8');
 
 const html = r('index.html');
 const nav = html.match(/<nav class="passbar"[\s\S]*?<\/nav>/)[0];
-ok((nav.match(/navLbl/g) || []).length === 6, 'six bottom sections');
-for (const w of ['محادثة', 'استوديو', 'منشورات', 'تقني', 'جهازك', 'قائمة'])
+ok((nav.match(/navLbl/g) || []).length === 5, 'five bottom sections');
+for (const w of ['محادثة', 'استوديو', 'منشورات', 'جهازك', 'قائمة'])
   ok(nav.includes(w), 'section ' + w);
 ok(nav.includes('لا يعمل بعد'), 'device badge honest');
 
@@ -20,15 +20,15 @@ ok(css.includes('html[lang=fr] .brand h1'), 'fr header title fits phone');
 ok(css.includes('@media(min-width:720px)') && css.includes('.passbar .navLbl{font-size:13px}'),
    'desktop sections sized to width');
 ok(css.includes('main{overscroll-behavior:contain}'), 'scroll contained');
-for (const f of ['tech.css', 'today.css', 'studio/studio.css'])
+for (const f of ['today.css', 'studio/studio.css'])
   ok(r(f).includes('.passbar .navBadge{position:static'), f + ' badge in-flow');
 ok(r('poster/index.html').includes('.passbar .navBadge{position:static'),
    'poster badge in-flow');
 // Six sections everywhere; settings has ONE entry (bottom menu),
 // never a floating duplicate above the composer.
-for (const f of ['tech.html', 'studio/index.html', 'poster/index.html', 'today.html']) {
+for (const f of ['studio/index.html', 'poster/index.html', 'today.html']) {
   const nav2 = r(f).match(/<nav class="passbar"[\s\S]*?<\/nav>/)[0];
-  ok((nav2.match(/navLbl/g) || []).length === 6, f + ' six sections');
+  ok((nav2.match(/navLbl/g) || []).length === 5, f + ' five sections');
   ok(nav2.includes('قائمة') && nav2.includes('#settings'), f + ' menu section');
 }
 ok(!html.includes('id="navMenu"'), 'no floating settings duplicate');
@@ -46,7 +46,7 @@ ok(r('i18n.js').includes("if(lang==='ar')"), 'arabic skips dictionary');
 ok(r('i18n.js').includes("/i18n-dict.js?v="), 'fr/en loads dictionary');
 ok(fs.existsSync('i18n-dict.js') && fs.statSync('i18n-dict.js').size > 300000,
    'dictionary file present');
-for (const f of ['tech.html', 'today.html', 'poster/index.html', 'privacy.html',
+for (const f of ['today.html', 'poster/index.html', 'privacy.html',
                  'terms.html', 'data-deletion.html', '404.html'])
   ok(r(f).includes('/i18n.js?v='), f + ' loads light i18n loader');
 

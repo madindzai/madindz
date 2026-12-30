@@ -116,7 +116,7 @@ class El{
    expiresAt:Date.now()+86400000})};
   const draftInp={value:'',dataset:{}};
   let restored=null;
-  const stateCode=extract(js,'const MADINDZState=','let tech=false');
+  const stateCode=extract(js,'const MADINDZState=','let tone=');
   new Function('window','document','$','inp','localStorage','fetch',
    'setTimeout','clearTimeout',stateCode)(
    {MADINDZAdaptive:{detect:A.adaptiveDetect,intents:{study:{}},

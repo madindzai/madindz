@@ -8,7 +8,7 @@ const ok = (c, name) => { assert(c, name); n++; };
 
 const worker = fs.readFileSync("_worker.js", "utf8");
 const clientFiles = ["madindz.js", "integrated.js", "extras.js",
-  "proactive.js", "auth.js", "hybrid.js", "boot.js", "tech.js",
+  "proactive.js", "auth.js", "hybrid.js", "boot.js",
   "poster-media.js", "dynamic-voice.js", "today.js", "studio/studio.js"];
 const dead = [/\/api\/media\//, /\/api\/jobs\//, /\/api\/events\//,
   /\/api\/approval\//, /\/api\/share(\/|['"`])/, /\/api\/memory\//,

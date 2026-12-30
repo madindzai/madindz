@@ -9,7 +9,7 @@ const main = read('madindz.js'), worker = read('_worker.js'),
   integrated = read('integrated.js'), extras = read('extras.js'),
   hybrid = read('hybrid.js'), index = read('index.html'),
   studio = read('studio/studio.js') + read('studio/explain.js'), today = read('today.js'),
-  tech = read('tech.js'), notFound = read('404.html');
+notFound = read('404.html');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 // Retry / duplicate question no longer 400s
 ok(main.includes("conversation[conversation.length-1].role==='user'&&window.__madindzLastShown"),
@@ -41,8 +41,8 @@ ok(integrated.includes('لم أسمع كلاماً واضحاً'), 'empty transc
 ok(hybrid.includes('delete P[k]'), 'lazy load can retry');
 // Account state element exists; bridge honest with a next step
 ok(index.includes('id="gmailState"'), 'account state visible');
-ok(index.includes('لا يعمل بعد، وكل فعل بموافقتك وحدك') && index.includes('جرّب <a href="/tech">تقني</a>'),
-  'bridge has a next step');
+ok(index.includes('لا يعمل بعد، وكل فعل بموافقتك وحدك') && !index.includes('/tech'),
+  'bridge honest, no tech link');
 // Today photo visible in result
 ok(today.includes("globalCompositeOperation='source-over'") &&
    !today.includes('destination-over'), 'today photo drawn visibly');
@@ -53,9 +53,8 @@ ok(studio.includes('جزء 1') && studio.includes('جزء 3'), 'explain fallback
 // Poster plan failure keeps user text
 ok(integrated.includes("if(plan&&$('posterCaption'))"), 'failed plan keeps caption');
 ok(!integrated.includes('المسودة واجدة') && integrated.includes('المسودة جاهزة داخل MADINDZ'), 'poster ready label fusha');
-// Tech draft survives navigation; error status preserved
-ok(tech.includes('madindz-tech-draft'), 'tech draft saved');
-ok(tech.includes('he.status=r.status'), 'tech error status kept');
+// Coding lives in chat with copy/download/preview
+ok(main.includes('decorateCodeBlocks'), 'code actions in chat');
 // 404 offers a way back
 ok(notFound.includes('history.back()') && notFound.includes('الاستوديو'), '404 back + fusha names');
 console.log('service_completion ' + n + '/' + n);

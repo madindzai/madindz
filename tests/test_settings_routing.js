@@ -2,7 +2,7 @@ const fs=require('fs');const j=fs.readFileSync('madindz.js','utf8'),h=fs.readFil
 ok(j.includes("const vis=id===openId,act=vis"),'only open sheet visible, return Poster hidden under settings');
 ok(!j.includes("openId==='sheetSettings'&&id===returnSheet"),'no dual sheet');
 ok(h.includes('id="navMenuBtn" data-pass="sheetSettings"')&&j.includes("location.hash==='#settings'"),'menu settings one entry');
-ok(j.includes('techNav')&&j.includes("location.href="),'tech section explicit');
+ok(!j.includes('techNav'),'no tech section routing');
 ok(!j.includes("getElementById('navMenu')"),'no floating menu fall-through');
 ok(/madindz\.js\?v=[0-9a-f]{12}/.test(h),'cache');
 console.log('settings routing',n+'/'+n);

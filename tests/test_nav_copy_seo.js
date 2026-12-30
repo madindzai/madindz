@@ -1,12 +1,12 @@
 const fs=require('fs');let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
 const h=fs.readFileSync('index.html','utf8'),js=fs.readFileSync('madindz.js','utf8'),sm=fs.readFileSync('sitemap.xml','utf8');
 ok(!h.includes('wingLinks'),'no middle wing links');ok(!h.includes('gmailBtn'),'no duplicate hero gmail');ok(h.includes('id="googleBtn"'),'gmail access kept in settings');
-const bar=h.slice(h.indexOf('class="passbar"'),h.indexOf('</nav>',h.indexOf('class="passbar"')));ok((bar.match(/<button/g)||[]).length===4&&(bar.match(/class="passLink"/g)||[]).length===2&&bar.includes('id="techNav"')&&bar.includes('id="bridgeNav"'),'bottom sections chat/studio/poster/tech/device/menu');
+const bar=h.slice(h.indexOf('class="passbar"'),h.indexOf('</nav>',h.indexOf('class="passbar"')));ok((bar.match(/<button/g)||[]).length===3&&(bar.match(/class="passLink"/g)||[]).length===2&&!bar.includes('id="techNav"')&&bar.includes('id="bridgeNav"'),'bottom sections chat/studio/poster/device/menu');
 ok(h.includes('data-pass="chat" aria-pressed="true" aria-current="page"'),'chat current initially');
 ok(js.includes("setAttribute('aria-current','page')")&&js.includes('document.title='),'aria-current+title update');
 for(const w of ['بيتا','كشط','موسوم'])ok(!h.includes(w)&&!js.includes(w),'no jargon '+w);
 ok(h.includes('مساعد ذكي يفهم الدارجة')&&h.includes('rel="canonical" href="https://madindz.eu.org/"'),'identity+canonical');
 ok(h.includes('og:image')&&h.includes('twitter:image')&&h.includes('name="robots"'),'og/twitter/robots');
 ok(!/href="http:\/\//.test(h)&&!/src="http:\/\//.test(h),'no http assets');
-for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','https://studio.madindz.eu.org/','https://tech.madindz.eu.org/'])ok(sm.includes(u),'sitemap '+u);
+for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','https://studio.madindz.eu.org/'])ok(sm.includes(u),'sitemap '+u);
 console.log(`nav_copy_seo ${n-f}/${n}`);process.exit(f?1:0);

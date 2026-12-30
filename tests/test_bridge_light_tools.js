@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert'),
 const root = path.join(__dirname, '..'),
   read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const w = read('_worker.js'), html = read('index.html'),
-  js = read('madindz.js'), tech = read('tech.js');
+  js = read('madindz.js');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
 const ctx = { TextEncoder, btoa,
@@ -55,8 +55,8 @@ ok(ctx.bridgeCommandFor('واش ندير باش نبيع أكثر؟') === null,
   'advice question opens nothing');
 ok(ctx.bridgeCommandFor('جهز فيديو قصير لمنتجي').action === 'open_studio',
   'studio command');
-ok(ctx.bridgeCommandFor('افتح تقني، الحاسوب بطيء').action === 'open_tech',
-  'tech command');
+ok(ctx.bridgeCommandFor('افتح تقني، الحاسوب بطيء') === null,
+  'no tech section to open, stays in chat');
 ok(ctx.bridgeCommandFor('بوستر', { autopilot: true }).action ===
   'open_poster', 'autopilot draft opens poster');
 ok(ctx.bridgeCommandFor('سلام') === null, 'greeting opens nothing');
@@ -96,20 +96,17 @@ ok(!/(?:import|require\()[^)]*(?:langchain|@ai-sdk|@orama|sqlite-vec|transformer
   .test(w + js), 'no LangChain/Vercel/Orama/Transformers dependency');
 ok(w.includes('own light equivalent'), 'light-equivalent documented');
 
-// Client executor: re-validates, fills only empty draft, tech review-only.
+// Client executor: re-validates, fills only empty draft.
 ok(js.includes("x-madindz-bridge") && js.includes('runBridge'),
   'client reads bridge header');
 ok(js.includes("openSheet('sheetPlatform')") &&
   js.includes("fill('posterCaption'"), 'client opens Poster, fills caption');
 ok(js.includes("openSheet('sheetStudio')") &&
   js.includes("fill('studioQuote'"), 'client opens Studio, fills prompt');
-ok(js.includes("'/tech'") && js.includes('encodeURIComponent(c.goal'),
-  'client opens tech with goal');
+ok(!js.includes('open_tech'), 'client has no tech command');
 ok(js.includes('!e.value'), 'never overwrites user draft');
 ok(!/publish|send|pay/.test(js.slice(js.indexOf('runBridge'),
   js.indexOf('runBridge') + 900)), 'client executor has no external action');
-ok(tech.includes("get('goal')") && !tech.includes('form.submit'),
-  'tech goal prefilled for review, never auto-submitted');
 ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump q');
 
 console.log('BRIDGE_LIGHT_TOOLS_OK checks=' + n);

@@ -4,7 +4,7 @@ const fs=require('fs');let fail=0;const ok=(c,m)=>{if(!c){fail++;console.log('FA
 const read=f=>fs.readFileSync(f,'utf8');
 const extras=read('extras.js'),index=read('index.html'),integ=read('integrated.js'),
  pro=read('proactive.js'),studio=read('studio/studio.js'),studioHtml=read('studio/index.html'),
- todayJs=read('today.js'),todayHtml=read('today.html'),tech=read('tech.html'),worker=read('_worker.js');
+ todayJs=read('today.js'),todayHtml=read('today.html'),worker=read('_worker.js');
 ok(!/Neuron|كتابات KV|حدود مجانية تقريبية/.test(extras),'no KV/Neuron limits in settings');
 ok(index.includes('المساعد الآلي في جهازك'),'bridge renamed for ordinary user');
 ok(!/>الجسر</.test(index),'old bridge name not visible');
@@ -13,7 +13,7 @@ ok(!pro.includes('وافق وانشر'),'no publish promise that only saves');
 ok(studio.includes('lb.open = false')&&!studio.includes('lb.open = true'),'studio log never auto-opens');
 ok(!todayJs.includes('راجع، وافق'),'no instruction burned into today image');
 ok(!todayHtml.includes('publishBtn'),'dead publish button removed');
-ok(!tech.includes('techKinds')&&!tech.includes('techCanvas'),'dead tech rows removed from DOM, one writing box');
+ok(!index.includes('techNav'),'no tech section in interface');
 ok(!worker.includes('تعذر جميع مزودي'),'no provider failure shown as assistant voice');
 ok(!worker.includes('حصة الخلفية المجانية'),'no free-quota wording');
 ok(!studioHtml.includes('selfieShareRow'),'duplicate platform share deleted');

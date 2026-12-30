@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 
-const userFacing = ['index.html', 'privacy.html', 'terms.html', 'data-deletion.html', 'tech.html', 'sitemap.xml'];
+const userFacing = ['index.html', 'privacy.html', 'terms.html', 'data-deletion.html', 'sitemap.xml'];
 for (const f of userFacing) {
   const s = read(f);
   ok(!/(privacy|terms|data-deletion)\.html/.test(s), f + ' clean policy URLs, no redirect hop');
@@ -20,11 +20,11 @@ ok(read('data-deletion.html').includes('rel="canonical" href="https://madindz.eu
 // Sitemap lists every public wing by canonical URL only (tech wing host,
 // not the duplicate /tech path), clean URLs only.
 const sm = read('sitemap.xml');
-for (const u of ['https://madindz.eu.org/', 'https://madindz.eu.org/today', 'https://tech.madindz.eu.org/',
+for (const u of ['https://madindz.eu.org/', 'https://madindz.eu.org/today',
                  'https://madindz.eu.org/privacy', 'https://madindz.eu.org/terms', 'https://madindz.eu.org/data-deletion'])
   ok(sm.includes('<loc>' + u + '</loc>'), 'sitemap has ' + u);
 // Every audited page: lang/dir, title, description, canonical, theme-color, one h1.
-for (const f of ['index.html', 'studio/index.html', 'tech.html', 'privacy.html', 'terms.html']) {
+for (const f of ['index.html', 'studio/index.html', 'privacy.html', 'terms.html']) {
   const s = read(f);
   ok(/<html lang="ar" dir="rtl"/.test(s), f + ' lang/dir');
   ok(/<title>[^<]+<\/title>/.test(s) && s.includes('name="description"'), f + ' title+description');
@@ -34,7 +34,7 @@ for (const f of ['index.html', 'studio/index.html', 'tech.html', 'privacy.html',
   ok(!/<img(?![^>]*\bwidth=)/.test(s), f + ' imgs sized (CLS)');
 }
 // Reduced motion respected on every stylesheet surface.
-for (const f of ['madindz.css', 'studio/studio.css', 'tech.css', 'pages.css'])
+for (const f of ['madindz.css', 'studio/studio.css', 'pages.css'])
   ok(read(f).includes('prefers-reduced-motion'), f + ' reduced-motion');
 // Versioned shared stylesheet (cache-bust parity with tech.css).
 for (const f of ['privacy.html', 'terms.html', 'data-deletion.html'])

@@ -24,7 +24,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HTML_FILES = ["index.html", "tech.html", "today.html", "404.html",
+HTML_FILES = ["index.html", "today.html", "404.html",
               "privacy.html", "terms.html", "data-deletion.html",
               "studio/index.html", "studio/404.html", "poster/index.html"]
 LOADER_FILES = ["hybrid.js", "integrated.js", "studio/studio.js", "i18n.js"]

@@ -137,7 +137,7 @@ def main():
 
     # SRI: every local script/stylesheet in HTML must carry a sha384
     # integrity matching the file (Turnstile is external, exempt).
-    for rel in ["index.html", "tech.html", "today.html", "404.html",
+    for rel in ["index.html", "today.html", "404.html",
                 "privacy.html", "terms.html", "data-deletion.html",
                 "studio/index.html", "studio/404.html",
                 "poster/index.html"]:

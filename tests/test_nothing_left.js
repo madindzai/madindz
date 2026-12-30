@@ -14,24 +14,15 @@ ok("memory delete_one", worker.includes('body.action === "delete_one"'));
 ok("delete_one scoped to device", /DELETE FROM memories WHERE id=\? AND device_id=\?/.test(worker));
 ok("delete_one removes vector first", worker.indexOf("deleteVectors(env, [id])") > 0 &&
   worker.indexOf("deleteVectors(env, [id])") < worker.indexOf("memory_deleted_one"));
-ok("handoff stored on approve", worker.includes("tech-handoff:") && worker.includes("expirationTtl: 600"));
-ok("handoff one-time delete", worker.includes('env.CACHE.delete("tech-handoff:" + token)'));
-ok("handoff origin allowlist", worker.includes("https://studio.madindz.eu.org") &&
-  worker.includes("https://poster.madindz.eu.org"));
-ok("handoff route", worker.includes('"/api/tech/handoff"'));
-
-const tech = read("tech.js");
-ok("tech sends wing+result", tech.includes("wing:techTask.wing") && tech.includes("result:(techTask.result"));
-ok("tech opens wing with token", tech.includes("?handoff="));
+ok("no tech handoff", !worker.includes("/api/tech"));
 
 const studio = read("studio/studio.js");
 ok("studio per-tool results", studio.includes("resultByTool"));
 ok("studio restores own result", studio.includes("resultByTool[name]"));
-ok("studio receives handoff", studio.includes("/api/tech/handoff?token="));
+ok("studio no handoff", !studio.includes("/api/tech"));
 
 const poster = read("poster/index.html");
-ok("poster receives handoff", poster.includes("/api/tech/handoff?token="));
-ok("poster shows approved result", poster.includes("techHandoffText"));
+ok("poster no handoff", !poster.includes("techHandoff"));
 
 const extras = read("extras.js");
 ok("extras lists server memories", extras.includes("action:'list'"));
@@ -39,7 +30,7 @@ ok("extras deletes one server memory", extras.includes("action:'delete_one'"));
 
 const main = read("madindz.js");
 ok("wipe deletes tech db", main.includes("await techDbDelete()") && main.includes("deleteDatabase('madindz-tech')"));
-ok("wipe snapshots tech tasks for undo", main.includes("wipeTechTasks"));
+ok("legacy tech storage erased silently", main.includes("madindz-tech-draft"));
 
 ok("hijri date answer calculated", worker.includes("hijriEventAnswer") && worker.includes("islamic-umalqura"));
 ok("moon sighting certainty", worker.includes("رؤية الهلال"));

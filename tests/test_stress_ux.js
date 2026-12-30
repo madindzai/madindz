@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const main = read('madindz.js'), resilience = read('resilience.js'),
-  studio = read('studio/studio.js'), tech = read('tech.js');
+  studio = read('studio/studio.js');
 let n = 0; const ok = (c, m) => { assert(c, m); n++; };
 ok(main.includes("if(busy){toast('انتظر حتى يكتمل الرد"), 'double send guarded');
 ok(main.includes('sendQueue.length=0') && main.includes('أُلغيت الرسائل المنتظرة'),
@@ -19,5 +19,5 @@ ok(main.includes('now-lastToastAt<800'), 'button feedback not swallowed');
 ok(main.includes("execCommand('copy'))toast('تم نسخ الرد.')"), 'copy confirms only on success');
 ok(studio.includes('setRunning(false)') && studio.includes('يمكنك البدء من جديد'),
   'studio cancel unlocks');
-ok(tech.includes('madindz-tech-draft'), 'tech draft survives fast navigation');
+ok(read('madindz.js').includes('madindz-tech-draft'), 'legacy tech draft erased');
 console.log('stress_ux ' + n + '/' + n);

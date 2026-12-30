@@ -65,7 +65,7 @@ class El{
   const store={'madindz-draft-sync-v1':JSON.stringify(
    {...saved,expiresAt:Date.now()+86400000})};
   let applied=null;
-  const stateCode=extract(js,'const MADINDZState=','let tech=false');
+  const stateCode=extract(js,'const MADINDZState=','let tone=');
   new Function('window','document','$','inp','localStorage','fetch','setTimeout','clearTimeout',
    stateCode+';return MADINDZState;')(
    {MADINDZAdaptive:{detect:()=>'study',intents:A.ADAPTIVE_INTENTS,

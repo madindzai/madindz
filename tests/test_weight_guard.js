@@ -33,7 +33,7 @@ console.log('weight_guard', n + '/' + n, 'studio', size('studio/studio.js'), 'gz
 for (const f of ['dict-main.js','i18n-dict.js','studio/dict-studio.js','studio/studio.js',
                  'integrated.js','madindz.js','boot.js','hybrid.js','auth.js',
                  'resilience.js','extras.js','proactive.js','dynamic-voice.js',
-                 'tech.js','today.js','poster-media.js','studio/sw.js']) {
+                 'today.js','poster-media.js','studio/sw.js']) {
   let parsed = true;
   try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { parsed = false; }
   ok(parsed, f + ' parses');

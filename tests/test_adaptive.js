@@ -22,7 +22,7 @@ function extract(src, start, end) {
 const adaptiveCode = extract(js, 'const ADAPTIVE_INTENTS=', 'function adaptiveEsc');
 const adaptive = new Function(adaptiveCode + '; return {adaptiveDetect, adaptiveIsPipeline, adaptiveToneFor, ADAPTIVE_INTENTS};')();
 ok(adaptive.adaptiveDetect('عندي سلعة للبيع') === 'merchant', 'merchant intent');
-ok(adaptive.adaptiveDetect('عندي خطأ في الكود وراجع الجسر') === 'developer', 'developer intent');
+ok(adaptive.adaptiveDetect('عندي خطأ في الكود وراجع الجسر') === 'general', 'code stays silent in chat, no developer section');
 ok(adaptive.adaptiveDetect('اشرح لي ببساطة') === 'general', 'general intent');
 const cases=[['عندي درس وامتحان بكالوريا','study'],['اكتبلي رسالة','writing'],
  ['حاب نصنع فيديو ريلز','media'],['ننظم وثائق وفاتورة','admin'],
@@ -30,7 +30,7 @@ const cases=[['عندي درس وامتحان بكالوريا','study'],['اك�
  ['وصفة طبخ للبيت','home'],['رحلة وخريطة لوهران','travel'],
  ['سقي القمح في الفلاحة','farm'],['كلام عام بلا نية','general']];
 for(const [q,m] of cases) ok(adaptive.adaptiveDetect(q)===m,'intent '+m);
-ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===13,'thirteen light intents, one general interface');
+ok(Object.keys(adaptive.ADAPTIVE_INTENTS).length===12,'twelve light intents, one general interface');
 ok(js.includes('intentCard')&&js.includes('ماشي تشخيص')&&js.includes('ماشي استشارة ملزمة'),
  'health/legal caution, no separate interfaces');
 ok(adaptive.adaptiveDetect('', [{type:'image/webp',name:'x.webp'}]) === 'general', 'image alone not product');
@@ -44,7 +44,7 @@ ok(adaptive.adaptiveToneFor('اكتبلي رسالة رسمية للإدارة')
 ok(adaptive.adaptiveToneFor('عندي ألم في راسي','health')==='ودي','health never marketing tone');
 ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant action enters pipeline');
 ok(!adaptive.adaptiveIsPipeline('واش هي التجارة؟', []), 'merchant question does not force pipeline');
-ok(!adaptive.adaptiveIsPipeline('راجع الكود', []), 'developer does not enter commerce pipeline');
+ok(!adaptive.adaptiveIsPipeline('راجع الكود', []), 'code does not enter commerce pipeline');
 
 const captionCode = extract(integrated, 'const ocValidWhatsApp=', 'function ocClearResultState') +
  extract(integrated, 'function ocLocalCaption', 'async function ocOrchestrate');
@@ -74,8 +74,8 @@ ok(!html.includes('resultCards') && !integrated.includes('ocPass') &&
    !integrated.includes('passPoster') && !js.includes('كمّل في Studio') &&
    !js.includes('ابعث لـ Poster'), 'no manual Studio/Poster pass in primary flow');
 ok(js.includes("document.body.dataset.adaptive=adaptiveMode") &&
-   js.includes('تجارة حية') && !js.includes('Command Center') && js.includes('جاوبني هنا') && js.includes('التنفيذ على جهازك ما زال ما وجدش'),
-   'merchant and developer surfaces, bridge fail-closed');
+   js.includes('تجارة حية') && !js.includes('Command Center') && !js.includes('جاوبني هنا') && html.includes('لا يعمل بعد، وكل فعل بموافقتك وحدك'),
+   'merchant surface, no developer card, bridge fail-closed');
 ok(integrated.includes('async function adaptivePipeline') &&
    integrated.includes('localOnly:true') && integrated.includes('معالجة محلية على جهازك'),
    'invisible local pipeline with truthful badge');
@@ -102,7 +102,7 @@ ok(html.includes('preload="metadata"')&&html.includes('المدة الأصلية
 const localCode=extract(js,'function adaptiveCleanSubject','function renderAdaptiveSurface');
 const local=new Function(localCode+';return{adaptiveLocalResult,adaptiveCleanSubject};')();
 ok(adaptive.adaptiveDetect('راسي يوجع وعندي حمى ودوخة')==='health','natural symptoms health');
-ok(adaptive.adaptiveDetect('راجع الكود والجسر في GitHub')==='developer','explicit code/bridge owner command');
+ok(adaptive.adaptiveDetect('راجع الكود والجسر في GitHub')==='general','code/bridge command stays in chat');
 ok(adaptive.adaptiveToneFor('راسي يوجع','health')==='ودي','health friendly tone');
 const support=local.adaptiveLocalResult('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث','support','رسمي');
 ok(support.includes('فحص آمن')&&support.includes('نسخة احتياطية')&&!support.includes('Owner bridge')&&!support.includes('Command Center'),'support local safe steps');

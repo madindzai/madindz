@@ -26,7 +26,7 @@ for(const d of [dm,i18n]){
  ok(!d.includes('"سجّل صوتك":"Enregistre')&&!d.includes('"ارفع":"Envoyer'),'long fr composer labels gone');
 }
 // Phone squeeze hunt across every screen (appended checks run too).
-const tech=r('tech.css'),studio=r('studio/studio.css'),today=r('today.css'),
+const tech=r('madindz.css'),studio=r('studio/studio.css'),today=r('today.css'),
       pages=r('pages.css'),nf=r('404.css'),poster=r('poster/index.html');
 ok(css.includes('.switch{width:60px!important;height:44px!important'),'switch touch 44, knob inside');
 ok(css.includes('mask-image:none!important'),'no fade mask eating cards/tabs');
@@ -34,7 +34,7 @@ ok(css.includes('.msg .acts.hasShortcuts{flex-wrap:wrap'),'reply actions wrap, n
 ok(css.includes('.sheet{max-height:calc(100dvh - var(--bottom-nav-space) - 12px)}'),'sheet never above screen');
 ok(css.includes('#sheetSettings .gripwrap{display:none}'),'side grip gone on phones');
 ok(css.includes('.toast{max-height:none}'),'toast never silently clipped');
-ok(tech.includes('.techCodeTools button{white-space:normal'),'tech code tools wrap fr/en');
+ok(tech.includes('.codeActs button{white-space:normal'),'code actions wrap fr/en');
 ok(studio.includes('.actions{grid-template-columns:1fr auto}'),'studio actions wrap');
 ok(studio.includes('html{scroll-padding-top:150px}'),'studio sticky never covers');
 ok(today.includes('.tool-photoPrev[hidden]{display:none}'),'today hidden preview really hidden');

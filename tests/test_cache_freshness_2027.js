@@ -46,10 +46,10 @@ ok(boot.includes("madindz-sw-escape") && boot.includes("serviceWorker.controller
 ok(boot.includes("sessionStorage"), "escape loop guard");
 
 for (const f of ["madindz.css", "today.css", "studio/studio.css",
-                 "tech.css", "pages.css"])
+                 "pages.css"])
   ok(read(f).includes("prefers-reduced-motion"), f + " reduced motion");
 
-for (const f of ["index.html", "tech.html", "today.html",
+for (const f of ["index.html", "today.html",
                  "studio/index.html", "poster/index.html"]) {
   const t = read(f);
   ok(t.includes('name="color-scheme"'), f + " color-scheme");

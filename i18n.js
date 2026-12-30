@@ -1,6 +1,6 @@
 /* MADINDZ i18n loader — the fr/en dictionary (i18n-dict.js, ~350KB)
    loads only when the interface language is fr/en, so Arabic pages
-   (tech, today, poster, legal) stay light. Same MADINDZI18N API. */
+   (today, poster, legal) stay light. Same MADINDZI18N API. */
 (function(){'use strict';
 var lang='ar';try{var saved=localStorage.getItem('madindz-lang');var q=new URLSearchParams(location.search).get('lang');var s=['ar','fr','en'].indexOf(saved)>=0?saved:(['ar','fr','en'].indexOf(q)>=0?q:'ar');lang=s;if(['ar','fr','en'].indexOf(saved)<0&&lang===q){try{localStorage.setItem('madindz-lang',lang)}catch(e){}}if(q){var u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="lang="]'):null;if(!a)return;try{var u=new URL(a.href,location.href);var l=u.searchParams.get('lang');if(['ar','fr','en'].indexOf(l)<0)return;try{localStorage.setItem('madindz-lang',l)}catch(err){}u.searchParams.delete('lang');a.href=u.toString()}catch(err){}},true);
@@ -11,5 +11,5 @@ if(lang==='ar'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
  return;
 }
-var s=document.createElement('script');s.src='/i18n-dict.js?v=740073d4d116';s.integrity='sha384-1ZCJ8A5Np/4SUYlIO8vOUGV8GjSiMMV393+Bz7+JcOGGdeuf7lQtTErAAk0Bfluz';s.crossOrigin='anonymous';document.head.appendChild(s);
+var s=document.createElement('script');s.src='/i18n-dict.js?v=a1e55ac3822d';s.integrity='sha384-7IwSjfesjsMlqk8CEbGE3fBhC1znz3VEmUx9GY/dLFvZw7mhiDPmDvM3gv28Vn2v';s.crossOrigin='anonymous';document.head.appendChild(s);
 })();

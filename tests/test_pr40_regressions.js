@@ -24,7 +24,7 @@ class El{
  const host=new El(),chip=new El(),inp={value:'',dataset:{},placeholder:'',focus(){}};
  const els={adaptiveSurface:host,heroTitle:new El(),heroSub:new El(),heroTrust:new El(),
   mNormal:new El(),mTech:new El(),bridgeCard:null};
- const catButtons=['study','developer','health','merchant'].map(m=>{
+ const catButtons=['study','writing','health','merchant'].map(m=>{
   const b=new El();b.dataset.category=m;return b;});
  let confirmAnswer=false;
  const code="let adaptiveMode='general',adaptiveIdea='',adaptiveLog=[];"+
@@ -51,22 +51,22 @@ class El{
  ok(A.mode==='study'&&host.innerHTML.includes('دراسة')&&A.result.localText.includes('خطة دراسة')&&
   chip.dataset.intent==='study','study result ready before category switch');
  confirmAnswer=false;
- ok(!A.activateCategory('developer')&&A.mode==='study'&&A.idea===studyIdea&&
+ ok(!A.activateCategory('writing')&&A.mode==='study'&&A.idea===studyIdea&&
   inp.value===studyIdea&&A.result.fingerprint===studyFp&&host.innerHTML===studyHtml&&
   chip.dataset.intent==='study'&&
   catButtons.find(b=>b.dataset.category==='study').dataset['aria-pressed']==='true'&&
-  catButtons.find(b=>b.dataset.category==='developer').dataset['aria-pressed']==='false',
-  'cancelled Command Center switch keeps study title/chip/body/result');
+  catButtons.find(b=>b.dataset.category==='writing').dataset['aria-pressed']==='false',
+  'cancelled writing switch keeps study title/chip/body/result');
 
- // Command Center -> click study -> cancel: all stays developer.
- const devIdea='راجع الكود والجسر';
- inp.value=devIdea;A.setAdaptive('developer',devIdea);
+ // Writing -> click study -> cancel: all stays writing.
+ const devIdea='اكتب لي رسالة رسمية للإدارة';
+ inp.value=devIdea;A.setAdaptive('writing',devIdea);
  const devHtml=host.innerHTML;
- ok(A.mode==='developer'&&host.innerHTML.includes('تقني')&&
-  chip.dataset.intent==='developer','Command Center ready before category switch');
- ok(!A.activateCategory('study')&&A.mode==='developer'&&A.idea===devIdea&&
-  inp.value===devIdea&&host.innerHTML===devHtml&&chip.dataset.intent==='developer',
-  'cancelled study switch keeps Command Center title/chip/body');
+ ok(A.mode==='writing'&&host.innerHTML.includes('كتابة')&&
+  chip.dataset.intent==='writing','writing ready before category switch');
+ ok(!A.activateCategory('study')&&A.mode==='writing'&&A.idea===devIdea&&
+  inp.value===devIdea&&host.innerHTML===devHtml&&chip.dataset.intent==='writing',
+  'cancelled study switch keeps writing title/chip/body');
 
  // Poster runtime: health context, stale fields, preview figure/guide/canvas.
  const healthIdea='راسي يوجع وعندي حمى ودوخة';

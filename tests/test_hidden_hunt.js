@@ -8,14 +8,10 @@ ok(poster.includes('class="passbar"')&&poster.includes('rel="icon"'),'poster sec
 ok(R('studio/404.css')===R('404.css'),'studio 404 css matches SRI source');
 ok(R('studio/404.html').includes('https://madindz.eu.org/i18n.js?v=')&&!fs.existsSync('studio/i18n.js'),'studio 404 language, dead dict deleted');
 ok(R('studio/studio.js').includes('fetch("https://madindz.eu.org/api/studio-bg"'),'studio-bg to main api, not GET-only studio worker');
-const tech=R('tech.html'),tj=R('tech.js');
-ok(tech.includes('class="techBrand" href="https://madindz.eu.org/"'),'tech logo returns to chat');
-ok(tj.includes('if(techQuality(out))'),'tech quality actually checked before approval');
-ok(tj.includes('answerText.textContent=p'),'tech partial shown while building');
-ok(tech.includes('>أوافق</button>')&&!tech.includes('>نوافق</button>'),'tech approval fusha');
+ok(!fs.existsSync('tech.html'),'tech section deleted');
 const i18n=R('i18n-dict.js');
 ok(i18n.includes("localStorage.setItem('madindz-lang',lang)")&&!i18n.includes("u.searchParams.set('lang'"),'language saved is authority, no stale param carried');
-for(const f of ['tech.html','today.html','404.html','privacy.html','terms.html','data-deletion.html'])
+for(const f of ['today.html','404.html','privacy.html','terms.html','data-deletion.html'])
   ok(!R(f).includes('style="display:flex;gap:14px'),f+' lang nav not inline style');
 ok(R('today.html').includes('class="passbar"')&&R('studio/index.html').includes('class="passbar"'),'same sections studio/today');
 ok(!R('today.html').includes('turnstileBox'),'today dead turnstile removed');

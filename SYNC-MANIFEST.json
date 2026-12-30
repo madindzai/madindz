@@ -1,13 +1,13 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 362,
- "total_bytes": 4861465,
+ "file_count": 343,
+ "total_bytes": 4702602,
  "files": [
   {
    "path": ".agents/skills/README.md",
-   "bytes": 1417,
-   "md5": "feb0db31a7db20ab7f653c70f24b2d58"
+   "bytes": 1310,
+   "md5": "c9f4a7200904f745f3d50584f45cb966"
   },
   {
    "path": ".agents/skills/madindz-chat-quality/SKILL.md",
@@ -33,11 +33,6 @@
    "path": ".agents/skills/madindz-studio-video/SKILL.md",
    "bytes": 1961,
    "md5": "c273a5a72edb32833fa5af4fed90f44b"
-  },
-  {
-   "path": ".agents/skills/madindz-tech/SKILL.md",
-   "bytes": 1827,
-   "md5": "13f8293c305209b2db72b04447c69128"
   },
   {
    "path": ".github/CODEOWNERS",
@@ -81,8 +76,8 @@
   },
   {
    "path": "404.html",
-   "bytes": 1779,
-   "md5": "a44a0e7b624bfb76eee4e05cc5d41d68"
+   "bytes": 1725,
+   "md5": "e80fd5fb77702c90d8091eb000c1c371"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
@@ -161,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 348990,
-   "md5": "c4329e0afa3deaf1afbfd265099d600b"
+   "bytes": 325796,
+   "md5": "7ce6f0175286492d17b86c9b52c0a204"
   },
   {
    "path": "apple-touch-icon.png",
@@ -326,13 +321,13 @@
   },
   {
    "path": "data-deletion.html",
-   "bytes": 4493,
-   "md5": "de200ac491952b202f050e9d9db365e8"
+   "bytes": 4442,
+   "md5": "b0bddc4234b64abf76a98f553408873d"
   },
   {
    "path": "dict-main.js",
-   "bytes": 365142,
-   "md5": "89432977e5f0d87558177b90709a6804"
+   "bytes": 356776,
+   "md5": "98a6e3f938bc3edb8b154694a9fca07f"
   },
   {
    "path": "dynamic-voice.js",
@@ -386,18 +381,18 @@
   },
   {
    "path": "hybrid.js",
-   "bytes": 3496,
-   "md5": "e435918f4516c9d4154335b6d90a792c"
+   "bytes": 3491,
+   "md5": "78e9b61a6b862a1c05f857189b1aff82"
   },
   {
    "path": "i18n-dict.js",
-   "bytes": 368553,
-   "md5": "740073d4d1165267676759a99bc97a13"
+   "bytes": 360187,
+   "md5": "a1e55ac3822ddf5622a00303d059f693"
   },
   {
    "path": "i18n.js",
-   "bytes": 2096,
-   "md5": "c747d69543e7a31cd165a587237f3e32"
+   "bytes": 2090,
+   "md5": "0bb158a58d60f01c9f19e2f7a9e7ecc1"
   },
   {
    "path": "icon-192.png",
@@ -411,13 +406,13 @@
   },
   {
    "path": "index.html",
-   "bytes": 34342,
-   "md5": "6f0eb840b03ea6584b433d536f4332c6"
+   "bytes": 33241,
+   "md5": "a904790a0aa03e175dbbe4ef18426962"
   },
   {
    "path": "integrated.js",
-   "bytes": 126531,
-   "md5": "142074f883d633008fbfe99eaefc84ae"
+   "bytes": 125536,
+   "md5": "94d28625fbe7225e337d722c78b64099"
   },
   {
    "path": "madindz-bridge.zip",
@@ -431,13 +426,13 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 104328,
-   "md5": "40e67301a1f5fb0b70f71737627d4e1e"
+   "bytes": 104330,
+   "md5": "0c046ed6437264707b800c21c09fb44d"
   },
   {
    "path": "madindz.js",
-   "bytes": 138561,
-   "md5": "10c5c01188b0fe66bfd1cb4272e62f65"
+   "bytes": 136399,
+   "md5": "29a28a58f7431131af25022b80d0b5e7"
   },
   {
    "path": "manifest.webmanifest",
@@ -491,8 +486,8 @@
   },
   {
    "path": "poster/index.html",
-   "bytes": 5484,
-   "md5": "b2ea27ec7bc48a5a350f1795f49d2ed5"
+   "bytes": 4164,
+   "md5": "1ffe8ac007e908fbd242d224b2bd2a75"
   },
   {
    "path": "poster-image-worker.js",
@@ -506,8 +501,8 @@
   },
   {
    "path": "privacy.html",
-   "bytes": 6375,
-   "md5": "0659de246ce4b871c81b34c1a6f90ed3"
+   "bytes": 6324,
+   "md5": "6d705d599d2ad42950a80a9aeb65ffef"
   },
   {
    "path": "proactive.js",
@@ -541,8 +536,8 @@
   },
   {
    "path": "scripts/check_release.py",
-   "bytes": 7666,
-   "md5": "6342e9dcc19f0ad3089b51af1f45beb3"
+   "bytes": 7653,
+   "md5": "465bfa3954a30c118d4e8b18374c7634"
   },
   {
    "path": "scripts/check_voice.py",
@@ -556,18 +551,18 @@
   },
   {
    "path": "scripts/sync_assets.py",
-   "bytes": 9394,
-   "md5": "87b0c06525057acfe19f1bd49d619233"
+   "bytes": 9381,
+   "md5": "9c39debd693da2ac67bd1008d6ffe10d"
   },
   {
    "path": "sitemap.xml",
-   "bytes": 1943,
-   "md5": "60937356646b032bc2ee3447fb0a02e6"
+   "bytes": 1805,
+   "md5": "3484faf499c058a54ce5bae6e3d018fa"
   },
   {
    "path": "skills/README.md",
-   "bytes": 22141,
-   "md5": "9cec23a0e32dd52861601e57767fa85b"
+   "bytes": 22180,
+   "md5": "f2532ffcac4ceacf8ebc8b9988ce8b96"
   },
   {
    "path": "skills/SPEC.md",
@@ -856,8 +851,8 @@
   },
   {
    "path": "skills/index.json",
-   "bytes": 178491,
-   "md5": "a5a59a563c00f58995f4565c2afcfccf"
+   "bytes": 178515,
+   "md5": "798173e93ed375d615625e62608dea74"
   },
   {
    "path": "skills/inspect_skills.py",
@@ -876,8 +871,8 @@
   },
   {
    "path": "skills/site/bridge.md",
-   "bytes": 1686,
-   "md5": "876b26af2f23940f95869fac08d75cc4"
+   "bytes": 1743,
+   "md5": "810179fe46e37dc3ac604a0811f2b08b"
   },
   {
    "path": "skills/site/chat.md",
@@ -891,8 +886,8 @@
   },
   {
    "path": "skills/site/code.md",
-   "bytes": 1927,
-   "md5": "71ecbc618cb88f17e634ba845921277f"
+   "bytes": 2250,
+   "md5": "f5d61336e778702e2bb0ca509fd36407"
   },
   {
    "path": "skills/site/darija.md",
@@ -941,8 +936,8 @@
   },
   {
    "path": "skills/site/mesh.md",
-   "bytes": 2914,
-   "md5": "a19b86b0c0ea6ecbbde8ab1947ceae66"
+   "bytes": 2884,
+   "md5": "a8c1693293388fd59c7377872f45ed32"
   },
   {
    "path": "skills/site/orchestrate.md",
@@ -1006,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 22797,
-   "md5": "502336b116f8250a11ae115f74b146c1"
+   "bytes": 23126,
+   "md5": "629b6ab9c880cab5f910b35474294827"
   },
   {
    "path": "studio/404.css",
@@ -1016,8 +1011,8 @@
   },
   {
    "path": "studio/404.html",
-   "bytes": 1513,
-   "md5": "c640b151a230d4e4c05e48b5d77086c9"
+   "bytes": 1459,
+   "md5": "d798894873d0434991d39c4ee79796d1"
   },
   {
    "path": "studio/_headers",
@@ -1027,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 3814,
-   "md5": "594c7dbea41ecd7f5a1575d08e26a848"
+   "md5": "6bb94b6f61051eaefacb58fd0ab64021"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1036,8 +1031,8 @@
   },
   {
    "path": "studio/dict-studio.js",
-   "bytes": 279453,
-   "md5": "8258a6d8936c2248236d4b40bb65825a"
+   "bytes": 273158,
+   "md5": "4e91cb0c0ff397697fa85e93f9d52ae7"
   },
   {
    "path": "studio/explain.js",
@@ -1066,8 +1061,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 20858,
-   "md5": "9afb178ab7a0ce189227ab2f184f29d2"
+   "bytes": 20570,
+   "md5": "4b3903d34c83f767d580cc92b6c79e13"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1096,33 +1091,18 @@
   },
   {
    "path": "studio/studio.js",
-   "bytes": 187066,
-   "md5": "9945cfe6d7d668f43a89506dac48ef93"
+   "bytes": 185739,
+   "md5": "362044a656fbea29115f82fdbbf7dd71"
   },
   {
    "path": "studio/sw.js",
    "bytes": 2440,
-   "md5": "7e7f16fa857ce1cb7345db2a6621b595"
-  },
-  {
-   "path": "tech.css",
-   "bytes": 10852,
-   "md5": "0f7622ffb252fdc658ec0dcfa1d7c448"
-  },
-  {
-   "path": "tech.html",
-   "bytes": 6516,
-   "md5": "8232c80e0d9311c0128f81f172e31da0"
-  },
-  {
-   "path": "tech.js",
-   "bytes": 39899,
-   "md5": "d47abcd6af3690b39040070acdfb4ae1"
+   "md5": "957f75a10f1c6464bd42b46e6bc4d056"
   },
   {
    "path": "terms.html",
-   "bytes": 7763,
-   "md5": "0babfe50eab25054dea2316ab81b5ba5"
+   "bytes": 7712,
+   "md5": "3aae0a5ffe1c572a11529f3d24079e97"
   },
   {
    "path": "tests/test_access_seo_global.js",
@@ -1136,8 +1116,8 @@
   },
   {
    "path": "tests/test_adaptive.js",
-   "bytes": 10648,
-   "md5": "dcbfa8e95878d62d394972228e26a20a"
+   "bytes": 10678,
+   "md5": "2b31aac8e1f2952097b9ab82a5781cb1"
   },
   {
    "path": "tests/test_adversary_gates.js",
@@ -1156,8 +1136,8 @@
   },
   {
    "path": "tests/test_agent_skills.js",
-   "bytes": 1877,
-   "md5": "b6d4d5731caec174a39e26b8cc968934"
+   "bytes": 1859,
+   "md5": "1a180c0e35a787657fe30c584d19d373"
   },
   {
    "path": "tests/test_agentic_rag.js",
@@ -1171,8 +1151,8 @@
   },
   {
    "path": "tests/test_api_contracts.js",
-   "bytes": 3607,
-   "md5": "30934fb7bcb69dbe28147498898f45f5"
+   "bytes": 3596,
+   "md5": "8ceedf1576ce214415f2d7c8d14ed67a"
   },
   {
    "path": "tests/test_assistant_quality.js",
@@ -1201,8 +1181,8 @@
   },
   {
    "path": "tests/test_backlinks.js",
-   "bytes": 1275,
-   "md5": "9f3d81202cd8d6468c7cf91b80056ba1"
+   "bytes": 1232,
+   "md5": "520d77add60bb0f59ad9dc1cd5155461"
   },
   {
    "path": "tests/test_brain_golden.js",
@@ -1215,19 +1195,14 @@
    "md5": "ba331105e4f396c3c27d3d7f7ae1c198"
   },
   {
-   "path": "tests/test_bridge_elegant.js",
-   "bytes": 815,
-   "md5": "31483d4ce6e8b95aa1e26d1bec94aad1"
-  },
-  {
    "path": "tests/test_bridge_light_tools.js",
-   "bytes": 6293,
-   "md5": "456231590e8e413c9ae37868748a412a"
+   "bytes": 6094,
+   "md5": "f42179c584a0a7a952366ff108f1bfed"
   },
   {
    "path": "tests/test_cache_freshness_2027.js",
-   "bytes": 2698,
-   "md5": "c68b79ab9e24bea763bbf2c88b657587"
+   "bytes": 2673,
+   "md5": "13b02f49c2fc6858c4c48ed906a4fae9"
   },
   {
    "path": "tests/test_cleanup_usage.js",
@@ -1241,13 +1216,13 @@
   },
   {
    "path": "tests/test_coherence.js",
-   "bytes": 8512,
-   "md5": "efb39458e8b924a486dacfc7a038f926"
+   "bytes": 8469,
+   "md5": "70a66bebc833c3da5aac779100b10808"
   },
   {
    "path": "tests/test_composer_bar_pro.js",
-   "bytes": 4198,
-   "md5": "7404e4aac1fdbd6a34526d7c9e261e01"
+   "bytes": 4193,
+   "md5": "ec80410b9ea65a2eee2256c01c7058b8"
   },
   {
    "path": "tests/test_composer_calm.js",
@@ -1261,8 +1236,8 @@
   },
   {
    "path": "tests/test_contradictions.js",
-   "bytes": 1455,
-   "md5": "a50043ddb0f05a2241500e3e5e5a801b"
+   "bytes": 1475,
+   "md5": "1aa1e9ad9de8dbed64266321b2cfcac9"
   },
   {
    "path": "tests/test_deep_one_click.js",
@@ -1281,8 +1256,8 @@
   },
   {
    "path": "tests/test_dom_hidden_order.js",
-   "bytes": 2758,
-   "md5": "38071602470c6a4af7beef47d283cbd4"
+   "bytes": 2512,
+   "md5": "b3e4e373504678a08464d3310cec4b73"
   },
   {
    "path": "tests/test_explain_25d.js",
@@ -1321,13 +1296,13 @@
   },
   {
    "path": "tests/test_hidden_hunt.js",
-   "bytes": 2615,
-   "md5": "0f4a59dbede7f8e98bb61014fde085cd"
+   "bytes": 2242,
+   "md5": "3f940f0f09387892584130f89be15757"
   },
   {
    "path": "tests/test_host_routing.js",
-   "bytes": 2440,
-   "md5": "3a98afa66005e5c5500c76059fa39972"
+   "bytes": 2309,
+   "md5": "d9a4a07ff953c8ce875a9b661b7f5b5c"
   },
   {
    "path": "tests/test_icon_contrast.js",
@@ -1336,8 +1311,8 @@
   },
   {
    "path": "tests/test_identity_privacy_lighthouse.js",
-   "bytes": 1008,
-   "md5": "0d9528efc99a6e7aee76aa1b0f396a13"
+   "bytes": 925,
+   "md5": "77b985a96d241fed5d0a80818d715bdf"
   },
   {
    "path": "tests/test_image_capabilities.js",
@@ -1361,13 +1336,13 @@
   },
   {
    "path": "tests/test_language_authority.js",
-   "bytes": 5134,
-   "md5": "3e212e34adad5e616d2c9074f9bdbf3a"
+   "bytes": 5123,
+   "md5": "b626af6cd8228d21603cccebc7b854c1"
   },
   {
    "path": "tests/test_language_complete.js",
-   "bytes": 6994,
-   "md5": "bf256a96803c615a325157d4d48be38d"
+   "bytes": 6926,
+   "md5": "e887411affa00d26707bd3fd0f4c5348"
   },
   {
    "path": "tests/test_language_switch.js",
@@ -1381,18 +1356,18 @@
   },
   {
    "path": "tests/test_nav3_menu.js",
-   "bytes": 2540,
-   "md5": "8ae2841661423e83d4597b408c0933ef"
+   "bytes": 2239,
+   "md5": "177342533f44c5cb7fa5c3b873541f64"
   },
   {
    "path": "tests/test_nav_copy_seo.js",
-   "bytes": 1576,
-   "md5": "9e00d9078bb6f376c780620fbf11858d"
+   "bytes": 1541,
+   "md5": "ec915356200cdc12e49ff5a42c6157f0"
   },
   {
    "path": "tests/test_nav_perf.js",
-   "bytes": 3197,
-   "md5": "74b315b9f330efde8303fcb4e84c6055"
+   "bytes": 3149,
+   "md5": "a20aed95d5f9e4ebd114cc6940d435c6"
   },
   {
    "path": "tests/test_next_stage_learning.js",
@@ -1405,9 +1380,14 @@
    "md5": "b7028c3c85f8f4b9df265e6f86dac3a6"
   },
   {
+   "path": "tests/test_no_tech_section.js",
+   "bytes": 3390,
+   "md5": "1aa2a84ca382059c8115a0a8a4836bc6"
+  },
+  {
    "path": "tests/test_nothing_left.js",
-   "bytes": 3328,
-   "md5": "846020db846c27d08d41e5cc7d42a138"
+   "bytes": 2676,
+   "md5": "89b2138a068e3cb07061c6453c851c8f"
   },
   {
    "path": "tests/test_pairing_ux.py",
@@ -1416,13 +1396,13 @@
   },
   {
    "path": "tests/test_perf_islands.js",
-   "bytes": 2576,
-   "md5": "2d81c4cf48ca9893ff7bf5f42cfbef83"
+   "bytes": 2582,
+   "md5": "f258545f217038755c7b2d76b65281ab"
   },
   {
    "path": "tests/test_plain_user_clarity.js",
-   "bytes": 1677,
-   "md5": "9acc4ae50da04965f469cb8eaa9dafbf"
+   "bytes": 1603,
+   "md5": "9067f66782786f76f0d3b3645dee2e00"
   },
   {
    "path": "tests/test_platform_policy.js",
@@ -1437,17 +1417,17 @@
   {
    "path": "tests/test_pr38_regressions.js",
    "bytes": 8638,
-   "md5": "a52498b2b111e07880dfccb40430acdc"
+   "md5": "240d15ff3903c99109648288e5084c95"
   },
   {
    "path": "tests/test_pr39_regressions.js",
-   "bytes": 11792,
-   "md5": "c2e9fb8015ff2730544c49cd3aaededd"
+   "bytes": 11747,
+   "md5": "72187a2e42c57c738902a58d04f3475b"
   },
   {
    "path": "tests/test_pr40_regressions.js",
-   "bytes": 8641,
-   "md5": "353faf57d749d976a669d5b87ff19ee9"
+   "bytes": 8615,
+   "md5": "45faa4b7a03cb082e16ce888aa7c12b2"
   },
   {
    "path": "tests/test_pr41_regressions.js",
@@ -1456,8 +1436,8 @@
   },
   {
    "path": "tests/test_pr42_regressions.js",
-   "bytes": 10254,
-   "md5": "c1553ffca220da1c9eea92afb1cc8e60"
+   "bytes": 10249,
+   "md5": "b696afc5456494aaef13bebcfff659d0"
   },
   {
    "path": "tests/test_pr43_regressions.js",
@@ -1466,8 +1446,8 @@
   },
   {
    "path": "tests/test_pr44_regressions.js",
-   "bytes": 12242,
-   "md5": "ebdba4decea5586bc755d5e701227c30"
+   "bytes": 12237,
+   "md5": "ac359c3ff96e63eb8d69d48d45758fb1"
   },
   {
    "path": "tests/test_pr45_regressions.js",
@@ -1481,13 +1461,13 @@
   },
   {
    "path": "tests/test_pr48_regressions.js",
-   "bytes": 11133,
-   "md5": "f9872e1a59027e24281100ee74257170"
+   "bytes": 11092,
+   "md5": "8f7252386f1a13736d55926bbc521a87"
   },
   {
    "path": "tests/test_pr49_regressions.js",
-   "bytes": 9625,
-   "md5": "fe0b51f29a2b213203552c73b7fdd304"
+   "bytes": 9620,
+   "md5": "5ac635273c0950a730b93b84abbac005"
   },
   {
    "path": "tests/test_pr50_regressions.js",
@@ -1501,8 +1481,8 @@
   },
   {
    "path": "tests/test_pr52_regressions.js",
-   "bytes": 8691,
-   "md5": "56156f0ba6e105020b32d81f4fbdd341"
+   "bytes": 8686,
+   "md5": "bdd25ea5e051dc1e7841058fdae77ea7"
   },
   {
    "path": "tests/test_precise_points.js",
@@ -1541,18 +1521,18 @@
   },
   {
    "path": "tests/test_seo_metadata_sitemap.js",
-   "bytes": 4066,
-   "md5": "94018453c10fb272cb4b2ff2a693b283"
+   "bytes": 4021,
+   "md5": "a755f6b03e2d232e9f75b5b4f64d81b3"
   },
   {
    "path": "tests/test_service_completion.js",
-   "bytes": 4951,
-   "md5": "f8795dc299140443c7f2d55e0c0527f9"
+   "bytes": 4829,
+   "md5": "5932a2f8d7f03b68ccee6324e6d58535"
   },
   {
    "path": "tests/test_settings_routing.js",
-   "bytes": 735,
-   "md5": "5294a8aa914476fb613813173c9c05ab"
+   "bytes": 708,
+   "md5": "04662da54a0441e7f2365ceae78251ee"
   },
   {
    "path": "tests/test_shortcuts_bridge.js",
@@ -1561,13 +1541,13 @@
   },
   {
    "path": "tests/test_silent_audit_a.js",
-   "bytes": 19235,
-   "md5": "39a1991af6bcd4fb66b7659a5ba20f9f"
+   "bytes": 19165,
+   "md5": "9460d6269115d7c61a874ffa7a393db0"
   },
   {
    "path": "tests/test_silent_client.js",
-   "bytes": 10059,
-   "md5": "ad42d257109d8438392334a8097387da"
+   "bytes": 4188,
+   "md5": "16f4ef37a499465231b7e03a0453e277"
   },
   {
    "path": "tests/test_simplify_first_settings.js",
@@ -1576,8 +1556,8 @@
   },
   {
    "path": "tests/test_simplify_studio_today_poster.js",
-   "bytes": 4110,
-   "md5": "dcd049cc8926dab3c5387a9f91bcd6ee"
+   "bytes": 4098,
+   "md5": "58f514517d424c2ed73c39260827a862"
   },
   {
    "path": "tests/test_skills28_sync.js",
@@ -1597,12 +1577,12 @@
   {
    "path": "tests/test_state_truth.js",
    "bytes": 5797,
-   "md5": "ef23ec8c342123f58c76bd0872597e48"
+   "md5": "bb0cbeb6eaadc3b9c722e8f438970a3d"
   },
   {
    "path": "tests/test_stress_ux.js",
-   "bytes": 1626,
-   "md5": "cbdff56bad1fba8819d1fa9c386851b8"
+   "bytes": 1605,
+   "md5": "fcfbedae094110570b3a2b58674ef0e8"
   },
   {
    "path": "tests/test_studio_result_isolation.js",
@@ -1625,81 +1605,6 @@
    "md5": "90275ba6187f1b3f6ddfcfd892fc2002"
   },
   {
-   "path": "tests/test_tech_canvas.js",
-   "bytes": 1385,
-   "md5": "9d8017d9a20975bbe15ac46f5d3668bc"
-  },
-  {
-   "path": "tests/test_tech_code_overflow.js",
-   "bytes": 2262,
-   "md5": "bb0a4e725f58367932b8fa7e0cf3eb67"
-  },
-  {
-   "path": "tests/test_tech_compact.js",
-   "bytes": 1519,
-   "md5": "cadeb3e6ac67d6357dfb2158d34baf44"
-  },
-  {
-   "path": "tests/test_tech_copy.js",
-   "bytes": 1301,
-   "md5": "0abf2d4ae8b1c937d753642683687a37"
-  },
-  {
-   "path": "tests/test_tech_draft_routing.js",
-   "bytes": 2052,
-   "md5": "dd108a7d41211a9b931f24064b38e8fe"
-  },
-  {
-   "path": "tests/test_tech_engine.js",
-   "bytes": 3847,
-   "md5": "1df3cfd7b7ca667599bc35c43f71e422"
-  },
-  {
-   "path": "tests/test_tech_html_language.js",
-   "bytes": 5845,
-   "md5": "25a00db7cf2068982678735db09d92c8"
-  },
-  {
-   "path": "tests/test_tech_mission.js",
-   "bytes": 3317,
-   "md5": "1966164b4c5c61b417c50146423e0a18"
-  },
-  {
-   "path": "tests/test_tech_page.js",
-   "bytes": 4817,
-   "md5": "dd2f2f402ffc12a95f73df05488ea2fe"
-  },
-  {
-   "path": "tests/test_tech_programming.js",
-   "bytes": 3748,
-   "md5": "0f34ede57d5fd5514f668ed5df2a791b"
-  },
-  {
-   "path": "tests/test_tech_safety_workspace.js",
-   "bytes": 1806,
-   "md5": "f92f3f72b38fa1d222fa4a577f492670"
-  },
-  {
-   "path": "tests/test_tech_simple.js",
-   "bytes": 889,
-   "md5": "5f00b17941cbaf2b401408944d6c9ed9"
-  },
-  {
-   "path": "tests/test_tech_sse.js",
-   "bytes": 4586,
-   "md5": "dacb8337ab16df17cceb3ef70d87e210"
-  },
-  {
-   "path": "tests/test_tech_ui_quality.js",
-   "bytes": 1062,
-   "md5": "5035a9ae39d348c5329e11ef94e3e28c"
-  },
-  {
-   "path": "tests/test_tech_vm_plan.js",
-   "bytes": 1702,
-   "md5": "92324d0a2d61ae40cf4963ce21c41f6a"
-  },
-  {
    "path": "tests/test_turnstile_loop.js",
    "bytes": 1878,
    "md5": "c75916a2758a6c58d4c0dbd08ad8fdfb"
@@ -1711,8 +1616,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 40312,
-   "md5": "bea8dabff81a2bdfd29b0d25d4f4648a"
+   "bytes": 40301,
+   "md5": "b12e45613ac3476211c6b163c408c068"
   },
   {
    "path": "tests/test_upload_button.js",
@@ -1746,13 +1651,13 @@
   },
   {
    "path": "tests/test_web_quality.js",
-   "bytes": 2962,
-   "md5": "d4a662157190b0f3d5f4cb47c523f04a"
+   "bytes": 2892,
+   "md5": "43df03e6a7d56326dcc800c4c7ac07d9"
   },
   {
    "path": "tests/test_weight_guard.js",
-   "bytes": 2556,
-   "md5": "bd1c8ff7164f9eb8ef5b1e16900c39f2"
+   "bytes": 2546,
+   "md5": "bf861a8d5f620539ab8c4fbcd379c9e9"
   },
   {
    "path": "today.css",
@@ -1761,8 +1666,8 @@
   },
   {
    "path": "today.html",
-   "bytes": 7692,
-   "md5": "42d7de0da2f1e264a6538b6e45d2e6c8"
+   "bytes": 7400,
+   "md5": "5826414c06d3a24d40132b90ecd661ab"
   },
   {
    "path": "today.js",

@@ -145,9 +145,8 @@ class El{
      techDeleted===1,
    'wipe done: tech db deleted with await, undo offered in place');
   await handler(); // undo press
-  ok(Array.isArray(techRestored)&&techRestored.length===1&&
-     store.get('chat')==='old'&&toasts.includes('رجعت ذاكرتك.'),
-   'undo restores memory and tech tasks');
+  ok(store.get('chat')==='old'&&toasts.includes('رجعت ذاكرتك.'),
+   'undo restores memory; legacy tech storage stays erased');
  }
 
  // 5) Reload inside Settings > Voice restores Voice tab; invalid saved

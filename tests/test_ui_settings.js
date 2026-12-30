@@ -37,7 +37,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
   ok(JSON.stringify(destinations) === JSON.stringify(['chat','sheetSettings']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['محادثة','استوديو','منشورات','تقني','جهازك','قائمة']),
+  ok(JSON.stringify(labels) === JSON.stringify(['محادثة','استوديو','منشورات','جهازك','قائمة']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
@@ -382,8 +382,8 @@ console.log('ui/settings OK', n, 'checks');
   ok(js.includes('function adaptiveDetect') && js.includes('ADAPTIVE_INTENTS') && js.includes("return'general'") &&
      js.includes('window.MADINDZAdaptive') && js.includes("document.body.dataset.adaptive=adaptiveMode"),
      'explicit intent morphs general merchant developer');
-  ok(js.includes('تجارة حية') && !js.includes('Command Center') && js.includes('جاوبني هنا') && js.includes('كل فعل بموافقتك'),
-     'merchant commerce and developer command centre without bridge authority');
+  ok(js.includes('تجارة حية') && !js.includes('Command Center') && !js.includes('جاوبني هنا') && html.includes('كل فعل بموافقتك'),
+     'merchant commerce, no developer card, bridge approval only');
   ok(js.includes('adaptiveIsPipeline(q,files)') &&
      js.includes('window.MADINDZPipeline.start({idea:lastIdea,files})') &&
      integrated.includes('async function adaptivePipeline') &&
@@ -542,4 +542,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('إليك نتيجة جاهزة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('إليك نتيجة جاهزة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===3&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}

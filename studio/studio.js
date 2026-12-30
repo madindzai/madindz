@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=8258a6d8936c';s.integrity='sha384-X12qzwtPzYkrCFJXvPlSeNVioFuWHl/rKcV2kzHoIZypWSu6OTyvruBfRGF65KqP';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=4e91cb0c0ff3';s.integrity='sha384-Q7bGrRJeWN2IPr4aKPFkQNYGWDl83F4574mF9w/vZpdVrAsIXL8mUjk+MtjSglM9';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -332,29 +332,6 @@ window.addEventListener("hashchange", () => {
   const h = location.hash.replace("#", "");
   if (TOOL_TABS.includes(h) && h !== activeTool) activateTool(h);
 });
-/* Approved Tech result arrives once via handoff token: goal fills the
-   sentence, result shows for review. Nothing publishes itself. */
-(async () => {
-  const token = new URLSearchParams(location.search).get("handoff") || "";
-  if (!/^[a-f0-9]{32}$/.test(token)) return;
-  try {
-    const r = await fetch("https://madindz.eu.org/api/tech/handoff?token=" + token);
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) throw new Error("handoff");
-    activateTool("video");
-    if (d.goal) $("textPrompt").value = d.goal.slice(0, 300);
-    const hc = $("hookCard"), ht = $("hookText");
-    if (hc && ht && d.result) { ht.textContent = d.result.slice(0, 2000); hc.hidden = false; }
-    status(mdzPick("وصلت نتيجة تقني المعتمدة. راجعها ثم اصنع الفيديو.",
-      "Résultat Tech approuvé reçu. Relisez-le puis créez la vidéo.",
-      "Approved Tech result received. Review it, then create the video."));
-    history.replaceState(null, "", location.pathname + "#video");
-  } catch (e) {
-    status(mdzPick("لم تصل نتيجة تقني. ارجع إلى تقني ووافق مجدداً.",
-      "Le résultat Tech n'est pas arrivé. Retournez à Tech et approuvez à nouveau.",
-      "The Tech result did not arrive. Go back to Tech and approve again."));
-  }
-})();
 activateTool((location.hash || "").replace("#", "") ||
   new URLSearchParams(location.search).get("tool") || "selfie");
 /* Probe before edit: duration/dimensions measured from the media itself,

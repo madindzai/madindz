@@ -10,7 +10,7 @@ ok(!integ.includes('بيتا'),'no beta jargon');
 ok(idx.includes('>جديدة</span>'),'new chat label');
 ok(idx.includes('>سجّل صوتك</span>'),'mic label');
 ok(!poster.includes('http-equiv="refresh"')&&poster.includes('href="https://madindz.eu.org/#poster"'),'poster understood transition, no flash redirect');
-ok(worker.includes('poster serves the app'),'poster host same app');
+ok(worker.includes('Poster host serves the Poster screen'),'poster host serves poster');
 ok(fs.existsSync('studio/index.html')&&idx.includes('sheetStudio'),'studio sheet entry + studio source');
 ok(idx.includes('https://studio.madindz.eu.org/'),'studio wing link');
 console.log('contradictions',n+'/'+n);
