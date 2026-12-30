@@ -76,9 +76,8 @@ ok(api.approvalReceipt({ name: 'shell', args: {} }) === null,
   'forbidden never gets a receipt');
 ok(api.approvalReceipt({ name: 'explain', args: { goal: 'x' } }) === null,
   'safe tool needs no receipt');
-ok(loop.receipts.length >= 1 &&
-  loop.receipts.every(r => r.payment === false),
-  'plan carries receipts, no payment');
+ok(loop.receipts.length === 0 && loop.approvalRequests.length >= 1,
+  'plan carries approval requests only, no pre-issued receipt');
 
 /* Shield flag kills receipts and stops the loop external step. */
 const flagged = api.agentLoopPlan(

@@ -53,7 +53,7 @@ ok(needsTaskSequence('chat', 'سؤال', { intent: 'chat' }, true),
 
 // Prompt stays silent and bounded; endpoint returns the same plan.
 const prompt = taskSequencePrompt(long);
-ok(prompt.includes('لا تعرضه') && prompt.includes('<task-sequence>'),
+ok(prompt.includes('لا تعرضه') && prompt.includes('<task-spec>'),
   'silent internal prompt');
 ok(w.includes('plan: sequence.sequence, sequence'), 'endpoint same plan');
 ok(w.includes('executed: false'), 'no execution claim');

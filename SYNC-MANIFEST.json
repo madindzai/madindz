@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 387,
- "total_bytes": 5322747,
+ "file_count": 388,
+ "total_bytes": 5336391,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 538200,
-   "md5": "9c595eeda1b0fdb875f460d060951b09"
+   "bytes": 546528,
+   "md5": "0757611c0468c7250b60f003bb73bd52"
   },
   {
    "path": "apple-touch-icon.png",
@@ -356,8 +356,8 @@
   },
   {
    "path": "extras.js",
-   "bytes": 53538,
-   "md5": "e50071b21103486ad0faf5a28b72c60a"
+   "bytes": 54102,
+   "md5": "139e6b525e13866e6a2880f4a1d6f7d4"
   },
   {
    "path": "favicon-16.png",
@@ -382,7 +382,7 @@
   {
    "path": "hybrid.js",
    "bytes": 3548,
-   "md5": "630ee391099cdb74856ce88d4e8efe9e"
+   "md5": "958c68ad2626ded02caea51a2467e146"
   },
   {
    "path": "i18n-dict.js",
@@ -407,7 +407,7 @@
   {
    "path": "index.html",
    "bytes": 30868,
-   "md5": "b8da68905c5059c2c6591fdec54ec1e2"
+   "md5": "f9db2178ee47a6de135cf4cee92376dd"
   },
   {
    "path": "integrated.js",
@@ -431,8 +431,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 148461,
-   "md5": "f962e5c8a855a71bd194ce8dd1196f12"
+   "bytes": 148809,
+   "md5": "b4fb3beacb2a1e7ff0973503de171a45"
   },
   {
    "path": "manifest.webmanifest",
@@ -1280,6 +1280,11 @@
    "md5": "0a1fed59e0c88ce92aded6b443d6797a"
   },
   {
+   "path": "tests/test_current_skill_load.js",
+   "bytes": 4396,
+   "md5": "21e479e3a617e2e673f28807774cc4ce"
+  },
+  {
    "path": "tests/test_deep_one_click.js",
    "bytes": 1112,
    "md5": "4ddf0e22ef569853b06e3d85a629d514"
@@ -1361,8 +1366,8 @@
   },
   {
    "path": "tests/test_google_updates.js",
-   "bytes": 7022,
-   "md5": "90fa52da24994d6bd1fa9015eec6c4fa"
+   "bytes": 7034,
+   "md5": "5b14b42b2dff571001634a20316dbd47"
   },
   {
    "path": "tests/test_header_overlap.js",
@@ -1786,8 +1791,8 @@
   },
   {
    "path": "tests/test_task_sequence.js",
-   "bytes": 3411,
-   "md5": "90275ba6187f1b3f6ddfcfd892fc2002"
+   "bytes": 3407,
+   "md5": "e6970dbccf223ddc2659262d7d991627"
   },
   {
    "path": "tests/test_trap_golden.js",

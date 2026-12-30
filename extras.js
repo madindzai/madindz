@@ -143,10 +143,17 @@ const cleanMemText=t=>String(t??'')
  .replace(/(?:سعر\s+الجملة|بالجملة|wholesale)[^\n،,.]*/gi,' ')
  .replace(/\d[\d\s.,]*\s*(?:دج|دينار(?:اً|ا)?|DA|DZD|ألف|الف)(?![\u0600-\u06FF])/gi,' ')
  .replace(/\s+/g,' ').trim().slice(0,300);
-const validMems=v=>Array.isArray(v)?v.filter(m=>m&&typeof m==='object'&&typeof m.text==='string'&&m.id!=null)
- .map(m=>({id:String(m.id),kind:typeof m.kind==='string'?m.kind:'note',text:cleanMemText(m.text)}))
- .filter(m=>m.text.length>=2):[];
-async function loadMems(){memItems=validMems(load(MEM_LOCAL,[]));memFrom='local';
+/* Local memory rotation: essential facts stay, ordinary notes expire
+   after 90 days, total capped at 30 newest. Runs on every load/save. */
+const memKind=t=>/(اسمي|اسم|مدينه|مدينة|ولايه|ولاية|مهنه|مهنة|لغه|لغة|هدف|نفضل|احب|أحب)/.test(t)?'essential':'note';
+const validMems=v=>{const now=Date.now();return (Array.isArray(v)?v:[])
+ .filter(m=>m&&typeof m==='object'&&typeof m.text==='string'&&m.id!=null)
+ .map(m=>{const text=cleanMemText(m.text);return{id:String(m.id),
+   kind:m.kind==='essential'||memKind(text)==='essential'?'essential':'note',
+   text,ts:Number(m.ts)||now}})
+ .filter(m=>m.text.length>=2&&(m.kind==='essential'||now-m.ts<90*864e5))
+ .sort((a,b)=>b.ts-a.ts).slice(0,30)};
+async function loadMems(){memItems=validMems(load(MEM_LOCAL,[]));save(MEM_LOCAL,memItems);memFrom='local';
   $('memSource').textContent='ذكريات هذا الجهاز والخادم — كل واحدة تُمسح وحدها';
   renderMems();
   try{const deviceId=localStorage.getItem('madindz-device')||'';
@@ -197,7 +204,7 @@ sw.onclick=()=>{let on=false;try{on=sessionStorage.getItem('madindz-no-memory')=
 $('memAdd').onclick=async()=>{const text=cleanMemText($('memNew').value);
   if(text.length<2){toast('اكتب ذكرى بلا هاتف لا سعر لا سر — ما تحفظ والو.');return}
   if(!$('memConsent').checked){toast('وافق على الحفظ أولاً — بلا موافقة ما يتحفظ والو.');return}
-  const all=validMems(load(MEM_LOCAL,[]));all.push({id:uid(),kind:'note',text});save(MEM_LOCAL,all);
+  const all=validMems(load(MEM_LOCAL,[]));all.unshift({id:uid(),kind:memKind(text),text,ts:Date.now()});save(MEM_LOCAL,validMems(all));
   $('memNew').value='';$('memConsent').checked=false;toast('تحفظت الذكرى على هذا الجهاز — نص برك.');loadMems();};
 
 /* per-user dashboard: own jobs/media/memory/chats only (server-enforced) */
