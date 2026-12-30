@@ -116,8 +116,8 @@ function trapClean(text) {
    (subject+level, or a named lesson) prepares the complete result;
    a missing subject/level asks ONE short question, never a summary.
    Internal skill id stays "bac"; visible name stays «درس وتمرين». */
-const SCHOOL_SUBJECT = /رياضيات|رياضه|فيزياء|علوم فيزيائيه|علوم طبيعيه|علوم الحياه|لغه عربيه|العربيه|ادب عربي|فرنسيه|انجليزيه|انكليزيه|تاريخ|جغرافيا|فلسفه|تربيه اسلاميه|تربيه مدنيه|تربيه بدنيه|تربيه فنيه|تربيه موسيقيه|اعلام الي|معلوماتيه|محاسبه|اقتصاد|تسيير|قانون|امازيغيه|كيمياء|علوم|math|mathematiques|physique|chimie|francais|anglais|arabe|histoire|geographie|philosophie|informatique|comptabilite|sciences|english|history|geography|philosophy|computer/;
-const SCHOOL_LEVEL = /ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|جذع مشترك|شعبه|سنه (اولي|اولى|اولا|اوال|ثانيه|ثالثه|رابعه|خامسه|سادسه|[1-6])|(اولي|اولى|اولا|اول|ثانيه|ثالثه|رابعه|خامسه) (ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|ثانويه)|[1-5](am|as|ap)\b|annee (moyenne|secondaire|primaire)|grade [0-9]|class [0-9]/;
+const SCHOOL_SUBJECT = /رياضيات|رياضه|فيزياء|علوم فيزيائيه|علوم طبيعيه|علوم الحياه|لغه عربيه|العربيه|ادب عربي|فرنسيه|انجليزيه|انكليزيه|تاريخ|جغرافيا|فلسفه|تربيه اسلاميه|تربيه مدنيه|تربيه بدنيه|تربيه فنيه|تربيه موسيقيه|اعلام|معلوماتيه|محاسبه|اقتصاد|تسيير|قانون|امازيغيه|كيمياء|علوم|طب|صيدله|هندسه|ادب|علم النفس|علم الاجتماع|تسويق|اداره اعمال|math|mathematiques|physique|chimie|francais|anglais|arabe|histoire|geographie|philosophie|informatique|comptabilite|sciences|english|history|geography|philosophy|computer/;
+const SCHOOL_LEVEL = /ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|جذع مشترك|شعبه|سنه (اولي|اولى|اولا|اوال|ثانيه|ثالثه|رابعه|خامسه|سادسه|[1-6])|(اولي|اولى|اولا|اول|ثانيه|ثالثه|رابعه|خامسه) (ابتدائي|ابتداي\u0654?ي|متوسط|ثانوي|ثانويه)|[1-5](am|as|ap)\b|annee (moyenne|secondaire|primaire)|grade [0-9]|class [0-9]|جامعه|جامعي|ليسانس|ماستر|دكتوراه|universite|university/;
 function schoolIntent(text) {
   const s = trapClean(text);
   const lead = s.trim();
@@ -130,7 +130,11 @@ function schoolIntent(text) {
   const exam = /(?<![\u0600-\u06FF])(?:ال)?(فرض|فروض|اختبار|اختبارات|امتحان|امتحانات|تقويم)(?![\u0600-\u06FF])|موضوع اختبار|مواضيع اختبارات|devoir|examen|composition|\btest\b|\bexam\b/.test(s);
   const lesson = /(?<![\u0600-\u06FF])(?:ال)?(درس|دروس)(?![\u0600-\u06FF])|\blecon\b|\blesson\b|\bcours\b/.test(s);
   const exercises = /(?<![\u0600-\u06FF])(?:ال)?(تمرين|تمارين)(?![\u0600-\u06FF])|\bexercices?\b|\bexercises?\b/.test(s);
-  if (!exam && !lesson && !exercises) return null;
+  // Primary -> university (owner): lecture = lesson, university
+  // research / graduation thesis = research pack, same complete rule.
+  const lecture = /(محاضره|محاضرات|\bcours magistral\b|\blecture\b)/.test(s);
+  const research = /(بحث جامعي|مذكره تخرج|مذكره ماستر|مذكره ليسانس|بحث تخرج|projet de fin|memoire de|thesis|research paper)/.test(s);
+  if (!exam && !lesson && !exercises && !lecture && !research) return null;
   const subject = SCHOOL_SUBJECT.test(s);
   const level = SCHOOL_LEVEL.test(s);
   const term = /(الفصل|فصل|ثلاثي|trimestre|term)\s*(الاول|اولا|اولي|1|الثاني|ثاني|2|الثالث|ثالث|3)?/.test(s);
@@ -139,7 +143,7 @@ function schoolIntent(text) {
   // is enough detail even without subject/level words.
   const namedLesson = /(?<![\u0600-\u06FF])(?:ال)?(?:درس|lecon|lesson)\s+(?!سنه|اولي|اولى|اول|ثانيه|ثالثه|رابعه|خامسه|الفصل|فصل|في\b)[\u0600-\u06FFa-z]{3,}/.test(s) ||
     /في درس\s+[\u0600-\u06FFa-z]{3,}/.test(s);
-  const teacher = /(مذكره|لاستاذ|للاستاذ|للمعلم|للتلاميذ|enseignant)/.test(s);
+  const teacher = /(مذكره درس|لاستاذ|للاستاذ|للمعلم|للتلاميذ|enseignant)/.test(s) && !research;
   const find = /(وجدلي|وجد لي|حوس|نحوس|ابحث|قلب علي|دور علي|مواضيع|pdf|روابط|رابط|cherche|recherche|\bsearch\b|find me|look for)/.test(s) ||
     (exam && /\b20(1[5-9]|2[0-9])\b/.test(s));
   const noSolution = /(بلا حل|بدون حل|من دون حل|sans correction|without answers)/.test(s);
@@ -149,9 +153,10 @@ function schoolIntent(text) {
   // a complete pack across the main subjects, not a missing subject.
   const pack = yearPack || ((exam || lesson) && term &&
     /(كامله|كامل|كل المواد|جميع المواد)/.test(s));
-  const kind = pack ? "pack" : exam ? "exam" : lesson ? "lesson" : "exercises";
+  const kind = research ? "research" : pack ? "pack" : exam ? "exam" : (lesson || lecture) ? "lesson" : "exercises";
   const missing = [];
-  if (!namedLesson) {
+  if (research && subject) { /* named field is enough */ }
+  else if (!namedLesson && !(lecture && subject)) {
     if (!pack && !subject) missing.push("subject");
     if (!level) missing.push("level");
   }
@@ -187,6 +192,8 @@ function schoolContract(school, lang) {
       (school.subject ? " في المادة المطلوبة" : " في المواد الأساسية كل واحدة بأسئلة قصيرة") +
       (school.noSolution ? "، وبلا حل كما طلب المستخدم."
         : "، ثم «التصحيح» منفصلاً ومختصراً لكل سؤال.")
+    : school.kind === "research"
+    ? "بحث/مذكرة كاملة الهيكل جاهزة: عنوان، مقدمة، إشكالية وأسئلة، خطة فصول ومباحث بمحتوى مركز لكل فصل، خاتمة ونتائج، وقائمة مراجع بفراغات […] لا مراجع مخترعة."
     : school.kind === "lesson"
     ? "العنوان فيه المادة أو الدرس والسنة والفصل إن ذُكرت، ثم أهداف قصيرة وشرح مركز بأمثلة محلولة خطوة بخطوة، ثم تطبيق/تمرين وتصحيحه، وخلاصة في سطرين أخيراً فقط."
     : "تمارين متدرجة كاملة في الدرس/المادة المطلوبة، ثم تصحيح كل تمرين بخطواته.";
@@ -212,6 +219,101 @@ function schoolFollowUp(cleaned) {
   if (!school || school.complete) return "";
   const combined = prev + " " + last;
   return schoolIntent(combined) ? combined : "";
+}
+/* Ready-result asks (owner screenshots 30 Dec): a CV ask WITH full
+   details («اسمي حكيم… خبرتي 10 سنوات… وجدلي CV») came back as
+   generic praise, then a list of questions, then an invented email
+   and a cut reply. Same rule as school for every daily deliverable —
+   CV, cover/official/handwritten letter, complaint, consultation,
+   daily writing: deliver the complete ready result NOW from the
+   given facts only, […] for what is missing, never invented contact
+   details, never an interrogation; one short question only when the
+   one essential thing (a letter's purpose, a consultation's topic)
+   is absent. A CV template with placeholders is usable, so bare
+   «وجدلي CV» delivers instead of asking. */
+function readyIntent(text) {
+  const s = trapClean(text);
+  const lead = s.trim();
+  // Object of another verb is not a deliverable order.
+  if (/^(ترجم|لخص|اختصر|tarjem|lakhes|resume|traduis|translate|summarize)(?=[\s:،,]|$)/.test(lead))
+    return null;
+  // Job listings are search, not a document («وجدلي وظائف في الجزائر»).
+  const listings = /(وظائف|عروض عمل|offres d'emploi|\bjobs\b)/.test(s) &&
+    !/(سيره ذاتيه|\bcv\b|رساله تحفيزيه|طلب عمل)/.test(s);
+  if (listings) return null;
+  const verb = /(اكتب|حرر|حضر|وجد|وجدلي|جهز|دير|اعمل|اصنع|صاوب|ضبط|رتب|نظم|حاب|بغيت|نحب|نحتاج|خصني|لازمني|اعطيني|ecris|redige|prepare|fais|write|prepare|draft|make)/.test(s);
+  let kind = null, skill = "write";
+  if (/سيره ذاتيه|سيفي|\bcv\b|curriculum vitae|mon resume|my resume/.test(s)) {
+    kind = "cv"; skill = "jobs";
+  } else if (/رساله تحفيزيه|رساله تقديم|طلب عمل|طلب توظيف|lettre de motivation|cover letter|motivation letter/.test(s)) {
+    kind = "cover"; skill = "jobs";
+  } else if (/طلب خطي|نموذج طلب|طلب رسمي|رساله رسميه|طلب اداري|تصريح شرفي|طلب (سكن|منحه|اجازه|عطله|شهاده|ترخيص|اعاده|تحويل|تسجيل)|رساله (لطبيب|للطبيب|لبلديه|للبلديه|لاداره|للاداره|لمدير|للمدير|رسميه)|demande manuscrite|lettre administrative|demande officielle/.test(s)) {
+    kind = "admin"; skill = "admin";
+  } else if (/رساله استقاله|استقالتي|شكوي|شكايه|رساله اعتذار|اعتذار رسمي|تفويض|وكاله خاصه|lettre de demission|plainte|resignation letter|complaint letter/.test(s)) {
+    kind = "letter"; skill = "admin";
+  } else if (/استشاره|استشيرك|نصيحتك في|رايك في مشروع|مشوره|consultation|conseil pour|advice on/.test(s)) {
+    kind = "consult"; skill = "explain";
+  } else if (verb && /(رساله (ل|الي|واتساب|لصديق|لزبون|تهنئه)|رد (مهذب|علي|لزبون)|اعلان (بيع|منتج|خدمه|وظيفه)|وصف منتج|دعوه|تهنئه|تعزيه|نص اعلاني|منشور بيع|عرض سعر|فاتوره|جدول (يومي|اسبوعي)|خطه يوم|قائمه مشتريات|وصفه)/.test(s)) {
+    kind = "daily"; skill = "write";
+  } else if (/^(اكتب|حرر|حضر|وجد|وجدلي)(لي)?\s+(لي\s+)?(رساله|طلب|نص)\s*[؟?!.]*$/.test(lead)) {
+    kind = "letter"; skill = "admin";
+  }
+  if (!kind) return null;
+  // «كيفاش نكتب CV» is a how-to: complete guide + template (consult),
+  // still a ready result, never a bare explanation.
+  const howto = /(كيفاش|كيف|كفاش|comment|how (to|do))/.test(s) &&
+    !/(اسمي|خبرتي|عمري|هاتفي)/.test(s);
+  if (howto && kind === "cv") { kind = "consult"; skill = "explain"; }
+  const bare = lead.replace(/^(اكتب|حرر|حضر|وجد|وجدلي|جهز|دير|اعطيني|ecris|write|prepare)\s+(لي\s+)?/, "")
+    .replace(/[؟?!.،,]/g, " ").trim().split(/\s+/).filter(Boolean).length <= 2;
+  const missing = (kind === "letter" && bare) ? "purpose"
+    : (kind === "consult" && bare) ? "topic" : null;
+  return { kind, skill, missing, complete: !missing };
+}
+function readyQuestion(ready, lang) {
+  if (lang === "fr") return ready.missing === "topic"
+    ? "Sur quel sujet ?" : "À qui, et pour quel objet ?";
+  if (lang === "en") return ready.missing === "topic"
+    ? "On what topic?" : "To whom, and for what purpose?";
+  return ready.missing === "topic" ? "في أي موضوع؟" : "لمن، وما موضوعها؟";
+}
+function readyContract(ready, lang) {
+  if (!ready || !ready.complete) return "";
+  const head = lang === "fr"
+    ? "\nContrat résultat prêt: livre le résultat complet et utilisable maintenant, sans préambule ni liste de questions. "
+    : lang === "en"
+    ? "\nReady-result contract: deliver the complete usable result now, no preamble and no list of questions. "
+    : "\nعقد النتيجة الجاهزة: سلّم النتيجة كاملة جاهزة للاستعمال الآن، بلا مقدمة مدح وبلا قائمة أسئلة. ";
+  const body = ready.kind === "cv"
+    ? "سيرة ذاتية شاملة كاملة كل أقسامها جاهزة للنسخ والتنزيل كما هي: الاسم والمسمى المهني، معلومات التواصل كما أعطاها المستخدم حرفياً، الملخص المهني، الخبرة العملية، التعليم، المهارات، اللغات، الشهادات والدورات، المشاريع أو الإنجازات، والاهتمامات عند الحاجة؛ قسم بلا معطيات يبقى بفراغ […] لا يُحذف ولا يُخترع، والمهارات من مجاله فقط دون ادعاء أدوات لم يذكرها."
+    : ready.kind === "cover"
+    ? "رسالة تقديم/تحفيزية كاملة: مخاطبة، منصب ومؤسسة كما ذُكرا، خبرة المستخدم كما أعطاها، خاتمة مهنية وتوقيع."
+    : ready.kind === "admin"
+    ? "نموذج طلب خطي/رسمي كامل جاهز للنسخ: مكان وتاريخ بفراغات، المرسل والمرسل إليه، الموضوع، متن مهذب، خاتمة وتوقيع؛ بلا اختراع قانون أو أجل أو وثيقة مطلوبة."
+    : ready.kind === "letter"
+    ? "رسالة كاملة جاهزة للنسخ: مخاطبة، موضوع واضح، متن مهذب مرتب، خاتمة وتوقيع."
+    : ready.kind === "consult"
+    ? "استشارة كاملة: خلاصة الرأي أولاً، تحليل قصير، خياران على الأقل بميزة وعيب، توصية واضحة، وخطوات عملية مرقمة؛ ما نقص وغيّر الحكم اذكره افتراضاً معلناً في سطر، لا قائمة أسئلة."
+    : "النص اليومي المطلوب كاملاً جاهزاً للنسخ أو الاستعمال مباشرة، بصيغة تناسب جمهوره.";
+  return head + body +
+    " من معطيات المستخدم في المحادثة فقط: ممنوع اختراع بريد أو هاتف أو شركة أو تاريخ أو شهادة أو مهارة لم يذكرها، والناقص فراغ واضح […] يملؤه بنفسه. لا تسأل إلا إن غاب ما يستحيل معه التسليم، وسؤالاً واحداً قصيراً في آخر سطر فقط. أكمل حتى النهاية داخل هذا الرد: اختصر الحشو لا النتيجة، ولا تقطع في المنتصف. لغة واحدة كاملة هي لغة الواجهة.";
+}
+/* «تحسينات» / «ضبطها» after a CV/letter ask improves THAT deliverable
+   with its facts, never a fresh generic chat. */
+function readyFollowUp(cleaned) {
+  const users = (Array.isArray(cleaned) ? cleaned : [])
+    .filter(m => m.role === "user");
+  if (users.length < 2) return "";
+  const last = users[users.length - 1].content.trim();
+  if (!last || last.length > 60) return "";
+  if (!/^(تحسينات|حسنها|حسنه|ضبطها|ضبطه|رتبها|رتبها لي|طورها|عدلها|نعم|ايه|اه|كمل|زيد|ameliore|améliore|improve|fix it)[؟?!.\s]*$/i
+      .test(normalizeText(last)) && !readyIntent(last)) return "";
+  for (let i = users.length - 2; i >= 0; i--) {
+    const prev = users[i].content;
+    if (readyIntent(prev)) return prev + " " + last;
+    if (prev.trim().length > 60) return "";
+  }
+  return "";
 }
 // Every external fetch gets a hard timeout: a hung upstream must not hang chat.
 // A caller signal (client disconnect / shared deadline) is combined, never
@@ -688,6 +790,9 @@ function detectDomain(text) {
 // Single skill path for route + chat: specific intent wins; a domain
 // (teacher/jobs/admin/bac/medical/training) wins over generic verbs.
 function resolveSkill(text) {
+  const ready = readyIntent(text);
+  if (ready && !(schoolIntent(text) && schoolIntent(text).complete))
+    return ready.skill;
   const intent = detectSkillIntent(text);
   const domain = detectDomain(text);
   const generic = ["write", "explain", "summarize", "translate", "code", "chat"];
@@ -717,7 +822,7 @@ function followUpSkill(text, cleaned) {
     if (String(raw || "").trim().length > 60) return false;
     return !t || t.length <= 2 || /^\d+$/.test(t) ||
       /^(نعم|ايه|اه|اوكي|صح|تمام|كمل|زيد|زيدني|زيد شويه|و بعد|وبعد|بعد|علاش|علاه|كيفاش|كفاش|الاول|الثاني|الثالث|هذيك|هذاك|نفس الشي|zid|kammel|kamel|w ba3d|ba3d|3lach|kifach|(نعم|ايه|اه) كمل)$/.test(t) ||
-      /^(قصرها|نفسها|بدلها|وحده اخري|زيدها|نقصها|طولها|رسميه اكثر|بالفرنسيه|بالانجليزيه|اقصر|اطول|بدل غير|غير غير|قصر شويه|طول شويه)/.test(t) ||
+      /^(قصرها|نفسها|بدلها|وحده اخري|زيدها|نقصها|طولها|رسميه اكثر|بالفرنسيه|بالانجليزيه|اقصر|اطول|بدل غير|غير غير|قصر شويه|طول شويه|تحسينات|حسنها|ضبطها|رتبها|طورها|عدلها)/.test(t) ||
       /(للنصف|كيفها|من وين حبست|رسميه اكثر)$/.test(t);
   };
   if (!shape(text)) return null;
@@ -797,6 +902,7 @@ function complexityScore(skill, text, grounded) {
   if (["bac", "teacher"].includes(skill) && schoolIntent(t)) score += 25;
   else if (skill === "orchestrate") score += 35;
   else if (["jobs", "admin", "training"].includes(skill)) score += 20;
+  if (readyIntent(t)) score += 35;
   if (skill === "jobs" && t.trim().length > 45 &&
       !/سطرين|قصير|مختصر/.test(s)) score += 15;
   else if (["write", "poster", "design", "cinematic", "mesh", "toolconnect",
@@ -923,6 +1029,9 @@ function genParams(skill, text, grounded, simple) {
     g.max_tokens = Math.max(g.max_tokens, 700); }
   if (skill === "translate")
     g.max_tokens = Math.min(1600, Math.max(700, String(text || "").length));
+  const ready = readyIntent(text);
+  if (ready && !simple)
+    g.max_tokens = Math.max(g.max_tokens, ready.kind === "daily" ? 1000 : 1600);
   if (simple) g.max_tokens = 160;
   else if (skill === "chat" && String(text || "").trim().length < 80)
     g.max_tokens = grounded ? 700 : 280;
@@ -1076,7 +1185,8 @@ function historySummary(cleaned, windowSize = 6) {
 const TECH_LEXICON = ["كونيكسيون","نافيكاتور","ليان","كونط","مودباس","ميزاجور","تيليشارجي","أنسطالي","بلونطا","روديماري","أكتياليزي","فيشي","دوسي","كابتور","ديكرون","فليكسي","فورفي","ريزو","ويفي","بيسي","بورتابل","ميموار","شارجور","تبيراطا"];
 function replyQualityBad(text, mode, opts = {}) {
   const t = String(text || "");
-  if (t.trim().length < 40) return false;
+  if (t.trim().length < 40)
+    return Boolean(opts.ready && !opts.prefix);
   const tokens = t.split(/[^\u0600-\u06FFa-zA-Z]+/).filter(Boolean);
   const lex = tokens.filter(x => TECH_LEXICON.includes(x)).length;
   if (lex >= 4) return true;
@@ -1113,7 +1223,8 @@ function replyQualityBad(text, mode, opts = {}) {
     const bareEn = t.replace(/```[\s\S]*?```/g, " ")
       .replace(/«[^»]*»|"[^"]*"/g, " ")
       .replace(/https?:\/\/\S+/g, " ")
-      .replace(/\[[^\]]*\]\([^)]*\)/g, " ");
+      .replace(/\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, " ");
     const LATIN_OK = new Set(["play", "store", "android", "iphone",
       "samsung", "whatsapp", "google", "youtube", "facebook",
       "instagram", "tiktok", "telegram", "windows", "linux", "html",
@@ -1158,6 +1269,26 @@ function replyQualityBad(text, mode, opts = {}) {
         !/(تمرين|سؤال|وضعيه|وضعية|exercise|question)/i.test(t)) return true;
     if (/(ملخص عام|نظره عامه|نظرة عامة)/.test(n) &&
         !/(تمرين|تطبيق|سؤال|التصحيح)/.test(t)) return true;
+  }
+  /* Ready-result gate (owner CV screenshots): a deliverable that
+     interrogates instead of delivering, invents an email/phone the
+     user never gave, or returns a short generic stub is bad. */
+  if (opts.ready) {
+    if ((t.match(/[؟?]/g) || []).length >= 2) return true;
+    if (/(قبل ان ابدا|دعني اسالك|بعض الاسئله|احتج منك|ارجو ان تزودني|زودني بالتفاصيل|معلومات اساسيه|هل لديك خبره|ما هي اللغه البرمجيه)/.test(n))
+      return true;
+    const given = String(opts.userText || "").toLowerCase();
+    const emails = t.toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || [];
+    if (emails.some(e => !given.includes(e))) return true;
+    const givenDigits = given.replace(/\D/g, "");
+    const phones = t.match(/(?:\+?\d[\s-]?){9,}\d/g) || [];
+    if (phones.some(ph => !givenDigits.includes(ph.replace(/\D/g, ""))))
+      return true;
+    if (!opts.prefix && opts.ready !== "daily" && t.trim().length < 300)
+      return true;
+    if (!opts.prefix && opts.ready === "cv" &&
+        !/(الخبره|الخبرة|التعليم|المهارات|experience|education|skills|expérience|compétences)/i.test(t))
+      return true;
   }
   const words = tokens.map(x => normalizeText(x));
   if (words.length >= 18) {
@@ -1840,6 +1971,8 @@ function needsSearch(text) {
     return false;
   const school = schoolIntent(text);
   if (school && school.find) return true;
+  const ready = readyIntent(text);
+  if (ready && ready.kind !== "consult") return false;
   return /اخبار|actualité|actualite|\bnews\b|اخر التطورات|ما الجديد|سعر|اسعار|ثمن|شحال (يدير|يوصل|يكلف)|كم (سعر|ثمن)|طقس|meteo|météo|\bweather\b|\bforecast\b|\blatest\b|prix|\bprice\b|combien (coute|coûte)/.test(s) ||
     // Explicit search / links / download: the user asked for sources.
     /(ابحث|ابحثي|حوس|حوسلي|نحوس|قلب علي|دور علي|شوفلي|وجدلي|وجد لي|cherche|recherche|\bsearch\b|look for|find me)/.test(s) ||
@@ -3961,12 +4094,13 @@ async function handleChat(request, env, ctx) {
       .filter(m => m && m.role === "user").pop()?.content || "";
     if (/حاسوبي|ويندوز|windows|فحص النظام/.test(normalizeText(lastTxt))) persona = "code";
     else if (/أفكار مشاريع|فكرة مشروع|مشروع جديد|دراسة مشروع/.test(normalizeText(lastTxt))) persona = "code";
-    else if (/برمج|كود|python|javascript|debug/.test(normalizeText(lastTxt))) persona = "code";
+    else if (/برمج|كود|python|javascript|debug/.test(normalizeText(lastTxt)) && !readyIntent(lastTxt)) persona = "code";
     else if (/فيديو|ريلز|shorts|سكريبت|مونتاج|\bvideo\b|\breels\b|montage/.test(normalizeText(lastTxt))) persona = "content";
     // bac/admin/jobs/teacher/training: persona stays general; the domain
     // skill below serves the request as one feature among many.
   }
-  if (persona !== "general" && ["chat", "write", "explain"].includes(skill))
+  if (persona !== "general" && ["chat", "write", "explain"].includes(skill) &&
+      !readyIntent(lastUser.content))
     skill = PERSONAS[persona].skill;
   const raw = Array.isArray(body.messages) ? body.messages.slice(-MAX_MESSAGES) : [];
   const cleaned = [];
@@ -3982,7 +4116,8 @@ async function handleChat(request, env, ctx) {
   const workspace = validWorkspace(body.workspace);
   if (!workspace) return json({ error: "workspace" }, 400);
   const lastUser = cleaned[cleaned.length - 1];
-  const askText = schoolFollowUp(cleaned) || lastUser.content;
+  const askText = schoolFollowUp(cleaned) || readyFollowUp(cleaned) || lastUser.content;
+  const ready = readyIntent(askText);
   const school = schoolIntent(askText);
   let resolved = lastUser ? resolveSkill(askText) : "chat";
   if (resolved === "chat" && lastUser)
@@ -3997,6 +4132,7 @@ async function handleChat(request, env, ctx) {
     skill = resolved;
   if (/\bhtml\b|صفحة\s*(?:ويب|html)|page\s*(?:web|html)|web\s*page|landing\s*page/i.test(lastUser.content) &&
       ["code", "design"].includes(skill)) skill = "code";
+  if (ready) skill = ready.skill;
   if (persona === "admin" && domain === "jobs") skill = "jobs";
   if (persona === "teacher" && domain === "bac") skill = "bac";
   let memoryOn = false; // set in the parallel enrichment below
@@ -4016,6 +4152,11 @@ async function handleChat(request, env, ctx) {
     ? hijriEventAnswer(lastUser.content, uiLang) : "";
   if (dateAnswer) { budget.dispose();
     return json({ reply: dateAnswer, language: uiLang }); }
+  if (ready && !ready.complete && !body.image && !shortcut) {
+    budget.dispose();
+    return json({ reply: readyQuestion(ready, uiLang),
+      language: uiLang });
+  }
   if (school && !school.complete && !body.image && !shortcut) {
     budget.dispose();
     return json({ reply: schoolQuestion(school, uiLang),
@@ -4110,6 +4251,11 @@ async function handleChat(request, env, ctx) {
   }
 
   if (school && school.complete) system += schoolContract(school, uiLang);
+  if (ready && ready.complete) system += readyContract(ready, uiLang);
+  const readyOpts = ready && ready.complete
+    ? { ready: ready.kind,
+        userText: cleaned.filter(m => m.role === "user")
+          .map(m => m.content).join("\n") } : {};
   const schoolOpts = school && school.complete
     ? { school: true, schoolSolution: school.solution,
         schoolKind: school.kind } : {};
@@ -4360,7 +4506,7 @@ async function handleChat(request, env, ctx) {
             gateChecked = true;
             if (replyDialect === "fusha" &&
                 replyQualityBad(cleanReply(captured), replyDialect,
-                  { grounded, boundedConfidence, prefix: true, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts })) suppress = true;
+                  { grounded, boundedConfidence, prefix: true, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts })) suppress = true;
           }
           if (!suppress && gateChecked) emitFiltered(controller, false);
         }
@@ -4379,7 +4525,7 @@ async function handleChat(request, env, ctx) {
         };
         if (filtering && !gateChecked && replyDialect === "fusha")
           suppress = replyQualityBad(cleanReply(captured), replyDialect,
-            { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts });
+            { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts });
         if (filtering && suppress) {
           // One strong-model retry with an explicit correction; the bad
           // text was never emitted. Retry failure keeps the original.
@@ -4389,14 +4535,14 @@ async function handleChat(request, env, ctx) {
             const out = await aiRun(env, TEXT_MODEL, { messages: [
               ...messages,
               { role: "system", content: "الجواب السابق كان مختلطاً أو غير مفهوم أو فيه دارجة. أعد من الصفر: افهم قصد المستخدم من المحادثة، وأجب عنه مباشرة بالعربية الفصحى البسيطة فقط. ممنوع الدارجة نهائياً، ودون قوائم كلمات أو خطوات عامة جاهزة أو تكرار. إذا وردت مصادر مسترجعة فاستشهد بعلاماتها كما هي ولا تخترع مصدراً." +
-                schoolContract(school, uiLang) },
+                schoolContract(school, uiLang) + readyContract(ready, uiLang) },
             ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 },
             { budget });
             if (out && (out.truncated || out.finish_reason === "length"))
               finishReason = "length";
             const retry = cleanReply(String((out && out.response) || "").trim());
             if (retry && !replyQualityBad(retry, replyDialect,
-                { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts })) captured = retry;
+                { grounded, boundedConfidence, news: newsAnswer, posterNews, readyResult: ["write", "poster"].includes(skill), needsLinks: linksAsked && searchResults.length > 0, ...schoolOpts, ...readyOpts })) captured = retry;
           } catch {}
           ensureLinks();
           emitted = 0;
@@ -5191,7 +5337,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T07:53:27.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T08:02:35.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

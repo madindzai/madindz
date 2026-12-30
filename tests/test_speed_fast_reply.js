@@ -27,6 +27,7 @@ function grabFn(name) {
 const ctx = vm.createContext({ console });
 for (const name of ['MASTER_CORE', 'TRUTH_RULES', 'DIALECT_RULES', 'FORMAT_CONTRACT', 'SYSTEM', 'SKILLS', 'PERSONAS', 'DIALECT_GUIDE', 'DIALECT_NAMES', 'GEN'])
   vm.runInContext(grab(name), ctx);
+vm.runInContext('const readyIntent=()=>null;', ctx);
 for (const name of ['normalizeText', 'isSimpleChat', 'genParams'])
   vm.runInContext(grabFn(name), ctx);
 const { SYSTEM, SKILLS, PERSONAS, DIALECT_GUIDE, DIALECT_NAMES, isSimpleChat, genParams } = ctx;

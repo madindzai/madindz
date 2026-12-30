@@ -47,7 +47,7 @@ ok(ctx.GEN.chat.temperature === 0.35 && ctx.GEN.explain.temperature === 0.25 &&
   'factual temps cold');
 ok(ctx.GEN.write.temperature > ctx.GEN.chat.temperature, 'creative stays warmer');
 const gctx = {};
-vm.runInNewContext(w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Trim history')) +
+vm.runInNewContext('const readyIntent=()=>null;' + w.slice(w.indexOf('const MASTER_CORE'), w.indexOf('// Trim history')) +
   '\nthis.genParams=genParams;', gctx);
 ok(gctx.genParams('explain', 'x', true, false).top_p === 0.85, 'grounded top_p 0.85');
 ok(gctx.genParams('explain', 'x', true, false).temperature <= 0.2, 'grounded temp capped');
