@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 344,
- "total_bytes": 4712543,
+ "file_count": 345,
+ "total_bytes": 4722014,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 329493,
-   "md5": "01eb463356b074832dbc18bc97285e82"
+   "bytes": 334848,
+   "md5": "66a4e5cd3368a747ce0f83b38b00d40b"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1608,6 +1608,11 @@
    "path": "tests/test_task_sequence.js",
    "bytes": 3411,
    "md5": "90275ba6187f1b3f6ddfcfd892fc2002"
+  },
+  {
+   "path": "tests/test_trap_golden.js",
+   "bytes": 4116,
+   "md5": "d94fb83e4bd2b5192f4125bbbb7649e0"
   },
   {
    "path": "tests/test_turnstile_loop.js",

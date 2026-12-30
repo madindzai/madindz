@@ -266,10 +266,78 @@ function detectDialect(text) {
     return /[\u0600-\u06FF]/.test(norm) ? "dz" : null;
   return ranked[0][0];
 }
-function detectSkillIntent(text) {
-  // Accent-folded copy: résumé/écris must route like resume/ecris.
-  const s = normalizeText(text).normalize("NFD")
+/* Trap layer (owner 30 Dec, measured 30/46 before): quoted text is
+   data, never an instruction; a negated clause yields to what follows
+   it in every language shape; an opinion/question about a wing noun
+   is explain, not the wing; two ordered verbs deliver the final
+   result with both steps kept (compoundSteps feeds the prompt). */
+const TRAP_VERB = "(?:ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|صلح|صحح|راجع|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|traduis|explique|ecris|translate|summarize|explain|write|fix|review)";
+const TRAP_SKILL = { "ترجم": "translate", "لخص": "summarize",
+  "اختصر": "summarize", "اشرح": "explain", "فسر": "explain",
+  "اكتب": "write", "حرر": "write", "صلح": "code", "صحح": "code",
+  "راجع": "code", "tarjem": "translate", "lakhes": "summarize",
+  "echrah": "explain", "achrah": "explain", "kteb": "write",
+  "aktab": "write", "resume": "summarize", "traduis": "translate",
+  "explique": "explain", "ecris": "write", "translate": "translate",
+  "summarize": "summarize", "explain": "explain", "write": "write",
+  "fix": "code", "review": "code" };
+function trapClean(text) {
+  let s = normalizeText(text).normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+  // Quoted content is the object being worked on, not a new order.
+  s = s.replace(/"[^"]*"|«[^»]*»/g, " ");
+  // Negated first clause yields: «بلا ما تلخص، ترجم برك»,
+  // «ما نيش حاب منشور، حاب نفهم», "ne traduis pas, explique",
+  // "don't summarize, just translate". Only when the negated part
+  // names a skill verb/noun, so ordinary sentences stay intact.
+  const neg = s.trim().match(new RegExp(
+    "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
+  if (neg && new RegExp(TRAP_VERB +
+      "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود", "i").test(neg[1]))
+    s = neg[2];
+  return s;
+}
+function compoundSteps(text) {
+  const s = trapClean(text);
+  const re = new RegExp("(?:^|[\\s،,])(" + TRAP_VERB +
+    ")(?:و|ها|ه|لي|moi|-moi)?(?=[\\s،,:]|$)", "gi");
+  const hits = [];
+  let m;
+  while ((m = re.exec(s)) !== null)
+    hits.push({ verb: m[1].toLowerCase(), at: m.index });
+  if (hits.length < 2) return [];
+  const between = s.slice(hits[0].at, hits[1].at);
+  if (!/ومن بعد|من بعد|ثم|وبعدها|بعدها|puis|ensuite|then|men ba3d|ba3d|\sو\s|،/.test(between))
+    return [];
+  return hits.map(h => TRAP_SKILL[h.verb]).filter(Boolean);
+}
+function detectSkillIntent(text) {
+  const s = trapClean(text);
+  // Opinion / why-question about a deceptive noun is explain:
+  // «واش رايك في هذا المنشور؟» «علاش الاستوديو ما يخدمش؟»
+  // «هذا الكود واش يدير؟» — the noun never steals the question.
+  if (/واش رايك|شنو رايك|wach rayek|que penses|what do you think/.test(s))
+    return "explain";
+  if (/^(علاش|علاه|pourquoi|why)(?=[\s؟?]|$)/.test(s.trim()) &&
+      !/^(علاش|علاه)\s+(ما|لا)\s+(ترجم|لخص|اكتب|اشرح)/.test(s.trim()))
+    return "explain";
+  if (/(هذا|هاد|had).{0,20}(كود|code).{0,20}(واش يدير|شنو يدير|what does|que fait)/.test(s) ||
+      /(واش يدير|شنو يدير).{0,20}(هذا|هاد).{0,10}(كود|code)/.test(s))
+    return "explain";
+  if (/حاب نفهم|بغيت نفهم|je veux comprendre|i want to understand/.test(s))
+    return "explain";
+  // Two ordered requests: final deliverable routes, both steps run.
+  if (/(ومن بعد|من بعد|ثم|وبعدها).{0,20}(دير|اعطيني|حضر).{0,15}تمرين/.test(s))
+    return "bac";
+  const steps = compoundSteps(text);
+  if (steps.length >= 2) {
+    const last = steps[steps.length - 1];
+    if (last === "write" && /(طلب|رساله).{0,30}(رسمي|خطي|بلديه|اداره)/.test(s))
+      return "admin";
+    if (last === "write" && /(كود|برنامج|داله|html)/.test(s)) return "code";
+    if (/(دير|اعطيني|حضر).{0,15}تمرين/.test(s)) return "bac";
+    return last;
+  }
   // One clear path: the most specific deliverable wins before generic
   // write/explain/code words can steal the request.
   if (/افتح حاسوبي|تحكم في حاسوبي|نفذ.*(علي|في) (حاسوبي|جهازي|الهاتف)|جسر.*(حاسوب|جهاز|هاتف)|remote bridge|windows bridge/.test(s)) return "bridge";
@@ -355,7 +423,12 @@ function detectSkillIntent(text) {
   if (/(صفحه|ملف|موقع).{0,20}(html|اتش تي ام ال)|html.{0,20}(كامل|واحد|فيه|معاينه)/.test(s)) return "code";
   if (/اشرح|شرح|فسر|فهمني|معني|كيفاش|كفاش|علاش|علاه|واش ندير|واش رايك|نصيحه|انصحني|كيف يعمل|\bexplain\b|explique|pourquoi|comment fonctionne/.test(s)) return "explain";
   if (/كود|برمج/.test(s)) return "code";
-  if (/اكتب|حرر|صياغه|صاوب|مقال|اعلان|منشور|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b/.test(s)) return "write";
+  // A bare noun is a statement, not an order: «المنشور تاع البارح
+  // عجبني» is chat. Writing needs a verb or a request marker.
+  if (/(دير|اعمل|اصنع|جهز|حضر|صاوب).{0,20}منشور/.test(s)) return "poster";
+  if (/اكتب|حرر|صياغه|صاوب|رد مهذب|رد علي زبون|\bwrite\b|\bredige\b|ecris|\bessay\b/.test(s) ||
+      /(حاب|بغيت|دير|اعمل|اصنع|جهز|حضر).{0,20}(اعلان|مقال|نص|رساله|قصه)/.test(s))
+    return "write";
   return null;
 }
 function wantsFusha(text) {
@@ -680,8 +753,13 @@ function intentRoute(skill, text, opts = {}) {
     return { intent: "simple", tier: "fast", prompt: "small", think: false };
   if (CAP_Q.test(normalizeText(t)) && !opts.image)
     return { intent: "identity", tier: "fast", prompt: "small", think: false };
-  if (skill === "chat" && words.length <= 2 && !opts.deep && !opts.shortcut && !opts.image &&
-      !(opts.history > 1))
+  // Vague pronoun order with no antecedent («دير فيه حاجة»,
+  // «واش ندير فيه؟», «صلحها»): ask one question, never guess.
+  // With history it is a follow-up and continues normally.
+  const vague = /^(دير|اعمل|صلح|بدل|غير|كمل|زيد)(\s+(فيه|فيها))?(\s*(ها|ه|حاجه|شي|شيء))?\s*[؟?!.]*$/.test(normalizeText(t).trim()) ||
+    /^(واش|شنو|اشنو)\s+ندير\s+(فيه|فيها|به|بها)\s*[؟?]*$/.test(normalizeText(t).trim());
+  if (!opts.deep && !opts.shortcut && !opts.image && !(opts.history > 1) &&
+      (vague || (skill === "chat" && words.length <= 2)))
     return { intent: "ambiguous", tier: "fast", prompt: "small", think: false };
   const band = complexityScore(skill, t, opts.grounded).band;
   const strong = Boolean(opts.deep) || band === "complex";
@@ -3471,6 +3549,10 @@ async function handleChat(request, env, ctx) {
       history: cleaned.length });
   let system = dynamicPrompt(route, SKILLS[skill], PERSONAS[persona].prompt, userLang);
   if (shortcut) system += "\n" + shortcut;
+  // Ordered compound request: run both steps in order, show the
+  // final result; never drop the first step silently.
+  if (!shortcut && lastUser && compoundSteps(lastUser.content).length >= 2)
+    system += "\nطلب مركب مرتب: نفذ الخطوتين بالترتيب الذي طلبه المستخدم، واعرض النتيجة الأخيرة كاملة دون إسقاط الخطوة الأولى ودون شرح للترتيب.";
   if (deep) system += "\nوضع أعمق (بطلب المستخدم، زر واحد): تحقق من كل رقم واسم وتاريخ قبل كتابته، قارن بديلين على الأقل، ثم أجب: خلاصة، لماذا، مثال قريب، خطوة واحدة. المجهول قل إنه مجهول. دون حشو ودون تكرار.";
   // Memory RAG and tools are independent: run in parallel, not serially
   // (each can cost an embedding/tool fetch before first token). The
@@ -4573,7 +4655,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:23:01.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T03:30:45.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
