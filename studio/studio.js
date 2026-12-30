@@ -323,11 +323,8 @@ function hideResult(){
   ["outVideo"].forEach(id => {
     const el = $(id); el.hidden = true; el.removeAttribute("src");
   });
-  $("download").removeAttribute("href");
-  resultState.blob = null; $("resultName").textContent = "";
-  const sc = $("selfieCanvas"); if (sc) sc.hidden = true;
-  const sa = $("selfieActions"); if (sa) sa.hidden = true;
-  const sh = $("shareBtn"); if (sh) sh.hidden = true;
+  /* Per-tool results survive: hiding the card never destroys a
+     previous valid result or another tool's preview. */
 }
 
 /* Tool tabs: one heavy tool visible at a time (owner UI list 28 Dec
@@ -672,7 +669,6 @@ $("cancelBtn").onclick = () => {
   if (ffmpeg) { try { ffmpeg.terminate(); } catch (e) {} }
   ffmpeg = null; loading = null;
   status("أوقفت المعالجة. يمكنك البدء من جديد.");
-  setRunning(false);
 };
 
 $("download").addEventListener("click", e => {
@@ -2216,7 +2212,7 @@ async function runTextVideo(forceLite, skipPro){
   const scenes = currentScenes(prompt, style);
   const dur = 3.5, td = 0.3; /* 0.3s crossfade */
   const totalDur = dur * scenes.length - td * (scenes.length - 1);
-  cancelled = false; hideResult(); showFix(null);
+  cancelled = false; showFix(null);
   setFlowStep(3); setRunning(true); setBar(0); $("step3").scrollIntoView({behavior:"smooth",block:"start"});
   const written = [];
   let ff = null;
@@ -2821,7 +2817,7 @@ async function runReframe(file){
       ? " ملف كبير، بصح الحجم وحدو ما يرفضش؛ المدة هي الحد." : ""));
   setBar(2); logProgress("تحويل لعمودي", 2);
   $("reframeCancel").hidden = false; $("runCmd").disabled = true;
-  hideResult(); setFlowStep(2);
+  setFlowStep(2);
   const url = URL.createObjectURL(file);
   const v = document.createElement("video");
   v.src = url; v.muted = true; v.playsInline = true; v.preload = "auto";
@@ -3991,8 +3987,8 @@ $("selfieBg").onclick = async () => {
       : "تعذّر جلب خلفية أقوى الآن، فبقيت الخلفية المرسومة، وصورتك لم تُرفع.");
   } finally { btn.disabled = false; }
 };
-$("selfieDownload").onclick = () => downloadResult();
-$("selfieShare").onclick = () => shareResult("");
+const _sd=$("selfieDownload"); if(_sd)_sd.hidden=true; const _ss=$("selfieShare"); if(_ss)_ss.hidden=true;
+
 
 /* Keyboard lift: sentence/scene fields scroll clear of the phone
    keyboard and the sticky topbar when focused (owner defect 28 Dec). */

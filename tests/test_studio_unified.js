@@ -727,7 +727,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
   ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
   ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
-  ok(js.includes('$("selfieShare").onclick = () => shareResult("")'),'selfie one share wired');
+  ok(js.includes('_ss.hidden=true'),'selfie duplicate share hidden, shared card only');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
   ok(html.includes('id="selfieLook"')&&html.includes('كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
   ok(js.includes('وجهك يبقى حقيقي')&&js.includes('never claimed to become a cartoon'),'cartoon honest: poster grade only, face stays real');

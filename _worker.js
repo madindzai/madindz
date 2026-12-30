@@ -732,7 +732,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "e0e1a054664d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "285f1aedf7ec", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "b85726f85ad1", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "26265466b47b", "/i18n.js": "426cb8633540", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "a93f55688394", "/madindz.css": "73bece8fedfd", "/madindz.js": "816b0e8f4ca4", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "a0b538815816", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "9efdfd4842da", "/studio/404.css": "e0e1a054664d", "/studio/_worker.js": "dc6f14c65d3d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/i18n.js": "f811e1a947b1", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "2703052aad1b", "/studio/studio.js": "de9139399657", "/studio/sw.js": "e95257114a58", "/tech.css": "e6a624d0fc5b", "/tech.js": "c5022e121c59", "/today.css": "e5d3aabe5425", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "e0e1a054664d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "285f1aedf7ec", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "e2fa6e9d38cb", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "6715dfd99df7", "/i18n.js": "426cb8633540", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "a93f55688394", "/madindz.css": "73bece8fedfd", "/madindz.js": "816b0e8f4ca4", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "a0b538815816", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "5af2b3c18cbd", "/resilience.js": "9efdfd4842da", "/studio/404.css": "e0e1a054664d", "/studio/_worker.js": "028b6556054d", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/i18n.js": "f811e1a947b1", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "2703052aad1b", "/studio/studio.js": "65f3c38a474e", "/studio/sw.js": "a1287d8aaeb8", "/tech.css": "e6a624d0fc5b", "/tech.js": "c5022e121c59", "/today.css": "e5d3aabe5425", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -3521,7 +3521,7 @@ async function handleMemory(request, env, ctx) {
   const { body, error, status } = await readBody(request, MAX_BODY_SMALL);
   if (error) return json({ error }, status);
   if (!validDevice(body.deviceId)) return json({ error: "device" }, 400);
-  const allWs = body.workspace === "*" && request.method === "DELETE";
+  const allWs = body.workspace === "*" && (request.method === "DELETE" || body.action === "list" || body.action === "delete_one");
   const workspace = allWs ? "*" : validWorkspace(body.workspace);
   if (!workspace) return json({ error: "workspace" }, 400);
   const ns = allWs ? body.deviceId : workspaceKey(body.deviceId, workspace);
@@ -3572,7 +3572,10 @@ async function handleMemory(request, env, ctx) {
       return json({ ok: true, memory: body.action === "pause" ? "paused" : "on" });
     }
     if (body.action === "export" || body.action === "list") {
-      const rows = await env.DB.prepare(
+      const rows = allWs ? await env.DB.prepare(
+        "SELECT id, text, created_at FROM memories WHERE device_id=? OR device_id LIKE ? ESCAPE '\\' ORDER BY created_at DESC LIMIT 500")
+        .bind(body.deviceId, likeNs).all()
+        : await env.DB.prepare(
         "SELECT id, text, created_at FROM memories WHERE device_id=? ORDER BY created_at DESC LIMIT 500")
         .bind(ns).all();
       return json({ ok: true, workspace,
@@ -3584,16 +3587,19 @@ async function handleMemory(request, env, ctx) {
       const id = String(body.id || "");
       if (!/^[A-Za-z0-9_-]{1,128}$/.test(id))
         return json({ error: "memory_id" }, 400);
-      const row = await env.DB.prepare(
-        "SELECT id FROM memories WHERE id=? AND device_id=?")
+      const row = allWs ? await env.DB.prepare(
+        "SELECT id, device_id FROM memories WHERE id=? AND (device_id=? OR device_id LIKE ? ESCAPE '\\')")
+        .bind(id, body.deviceId, likeNs).first()
+        : await env.DB.prepare(
+        "SELECT id, device_id FROM memories WHERE id=? AND device_id=?")
         .bind(id, ns).first();
       if (!row) return json({ ok: true, deleted: 0, workspace });
       try { await deleteVectors(env, [id]); }
       catch { return json({ error: "memory_delete_failed" }, 502); }
       await env.DB.prepare(
         "DELETE FROM memories WHERE id=? AND device_id=?")
-        .bind(id, ns).run();
-      await bumpMemoryGeneration(env, ns);
+        .bind(id, row.device_id).run();
+      await bumpMemoryGeneration(env, row.device_id);
       audit(env, ctx, "memory_deleted_one", workspace);
       return json({ ok: true, deleted: 1, workspace });
     }
@@ -3960,7 +3966,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T00:33:25.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T00:36:17.000Z";let skillsHealAt = 0;
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
   const stale = !stored || !stored.updatedAt ||

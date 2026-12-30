@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 349,
- "total_bytes": 5068540,
+ "total_bytes": 5068823,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -161,8 +161,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 315435,
-   "md5": "1edcadfece039555470c3d8144790a5b"
+   "bytes": 315945,
+   "md5": "7f14a71799b160c260fed9ecdbbc4de6"
   },
   {
    "path": "apple-touch-icon.png",
@@ -361,8 +361,8 @@
   },
   {
    "path": "extras.js",
-   "bytes": 43984,
-   "md5": "b85726f85ad163c822976b78934e4842"
+   "bytes": 43972,
+   "md5": "e2fa6e9d38cbc5762b5d22e963d6d28b"
   },
   {
    "path": "favicon-16.png",
@@ -387,7 +387,7 @@
   {
    "path": "hybrid.js",
    "bytes": 3496,
-   "md5": "26265466b47b8327789747a7b6cb23f4"
+   "md5": "6715dfd99df7e077434fe24bf5f80771"
   },
   {
    "path": "i18n.js",
@@ -407,7 +407,7 @@
   {
    "path": "index.html",
    "bytes": 35831,
-   "md5": "0f7e15be2cdddda4323053c7cd7b786b"
+   "md5": "42ff1b22bab42aa06b718e7161656edc"
   },
   {
    "path": "integrated.js",
@@ -1022,7 +1022,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 3753,
-   "md5": "dc6f14c65d3dfec140695a3db4c966d1"
+   "md5": "028b6556054d49710d0d2c05a2de9122"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1057,7 +1057,7 @@
   {
    "path": "studio/index.html",
    "bytes": 20501,
-   "md5": "c8fea95f0c7caae403ab344e72676e81"
+   "md5": "60eb6c4bc41a1f13a0bef101fb90996b"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1086,13 +1086,13 @@
   },
   {
    "path": "studio/studio.js",
-   "bytes": 482319,
-   "md5": "de9139399657d657e4d29ba939ae5486"
+   "bytes": 482122,
+   "md5": "65f3c38a474e41e51e26435f8af55689"
   },
   {
    "path": "studio/sw.js",
    "bytes": 2512,
-   "md5": "e95257114a58a4bd8abedf334df8a591"
+   "md5": "a1287d8aaeb8b70dd7097b5f18014848"
   },
   {
    "path": "tech.css",
@@ -1371,8 +1371,8 @@
   },
   {
    "path": "tests/test_nothing_left.js",
-   "bytes": 2747,
-   "md5": "66bdfe91243ede3ab1e3506168e50397"
+   "bytes": 2737,
+   "md5": "688381accb6381ca94a30df0afae73ee"
   },
   {
    "path": "tests/test_pairing_ux.py",
@@ -1561,8 +1561,8 @@
   },
   {
    "path": "tests/test_studio_unified.js",
-   "bytes": 65219,
-   "md5": "375b23054adbbcbfdae7eac9120e1cee"
+   "bytes": 65211,
+   "md5": "97bb1baeb6334f48b46b067c4372bb7e"
   },
   {
    "path": "tests/test_sync_registered.js",

@@ -149,7 +149,7 @@ async function loadMems(){memItems=validMems(load(MEM_LOCAL,[]));memFrom='local'
   $('memSource').textContent='ذكريات هذا الجهاز والخادم — كل واحدة تُمسح وحدها';
   renderMems();
   try{const deviceId=localStorage.getItem('madindz-device')||'';
-    if(deviceId){const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'general',action:'list'})});
+    if(deviceId){const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'*',action:'list'})});
       const d=await r.json().catch(()=>({}));
       if(r.ok&&Array.isArray(d.memories)){serverMems=d.memories.filter(m=>m&&m.id&&m.text).map(m=>({id:String(m.id),text:cleanMemText(m.text)}));renderMems();}}
   }catch(e){}}
@@ -165,7 +165,7 @@ function renderMems(){const box=$('memList');
   box.querySelectorAll('[data-smdel]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{const deviceId=localStorage.getItem('madindz-device')||'';
-      const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'general',action:'delete_one',id:b.dataset.smdel})});
+      const r=await fetch('/api/memory',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({deviceId,workspace:'*',action:'delete_one',id:b.dataset.smdel})});
       if(!r.ok)throw new Error('del');
       serverMems=serverMems.filter(x=>x.id!==b.dataset.smdel);
       toast('تمسحت الذكرى من الخادم.');renderMems();
