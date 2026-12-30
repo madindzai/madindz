@@ -8,7 +8,14 @@ ok(!head.includes('brandTitle')&&!head.includes('brandSub'),'no brand writing in
 ok(!head.includes('إليك نتيجة جاهزة')&&!head.includes('بلا حساب'),'header phrases deleted');
 ok(head.includes('id="wipeTop"')&&head.includes('id="newChat"'),'header actions kept');
 ok(c.includes('header .logoBtn{margin-inline-end:auto}'),'actions stay opposite logo');
-ok(c.includes('header{background:transparent;border-bottom-color:transparent;backdrop-filter:none}'),'transparent top, logo and icons only');
+ok(c.includes('position:fixed;top:0;inset-inline:0;z-index:7'),'floating top, out of flow');
+ok(c.includes('background:transparent;border:0;box-shadow:none;backdrop-filter:none;pointer-events:none'),'no strip, no writing, clicks pass through');
+ok(c.includes('@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)))'),'glass discs only where supported, Safari prefix kept');
+ok(c.includes('prefers-reduced-transparency:reduce'),'solid discs for reduced transparency');
+ok(c.includes('forced-colors:active'),'system colours under forced-colors');
+ok(c.includes('env(safe-area-inset-top,0px)'),'safe-area clear of notch');
+ok(c.includes('main{padding-top:calc(64px + env(safe-area-inset-top,0px))'),'content starts below floating discs');
+ok(!c.includes('rgba(226,73,127,.38)'),'top glow no longer paints a band');
 ok(h.includes('<title>MADINDZ</title>'),'tab title is MADINDZ only');
 ok(!h.includes('مساعد ذكي يفهم الدارجة'),'smart-assistant title deleted');
 const hero=h.slice(h.indexOf('id="hero"'),h.indexOf('id="chips"'));

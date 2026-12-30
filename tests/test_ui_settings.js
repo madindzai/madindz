@@ -250,7 +250,7 @@ console.log('ui/settings OK', n, 'checks');
   const notFoundCss = read('404.css');
   const layoutCss = css.slice(css.indexOf(':root{--space-1'), css.indexOf('body.light{--light-bg:'));
   ok(layoutCss.includes('--space-3:12px') && layoutCss.includes('--layout-max:860px') && layoutCss.includes('--content-max:680px'), 'layout spacing scale and aligned columns');
-  ok(layoutCss.includes('padding-inline:max(var(--space-4),calc((100vw - var(--layout-max))/2 + var(--space-4)))'), 'header aligns with chat column on desktop');
+  ok(css.includes('@media(min-width:900px){header{padding-inline:calc(50vw - 418px)}}'), 'header aligns with chat column on desktop');
   ok(layoutCss.includes('.chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)'), 'example cards equal two-column grid');
   ok(layoutCss.includes('.composer .row{gap:var(--space-2);align-items:flex-end}'), 'composer controls aligned');
   ok(layoutCss.includes('.passbar{gap:6px}'), 'fixed bottom nav keeps compact layout spacing');
