@@ -981,7 +981,7 @@ function replyQualityBad(text, mode, opts = {}) {
 }
 const SECURITY_HEADERS = {
   "content-security-policy":
-    "default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-3NYkiXi+Z+ShlyO14OSz3h7u+0aYfXFFTBf1EagbV2M='; style-src-attr 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-3NYkiXi+Z+ShlyO14OSz3h7u+0aYfXFFTBf1EagbV2M='; style-src-attr 'none'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "x-permitted-cross-domain-policies": "none",
@@ -1044,7 +1044,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "3ad9d0476b26", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "32597ba845bc", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "b7fd524546eb", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a300f99b10cc", "/i18n-dict.js": "3398afef8043", "/i18n.js": "640b5552924b", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4aff735fce98", "/madindz.css": "29f3a951c96c", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "b4d1af6397a0", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "5538a5138f1e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "bf6297a690e5", "/studio/sw.js": "10a7a3848c62", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "32597ba845bc", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "b7fd524546eb", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a300f99b10cc", "/i18n-dict.js": "3398afef8043", "/i18n.js": "640b5552924b", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4aff735fce98", "/madindz.css": "8c07dd7fc8bd", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "b4d1af6397a0", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "5538a5138f1e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "bf6297a690e5", "/studio/sw.js": "10a7a3848c62", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2419,7 +2419,7 @@ const FREE_PROVIDERS = [
     url:"https://integrate.api.nvidia.com/v1/chat/completions",
     modelEnv:"NVIDIA_MODEL", caps:["text"],
     models:{ fast:"openai/gpt-oss-20b", complex:"openai/gpt-oss-20b" } },
-  { id:"sambanova", key:"SAMBANOVA_API_KEY", allow:"MADINDZ_ALLOW_PREVIEW_PROVIDERS",
+  { id:"sambanova", key:"SAMBANOVA_API_KEY", allow:"MADINDZ_ALLOW_SAMBANOVA",
     url:"https://api.sambanova.ai/v1/chat/completions",
     modelEnv:"SAMBANOVA_MODEL", caps:["text"],
     models:{ fast:"gpt-oss-120b", complex:"gpt-oss-120b" } },
@@ -4641,7 +4641,9 @@ async function ghSession(request, env) {
   if (!raw) return null;
   try {
     const s = JSON.parse(raw);
-    return { sid, login: s.login, token: await ghDecrypt(env, s.enc) };
+    return { sid, login: s.login, name: s.name || null,
+      avatar_url: s.avatar_url || null, email: s.email || null,
+      token: await ghDecrypt(env, s.enc) };
   } catch { return null; }
 }
 async function ghApi(token, path, opts = {}) {
@@ -4703,7 +4705,9 @@ async function handleGithub(request, env, url) {
   if (sub === "status") {
     const s = await ghSession(request, env);
     return json({ configured: ghConfigured(env), connected: Boolean(s),
-      login: s ? s.login : null });
+      login: s ? s.login : null, name: s ? s.name : null,
+      avatar_url: s ? s.avatar_url : null,
+      email: s ? s.email : null });
   }
   if (!ghConfigured(env))
     return json({ error: "setup_required" }, 501);
@@ -4715,7 +4719,8 @@ async function handleGithub(request, env, url) {
       encodeURIComponent(env.GITHUB_CLIENT_ID) +
       "&redirect_uri=" + encodeURIComponent(
         "https://madindz.eu.org/api/github/callback") +
-      "&scope=repo&state=" + state;
+      "&scope=" + encodeURIComponent("read:user user:email") +
+      "&state=" + state;
     return new Response(null, { status: 302, headers: { location: u,
       "set-cookie": "mdz_gh_state=" + state +
         "; HttpOnly; Secure; SameSite=Lax; Path=/api/github; Max-Age=600" } });
@@ -4737,12 +4742,18 @@ async function handleGithub(request, env, url) {
     if (!tok.access_token) return json({ error: "oauth" }, 502);
     const me = await ghApi(tok.access_token, "/user");
     if (!me.ok) return json({ error: "oauth_user" }, 502);
-    await ghEnsureVault(tok.access_token, me.j.login);
     const sid = b64url(crypto.getRandomValues(new Uint8Array(24)))
       .replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 48)
       .padEnd(32, "0");
+    const ghAvatar = typeof me.j.avatar_url === "string" &&
+      me.j.avatar_url.startsWith("https://avatars.githubusercontent.com/")
+      ? me.j.avatar_url.slice(0, 300) : null;
     await kvPut(env,"gh:sess:" + sid, JSON.stringify({
-      login: me.j.login, enc: await ghEncrypt(env, tok.access_token) }),
+      login: me.j.login,
+      name: typeof me.j.name === "string" ? me.j.name.slice(0, 120) : null,
+      avatar_url: ghAvatar,
+      email: typeof me.j.email === "string" ? me.j.email.slice(0, 200) : null,
+      enc: await ghEncrypt(env, tok.access_token) }),
       { expirationTtl: 30 * 86400 });
     const headers = new Headers({
       location: "https://madindz.eu.org/?github=connected" });
@@ -4905,7 +4916,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T06:20:11.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T07:19:25.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

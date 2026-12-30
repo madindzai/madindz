@@ -6,7 +6,7 @@ const auth=fs.readFileSync('auth.js','utf8'),extras=fs.readFileSync('extras.js',
 ok(/publicUser\(s\)/.test(worker)&&/name: s\.name, email: s\.email, picture: s\.picture/.test(worker),'session payload name+email+picture');
 ok(auth.includes("window.__madindzSignedIn=true")&&auth.includes('d.user.email')&&auth.includes('d.user.picture'),'signed-in identity rendered');
 ok(auth.includes("gBtn.hidden=true"),'Gmail button hidden when signed in');
-ok(auth.includes("val.textContent='ضيف'")&&auth.includes("lo.remove()"),'guest ضيف, logout removed');
+ok(auth.includes("window.__mdzGh||'ضيف'")&&auth.includes("lo.remove()"),'guest ضيف unless GitHub identity, logout removed');
 ok(!extras.includes('accountCreate'),'local account UI removed');
 ok(/auth\.js\?v=[0-9a-f]{12}/.test(html),'auth cache bumped');
 ok(!/accountVal[^<]*>Madindz</.test(html),'static card never Madindz person');

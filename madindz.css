@@ -56,7 +56,6 @@ body.light
 .chips{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
 .chips button{flex:none;width:100%}
 .toastClose{width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;flex:0 0 36px;align-self:center;font-size:18px}
-/* Bottom sections: six equal, stable on scroll, no sticking/clipping */
 .passbar,body.light .passbar{display:flex!important;gap:2px;padding-inline:max(2px,env(safe-area-inset-left)) max(2px,env(safe-area-inset-right));transition:none}
 .passbar>*{flex:1 1 0!important;min-width:0!important}
 .passbar button,.passbar .passLink{min-height:52px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px}
@@ -139,8 +138,7 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
   .composer .btnLbl{font-size:12.5px}
  }
 
- /* Phone squeeze hunt (main): no clipped word, no tiny touch. */
- .brand h1,.brand .sub{white-space:normal;overflow:visible;text-overflow:clip}
+  .brand h1,.brand .sub{white-space:normal;overflow:visible;text-overflow:clip}
  .pending .chip{min-height:44px}
  .pending .chip button{min-width:44px;min-height:44px}
  .toastClose{width:44px;height:44px}
@@ -155,8 +153,7 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
   .brand .sub{font-size:10.5px}
  }
 
- /* Phone squeeze hunt (main + Poster): every confirmed clip fixed. */
- header .iconbtn.labeled{width:auto;min-width:48px;padding:4px 8px;overflow:visible}
+  header .iconbtn.labeled{width:auto;min-width:48px;padding:4px 8px;overflow:visible}
  header .btnLbl{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:10.5px}
  .brand h1{white-space:normal;line-height:1.25;overflow:visible}
  .switch{width:60px!important;height:44px!important;flex:none}
