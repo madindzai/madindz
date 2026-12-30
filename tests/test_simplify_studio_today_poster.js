@@ -44,7 +44,7 @@ ok(!po.includes('http-equiv="refresh"'),'no instant redirect flash');
 ok(po.includes('المنشورات تعمل داخل محادثة MADINDZ'),'transition explained in one sentence');
 ok(po.includes('href="https://madindz.eu.org/#poster"'),'link opens the posts sheet (handled route)');
 ok(mj.includes("location.hash==='#poster'"),'main handles #poster');
-ok(idx.includes('<span class="navLbl">المنشورات</span>'),'nav name in interface language');
+ok(idx.includes('<span class="navLbl">منشورات</span>'),'nav name in interface language');
 ok(idx.includes('<span id="posterTitle">المنشورات والطلبيات</span>'),'sheet title in interface language');
 ok(idx.includes('أنت في المنشورات داخل MADINDZ'),'arrival explained in the sheet');
 for(const f of ['index.html','today.html','studio/index.html','tech.html','404.html',

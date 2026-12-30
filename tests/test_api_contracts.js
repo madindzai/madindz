@@ -34,7 +34,7 @@ ok(worker.includes('error: "bridge_disabled"'),
   "bridge actions refuse as bridge_disabled");
 ok(worker.includes("remote_bridge: false"), "health stays locked");
 const boot = fs.readFileSync("boot.js", "utf8");
-ok(/var b=false/.test(boot), "bridge tab stays hidden while locked");
+ok(/var b=true/.test(boot), "bridge section visible locked honest, health remote_bridge false");
 
 /* D1 schema: tables the code queries are created if missing. */
 for (const table of ["devices", "memories", "messages", "audit"])

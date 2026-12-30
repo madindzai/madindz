@@ -40,7 +40,7 @@ ok(!/data-settone[^>]*data-owner-only/.test(html)&&
    !html.slice(voicePanel,toneSeg).includes('data-owner-only hidden'),
    'tone controls visible to everyone in settings');
 // Tone choice persists + applies exactly as context tone did.
-ok(js.includes("b.onclick=()=>{setContextTone(b.dataset.settone);carry();"),
+ok(js.includes("b.onclick=()=>{window.__toneManual=1;setContextTone(b.dataset.settone);carry();"),
    'settings tone uses setContextTone (persist + dispatch)');
 ok(js.includes('window.__tone=next')&&js.includes('savePrefs()')&&
    js.includes("new CustomEvent('madindz:tone'"),

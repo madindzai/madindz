@@ -10,9 +10,9 @@ ok(adv.includes('تنتقل فكرتك معك بين المحادثة والأد
 ok(adv.includes('تُحسَّن صياغة طلبك قبل النتيجة')&&adv.includes('يُجهِّز فقط، وكل إجراء خارجي بموافقتك'),'every advanced option explained by result');
 ok(adv.includes('التحسين التلقائي'),'improve inside advanced');
 ok(!adv.includes(' open'),'not open by default');
-ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(h),'bridge tab hidden until truly needed');
-ok(/id="bridgeCard" data-bridge-only hidden/.test(h),'bridge card hidden until truly needed');
-ok(/var b=false/.test(boot),'bridge locked: tab hidden for owner too until proof');
+ok(/id="settingsTabBridge"[^>]*data-bridge-only>/.test(h)&&h.includes('id="bridgeNav"'),'bridge section visible in bottom sections, locked honest');
+ok(/id="bridgeCard" data-bridge-only>/.test(h)&&h.includes('لا يعمل بعد'),'bridge card visible with لا يعمل بعد, no promise');
+ok(/var b=true/.test(boot),'bridge locked honest: section visible, nothing executes until proof');
 ok(h.includes('افتح تطبيق')&&h.includes('حرّك ملف'),'bridge features kept not deleted');
 ok(css.includes('.advancedSettings>summary{min-height:44px'),'44px summary');
 console.log(`progressive ${n-f}/${n}`);process.exit(f?1:0);

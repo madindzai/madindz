@@ -2,7 +2,7 @@
 /* واش ننشر اليوم؟ — on-device only: no upload, no publish. */
 (function(){
 const $=id=>document.getElementById(id);
-const cats=['محل','حلاقة','ماكلة','ملابس','خدمة','حرفة'];
+const cats=['محل','حلاقة','طعام','ملابس','خدمة','حرفة'];
 let cat='',photoUrl='';
 const box=$('cats');
 function showError(text,fixLabel,fix){
@@ -35,7 +35,7 @@ function draw(title){
  x.fillStyle=g;x.fillRect(0,0,1080,1350);
  x.fillStyle='rgba(10,8,30,.55)';x.fillRect(60,760,960,470);
  x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';
- x.font='800 72px Arial';x.fillText(title.slice(0,42),540,900,920);
+ let fs=72;x.font='800 '+fs+'px Arial';while(x.measureText(title).width>920&&fs>34){fs-=4;x.font='800 '+fs+'px Arial'}x.fillText(title,540,900,920);
  x.font='42px Arial';x.fillText('MADINDZ · بالدارجة الجزائرية',540,1010,920);
  return cv;}
 $('make').onclick=()=>{
@@ -52,20 +52,25 @@ $('make').onclick=()=>{
    const url=URL.createObjectURL(blob);
    $('poster').src=url;$('dlBtn').href=url;
    $('caption').value=caption;$('tags').value=tags;
-   $('status').textContent='المنشور واجد على جهازك — ما ترفع والو وما تنشر والو.';
+   $('status').textContent='المنشور جاهز على جهازك، ولم يُرفع أو يُنشر شيء.';
    $('result').hidden=false;$('result').scrollIntoView({behavior:'smooth'});
   },'image/webp',.92);};
  if(photoUrl){const img=new Image();img.onload=()=>{const cv=draw(title);
    const x=cv.getContext('2d');x.globalCompositeOperation='destination-over';
-   x.drawImage(img,0,0,1080,760);finish(cv);};
+   const sc=Math.max(1080/img.width,760/img.height),dw=img.width*sc,dh=img.height*sc;x.drawImage(img,(1080-dw)/2,(760-dh)/2,dw,dh);finish(cv);};
   img.onerror=()=>{showError('تعذّرت قراءة صورتك، فصُنع المنشور دونها. اختر صورة أخرى إن أردت.',
    'اختر صورة أخرى',()=>$('photo').click());finish(draw(title));};
   img.src=photoUrl;}
  else finish(draw(title));};
 const resultText=()=>$('caption').value.trim()+'\n'+$('tags').value.trim();
-$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(resultText());
- $('copyBtn').textContent='تنسخ ✓';}
- catch(e){$('copyBtn').textContent='عاود النسخ';}};
-$('waBtn').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(resultText()),'_blank','noopener');};
+const tr=s=>window.MADINDZI18N?MADINDZI18N.tr(s,MADINDZI18N.lang):s;
+$('copyBtn').onclick=async()=>{const b=$('copyBtn'),old=b.textContent;
+ const done=()=>{b.textContent=tr('تم النسخ ✓');setTimeout(()=>b.textContent=old,1600)};
+ try{await navigator.clipboard.writeText(resultText());done();}
+ catch(e){const ta=document.createElement('textarea');ta.value=resultText();document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')?done():b.textContent=tr('تعذّر النسخ الآن');}catch(_){b.textContent=tr('تعذّر النسخ الآن');}
+  ta.remove();setTimeout(()=>b.textContent=old,2000);}};
+$('waBtn').onclick=()=>{$('status').textContent=tr('يُرسل النص إلى واتساب، والصورة تبقى عندك لترفقها بنفسك.');window.open('https://wa.me/?text='+encodeURIComponent(resultText()),'_blank','noopener');};
+$('idea').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('make').click();}});
 $('againBtn').onclick=()=>{$('result').hidden=true;$('idea').focus();};
 })();

@@ -31,14 +31,14 @@ ok(/madindz\.js\?v=[0-9a-f]{12}/.test(html) &&
    /madindz\.css\?v=[0-9a-f]{12}/.test(html) &&
    /boot\.js\?v=[0-9a-f]{12}/.test(html), 'cache bumped');
 
-ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(html),
-  'bridge tab hidden by default');
-ok(/id="bridgeCard" data-bridge-only hidden/.test(html),
-  'bridge card hidden by default');
+ok(/id="settingsTabBridge"[^>]*data-bridge-only>/.test(html),
+  'bridge tab visible in sections, locked honest');
+ok(/id="bridgeCard" data-bridge-only>/.test(html),
+  'bridge card visible, لا يعمل بعد');
 ok(!/id="settingsTabBridge"[^>]*data-owner-only/.test(html),
   'bridge no longer owner-only blanket reveal');
-ok(/var b=false/.test(boot),
-  'bridge locked: hidden for owner/registered/explicit need alike');
+ok(/var b=true/.test(boot),
+  'bridge locked honest: section visible, nothing executes');
 ok(boot.includes("sessionStorage.getItem('madindz-bridge-need')"),
   'explicit need session-scoped');
 ok(boot.includes('افتح تطبيق') && boot.includes('حرّك ملف') &&
@@ -78,24 +78,24 @@ function scenario({ signedIn = false, owner = false, uses = 0, need = false }) {
   vm.runInNewContext(seg, sandbox);
   return { bridge, listeners, els, session };
 }
-ok(scenario({}).bridge.every(e => e.hidden), 'guest beginner: bridge hidden');
-ok(scenario({ uses: 9 }).bridge.every(e => e.hidden),
-  'guest 7+ uses alone: bridge still hidden');
-ok(scenario({ signedIn: true, uses: 6 }).bridge.every(e => e.hidden),
-  'registered under 7: bridge hidden');
-ok(scenario({ signedIn: true, uses: 7 }).bridge.every(e => e.hidden),
+ok(scenario({}).bridge.every(e => !e.hidden), 'guest beginner: bridge section visible locked');
+ok(scenario({ uses: 9 }).bridge.every(e => !e.hidden),
+  'guest 7+ uses alone: bridge section visible locked');
+ok(scenario({ signedIn: true, uses: 6 }).bridge.every(e => !e.hidden),
+  'registered under 7: bridge section visible locked');
+ok(scenario({ signedIn: true, uses: 7 }).bridge.every(e => !e.hidden),
   'registered+7: bridge still locked');
-ok(scenario({ owner: true }).bridge.every(e => e.hidden),
+ok(scenario({ owner: true }).bridge.every(e => !e.hidden),
   'owner: bridge still locked until device proof');
-ok(scenario({ need: true }).bridge.every(e => e.hidden),
+ok(scenario({ need: true }).bridge.every(e => !e.hidden),
   'explicit need session: bridge still locked');
 const typed = scenario({});
 typed.listeners.input({ target: { id: 'inp', value: 'افتح تطبيق الصور' } });
-ok(typed.bridge.every(e => e.hidden),
+ok(typed.bridge.every(e => !e.hidden),
   'typing explicit device request: bridge stays locked');
 const plain = scenario({});
 plain.listeners.input({ target: { id: 'inp', value: 'اشرح لي الكسور' } });
-ok(plain.bridge.every(e => e.hidden), 'plain question: bridge stays hidden');
+ok(plain.bridge.every(e => !e.hidden), 'plain question: bridge section stays visible locked');
 
 console.log(`shortcuts_bridge ${n - f}/${n}`);
 process.exit(f ? 1 : 0);

@@ -37,7 +37,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!extras.includes('passbar'), 'extras creates no second passbar');
   ok(JSON.stringify(destinations) === JSON.stringify(['chat']),
      'bottom nav destinations chat Studio Poster settings');
-  ok(JSON.stringify(labels) === JSON.stringify(['المحادثة','الاستوديو','المنشورات','قائمة']),
+  ok(JSON.stringify(labels) === JSON.stringify(['محادثة','استوديو','منشورات','تقني','جهازك','قائمة']),
      'bottom nav labels are clear with no subtitles');
   ok(html.indexOf('id="sheetSettings"') < html.indexOf('<nav class="passbar"') &&
      html.indexOf('class="composer"') < html.indexOf('id="turnstileBox"') &&
@@ -65,7 +65,7 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(!css.includes('.places') && !css.includes('#place') &&
      !css.includes('#sheetSettings .passbar') && !css.includes('position:sticky;top:30px'),
      'old places and in-sheet passbar CSS removed, not contradicted');
-  ok(js.includes("document.querySelectorAll('.passbar [data-pass],#navMenu [data-pass],#techNav')") &&
+  ok(js.includes("document.querySelectorAll('.passbar [data-pass],#navMenu [data-pass]')") &&
      js.includes("b.setAttribute('aria-pressed',String(on))") &&
      js.includes("b.classList.toggle('here',on)"),
      'bottom nav active state and aria-pressed stay synchronised');
@@ -78,10 +78,9 @@ ok(js.includes('confirmSave=true;'), 'restore forces confirmSave');
   ok(js.includes("if(b.closest('.passbar'))returnFocus=b") &&
      js.includes("document.querySelector('.passbar [data-pass=\"chat\"]')"),
      'closing restores focus to nav instead of losing it');
-  ok(resilience.includes("document.querySelector('.passbar [data-pass=\"sheetSettings\"]')"),
+  ok(resilience.includes("document.querySelector('#navMenu [data-pass=\"sheetSettings\"]')"),
      'session banner opens settings through the one bottom nav');
-  ok(integrated.includes("qa('.passbar [data-pass]')") &&
-     integrated.includes("b.querySelector('.navLbl')") &&
+  ok(integrated.includes("qa('.passbar .navLbl')") &&
      !integrated.includes('passSub'),
      'language switch translates only the one bottom nav labels');
   ok(html.includes('افتح الاستوديو') &&
@@ -234,7 +233,7 @@ console.log('ui/settings OK', n, 'checks');
      'theme switch clears toast and settings status so nothing covers buttons');
   ok(!html.includes('داكن هو الأصل'), 'old appearance text removed');
   ok(!html.includes('todayLink') && !html.includes('واش ننشر اليوم؟'), 'today entry not competing on first screen');
-  ok(html.includes('class="navLbl">المحادثة</span>') && !html.includes('المحادثة <small>'), 'nav label is one clear line');
+  ok(html.includes('class="navLbl">محادثة</span>') && !html.includes('محادثة <small>'), 'nav label is one clear line');
   ok((html.match(/class="sheet(?: settingsDrawer)?"[^>]*inert aria-hidden="true"/g) || []).length === 3,
     'closed sheets inert+aria-hidden while fixed nav stays outside');
   ok(js.includes("querySelectorAll('header,main,.composer')"), 'background inert while sheet nav open');
@@ -311,9 +310,9 @@ console.log('ui/settings OK', n, 'checks');
      accountPanel.includes('id="extrasAccountSlot"') &&
      accountPanel.includes('كيف يخدم وشروط الاستخدام'),
      'memory/account extras and guide live in their own tabs');
-  ok(html.includes('id="settingsTabBridge"') && html.includes('data-bridge-only hidden>المساعد الآلي في جهازك</button>') &&
-     bridgePanel.includes('id="bridgeCard" data-bridge-only hidden'),
-     'bridge tab and card only for owner/registered+7/explicit need');
+  ok(html.includes('id="settingsTabBridge"') && html.includes('data-bridge-only>المساعد الآلي في جهازك</button>') &&
+     bridgePanel.includes('id="bridgeCard" data-bridge-only>'),
+     'bridge tab and card visible in sections, locked honest لا يعمل بعد');
   ok(js.includes('function selectSettingsTab(targetId,focusTab=false)') &&
      js.includes('panel.hidden=!on') && js.includes("panel.setAttribute('inert','')") &&
      js.includes("panel.removeAttribute('inert')") &&
@@ -543,4 +542,4 @@ console.log('ui/settings OK', n, 'checks');
 }
 
 // Main interface audit: no optional-tools wording, short leads, brand spacing.
-{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===2&&(nav.match(/passLink/g)||[]).length===2,'bottom nav direct');}
+{const h2=require('fs').readFileSync('index.html','utf8');ok(!h2.includes('أدوات اختيارية'),'no optional tools wording');ok(h2.includes('هاك نتيجة واجدة')&&h2.includes('بلا حساب'),'brand header result');const nav=h2.slice(h2.indexOf('class="passbar"'),h2.indexOf('</nav>',h2.indexOf('class="passbar"')));ok((nav.match(/<button/g)||[]).length===4&&(nav.match(/passLink/g)||[]).length===2,'bottom sections direct');}

@@ -117,3 +117,14 @@ body.light .techCode{background:rgba(27,23,56,.06)}
   .techStop{padding-inline:12px}
  }
  @media(max-width:420px){#techText{padding-inline-end:52px}}
+
+/* Same bottom sections as main: equal, stable, icon+word */
+.passbar{display:flex!important;gap:2px;padding-inline:max(2px,env(safe-area-inset-left)) max(2px,env(safe-area-inset-right));transition:none}
+.passbar>a{flex:1 1 0;min-width:0;position:relative;padding:4px 1px}
+.passbar .navLbl{display:block;max-width:100%;white-space:nowrap;overflow:visible;font-size:11px;line-height:1.15;text-align:center}
+.passbar .icSvg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.passbar .navBadge{position:absolute;top:1px;inset-inline-end:1px;white-space:nowrap;font-size:7.5px;line-height:1.2;font-weight:700;padding:0 4px;border-radius:99px;background:rgba(255,255,255,.16)}
+html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
+@media(max-width:380px){.passbar .navLbl{font-size:10.5px}html[lang=fr] .passbar .navLbl{font-size:9px}}
+
+.langNav{display:flex;gap:14px;justify-content:center;padding:18px}.langNav a{display:inline-flex;align-items:center;min-height:48px;padding:10px}

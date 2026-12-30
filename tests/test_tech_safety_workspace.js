@@ -11,7 +11,7 @@ const h = fs.readFileSync('tech.html', 'utf8'),
 for (const gone of ['techAgree','techConfirm','techLog','techControl','techPlan','techBar','techCurrent','مساحة التحكم','قريت الخطة','تأكيد صريح','سجل المهمة','الخطوة ١ من ٣'])
   ok(!h.includes(gone) && !j.includes(gone), 'removed: ' + gone);
 ok((h.match(/id="techApprove"/g) || []).length === 1 &&
-   (h.match(/>نوافق</g) || []).length === 1, 'exactly one approval button');
+   (h.match(/>أوافق</g) || []).length === 1, 'exactly one approval button');
 ok(h.includes('لا يُنفّذ شيء على جهازك من هذه الصفحة'), 'one honest line');
 ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');

@@ -320,3 +320,12 @@ summary{display:flex;align-items:center;min-height:48px}
 
 @media(max-width:560px){.topbar{position:static}}
 details>summary::after{content:"▾";margin-inline-start:auto}
+
+.passbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,860px);display:flex;gap:2px;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:rgba(20,17,42,.97);border-top:1px solid #352d63;border-radius:20px 20px 0 0;z-index:60;transition:none}
+.passbar a{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 1px;border-radius:14px;color:#f4f1ff;text-decoration:none;font-size:11px;font-weight:800}
+.passbar a.on{background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);color:#fff}
+.passbar .icSvg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.passbar .navLbl{white-space:nowrap}
+.passbar .navBadge{position:absolute;top:1px;inset-inline-end:1px;white-space:nowrap;font-size:7.5px;padding:0 4px;border-radius:99px;background:rgba(255,255,255,.16)}
+html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}

@@ -173,7 +173,7 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
   ok(integrated.includes("'?autostart=1&text='+encodeURIComponent(idea)"),'?text= fallback kept in main');
   ok(js.includes('localStorage.getItem(HANDOFF_KEY)')&&js.includes('localStorage.removeItem(HANDOFF_KEY)'),'studio reads once and erases');
   ok(js.indexOf('localStorage.removeItem(HANDOFF_KEY)')<js.indexOf('applyHandoff(JSON.parse(raw))'),'erased before apply');
-  ok(js.includes('applyText(preParams.get("text") || "")'),'studio ?text= still works');
+  ok(js.includes('applyText(preParams.get("text") || preParams.get("goal") || "")'),'studio ?text= still works');
   ok(html.includes('id="hookCard"')&&html.includes('id="scene1"')&&html.includes('id="scene3"'),'hook + editable scenes in UI');
   ok(js.includes('const scenes = currentScenes(prompt, style);'),'export uses handoff scenes as-is');
   ok((html.match(/data-thumb=/g)||[]).length===5&&js.includes('function drawStyleThumbs()'),'5 style thumbnails drawn by canvas');
@@ -703,14 +703,14 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   /* optional generated background: enums only, photo never leaves device */
   ok(html.includes('id="selfieBg"')&&html.includes('خلفية ملعب '),'stronger background button');
   const bgSeg=seg.slice(seg.indexOf('$("selfieBg")'));
-  ok(bgSeg.includes('fetch("/api/studio-bg"'),'bg request to own api only');
+  ok(bgSeg.includes('fetch("https://madindz.eu.org/api/studio-bg"'),'bg request to main api (studio worker is GET-only)');
   ok(bgSeg.includes('JSON.stringify({ team: selfieState.team,')&&
      bgSeg.includes('style: selfieState.style })'),'bg body is team/style enums only');
-  const bgFetch=bgSeg.slice(bgSeg.indexOf('fetch("/api/studio-bg"'),
+  const bgFetch=bgSeg.slice(bgSeg.indexOf('fetch("https://madindz.eu.org/api/studio-bg"'),
     bgSeg.indexOf('const d ='));
   ok(!/selfieState\.img|FormData|blob|canvas/.test(bgFetch),
      'bg request carries no user photo');
-  ok(bgSeg.includes('الخلفية المرسومة جاهزة')&&bgSeg.includes('صورتك ما ترفعتش'),
+  ok(bgSeg.includes('تعذّر جلب خلفية أقوى')&&bgSeg.includes('صورتك لم تُرفع'),
      'honest soon fallback, drawn poster kept');
   ok(js.includes('bgImg')&&js.includes('end drawn stadium'),
      'generated bg replaces drawn stadium, cutout composites over it');
@@ -752,7 +752,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 {
   /* owner UI list 28 Dec 2026: tabs, no duplicates, plain engine words */
   ok((html.match(/data-tool-tab=/g)||[]).length===3&&html.includes('صورة مع فريقك')&&
-     html.includes('فيديو من نص')&&html.includes('↕️ تحويل فيديو'),'three tool tabs on top');
+     html.includes('فيديو من نص')&&html.includes('تحويل فيديو')&&!html.includes('↕️'),'three tool tabs on top');
   ok((html.match(/data-tool-panel="video"/g)||[]).length===4&&
      (html.match(/data-tool-panel="selfie"/g)||[]).length===1&&
      (html.match(/data-tool-panel="reframe"/g)||[]).length===1,'panels grouped per tool');

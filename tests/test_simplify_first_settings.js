@@ -87,8 +87,8 @@ ok(guide.includes('href="/terms"') && guide.includes('href="/privacy"') &&
 ok((guide.match(/<li>/g) || []).length === 6, 'charter points kept, folded');
 
 // --- Bridge honesty unchanged
-ok(/id="settingsTabBridge"[^>]*data-bridge-only hidden/.test(html) &&
-   html.includes('المساعد الآلي في جهازك') && /var b=false/.test(boot),
+ok(/id="settingsTabBridge"[^>]*data-bridge-only>/.test(html) &&
+   html.includes('المساعد الآلي في جهازك') && /var b=true/.test(boot),
    'remote bridge stays locked and honestly named');
 
 console.log(`simplify_first_settings ${n - f}/${n}`);

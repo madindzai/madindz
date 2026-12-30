@@ -101,8 +101,8 @@ ok(client.includes("card.dataset.autoPreview='1'") &&
    client.includes('autoBtn.click()'), 'HTML preview opens immediately');
 ok(client.includes('rows[0].lang===techLang'),
   'stored result restored only in the same language');
-ok(!client.includes('if(answerText)answerText.textContent=p;'),
-  'raw stream delta not rendered');
+ok(client.includes('if(answerText)answerText.textContent=p;'),
+  'partial stream shown as plain text while building, never blank');
 ok(client.includes("language:techLang"), 'Turnstile follows UI language');
 ok(worker.includes('remote_bridge: false'), 'remote_bridge stays false');
 console.log(`TECH_HTML_LANGUAGE_OK checks=${n}`);
