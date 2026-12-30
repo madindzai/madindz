@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 383,
- "total_bytes": 5280217,
+ "file_count": 384,
+ "total_bytes": 5282132,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_worker.js",
    "bytes": 516067,
-   "md5": "df66a179679d5669bbe51228174894f2"
+   "md5": "30197c59aa40262107a85b478ed56aef"
   },
   {
    "path": "apple-touch-icon.png",
@@ -406,8 +406,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 30936,
-   "md5": "77081d29946f5fac141a1039cfd09d01"
+   "bytes": 30868,
+   "md5": "05912c0bb1a07b7272aab0b79064ff26"
   },
   {
    "path": "integrated.js",
@@ -546,8 +546,8 @@
   },
   {
    "path": "scripts/smoke_test.mjs",
-   "bytes": 10972,
-   "md5": "457acd91dea54ed4609012580e9ce07b"
+   "bytes": 11001,
+   "md5": "314b83b4a91b225579ffc4e42a435b88"
   },
   {
    "path": "scripts/sync_assets.py",
@@ -1061,8 +1061,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 21912,
-   "md5": "6d31afedc609368937e27059915b8f2c"
+   "bytes": 21740,
+   "md5": "243adea033b5de194ad6fcf7cf48966d"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1126,8 +1126,8 @@
   },
   {
    "path": "tests/test_adaptive.js",
-   "bytes": 10678,
-   "md5": "2b31aac8e1f2952097b9ab82a5781cb1"
+   "bytes": 10722,
+   "md5": "1bdc085b200a4bf502e0a8e4998d966e"
   },
   {
    "path": "tests/test_adversary_gates.js",
@@ -1268,6 +1268,11 @@
    "path": "tests/test_confirm_steps.js",
    "bytes": 4935,
    "md5": "d9797afa23d1a77e104c470838b50fd4"
+  },
+  {
+   "path": "tests/test_conflicts_on_demand.js",
+   "bytes": 2082,
+   "md5": "7e1e43888e80dc82c28a0294fc3ecbd8"
   },
   {
    "path": "tests/test_contradictions.js",

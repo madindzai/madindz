@@ -170,8 +170,8 @@ ok(initialJs.length > 0 && initialJs.length <= 7,
    `initial scripts ${initialJs.length} <= 7`);
 ok(scriptTags.every((m) => /\bdefer\b/.test(m[0])), "every initial script defer");
 ok(!html.includes("turnstile/v0/api.js"), "Turnstile script not in first load");
-ok(html.includes('rel="preconnect" href="https://challenges.cloudflare.com"'),
-   "Turnstile preconnect only");
+ok(!html.includes('rel="preconnect" href="https://challenges.cloudflare.com"'),
+   "no passive Turnstile connection; warms on first touch");
 const madindzJs = fs.readFileSync(path.join(ROOT, "madindz.js"), "utf8");
 ok(madindzJs.includes("turnstile/v0/api.js?render=explicit"),
    "Turnstile loaded lazily on demand");
