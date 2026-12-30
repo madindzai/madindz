@@ -34,7 +34,7 @@ ok(write.think === true && write.prompt === 'full', 'analyze thinks, tier by com
 ok(ctx.intentRoute('chat', 'ما هي عاصمة الجزائر؟').tier === 'fast', 'simple score fast, not forced complex');
 ok(ctx.pickModel('chat', 'سلام') === 'FAST8' && ctx.pickModel('chat', 'واش ندير باش نبيع أكثر؟') === 'TEXT70', 'pickModel follows route');
 const full = ctx.dynamicPrompt(write, 'SKILLX', 'PERSONAX', 'dz');
-ok(full.startsWith(ctx.SYSTEM) && full.indexOf('SKILLX') < full.indexOf('PERSONAX'), 'prefix order stable first');
+ok(full.startsWith('<system>\n'+ctx.SYSTEM) && full.indexOf('SKILLX') < full.indexOf('PERSONAX'), 'isolated prefix order stable first');
 ok(!full.includes('تاريخ اليوم'), 'dynamic date not in stable prefix');
 
 // 2+3 Hidden think + sanitizer.

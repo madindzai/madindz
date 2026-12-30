@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 349,
- "total_bytes": 5068823,
+ "total_bytes": 5070570,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -161,8 +161,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 315945,
-   "md5": "7f14a71799b160c260fed9ecdbbc4de6"
+   "bytes": 317110,
+   "md5": "34cb02b49a34f0ba9608bccc1f07f01a"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1186,8 +1186,8 @@
   },
   {
    "path": "tests/test_backend_strategies.js",
-   "bytes": 5989,
-   "md5": "24174b55cd816b07ad3215509e807cdb"
+   "bytes": 6011,
+   "md5": "a03a28ca064bf576402eaaff1b265772"
   },
   {
    "path": "tests/test_backlinks.js",
@@ -1371,8 +1371,8 @@
   },
   {
    "path": "tests/test_nothing_left.js",
-   "bytes": 2737,
-   "md5": "688381accb6381ca94a30df0afae73ee"
+   "bytes": 3297,
+   "md5": "99819a6e35f06439e3189fc7fc2888d2"
   },
   {
    "path": "tests/test_pairing_ux.py",

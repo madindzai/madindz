@@ -45,5 +45,10 @@ ok("hijri date answer calculated", worker.includes("hijriEventAnswer") && worker
 ok("moon sighting certainty", worker.includes("رؤية الهلال"));
 ok("title fusha", !read("integrated.js").includes("هاك نتيجة"));
 ok("chips once", read("madindz.js").includes("querySelectorAll('.acts')"));
+ok("prompt identity+goal", worker.includes("الهوية: أنا MADINDZ") && worker.includes("النتيجة المطلوبة أولاً"));
+ok("prompt franco understanding", worker.includes("3=ع، 7=ح، 9=ق، 5=خ"));
+ok("prompt maghrebi+fr+en", worker.includes("الجزائرية والتونسية والمغربية") && worker.includes("والفرنسية والإنجليزية"));
+ok("prompt no hallucination dates", worker.includes("لا تُخمَّن أبداً"));
+ok("prompt follow-up context", worker.includes("تُكمل ما قبلها"));
 console.log(`test_nothing_left ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
