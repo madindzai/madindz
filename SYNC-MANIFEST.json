@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 352,
- "total_bytes": 4887736,
+ "file_count": 353,
+ "total_bytes": 4901129,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 347918,
-   "md5": "9a6263dd85830acd23b57f376fd2d35f"
+   "bytes": 355047,
+   "md5": "708df2e84b9febcfebad95a77dab7339"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 23180,
-   "md5": "3230e77013024bf83bd83f2db8b9c1cf"
+   "bytes": 23394,
+   "md5": "ad5f9d0ce64599ca81ecf4941392d128"
   },
   {
    "path": "studio/404.css",
@@ -1398,6 +1398,11 @@
    "path": "tests/test_negative_golden.js",
    "bytes": 5390,
    "md5": "b1effed99a688c47cb3946dc1771a742"
+  },
+  {
+   "path": "tests/test_news_post_contract.js",
+   "bytes": 6050,
+   "md5": "64207685ef2549e19d1fd25d8b8a640e"
   },
   {
    "path": "tests/test_next_stage_learning.js",
