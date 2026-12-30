@@ -1362,7 +1362,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "32597ba845bc", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "b7fd524546eb", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "a300f99b10cc", "/i18n-dict.js": "3398afef8043", "/i18n.js": "640b5552924b", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "4aff735fce98", "/madindz.css": "8c07dd7fc8bd", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "b4d1af6397a0", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "5538a5138f1e", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "bf6297a690e5", "/studio/sw.js": "10a7a3848c62", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a276e33f89e9", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "3e2c35baf3f0", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "c2fba272ee45", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e96e189470a1", "/i18n-dict.js": "5b1dd108e1b3", "/i18n.js": "a77e2ccffe06", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "3c971421f27c", "/madindz.css": "8c07dd7fc8bd", "/madindz.js": "11f08b999ccd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "4a64d73af520", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "c9505f95eebd", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "1402931aeb97", "/studio/studio.js": "75001226669d", "/studio/sw.js": "2203c84044d1", "/sw.js": "b862ab13ce65", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2759,6 +2759,40 @@ async function handleFeedback(request, env, ctx) {
   analytics(env, "feedback_" + vote, skill, 1);
   audit(env, ctx, "feedback", vote);
   return json({ ok: true });
+}
+
+/* Visual report (owner 30 Dec): a user who dislikes a result leaves a
+   screenshot in the site; it becomes an official fix request for the
+   manager/team visual check, inside bounds: private KV only (never
+   published, never a public issue), image + short excerpts, 30-day
+   TTL, strict type/size/rate limits. Degree by degree improvement. */
+async function handleReport(request, env, ctx) {
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (!(await rateLimit(request, env, "report", 5))) return rateLimited();
+  const { body, error, status } = await readBody(request, 1_200_000);
+  if (error) return json({ error }, status);
+  const image = String(body.image || "");
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(image) ||
+      image.length > 900_000)
+    return json({ error: "image" }, 400);
+  if (!env.CACHE) return json({ error: "unavailable" }, 503);
+  const id = Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 8);
+  const record = { id, at: new Date().toISOString(), status: "new",
+    lang: ["ar","fr","en"].includes(body.lang) ? body.lang : "ar",
+    ask: String(body.ask || "").slice(0, 500),
+    answer: String(body.answer || "").slice(0, 1000), image };
+  await kvPut(env, "report:" + id, JSON.stringify(record),
+    { expirationTtl: 30 * 86400 });
+  try {
+    const idx = JSON.parse(await env.CACHE.get("report:index") || "[]");
+    idx.unshift({ id, at: record.at, status: "new" });
+    await kvPut(env, "report:index", JSON.stringify(idx.slice(0, 200)),
+      { expirationTtl: 30 * 86400 });
+  } catch {}
+  analytics(env, "report_new", record.lang, 1);
+  audit(env, ctx, "report", id);
+  return json({ ok: true, id }, 201);
 }
 
 async function handleLoopMetrics(request, env) {
@@ -5388,7 +5422,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T08:09:03.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T08:16:16.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -6372,6 +6406,7 @@ async function route(request, env, ctx) {
     "/api/voice": handleTranscribe,
     "/api/ingest": handleIngest,
     "/api/feedback": handleFeedback,
+    "/api/report": handleReport,
     "/api/loop-metrics": handleLoopMetrics,
     "/api/places": handlePlaces,
     "/api/image-gen": handleImageGen,

@@ -25,7 +25,7 @@ const HEADERS = {
    only a correctly fingerprinted asset (?v= matches content) is
    immutable, everything else revalidates. The fingerprint map is
    stamped by scripts/sync_assets.py. */
-const FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/dict-studio.js": "5538a5138f1e", "/explain.js": "0c4b980d0780", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "1402931aeb97", "/studio.js": "bf6297a690e5", "/sw.js": "10a7a3848c62"};function cacheControl(url) {
+const FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/dict-studio.js": "c9505f95eebd", "/explain.js": "0c4b980d0780", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/maskable-512.png": "ffb34de1fb29", "/og.png": "af79b1dbbe97", "/studio.css": "1402931aeb97", "/studio.js": "75001226669d", "/sw.js": "2203c84044d1"};function cacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html") ||
       path === "/sw.js" || path.endsWith(".webmanifest"))

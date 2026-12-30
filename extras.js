@@ -437,3 +437,17 @@ window.MADINDZShowResumeCard=showResumeCard;setTimeout(showResumeCard,300);
 
 window.MADINDZExtras={renderConvs,loadMems,stopSpeak,get convs(){return convs}};
 })();
+
+const toast=window.toast||(()=>{}),L3=window.L3||((a)=>a);
+(function(){const b=$('reportBtn'),r=$('reportInput');if(!b||!r)return;b.onclick=()=>r.click();if(window.__reportPending){__reportPending=0;r.click();}
+r.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!/^image\//.test(f.type))return;
+const fail=()=>toast(L3('ما وصلش البلاغ — عاود.','Signalement non reçu — réessaie.','Report not received — try again.'));
+try{const bmp=await createImageBitmap(f),sc=Math.min(1,1280/Math.max(bmp.width,bmp.height)),
+c=document.createElement('canvas');c.width=bmp.width*sc;c.height=bmp.height*sc;
+c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+const last=t=>{const m=[...document.querySelectorAll('.msg.'+t)].pop();return m?m.innerText.slice(0,900):'';};
+const res=await fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},
+body:JSON.stringify({image:c.toDataURL('image/jpeg',.82),ask:last('me'),answer:last('bot'),
+lang:document.documentElement.lang||'ar'})});
+res.ok?toast(L3('وصل بلاغك — يتصلح.','Signalement reçu — il sera corrigé.','Report received — it will be fixed.')):fail();
+}catch{fail();}};})();
