@@ -83,6 +83,10 @@ function trapClean(text) {
     .replace(/شرحلي/g, "اشرح").replace(/كتبلي/g, "اكتب")
     .replace(/(?<![\u0600-\u06FF])كتب\s+لي(?=\s+(?:اعلان|رساله|نص|مقال|رد|قصه|عنوان))(?![\u0600-\u06FF])/g, "اكتب")
     .replace(/(ترجم|لخص|اشرح|اكتب|صلح|صحح)لي(?![\u0600-\u06FF])/g, "$1")
+    .replace(/تلخي+ص/g, "تلخيص").replace(/ليي(?![\u0600-\u06FF])/g, "لي")
+    .replace(/\b(?:sumeerize|sumerize|summarise|summery)\b/g, "summarize")
+    .replace(/\b(?:translet|transalte|traduire)\b/g, "translate")
+    .replace(/\b(?:explaine|explainn)\b/g, "explain")
     .replace(/\bchrahli\b/g, "echrah")
     .replace(/\b(lakhes|tarjem|echrah|achrah|kteb|aktab)li\b/g, "$1")
     .replace(/\bla5es\b/g, "lakhes").replace(/\btarjam\b/g, "tarjem")
@@ -423,6 +427,10 @@ function detectSkillIntent(text) {
     return "admin";
   // Looking for work is jobs, never a place search.
   if (/(وين|فين|اين).{0,25}(خدمه|عمل|وظيفه)/.test(s)) return "jobs";
+  // Correcting a text/sentence is writing, not code, unless code is
+  // named: «صحح الأخطاء تاع هاد النص» / "please صحح هاد الجملة".
+  if (/(صحح|صلح|اصلح).{0,30}(نص|جمله|اخطاء (املائيه|نحويه|النص|الجمله)|املائي|نحوي|فقره|مقال|رساله)/.test(s) &&
+      !/(كود|برمج|bug|function|python|javascript)/.test(s)) return "write";
   // Coding wins over wing names: "أصلح كود المنشورات" is code in chat,
   // and pasted code with a fix/review verb is code even without the word.
   if (/(اصلح|صلح|صحح|راجع|افحص|اكتب|ابن|طور).{0,30}(كود|برمج|داله|function|bug|خطا برمجي)/.test(s) ||
@@ -4825,7 +4833,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T04:24:31.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T04:31:06.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
