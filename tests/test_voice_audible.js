@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'..');let n=0;const ok=(c,m)=>{assert(c,m);n++};
+const w=fs.readFileSync(path.join(root,'_worker.js'),'utf8');
+const m=fs.readFileSync(path.join(root,'madindz.js'),'utf8');
+const css=fs.readFileSync(path.join(root,'madindz.css'),'utf8');
+ok(w.includes('canopylabs/orpheus-arabic-saudi'),'arabic server voice wired');
+ok(w.includes('not a clone'),'honest no-clone note');
+ok(m.includes('speakServerArabic'),'client uses server arabic voice');
+ok(m.includes("classList.toggle('speaking'"),'visual speaking indicator');
+ok(css.includes('mdzVoicePulse'),'pulse style');
+ok(css.includes('prefers-reduced-motion'),'reduced motion respected');
+ok(fs.existsSync(path.join(root,'voice-madindz.mp3')),'owner sample present');
+console.log('voice audible OK '+n+' checks');

@@ -821,7 +821,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "1a4149adefd8", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "960402985c60", "/i18n.js": "dc9a402c8b2c", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "69596f4ab703", "/madindz.css": "594717971ae2", "/madindz.js": "0278ec4e77cd", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "4eb4ae550c75", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "afada5d7129c", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "b49c4a1c6828", "/studio/sw.js": "a9f09b43cb3e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "1a4149adefd8", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "960402985c60", "/i18n.js": "dc9a402c8b2c", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "69596f4ab703", "/madindz.css": "40e67301a1f5", "/madindz.js": "5bfaef8ba2b3", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "4eb4ae550c75", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "afada5d7129c", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "b49c4a1c6828", "/studio/sw.js": "a9f09b43cb3e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -3836,7 +3836,26 @@ async function handleTts(request, env, ctx) {
   if (!text) return json({ error: "empty" }, 400);
   const arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
   const latin = (text.match(/[A-Za-z]/g) || []).length;
-  if (arabic > latin) return json({ error: "arabic_browser_voice" }, 422);
+  if (arabic > latin) {
+    // Arabic reply voice: Groq Orpheus (existing key, free tier). This is
+    // the MADINDZ Arabic voice, not a clone of the owner's sample; the
+    // approved sample stays labelled as his sample in settings.
+    if (!env.GROQ_API_KEY) return json({ error: "arabic_browser_voice" }, 422);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+        method: "POST",
+        headers: { "content-type": "application/json",
+          authorization: "Bearer " + env.GROQ_API_KEY },
+        body: JSON.stringify({ model: env.GROQ_TTS_MODEL || "canopylabs/orpheus-arabic-saudi",
+          voice: env.GROQ_TTS_VOICE || "abdullah",
+          input: text.slice(0, 200), response_format: "wav" }) });
+      if (!r.ok) return json({ error: "arabic_browser_voice" }, 422);
+      analytics(env, "tts", "arabic", 0);
+      return new Response(r.body, { headers: { "content-type": "audio/wav",
+        "cache-control": "no-store",
+        ...(ttsCookie ? { "set-cookie": ttsCookie } : {}) } });
+    } catch { return json({ error: "arabic_browser_voice" }, 422); }
+  }
   if (!latin) return json({ error: "empty" }, 400);
   try {
     const out = await aiRun(env, TTS_MODEL, { text, speaker: "luna", encoding: "mp3" });
@@ -4508,7 +4527,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T02:34:03.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T02:41:32.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
