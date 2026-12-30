@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 352,
- "total_bytes": 4886785,
+ "total_bytes": 4887605,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 347493,
-   "md5": "677d7a6d8b3396b96a6c4c72642c965d"
+   "bytes": 347806,
+   "md5": "eaf191ee79bdf14577183f8e591d768d"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1376,8 +1376,8 @@
   },
   {
    "path": "tests/test_modern_assistant.js",
-   "bytes": 6484,
-   "md5": "ca1d0bd3daa1cb32bd578576edc901dc"
+   "bytes": 6991,
+   "md5": "bff07325d641cb6eb0cdecc48dd544f9"
   },
   {
    "path": "tests/test_nav3_menu.js",

@@ -331,7 +331,7 @@ function compoundSteps(text) {
   // Attached و counts: «اشرح ولخص» «لخصها واشرحها» are two ordered
   // requests, final deliverable routes, both steps kept.
   const re = new RegExp("(?:^|[\\s،,]|و)(" + TRAP_VERB +
-    ")(?:و|ها|ه|لي|moi|-moi)?(?=[\\s،,:]|$)", "gi");
+    ")(?:وه|ها|ه|و|لي|moi|-moi)?(?=[\\s،,:]|$)", "gi");
   const hits = [];
   let m;
   while ((m = re.exec(s)) !== null)
@@ -372,6 +372,10 @@ function detectSkillIntent(text) {
     const last = steps[steps.length - 1];
     // Fix-then-explain stays code: the deliverable is working code.
     if (steps.includes("code") && steps.includes("explain")) return "code";
+    // Write-code-then-explain is code too («اكتب كود ... واشرحو»):
+    // اكتب routes write, but the deliverable is code on the strong tier.
+    if (steps.includes("write") && steps.includes("explain") &&
+        /(كود|برنامج|داله|سكريبت|html)/.test(s)) return "code";
     if (last === "write" && /(طلب|رساله).{0,30}(رسمي|خطي|بلديه|اداره)/.test(s))
       return "admin";
     if (last === "write" && /(كود|برنامج|داله|html)/.test(s)) return "code";
@@ -4833,7 +4837,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T04:34:23.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T04:45:28.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

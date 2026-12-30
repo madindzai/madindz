@@ -109,5 +109,13 @@ const lp = api.learningProfile('صحح وتذكر: نسكن في وهران ون
   [], null);
 ok(lp && JSON.stringify(lp).length > 2, 'learning profile');
 
+/* Model-routing measurement (owner: models checked, compare with
+   evidence): write-code-then-explain is code on the strong tier,
+   and a typo compound with وه suffix keeps both ordered steps. */
+skill('اكتب كود يحسب المجموع واشرحو', 'code');
+skill('لخس هاد النص ومن بعد طرجموه', 'translate');
+eq(JSON.stringify(api.compoundSteps('لخس هاد النص ومن بعد طرجموه')),
+  JSON.stringify(['summarize', 'translate']), 'typo compound steps');
+
 assert.deepStrictEqual(fails, [], fails.join('\n'));
 console.log('test_modern_assistant ' + n + '/' + n);
