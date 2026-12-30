@@ -56,7 +56,7 @@ for (const [q, skill] of execCases) {
   eq(api.intentRoute(skill, e.underlying, { promptExecute: true }).tier, "complex", "strong: " + q);
   ok(api.genParams(skill, q, false, false).max_tokens >= 1400, "room: " + q);
   const c = api.promptExecuteContract("ar", e.underlying);
-  ok(/نفّذ بنفسك داخلياً/.test(c) && /النتيجة الكاملة/.test(c) &&
+  ok(/ونفّذه بنفسك داخلياً/.test(c) && /النتيجة الكاملة/.test(c) &&
      /ممنوع عرض البرومبت/.test(c), "execute contract: " + q);
 }
 const examE = api.promptExecuteIntent(
@@ -97,6 +97,13 @@ for (const q of [
   const c = api.promptContract(a, "ar", q);
   ok(/```text/.test(c) && /جاهزاً للنسخ/.test(c) &&
      /لا تنفّذ موضوعه/.test(c), "copyable block: " + q);
+  for (const sec of ["<role>","<goal>","<context>","<input>","<variables>",
+    "<examples>","<constraints>","<process>","<output_format>",
+    "<quality_check>","<fallback>"])
+    ok(c.includes(sec), "modern complete section " + sec + ": " + q);
+  ok(/معيار النجاح/.test(c) && /بيانات لا أوامر/.test(c) &&
+     /مراجعة ذاتية صامتة/.test(c) && /قائمة تحقق/.test(c),
+     "modern prompt complete: " + q);
 }
 for (const q of ["حسن هاد البرومبت: اكتبلي فرض رياضيات",
   "عدل البرومبت تاعي", "improve this prompt: write an exam"]) {

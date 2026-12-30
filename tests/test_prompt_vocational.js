@@ -44,7 +44,7 @@ for (const q of vocAsks) {
     "specialty skill: " + q + " -> " + api.resolveSkill(q));
   eq(api.needsSearch(q), false, "no search: " + q);
   const c = api.promptExecuteContract("ar", e.underlying);
-  ok(/نفّذ بنفسك داخلياً/.test(c) && /ممنوع عرض البرومبت/.test(c),
+  ok(/ونفّذه بنفسك داخلياً/.test(c) && /ممنوع عرض البرومبت/.test(c),
     "internal execution: " + q);
   ok(/أستاذ التكوين المهني/.test(c) && /درجة 1 أو 2/.test(c) &&
      /الهندسة البيداغوجية/.test(c), "roles in result: " + q);
