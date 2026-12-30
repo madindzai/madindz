@@ -7,7 +7,7 @@ ok(integ.includes("'poster.fb-ig':{state:'soon'"),'registry soon');
 ok(!idx.includes('وان-كليك')&&!integ.includes('وان-كليك'),'no one-click jargon');
 ok(!idx.includes('بضغطة وحدة'),'no competing one-tap block on first screen');
 ok(!integ.includes('بيتا'),'no beta jargon');
-ok(idx.includes('>جديدة</span>'),'new chat label');
+ok(!/<header>[\s\S]*?<\/header>/.exec(idx)[0].replace(/<[^>]+>/g,'').trim(),'header logo+icons only, no visible text');
 ok(idx.includes('>سجّل صوتك</span>'),'mic label');
 ok(!poster.includes('http-equiv="refresh"')&&poster.includes('href="https://madindz.eu.org/#poster"'),'poster understood transition, no flash redirect');
 ok(worker.includes('Poster host serves the Poster screen'),'poster host serves poster');

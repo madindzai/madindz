@@ -108,8 +108,9 @@ ok(css.includes('.hero{margin-top:clamp(12px,4vh,36px)'),'simple chat CSS contra
 ok(!js.includes('moreIdeas'),'no dead folded-block wiring');
 ok(integrated.includes('هنا نتيجة') && integrated.includes('Result here'),'short hero wording in Darija and English');
 
-// Icon labels visible in header + composer.
-for (const label of ['جديدة', 'ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
+// Header: logo + icons only, no visible text (owner 2026-12-30); composer labels stay.
+ok(!/<header>[\s\S]*?<\/header>/.exec(html)[0].replace(/<[^>]+>/g,'').trim() && html.includes('id="wipeTop" aria-label=') && html.includes('id="newChat" aria-label='), 'header icons only with aria labels');
+for (const label of ['ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
 ok(html.includes('class="navLbl" id="navMenuLbl">قائمة<') && html.includes('aria-label="الإعدادات"'), 'settings one entry in bottom nav');
 ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
