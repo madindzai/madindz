@@ -41,8 +41,14 @@ for (const n of ["TRAP_VERB", "TRAP_SKILL"]) {
   const j = worker.indexOf(";", i);
   (0, eval)("global." + worker.slice(i + 6, j + 1));
 }
-for (const n of ["normalizeText", "detectDialect", "trapClean",
-                 "compoundSteps", "detectSkillIntent",
+for (const n of ["normalizeText", "detectDialect", "trapClean"])
+  (0, eval)(grab(worker, n));
+/* Intent parsers detectSkillIntent depends on (school/ready/prompt/
+   maint/expand): one region so their consts ride along. Without this
+   the harness crashed before scoring anything (found 30 Dec). */
+(0, eval)(worker.slice(worker.indexOf("const SCHOOL_SUBJECT"),
+  worker.indexOf("function detectSkillIntent")));
+for (const n of ["compoundSteps", "detectSkillIntent", "resolveSkill",
                  "wantsFusha", "detectDomain", "complexityScore",
                  "modelPlan", "pickModel"])
   (0, eval)(grab(worker, n));

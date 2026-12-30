@@ -43,7 +43,7 @@ ok(/body\.light \.msg \.acts button\.iconAct:hover/.test(css),
    Bare <svg viewBox="0 0 24 24"> is only allowed for ICO (iconAct
    CSS themes it); .icSvg must stay themed in CSS. */
 const bare = (js.match(/<svg viewBox="0 0 24 24" aria-hidden="true">/g) || []).length;
-ok(bare === 8, 'only the 8 ICO svgs are bare, themed by iconAct CSS: ' + bare);
+ok(bare === 10, 'only the 10 ICO svgs are bare, themed by iconAct CSS: ' + bare);
 ok(/\.icSvg\{[^}]*fill:none;stroke:currentColor/.test(css), '.icSvg themed stroke');
 for (const f of ['madindz.css', 'resilience.css']) {
   const c = read(f).replace(/@media print[\s\S]*$/, '');

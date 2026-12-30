@@ -106,7 +106,7 @@
   {
    "skill": "admin",
    "text": "اكتب طلب خطي قصير للبلدية على شهادة إقامة، الاسم والعنوان نخليهم فراغات",
-   "band": "simple"
+   "band": "complex"
   },
   {
    "skill": "write",
@@ -116,12 +116,12 @@
   {
    "skill": "explain",
    "text": "اشرح لي ببساطة واش الفرق بين الادخار والاستثمار، بمثال صغير من الحياة اليومية، بلا مصطلحات صعبة",
-   "band": "simple"
+   "band": "complex"
   },
   {
    "skill": "jobs",
    "text": "اكتب سطرين على روحي في سيرة ذاتية: تقني صيانة هواتف بخبرة خمس سنوات",
-   "band": "simple"
+   "band": "complex"
   },
   {
    "band": "complex",
@@ -353,6 +353,26 @@
   {
    "skill": "findskills",
    "text": "ابحث عن مهارات وقيّم مهارات خارجية"
+  },
+  {
+   "skill": "jobs",
+   "text": "وجدلي CV كامل"
+  },
+  {
+   "skill": "jobs",
+   "text": "نحب نعمل CV كامل"
+  },
+  {
+   "skill": "jobs",
+   "text": "بغيت نصاوب CV كامل"
+  },
+  {
+   "skill": "jobs",
+   "text": "Écris un CV complet"
+  },
+  {
+   "skill": "jobs",
+   "text": "Write a complete CV"
   }
  ],
  "structured": [

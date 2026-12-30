@@ -438,7 +438,7 @@ window.MADINDZShowResumeCard=showResumeCard;setTimeout(showResumeCard,300);
 window.MADINDZExtras={renderConvs,loadMems,stopSpeak,get convs(){return convs}};
 })();
 
-const toast=window.toast||(()=>{}),L3=window.L3||((a)=>a);
+const toast=window.toast||(()=>{}),L3=window.MADINDZL3||((a)=>a);
 (function(){const b=$('reportBtn'),r=$('reportInput');if(!b||!r)return;b.onclick=()=>r.click();if(window.__reportPending){__reportPending=0;r.click();}
 r.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!/^image\//.test(f.type))return;
 const fail=()=>toast(L3('ما وصلش البلاغ — عاود.','Signalement non reçu — réessaie.','Report not received — try again.'));
@@ -451,3 +451,16 @@ body:JSON.stringify({image:c.toDataURL('image/jpeg',.82),ask:last('me'),answer:l
 lang:document.documentElement.lang||'ar'})});
 res.ok?toast(L3('وصل بلاغك — يتصلح.','Signalement reçu — il sera corrigé.','Report received — it will be fixed.')):fail();
 }catch{fail();}};})();
+
+/* Feedback loop (Google PAIR lesson): one tap, vote only — no content
+   leaves the device; down gives a way forward (regenerate/report). */
+window.__mdzVote=(v,ev)=>{const row=ev.currentTarget.closest('.acts');
+if(!row||row.dataset.voted)return;row.dataset.voted='1';
+row.querySelectorAll('[data-vote]').forEach(b=>{b.disabled=true;
+b.setAttribute('aria-pressed',String(b.dataset.vote===v))});
+fetch('/api/feedback',{method:'POST',headers:{'content-type':'application/json'},
+body:JSON.stringify({vote:v})}).catch(()=>{});
+toast(v==='up'?L3('صحيت، وصلنا.','Merci, reçu.','Thanks, noted.')
+:L3('وصلنا. عاود الرد، ولا بلّغ بصورة من + باش يتصلح.',
+'Reçu. Régénère, ou signale via + avec une image.',
+'Noted. Regenerate, or report via + with a screenshot.'));};
