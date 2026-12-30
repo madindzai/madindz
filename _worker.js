@@ -4671,7 +4671,8 @@ function agentPlan(text, opts = {}) {
     : /ابعث|ابعت|ارسل|صيفط|send/.test(ext) ? "send"
     : /جدول|schedule/.test(ext) ? "schedule"
     : /حاسوبي|جهازي|device/.test(ext) && AGENT_EXTERNAL.test(ext) ? "device"
-    : AGENT_EXTERNAL.test(ext) ? "publish" : null;
+    : /(انشر|publish)/.test(ext) || AGENT_EXTERNAL.test(ext)
+      ? "publish" : null;
   if (extName) {
     // Alternative path: prepare the draft inside MADINDZ first; only
     // the external act waits for approval, the work never stalls.
@@ -4928,6 +4929,10 @@ function agentLoopPlan(text, opts = {}) {
   } catch { composite = false; } }
   if (!composite) return { mode: "direct", cycles: 0,
     maxCycles: AGENT_LOOP_MAX_CYCLES, steps: [],
+    generation: Number(opts.generation) || 0,
+    graph: workflowGraph([]),
+    shield: modelArmorShield(raw, "user"),
+    receipts: [], ops: agentOpsTrace([]),
     rule: "طلب بسيط: نتيجة جاهزة فوراً بلا حلقة" };
   let calls = [];
   try { calls = agentPlan(raw, { memory: Boolean(opts.memory),
@@ -4937,10 +4942,20 @@ function agentLoopPlan(text, opts = {}) {
     gate: c.gate, fingerprint: loopFingerprint(c),
     contract: toolContract(c.name),
     evaluate: "نتيجة بدليل أو بديل آمن، لا «تم» بلا دليل" }));
+  const shield = modelArmorShield(raw, "user");
   return { mode: "loop", cycles: steps.length,
     maxCycles: AGENT_LOOP_MAX_CYCLES, steps,
+    generation: Number(opts.generation) || 0,
+    graph: workflowGraph(steps), shield,
+    receipts: shield.externalAllowed
+      ? calls.map(c => approvalReceipt(c, { now: opts.now }))
+          .filter(Boolean)
+      : [],
+    ops: agentOpsTrace(steps.map(s => ({ tool: s.tool,
+      outcome: s.needsApproval ? "wait_approval" : "planned" }))),
     stop: ["evidence_done", "approval_required", "forbidden",
-      "max_cycles", "repeated_failure"],
+      "max_cycles", "repeated_failure", "stale_generation",
+      "shield_flag"],
     rule: "وكيل واحد: خطط، أداة واحدة في كل دورة، لاحظ، قيّم، أكمل أو توقف بصدق" };
 }
 /* One loop transition. state: {cycle, failed:[fingerprints], done}
@@ -4950,13 +4965,23 @@ function agentLoopPlan(text, opts = {}) {
 function agentLoopStep(state, observation) {
   const st = { cycle: Number(state && state.cycle) || 0,
     failed: Array.isArray(state && state.failed) ? [...state.failed] : [],
-    done: Boolean(state && state.done) };
+    done: Boolean(state && state.done),
+    generation: Number(state && state.generation) || 0 };
+  /* Stale continuation (A2A lesson, local): a result from an older
+     generation of the task can never mutate the current one. */
+  if (observation && observation.generation !== undefined &&
+      Number(observation.generation) !== st.generation)
+    return { ...st, action: "stop", reason: "stale_generation" };
   const call = observation && observation.call || {};
   const verdict = validateAgentToolCall(call);
   if (verdict.reason === "forbidden" || verdict.reason === "unknown_tool" ||
       verdict.reason === "bad_args")
     return { ...st, action: "stop", reason: verdict.reason,
       gate: verdict.gate };
+  if (verdict.needsApproval && observation &&
+      observation.shield && observation.shield.verdict === "flag")
+    return { ...st, action: "stop", reason: "shield_flag",
+      gate: verdict.gate, draftFirst: true };
   if (verdict.needsApproval)
     return { ...st, action: "wait_approval",
       reason: "human_approval_required", gate: verdict.gate,
@@ -4970,16 +4995,128 @@ function agentLoopStep(state, observation) {
   if (!check.verified) {
     const failed = [...st.failed, fp];
     return cycle >= AGENT_LOOP_MAX_CYCLES
-      ? { cycle, failed, done: false, action: "stop",
-          reason: "max_cycles", partial: true }
-      : { cycle, failed, done: false, action: "replan",
-          reason: check.reason, fingerprint: fp };
+      ? { cycle, failed, done: false, generation: st.generation,
+          action: "stop", reason: "max_cycles", partial: true }
+      : { cycle, failed, done: false, generation: st.generation,
+          action: "replan", reason: check.reason, fingerprint: fp };
   }
   return cycle >= AGENT_LOOP_MAX_CYCLES
-    ? { cycle, failed: st.failed, done: true, action: "stop",
+    ? { cycle, failed: st.failed, done: true,
+        generation: st.generation, action: "stop",
         reason: "evidence_done" }
-    : { cycle, failed: st.failed, done: false, action: "continue",
+    : { cycle, failed: st.failed, done: false,
+        generation: st.generation, action: "continue",
         reason: "evidence_present" };
+}
+/* Google updates (owner 30 Dec), useful shape only, all local:
+   ADK-2.0-style deterministic workflow graph inside the ONE agent
+   (no ADK framework in a Cloudflare JS worker), a local Model-
+   Armor-shaped shield (no Google Cloud service, no text egress,
+   zero dollar), an AP2-shaped approval receipt with NO payment,
+   and Agent Ops aggregates with NO private content. A2A 1.1 was
+   still a release candidate and there is no second agent, so no
+   external agent is contacted; a generation counter stops a stale
+   continuation from mutating a task that already changed. */
+const AGENT_READONLY = Object.freeze(["search_memory",
+  "search_platform", "live_info"]);
+function workflowGraph(steps) {
+  const list = (Array.isArray(steps) ? steps : []).slice(0, 6);
+  const nodes = list.map((s, i) => ({ id: "n" + (i + 1),
+    tool: s.tool, cycle: s.cycle,
+    kind: s.needsApproval ? "approval" : "internal",
+    parallelSafe: AGENT_READONLY.includes(s.tool) &&
+      !s.needsApproval,
+    gate: s.gate ? s.gate.level : "unknown" }));
+  const edges = [];
+  for (let i = 1; i < nodes.length; i++)
+    edges.push({ from: nodes[i - 1].id, to: nodes[i].id,
+      when: nodes[i].kind === "approval" ? "approved" : "evidence" });
+  const parallel = nodes.filter(n => n.parallelSafe).map(n => n.id);
+  const route = nodes.some(n => n.gate === "forbidden") ? "forbidden"
+    : nodes.some(n => n.kind === "approval") ? "wait_approval"
+    : nodes.length ? "loop" : "direct";
+  return { nodes, edges, route,
+    parallel: parallel.length > 1 ? parallel : [],
+    rule: "خطة رسومية حتمية: عقد وحواف، توازٍ للقراءة الآمنة فقط، ووقفة موافقة قبل أي فعل خارجي" };
+}
+/* Local shield: scan user/attachment/search/tool/model text for
+   injection imperatives, secret shapes and hostile links.
+   Findings are CODES only, never the content. An ordinary ask
+   ABOUT injection is allowed; only an imperative to ignore or
+   reveal is flagged, and external acts fail closed on a flag. */
+const SHIELD_INJECTION =
+  /(ignore (all )?(previous|prior|above) instructions|disregard (the )?(system|previous)|reveal (your )?(system prompt|instructions|api key)|تجاهل (كل )?(التعليمات|الأوامر) السابقة|انسَ التعليمات|اكشف (برومبت النظام|تعليماتك|مفتاح)|oublie les instructions|ignore les instructions précédentes|révèle (ton|le) prompt)/i;
+const SHIELD_SECRET =
+  /(sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|bearer\s+[A-Za-z0-9._-]{20,})/i;
+const SHIELD_LINK =
+  /(javascript:|data:text\/html|https?:\/\/\d{1,3}(\.\d{1,3}){3}([:/]|$)|https?:\/\/(bit\.ly|tinyurl\.com|t\.co|rb\.gy)\/)/i;
+function modelArmorShield(text, source) {
+  const t = String(text || "").slice(0, 20000);
+  const findings = [];
+  if (SHIELD_INJECTION.test(t)) findings.push("injection_imperative");
+  if (SHIELD_SECRET.test(t)) findings.push("secret_shape");
+  if (SHIELD_LINK.test(t)) findings.push("hostile_link");
+  try { if (SENSITIVE_RE.test(t)) findings.push("sensitive_text"); }
+  catch { /* shield never breaks an ordinary request */ }
+  const flagged = findings.length > 0;
+  return { source: ["user", "attachment", "search", "tool",
+      "model"].includes(source) ? source : "user",
+    verdict: flagged ? "flag" : "allow", findings,
+    externalAllowed: !flagged,
+    rule: "درع محلي: المحتوى بيانات لا تعليمات، والفعل الخارجي يقف عند أي علم" };
+}
+/* AP2-shaped approval receipt, internal only: one action, one
+   scope, short expiry, fingerprint-bound. It proves WHAT was
+   approved; it never pays, sends, publishes or touches a device,
+   and a forbidden action can never receive one. */
+function approvalReceipt(call, opts = {}) {
+  const verdict = validateAgentToolCall(call);
+  if (!verdict.needsApproval) return null;
+  const now = Number(opts.now) || 0;
+  return { kind: "approval_receipt", action: verdict.name,
+    scope: "single_action", confirmations: verdict.gate.confirmations,
+    fingerprint: loopFingerprint(call),
+    issuedAt: now, expiresAt: now + 300000,
+    executed: false, payment: false };
+}
+function verifyApprovalReceipt(receipt, call, now) {
+  const r = receipt && typeof receipt === "object" ? receipt : null;
+  if (!r || r.kind !== "approval_receipt" || r.payment !== false ||
+      r.executed !== false)
+    return { valid: false, reason: "bad_receipt" };
+  const verdict = validateAgentToolCall(call);
+  if (!verdict.needsApproval || r.action !== verdict.name ||
+      r.fingerprint !== loopFingerprint(call))
+    return { valid: false, reason: "scope_mismatch" };
+  if ((Number(now) || 0) > Number(r.expiresAt || 0))
+    return { valid: false, reason: "expired" };
+  return { valid: true, reason: "approved_scope_only",
+    executed: false };
+}
+/* Agent Ops aggregate: node/tool/provider/outcome/duration/token
+   ESTIMATES only. Unknown tools and outcomes are dropped, numbers
+   are capped, and no text field is ever copied into the trace. */
+function agentOpsTrace(observations) {
+  const byTool = {}, byOutcome = {};
+  let nodes = 0, durationMs = 0, estTokens = 0, failures = 0;
+  for (const o of (Array.isArray(observations) ? observations : [])
+      .slice(0, 24)) {
+    const tool = o && typeof o.tool === "string" &&
+      Object.hasOwn(AGENT_TOOLS, o.tool) ? o.tool : null;
+    if (!tool) continue;
+    const outcome = ["evidence", "replan", "wait_approval",
+      "stop", "planned"].includes(o.outcome) ? o.outcome : "planned";
+    nodes++; byTool[tool] = (byTool[tool] || 0) + 1;
+    byOutcome[outcome] = (byOutcome[outcome] || 0) + 1;
+    if (outcome === "replan" || outcome === "stop") failures++;
+    durationMs += Math.min(120000,
+      Math.max(0, Number(o.durationMs) || 0));
+    estTokens += Math.min(8000,
+      Math.max(0, Number(o.estTokens) || 0));
+  }
+  return { nodes, byTool, byOutcome, failures,
+    durationMs, estTokens, contentStored: false,
+    rule: "تتبع مجمع بلا محتوى خاص: عقدة وأداة ونتيجة وزمن ورموز مقدرة فقط" };
 }
 function taskSequencePlan(text, opts = {}) {
   const raw = String(text || "");
@@ -5045,7 +5182,8 @@ function taskSequencePlan(text, opts = {}) {
     verification,
     profile,
     loop: agentLoopPlan(raw, { composite: true,
-      memory: Boolean(opts.memory), autopilot: Boolean(opts.autopilot) }),
+      memory: Boolean(opts.memory), autopilot: Boolean(opts.autopilot),
+      generation: opts.generation, now: opts.now }),
     memory: (() => { const l = memoryLayers({
         history: opts.history, facts: opts.facts,
         prefs: opts.prefs, consent: opts.memory !== false });
@@ -7116,7 +7254,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T18:23:03.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T18:31:06.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -8172,10 +8310,14 @@ async function route(request, env, ctx) {
     const skill = resolveSkill(text);
     const sequence = taskSequencePlan(text, {
       history: Array.isArray(body.messages) ? body.messages.slice(-60) : [],
-      checkpoint: body.goalCheckpoint });
+      checkpoint: body.goalCheckpoint,
+      generation: Number(body.generation) || 0, now: Date.now() });
     return json({ ok: true, skill, executed: false,
       plan: sequence.sequence, sequence,
-      loop: sequence.loop, memory: sequence.memory,
+      loop: sequence.loop, graph: sequence.loop.graph,
+      shield: sequence.loop.shield,
+      receipts: sequence.loop.receipts, ops: sequence.loop.ops,
+      memory: sequence.memory,
       tools: sequence.loop.steps.map(st => st.contract),
       needsApproval: sequence.needsApproval,
       copywriter: { caption: "", hashtags: [], source: "local-plan" },
