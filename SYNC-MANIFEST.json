@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 354,
- "total_bytes": 4905154,
+ "file_count": 355,
+ "total_bytes": 4908010,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -116,8 +116,8 @@
   },
   {
    "path": "PRD-System-Spec.md",
-   "bytes": 117950,
-   "md5": "682fe6a242e00853cf2b4a451d7e8229"
+   "bytes": 118063,
+   "md5": "c917de494dacb32409c19338d683e4e9"
   },
   {
    "path": "README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 356260,
-   "md5": "f3d070dc0c988d958375c25c86b3fadb"
+   "bytes": 356557,
+   "md5": "f0ccd2d6850b30d3975372f844a523bb"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1300,6 +1300,11 @@
    "md5": "37cb8043b0735cf36b3179a21cab93f1"
   },
   {
+   "path": "tests/test_google_custom_search.js",
+   "bytes": 2328,
+   "md5": "c0df69bd0df6fd5ae65ac7c2ccec4eab"
+  },
+  {
    "path": "tests/test_header_overlap.js",
    "bytes": 714,
    "md5": "3cd541934fafe77cfcd8f03c4afcc27b"
@@ -1771,8 +1776,8 @@
   },
   {
    "path": "wrangler.toml",
-   "bytes": 2515,
-   "md5": "6f69ba605fbc7d597f432812a8f174e4"
+   "bytes": 2633,
+   "md5": "e794a9eb94d9296a47d258fea2a03104"
   }
  ]
 }

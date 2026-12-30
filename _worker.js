@@ -1649,8 +1649,9 @@ function needsSearch(text) {
     /نتيجه.{0,15}(الماتش|المباراه)/.test(s);
 }
 async function liveSearch(env, query) {
-  // Primary: Tavily (1,000 free credits/month, no card). Option: SerpApi
-  // (250 free searches/month). Keys are Worker secrets via secure entry only.
+  // Primary: Tavily (1,000 free credits/month, no card). Fallback: Google
+  // Custom Search (100 free queries/day, no billing enabled: quota stop,
+  // never spend). Keys are Pages Production secrets via secure entry only.
   // Zero Egress exception: query text goes to the chosen search provider;
   // documented in PRD, sources shown to the user in the answer.
   if (env.TAVILY_API_KEY) {
@@ -1672,18 +1673,20 @@ async function liveSearch(env, query) {
       }
     } catch {}
   }
-  if (env.SERPAPI_API_KEY) {
+  if (env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH_CX) {
     try {
-      const url = "https://serpapi.com/search.json?engine=google&num=5&q=" +
+      const url = "https://www.googleapis.com/customsearch/v1?num=5&q=" +
         encodeURIComponent(query.slice(0, 400)) +
-        "&api_key=" + encodeURIComponent(env.SERPAPI_API_KEY);
+        "&cx=" + encodeURIComponent(env.GOOGLE_CUSTOM_SEARCH_CX) +
+        "&key=" + encodeURIComponent(env.GOOGLE_CUSTOM_SEARCH_API_KEY);
       const res = await fetchTimeout(url);
       if (res.ok) {
         const data = await res.json();
-        const results = (data.organic_results || []).map(r => ({
+        const results = (data.items || []).map(r => ({
           title: String(r.title || "").slice(0, 200), url: String(r.link || "").slice(0, 500),
-          snippet: String(r.snippet || "").slice(0, 400) }));
-        if (results.length) return { provider: "serpapi", results };
+          snippet: String(r.snippet || "").slice(0, 400) }))
+          .filter(r => /^https?:\/\//.test(r.url));
+        if (results.length) return { provider: "google_custom_search", results };
       }
     } catch {}
   }
@@ -3841,7 +3844,8 @@ async function handleChat(request, env, ctx) {
         found.results.map((r, i) => "[" + (i + 1) + "] " + r.title + " — " +
           r.snippet + " (" + r.url + ")").join("\n") + "\n</untrusted-search-results>";
       analytics(env, "search", found.provider, found.results.length);
-    } else if (env.TAVILY_API_KEY || env.SERPAPI_API_KEY) {
+    } else if (env.TAVILY_API_KEY ||
+        (env.GOOGLE_CUSTOM_SEARCH_API_KEY && env.GOOGLE_CUSTOM_SEARCH_CX)) {
       system += "\nالبحث الحي لم يرجع نتائج الآن: قل بصراحة أنك لم تجد معلومة حديثة مؤكدة ولا تخترع أخباراً أو أسعاراً.";
     } else {
       system += "\nالبحث الحي غير مربوط بعد بمفتاح: إذا احتاج السؤال معلومة حديثة، " +
@@ -4916,7 +4920,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T07:19:25.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T07:33:13.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

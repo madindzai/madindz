@@ -67,6 +67,8 @@ dataset = "madindz_events"
 # secret on Pages project madindz production: Pages serves /api/* live
 # and the madindz-api Worker has no route, so a Worker-only secret is
 # dormant), GEMINI_API_KEY,
-# NVIDIA_API_KEY, SAMBANOVA_API_KEY, SERPAPI_API_KEY
+# NVIDIA_API_KEY, SAMBANOVA_API_KEY,
+# GOOGLE_CUSTOM_SEARCH_API_KEY (secret) + GOOGLE_CUSTOM_SEARCH_CX (text)
+# on Pages project madindz production, beside TAVILY_API_KEY
 
 # Live binding documented 2026-12-25: Durable Object REMOTE_ROOMS (class/namespace IDs stay in Cloudflare, never in git).
