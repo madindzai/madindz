@@ -36,7 +36,13 @@ function grabConst(src, name) {
 
 /* Worker pure layers */
 global.FAST_MODEL = "fast"; global.TEXT_MODEL = "complex";
-for (const n of ["normalizeText", "detectDialect", "detectSkillIntent",
+for (const n of ["TRAP_VERB", "TRAP_SKILL"]) {
+  const i = worker.indexOf("const " + n);
+  const j = worker.indexOf(";", i);
+  (0, eval)("global." + worker.slice(i + 6, j + 1));
+}
+for (const n of ["normalizeText", "detectDialect", "trapClean",
+                 "compoundSteps", "detectSkillIntent",
                  "wantsFusha", "detectDomain", "complexityScore",
                  "modelPlan", "pickModel"])
   (0, eval)(grab(worker, n));

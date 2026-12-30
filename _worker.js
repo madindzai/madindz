@@ -291,26 +291,37 @@ function trapClean(text) {
   // "don't summarize, just translate". Only when the negated part
   // names a skill verb/noun, so ordinary sentences stay intact.
   const neg = s.trim().match(new RegExp(
-    "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
+    "^(?:بلا|بدون|sans|without|لا|ما|ماشي|مش|مانيش|ما نيش|ne|don'?t|do not|no|not|pas)(?=[\\s،,])([^،,]{0,45})[،,]\\s*(?:just\\s+)?(.+)$", "i"));
   const frNeg = s.trim().match(
     /^(?:traduis|resume|explique|ecris)\s+pas[،,]\s*(.+)$/i);
   if (frNeg) s = frNeg[1];
   if (neg && new RegExp(TRAP_VERB +
-      "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود", "i").test(neg[1]))
+      "|منشور|ترجمه|تلخيص|شرح|كتابه|poster|studio|code|كود|summary|translation|resume|traduction|explication|explanation", "i").test(neg[1]))
     s = neg[2];
+  // Trailing negation never steals the leading order:
+  // «غير لخص، ما تترجمش» "just summarize, do not translate".
+  const trail = s.match(/^(.{2,60}?)[،,]\s*(?:do not|don'?t|ما|لا|ne)(?=[\s،,]|$)[^،,]*$/i);
+  if (trail && new RegExp(TRAP_VERB, "i").test(trail[1])) s = trail[1];
   return s;
 }
 function compoundSteps(text) {
-  const s = trapClean(text);
-  const re = new RegExp("(?:^|[\\s،,])(" + TRAP_VERB +
+  let s = trapClean(text);
+  // Text after a colon is the object being worked on, never a second
+  // order: «لخص هذا: ... واكتب إعلان» stays summarize.
+  const colon = s.indexOf(":");
+  if (colon > 0 && new RegExp(TRAP_VERB, "i").test(s.slice(0, colon)))
+    s = s.slice(0, colon);
+  // Attached و counts: «اشرح ولخص» «لخصها واشرحها» are two ordered
+  // requests, final deliverable routes, both steps kept.
+  const re = new RegExp("(?:^|[\\s،,]|و)(" + TRAP_VERB +
     ")(?:و|ها|ه|لي|moi|-moi)?(?=[\\s،,:]|$)", "gi");
   const hits = [];
   let m;
   while ((m = re.exec(s)) !== null)
     hits.push({ verb: m[1].toLowerCase(), at: m.index });
   if (hits.length < 2) return [];
-  const between = s.slice(hits[0].at, hits[1].at);
-  if (!/ومن بعد|من بعد|ثم|وبعدها|بعدها|puis|ensuite|then|men ba3d|ba3d|\sو\s|،/.test(between))
+  const between = s.slice(hits[0].at, hits[1].at + 1);
+  if (!/ومن بعد|من بعد|ثم|وبعدها|بعدها|puis|ensuite|then|men ba3d|ba3d|\sو\s|،|و$/.test(between))
     return [];
   return hits.map(h => TRAP_SKILL[h.verb]).filter(Boolean);
 }
@@ -329,12 +340,21 @@ function detectSkillIntent(text) {
     return "explain";
   if (/حاب نفهم|بغيت نفهم|je veux comprendre|i want to understand/.test(s))
     return "explain";
+  // Asking a word's meaning is explain, wing noun never steals it:
+  // «كلمة studio واش معناها؟» "what does poster mean?"
+  if (/(معني كلمه|كلمه .{0,30}(معناها|معني)|شنو معني|واش معناها|what does .{1,30} mean|que veut dire)/.test(s) &&
+      !/اشرح بالدارجه|بالدارجه/.test(s))
+    return "explain";
+  // Bare correction order is code: «بلا كتابة، غير صحح».
+  if (/^(غير\s+|برك\s+)?(صحح|صلح|اصلح)\s*$/.test(s.trim())) return "code";
   // Two ordered requests: final deliverable routes, both steps run.
   if (/(ومن بعد|من بعد|ثم|وبعدها).{0,20}(دير|اعطيني|حضر).{0,15}تمرين/.test(s))
     return "bac";
   const steps = compoundSteps(text);
   if (steps.length >= 2) {
     const last = steps[steps.length - 1];
+    // Fix-then-explain stays code: the deliverable is working code.
+    if (steps.includes("code") && steps.includes("explain")) return "code";
     if (last === "write" && /(طلب|رساله).{0,30}(رسمي|خطي|بلديه|اداره)/.test(s))
       return "admin";
     if (last === "write" && /(كود|برنامج|داله|html)/.test(s)) return "code";
@@ -956,7 +976,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "98a6e3f938bc", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "78e9b61a6b86", "/i18n-dict.js": "a1e55ac3822d", "/i18n.js": "0bb158a58d60", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "94d28625fbe7", "/madindz.css": "0c046ed64372", "/madindz.js": "29a28a58f743", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "6bb94b6f6105", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "4e91cb0c0ff3", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "362044a656fb", "/studio/sw.js": "957f75a10f1c", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "98a6e3f938bc", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e759d5431c7a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "78e9b61a6b86", "/i18n-dict.js": "a1e55ac3822d", "/i18n.js": "0bb158a58d60", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "94d28625fbe7", "/madindz.css": "0c046ed64372", "/madindz.js": "762783f753be", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "6bb94b6f6105", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "4e91cb0c0ff3", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "362044a656fb", "/studio/sw.js": "957f75a10f1c", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1005,10 +1025,20 @@ function holdSlotUntilBodyDone(res, release) {
   if (!res.body) { release(); return res; }
   let released = false;
   const done = () => { if (!released) { released = true; release(); } };
-  const stream = res.body.pipeThrough(new TransformStream({
-    transform(chunk, controller) { controller.enqueue(chunk); },
-    flush() { done(); },
-  }));
+  // pipeThrough flush never fires on client cancel or source error,
+  // leaking the slot until the isolate recycles (24 cancels = chat
+  // 429 for everyone). A pull/cancel stream releases on every exit.
+  const reader = res.body.getReader();
+  const stream = new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done: finished, value } = await reader.read();
+        if (finished) { done(); controller.close(); }
+        else controller.enqueue(value);
+      } catch (e) { done(); controller.error(e); }
+    },
+    cancel(reason) { done(); return reader.cancel(reason).catch(() => {}); },
+  });
   return new Response(stream, { status: res.status,
     statusText: res.statusText, headers: res.headers });
 }
@@ -1138,12 +1168,18 @@ async function rateLimit(request, env, bucket, limit) {
   }
   if (localCount > limit) return false;
   if (!env.CACHE) return true;
+  // KV writes are the scarce daily quota (1000/day): the local counter
+  // is the base, KV syncs only every tenth request or near the limit,
+  // so rate limiting cannot starve login/sync/drafts. KV is not atomic
+  // anyway; the WAF rule stays the hard cap.
+  if (localCount % 10 !== 0 && localCount < limit - 2) return true;
   const key = "rl:" + bucket + ":" + (await sha256(ip)).slice(0, 24) +
     ":" + minute;
   try {
     const cur = parseInt(await env.CACHE.get(key) || "0", 10);
     if (cur >= limit) return false;
-    await kvPut(env,key, String(cur + 1), { expirationTtl: 120 });
+    await kvPut(env,key, String(Math.max(cur + 1, localCount)),
+      { expirationTtl: 120 });
   } catch { return true; }
   return true;
 }
@@ -2994,10 +3030,19 @@ const AGENT_TOOLS = Object.freeze({
   device: { kind: "external", approval: true, args: ["target"] },
   schedule: { kind: "external", approval: true, args: ["target"] },
 });
+/* Permission matrix: safe internal runs automatically; external
+   (publish/send/pay/delete/device/schedule) stops for explicit human
+   approval; forbidden is never approval-able — no confirmation can
+   unlock it. Unknown tools are blocked, never executed. */
+const AGENT_FORBIDDEN = Object.freeze(["secrets", "money_move",
+  "mass_delete", "install", "spam", "scrape", "fake_engagement",
+  "shell", "click", "type_keys"]);
 function validateAgentToolCall(call) {
   const name = call && typeof call.name === "string" ? call.name : "";
+  if (AGENT_FORBIDDEN.includes(name)) return { name, allowed: false,
+    needsApproval: false, reason: "forbidden" };
   const tool = Object.hasOwn(AGENT_TOOLS, name) ? AGENT_TOOLS[name] : null;
-  if (!tool) return { name, allowed: false, needsApproval: true,
+  if (!tool) return { name, allowed: false, needsApproval: false,
     reason: "unknown_tool" };
   if (tool.kind === "external") return { name, allowed: false,
     needsApproval: true, reason: "human_approval_required" };
@@ -3020,8 +3065,16 @@ function agentPlan(text, opts = {}) {
     const draft = autopilotPlan(t).action;
     if (draft !== "answer") calls.push({ name: draft, args: { goal: t.slice(0, 300) } });
   }
-  if (AGENT_EXTERNAL.test(normalizeText(t)))
-    calls.push({ name: "publish", args: { target: "external" } });
+  // Name the real external action in the matrix, never a generic
+  // publish: delete/pay/send/schedule/device each stop for approval.
+  const ext = normalizeText(t);
+  const extName = /احذف|امسح كل|delete/.test(ext) ? "delete"
+    : /ادفع|خلص|pay/.test(ext) ? "pay"
+    : /ابعث|ابعت|ارسل|send/.test(ext) ? "send"
+    : /جدول|schedule/.test(ext) ? "schedule"
+    : /حاسوبي|جهازي|device/.test(ext) && AGENT_EXTERNAL.test(ext) ? "device"
+    : AGENT_EXTERNAL.test(ext) ? "publish" : null;
+  if (extName) calls.push({ name: extName, args: { target: "external" } });
   return calls.slice(0, 4).map(c => ({ ...c, ...validateAgentToolCall(c) }));
 }
 /* Task sequence (owner 30 Dec): silent internal order for composite
@@ -4668,7 +4721,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:33:23.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T03:43:20.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
