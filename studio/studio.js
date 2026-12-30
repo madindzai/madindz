@@ -15,7 +15,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=62daf1cd7a06';s.integrity='sha384-hG1PK+P54WhP8zaHKnEeR/N+AH1NzloqeYY0LoHpjl9tuCEI01UWSp9MyekmfZia';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=dcb1c2575ebc';s.integrity='sha384-XSIcSd4OTw6EYChGpAOTPmvDU00KXIWo9JydoJGdKUEtCwHZtYTMdEP16nkkAbkx';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -85,7 +85,6 @@ function mdzApplyLanguage(next, announce) {
 }
 const logEl = $("log"), statusEl = $("status"), bar = $("bar"), prog = $("prog");
 let ffmpeg = null, loading = null, running = false, cancelled = false;
-let outUrl = null;
 /*env-start*/
 /* Pure environment logic (unit-tested): in-app browser detection, Safari/iOS,
    and a device-capability tier from deviceMemory + hardwareConcurrency.
@@ -226,10 +225,17 @@ const toolOfHost = h => h === "reframeCard" ? "reframe"
 const hostOfTool = t => t === "reframe" ? "reframeCard"
   : t === "selfie" ? "selfieCard" : t === "explain" ? "explainCard" : "step3";
 function publishResult(blob, name, mime, url, hostId){
+  const tool = toolOfHost(hostId);
+  /* Each tool owns its object URL: replacing a result revokes only
+     that same tool's previous URL, never another tool's preview. */
+  const prev = resultByTool[tool];
+  if (prev && prev.url && prev.url !== url) URL.revokeObjectURL(prev.url);
+  resultByTool[tool] = { blob, name, mime, url };
+  /* A late completion stays in its own tool: it must not move the
+     shared card out of the panel the user is looking at, nor become
+     the download/share target there. It shows on switching back. */
+  if (tool !== activeTool) return false;
   resultState.blob = blob; resultState.name = name; resultState.mime = mime;
-  resultByTool[toolOfHost(hostId)] = { blob, name, mime, url };
-  /* The shared result card lives inside the active tool tab, so a
-     reframe/selfie result never hides in the video panel. */
   const host = $(hostId || "step3"), oc = $("outCard");
   if (host && oc && oc.parentElement !== host) host.appendChild(oc);
   const dl = $("download");
@@ -238,8 +244,14 @@ function publishResult(blob, name, mime, url, hostId){
     : mime.startsWith("image/") ? mdzTranslateValue("نزّل الصورة")
     : mdzTranslateValue("نزّل النتيجة");
   $("resultName").textContent = "";
+  /* Preview follows this result alone: an image result clears and
+     hides any video preview left by another tool, and vice versa. */
+  const ov = $("outVideo");
+  if (mime.startsWith("video/")) { ov.src = url; ov.hidden = false; }
+  else { ov.hidden = true; ov.removeAttribute("src"); }
   $("shareBtn").hidden = false;
   $("outCard").hidden = false;
+  return true;
 }
 function downloadResult(){
   if (!resultState.blob || !resultState.blob.size) {
@@ -301,10 +313,13 @@ function activateTool(name){
   const own = resultByTool[name];
   if (own && own.blob) {
     publishResult(own.blob, own.name, own.mime, own.url, hostOfTool(name));
-    const v = $("outVideo");
-    if (v && own.mime.startsWith("video/")) { v.src = own.url; v.hidden = false; }
-  } else if (resultState.blob) {
+  } else {
+    /* No result of its own: show none, and leave no other tool's
+       blob behind as this panel's download/share target. */
+    resultState.blob = null;
     $("outCard").hidden = true;
+    const v = $("outVideo");
+    v.hidden = true; v.removeAttribute("src");
   }
 }
 document.querySelectorAll("[data-tool-tab]").forEach(b => {
@@ -2164,16 +2179,14 @@ async function runTextVideo(forceLite, skipPro){
         log("verify pro: " + (pro.bytes.length/1048576).toFixed(2) +
           "MB, " + check.width + "x" + check.height + ", " +
           check.duration.toFixed(1) + "s, made in " + secs + "s, " + style);
-        if (outUrl) URL.revokeObjectURL(outUrl);
-        outUrl = URL.createObjectURL(blob);
-        $("outCard").hidden = false;
-        $("outVideo").hidden = false;
-        $("outVideo").src = outUrl;
-        publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
+        const shown = publishResult(blob, "madindz-text-video.mp4",
+          "video/mp4", URL.createObjectURL(blob));
         setBar(100); setFlowStep(4);
         status(mdzPick("الفيديو جاهز. نزّله أو شاركه.","La vidéo est prête. Télécharge-la ou partage-la.","Your video is ready. Download or share it."));
-        $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
-        setTimeout(() => $("download").focus({preventScroll:true}), 350);
+        if (shown) {
+          $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
+          setTimeout(() => $("download").focus({preventScroll:true}), 350);
+        }
         setRunning(false);
         return;
       } catch (e) {
@@ -2251,16 +2264,14 @@ async function runTextVideo(forceLite, skipPro){
     log("verify text: " + (data.length/1048576).toFixed(2) + "MB, " +
       check.width + "x" + check.height + ", " +
       check.duration.toFixed(1) + "s, " + usedQuality + ", " + style);
-    if (outUrl) URL.revokeObjectURL(outUrl);
-    outUrl = URL.createObjectURL(blob);
-    $("outCard").hidden = false;
-    $("outVideo").hidden = false;
-    $("outVideo").src = outUrl;
-    publishResult(blob, "madindz-text-video.mp4", "video/mp4", outUrl);
+    const shown = publishResult(blob, "madindz-text-video.mp4",
+      "video/mp4", URL.createObjectURL(blob));
     setBar(100); setFlowStep(4);
     status(mdzPick("الفيديو جاهز. نزّله أو شاركه.","La vidéo est prête. Télécharge-la ou partage-la.","Your video is ready. Download or share it."));
-    $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
-    setTimeout(() => $("download").focus({preventScroll:true}), 350);
+    if (shown) {
+      $("resultActions").scrollIntoView({behavior:"smooth", block:"center"});
+      setTimeout(() => $("download").focus({preventScroll:true}), 350);
+    }
   } catch (e) {
     const msg = String(e && e.message || e);
     log("ERROR text " + msg);
@@ -2832,9 +2843,8 @@ async function runReframe(file){
     if (!blob.size) throw new Error("empty");
     const ext = type.includes("mp4") ? "mp4" : "webm";
     const name = "madindz-vertical." + ext;
-    const outUrl = URL.createObjectURL(blob);
-    publishResult(blob, name, type, outUrl, "reframeCard");
-    const ov = $("outVideo"); ov.src = outUrl; ov.hidden = false;
+    const shown = publishResult(blob, name, type,
+      URL.createObjectURL(blob), "reframeCard");
     setFlowStep(4); logProgress("تحويل لعمودي", 100);
     const how = already ? "كان عمودياً أصلاً"
       : mode === "mediapipe" ? "القصّ تبع الوجه بالتتبع الذكي على جهازك"
@@ -2845,7 +2855,7 @@ async function runReframe(file){
       ? "، والصوت الأصلي معاه." : "، الصوت الأصلي ما قدرناش نمرروه في متصفحك.") +
       " اسم حسابك المحفوظ يتحط وحدو صغير لتحت، وبلا اسم اللوجو الصغير برك الفوق.");
     const oc = $("outCard");
-    if (oc) oc.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (shown && oc) oc.scrollIntoView({ block: "center", behavior: "smooth" });
     log("reframe " + vw + "x" + vh + " -> " + outW + "x" + outH +
       " mode=" + mode + " audio=" + withAudio);
   } catch (e) {
@@ -3634,10 +3644,8 @@ async function selfiePublish(){
   const canvas = $("selfieCanvas");
   const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .92));
   if (!blob || !blob.size) throw new Error("empty poster");
-  if (outUrl) URL.revokeObjectURL(outUrl);
-  outUrl = URL.createObjectURL(blob);
-  const ov = $("outVideo"); ov.hidden = true; ov.removeAttribute("src");
-  publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard");
+  publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg",
+    URL.createObjectURL(blob), "selfieCard");
   canvas.hidden = false;
   $("selfieActions").hidden = false;
 }
@@ -3868,7 +3876,7 @@ let explainLoaded=false;
 function loadExplain(){
   if(explainLoaded) return; explainLoaded=true;
   const s=document.createElement("script");
-  s.src="explain.js?v=8a8b7af5cce2"; s.defer=true;
+  s.src="explain.js?v=0c4b980d0780"; s.defer=true;
   s.onerror=()=>{explainLoaded=false;};
   document.head.append(s);
 }

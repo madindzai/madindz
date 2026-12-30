@@ -3,11 +3,11 @@ const h=fs.readFileSync('tech.html','utf8'),j=fs.readFileSync('tech.js','utf8'),
 const vis=h.replace(/<head>[\s\S]*?<\/head>/,'').replace(/<[^>]+>/g,' ');
 ok((vis.match(/جاهز/g)||[]).length===1,'ready once');
 ok(!h.includes('techPreviewState')&&!j.includes('pvState'),'no duplicate state');
-ok((vis.match(/يبقى النص عندك/g)||[]).length===1&&!vis.includes('خصوصيتك'),'privacy one line');
+ok(!vis.includes('يبقى النص عندك')&&!vis.includes('خصوصيتك'),'dead canvas privacy line removed with its row');
 ok(h.includes('>ابنِ الكود</button>')&&!h.includes('ابدأ المهمة')&&!j.includes('«نفّذ»'),'button builds code, no start/execute contradiction');
 ok((vis.match(/لا يُنفّذ شيء على جهازك/g)||[]).length>=1,'locked once visible');
 ok(!j.includes("status.textContent='وافقت على الخطة. التنفيذ مقفول.'")&&j.includes('سجلنا موافقتك الموقعة على النتيجة'),'approve status not repeating locked');
 ok(!vis.includes('الجواب يبان هنا'),'no redundant answer line');
-ok(c.includes('.techDots span{')&&c.includes('white-space:nowrap')&&h.includes('<span class="on">اكتب</span><span>الكود</span><span>موافقتك</span>'),'step labels separated pills');
+ok(!c.includes('.techDots')&&!h.includes('techDots'),'dead step pills removed');
 ok(/\?v=[0-9a-f]{12}/.test(h),'cache bumped');
 console.log(`tech_copy ${n-f}/${n}`);process.exit(f?1:0);

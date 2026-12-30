@@ -15,7 +15,7 @@ ok((h.match(/id="techApprove"/g) || []).length === 1 &&
 ok(h.includes('لا يُنفّذ شيء على جهازك من هذه الصفحة'), 'one honest line');
 ok(h.includes('id="techStop"') && j.includes('AbortController') &&
    j.includes("e.name==='AbortError'"), 'real stop kept, no retry after stop');
-ok(h.includes('يبقى النص عندك حتى ترسله'), 'privacy one simple line');
+ok(!h.includes('يبقى النص عندك حتى ترسله'), 'dead canvas privacy line removed');
 ok(!h.includes('koudrimustapha'), 'owner private');
 ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h) && /\/tech\.js\?v=[0-9a-f]{12}/.test(h), 'cache bumped');
 ok(!c.includes('.techControl') && !c.includes('.techPlan') && !c.includes('.techAgree'), 'dead styles removed');

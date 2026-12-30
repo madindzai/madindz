@@ -38,7 +38,7 @@ ok("extras lists server memories", extras.includes("action:'list'"));
 ok("extras deletes one server memory", extras.includes("action:'delete_one'"));
 
 const main = read("madindz.js");
-ok("wipe deletes tech db", main.includes("indexedDB.deleteDatabase('madindz-tech')"));
+ok("wipe deletes tech db", main.includes("await techDbDelete()") && main.includes("deleteDatabase('madindz-tech')"));
 ok("wipe snapshots tech tasks for undo", main.includes("wipeTechTasks"));
 
 ok("hijri date answer calculated", worker.includes("hijriEventAnswer") && worker.includes("islamic-umalqura"));

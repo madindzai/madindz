@@ -24,8 +24,9 @@ for (const id of ['sheetStudio', 'sheetPlatform', 'sheetSettings'])
 ok(html.includes('id="clearedNote" hidden></div>'), 'clearedNote empty in DOM source');
 ok(!html.includes('تمسحت الذاكرة'), 'no stale wipe text in page source');
 const js = r('madindz.js');
-ok(js.includes("$('clearedNote').innerHTML=") && js.includes('تم مسح الذاكرة'),
-   'wipe note text set on show, in Fusha');
+ok(js.includes("$('clearedNote')") &&
+   js.includes('تم مسح الذاكرة') && js.includes('tech.madindz.eu.org'),
+   'wipe note text set on show, honest about tech subdomain storage');
 // Sheet lifecycle: open unhides before showing, close re-hides.
 ok(js.includes('el.hidden=false') && js.includes('if(openId!==id)el.hidden=true'),
    'renderSheets hidden lifecycle');
@@ -38,8 +39,8 @@ for (const f of ['madindz.css', 'tech.css', 'today.css', 'pages.css',
 ok(r('poster/index.html').includes('[hidden]{display:none!important}'),
    'poster inline [hidden] rule');
 // Hidden result regions stay hidden until they hold a result.
-ok(r('tech.html').includes('id="techAnswer" aria-live="polite" hidden'),
-   'tech answer hidden until result');
+ok(r('tech.html').includes('id="techAnswer" aria-busy="false" hidden') && !r('tech.html').includes('aria-live="polite"'),
+   'tech answer hidden until result, streaming is not a live region');
 ok(r('today.html').includes('id="result" hidden'), 'today result hidden until result');
 ok(r('poster/index.html').includes('id="techHandoff" hidden'),
    'poster handoff hidden until present');

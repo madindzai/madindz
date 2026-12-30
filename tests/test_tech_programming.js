@@ -23,9 +23,9 @@ ok(j.includes('URL.createObjectURL')&&j.includes('a.download=techFileName'),'dow
 ok(j.includes('codeEl.textContent=part.code')&&!j.includes('answerText.innerHTML'),'code rendered as text, never HTML');
 ok(j.includes('techRenderAnswer(out)'),'rich render on final answer');
 // Wing context retrieved and sent; kinds are programming tasks.
-for(const wing of['madindz','poster','studio'])ok(h.includes('data-wing="'+wing+'"'),'wing chip '+wing);
+for(const wing of['madindz','poster','studio'])ok(!h.includes('data-wing="'+wing+'"'),'no dead wing chip '+wing);
 ok(j.includes('wing:techWing')&&j.includes('mode:techKind'),'wing+mode sent, server registry owns context');
-for(const k of['build','fix','review','check'])ok(h.includes('data-kind="'+k+'"'),'kind '+k);
+for(const k of['build','fix','review','check'])ok(!h.includes('data-kind="'+k+'"'),'no dead kind chip '+k);
 ok(h.includes('maxlength="6000"')&&j.includes('.slice(0,6000)'),'code paste fits');
 // Server persona: real programmer, anti-hallucination, full code.
 ok(w.includes('تقني MADINDZ: ابنِ وأصلح وراجع كود MADINDZ والمنشورات والاستوديو'),'tech persona is wing programmer');

@@ -24,9 +24,9 @@
     techLang=['ar','fr','en'].indexOf(savedLang)>=0?savedLang:'ar';
   }catch(e){}
   var TECH_UI={
-    ar:{micOff:'الميكروفون غير متاح هنا، اكتب طلبك.',micDone:'أصبح صوتك نصاً، راجعه ثم اضغط «ابنِ الكود».',micDenied:'الميكروفون غير متاح هنا: اسمح به من قفل العنوان في المتصفح ثم حاول مجدداً، أو اكتب طلبك.',micRetry:'لم أسمعك جيداً، قرّب الميكروفون وحاول مجدداً، أو اكتب طلبك.',micLabel:'اكتب طلبك بصوتك',micStop:'أستمع إليك، اضغط للإيقاف',micLive:'أستمع إليك… تحدث، واضغط مرة أخرى للإيقاف.',writeHere:'اكتب، وستظهر مهمتك هنا.',ready:'جاهز',building:'نبرمج…',buildingStatus:'نبني النتيجة…',codeReady:'الكود جاهز',approved:'وافقت',rejected:'رفضت النتيجة',stopped:'توقفت بطلبك',noAnswer:'لم يصل الجواب',review:'للمراجعة',approvalNote:'الموافقة على النتيجة فقط، والتنفيذ على الجهاز ما زال مقفلاً.',restored:'استرجعنا آخر مهمة من جهازك.',approveOk:'سجلنا موافقتك الموقعة على النتيجة. التنفيذ على الجهاز ما زال مقفلاً.',approveFail:'لم تصل الموافقة الموقعة، حاول مجدداً.',editRetry:'عدّل المهمة وحاول مجدداً.',mission:'مهمة',build:'برمجة',fix:'إصلاح',reviewMode:'مراجعة',check:'فحص',copy:'انسخ',download:'نزّل',preview:'عاين',copied:'تم النسخ ✓',downloaded:'بدأ التنزيل ✓',previewTitle:'معاينة آمنة للكود',previewSample:'نص مثال لمعاينة التنسيق.',previewHeading:'معاينة',previewButton:'زر',console:'الفحص المعزول: ',error:'خطأ',writeFirst:'اكتب مهمة البرمجة أولاً.',readyStatus:'تحققنا من إغلاق الكود وصياغته. انسخ أو نزّل أو عاين، ثم وافق أو ارفض.',stoppedSaved:'أوقفت المهمة وحفظنا ما وصل على جهازك.',stoppedStatus:'توقفت المهمة بطلبك. عدّل وحاول مجدداً.',failed:'لم نستطع جلب الجواب الآن. بقي طلبك هنا، حاول مجدداً.',retryLater:'حاول مجدداً بعد قليل.',qualityFail:'وصلت نتيجة ناقصة أو كود غير مغلق، فلم نفعّل الموافقة. عدّل الطلب وحاول مجدداً.',copyFail:'تعذّر النسخ الآن'},
-    fr:{micOff:'Micro indisponible ici, écrivez votre demande.',micDone:'Votre voix est devenue texte, relisez puis appuyez sur « Construire le code ».',micDenied:'Micro indisponible ici : autorisez-le depuis le cadenas du navigateur, ou écrivez votre demande.',micRetry:'Je ne vous ai pas bien entendu, rapprochez le micro ou écrivez votre demande.',micLabel:'Écrire votre demande à la voix',micStop:'Je vous écoute, appuyez pour arrêter',micLive:'Je vous écoute… parlez, puis appuyez encore pour arrêter.',writeHere:'Écrivez, votre tâche apparaîtra ici.',ready:'Prêt',building:'Programmation…',buildingStatus:'Nous construisons le résultat…',codeReady:'Code prêt',approved:'Approuvé',rejected:'Résultat refusé',stopped:'Arrêté à votre demande',noAnswer:'Réponse non reçue',review:'À relire',approvalNote:"L'approbation porte sur le résultat uniquement, et l'exécution sur l'appareil reste verrouillée.",restored:'Dernière tâche récupérée depuis votre appareil.',approveOk:"Votre approbation signée est enregistrée. L'exécution sur l'appareil reste verrouillée.",approveFail:"L'approbation signée n'est pas arrivée, réessayez.",editRetry:'Modifiez la tâche et réessayez.',mission:'Tâche',build:'Programmation',fix:'Correction',reviewMode:'Relecture',check:'Vérification',copy:'Copier',download:'Télécharger',preview:'Aperçu',copied:'Copié ✓',downloaded:'Téléchargement commencé ✓',previewTitle:'Aperçu sécurisé du code',previewSample:'Texte exemple pour prévisualiser le style.',previewHeading:'Aperçu',previewButton:'Bouton',console:'Contrôle isolé : ',error:'Erreur',writeFirst:"Écrivez d'abord la tâche de programmation.",readyStatus:'Code vérifié. Copiez, téléchargez ou prévisualisez, puis approuvez ou refusez.',stoppedSaved:'Tâche arrêtée et partie reçue enregistrée sur votre appareil.',stoppedStatus:'Tâche arrêtée à votre demande. Modifiez et réessayez.',failed:'Impossible de recevoir la réponse maintenant. Votre demande est conservée, réessayez.',retryLater:'Réessayez dans un instant.',qualityFail:'Résultat incomplet ou code non fermé : approbation non activée. Modifiez la demande et réessayez.',copyFail:'Copie impossible maintenant'},
-    en:{micOff:'Microphone unavailable here; type your request.',micDone:'Your voice is now text; review it, then press “Build the code”.',micDenied:'Microphone unavailable here: allow it from the browser address lock, or type your request.',micRetry:'I did not hear you clearly; move closer or type your request.',micLabel:'Type your request by voice',micStop:'Listening; press to stop',micLive:'Listening… speak, then press again to stop.',writeHere:'Type, and your task will appear here.',ready:'Ready',building:'Programming…',buildingStatus:'Building the result…',codeReady:'Code ready',approved:'Approved',rejected:'Result rejected',stopped:'Stopped at your request',noAnswer:'No answer received',review:'For review',approvalNote:'Approval covers the result only; execution on the device remains locked.',restored:'Your last task was restored from this device.',approveOk:'Your signed approval is recorded. Execution on the device remains locked.',approveFail:'The signed approval did not arrive; try again.',editRetry:'Edit the task and try again.',mission:'Task',build:'Programming',fix:'Fix',reviewMode:'Review',check:'Check',copy:'Copy',download:'Download',preview:'Preview',copied:'Copied ✓',downloaded:'Download started ✓',previewTitle:'Safe code preview',previewSample:'Sample text to preview the styling.',previewHeading:'Preview',previewButton:'Button',console:'Isolated check: ',error:'Error',writeFirst:'Write the programming task first.',readyStatus:'Code checked. Copy, download or preview it, then approve or reject.',stoppedSaved:'Task stopped; what arrived is saved on your device.',stoppedStatus:'Task stopped at your request. Edit and try again.',failed:'Could not get the answer now. Your request is kept; try again.',retryLater:'Try again in a moment.',qualityFail:'Incomplete result or unclosed code, so approval stays off. Edit the request and try again.',copyFail:'Copy failed just now'}
+    ar:{micOff:'الميكروفون غير متاح هنا، اكتب طلبك.',micDone:'أصبح صوتك نصاً، راجعه ثم اضغط «ابنِ الكود».',micDenied:'الميكروفون غير متاح هنا: اسمح به من قفل العنوان في المتصفح ثم حاول مجدداً، أو اكتب طلبك.',micRetry:'لم أسمعك جيداً، قرّب الميكروفون وحاول مجدداً، أو اكتب طلبك.',micLabel:'اكتب طلبك بصوتك',micStop:'أستمع إليك، اضغط للإيقاف',micLive:'أستمع إليك… تحدث، واضغط مرة أخرى للإيقاف.',writeHere:'اكتب، وستظهر مهمتك هنا.',ready:'جاهز',building:'نبرمج…',buildingStatus:'نبني النتيجة…',codeReady:'الكود جاهز',approved:'وافقت',rejected:'رفضت النتيجة',stopped:'توقفت بطلبك',noAnswer:'لم يصل الجواب',review:'للمراجعة',approvalNote:'الموافقة على النتيجة فقط، والتنفيذ على الجهاز ما زال مقفلاً.',restored:'استرجعنا آخر مهمة من جهازك.',approveOk:'سجلنا موافقتك الموقعة على النتيجة. التنفيذ على الجهاز ما زال مقفلاً.',approveFail:'لم تصل الموافقة الموقعة، حاول مجدداً.',editRetry:'عدّل المهمة وحاول مجدداً.',mission:'مهمة',build:'برمجة',fix:'إصلاح',reviewMode:'مراجعة',check:'فحص',copy:'انسخ',download:'نزّل',preview:'عاين',copied:'تم النسخ ✓',downloaded:'بدأ التنزيل ✓',previewTitle:'معاينة آمنة للكود',previewSample:'نص مثال لمعاينة التنسيق.',previewHeading:'معاينة',previewButton:'زر',console:'الفحص المعزول: ',error:'خطأ',writeFirst:'اكتب مهمة البرمجة أولاً.',readyStatus:'تحققنا من إغلاق الكود وصياغته. انسخ أو نزّل أو عاين، ثم وافق أو ارفض.',stoppedSaved:'أوقفت المهمة وحفظنا ما وصل على جهازك.',stoppedStatus:'توقفت المهمة بطلبك. عدّل وحاول مجدداً.',failed:'لم نستطع جلب الجواب الآن. بقي طلبك هنا، حاول مجدداً.',retryLater:'حاول مجدداً بعد قليل.',qualityFail:'وصلت نتيجة ناقصة أو كود غير مغلق، فلم نفعّل الموافقة. عدّل الطلب وحاول مجدداً.',copyFail:'تعذّر النسخ الآن',handoffBlocked:'حجب المتصفح النافذة. افتح الرابط يدوياً:',handoffMissing:'سجلنا موافقتك، لكن النتيجة لم تنتقل لأن النقل غير مهيأ. نتيجتك باقية هنا؛ انسخها أو نزّلها، أو افتح الرابط يدوياً:',openLink:'افتح رابط',timeout:'انتهت مهلة هذه الخطوة. بقي طلبك وما وصل هنا، حاول مجدداً.',wipeDone:'حذفنا مهام تقني من هذا الجهاز.',wipeFail:'تعذّر حذف مهام تقني من هذا الجهاز. أغلق أي صفحة تقني أخرى وحاول مجدداً.'},
+    fr:{micOff:'Micro indisponible ici, écrivez votre demande.',micDone:'Votre voix est devenue texte, relisez puis appuyez sur « Construire le code ».',micDenied:'Micro indisponible ici : autorisez-le depuis le cadenas du navigateur, ou écrivez votre demande.',micRetry:'Je ne vous ai pas bien entendu, rapprochez le micro ou écrivez votre demande.',micLabel:'Écrire votre demande à la voix',micStop:'Je vous écoute, appuyez pour arrêter',micLive:'Je vous écoute… parlez, puis appuyez encore pour arrêter.',writeHere:'Écrivez, votre tâche apparaîtra ici.',ready:'Prêt',building:'Programmation…',buildingStatus:'Nous construisons le résultat…',codeReady:'Code prêt',approved:'Approuvé',rejected:'Résultat refusé',stopped:'Arrêté à votre demande',noAnswer:'Réponse non reçue',review:'À relire',approvalNote:"L’approbation porte sur le résultat uniquement, et l’exécution sur l’appareil reste verrouillée.",restored:'Dernière tâche récupérée depuis votre appareil.',approveOk:"Votre approbation signée est enregistrée. L’exécution sur l’appareil reste verrouillée.",approveFail:"L’approbation signée n’est pas arrivée, réessayez.",editRetry:'Modifiez la tâche et réessayez.',mission:'Tâche',build:'Programmation',fix:'Correction',reviewMode:'Relecture',check:'Vérification',copy:'Copier',download:'Télécharger',preview:'Aperçu',copied:'Copié ✓',downloaded:'Téléchargement commencé ✓',previewTitle:'Aperçu sécurisé du code',previewSample:'Texte exemple pour prévisualiser le style.',previewHeading:'Aperçu',previewButton:'Bouton',console:'Contrôle isolé : ',error:'Erreur',writeFirst:"Écrivez d’abord la tâche de programmation.",readyStatus:'Code vérifié. Copiez, téléchargez ou prévisualisez, puis approuvez ou refusez.',stoppedSaved:'Tâche arrêtée et partie reçue enregistrée sur votre appareil.',stoppedStatus:'Tâche arrêtée à votre demande. Modifiez et réessayez.',failed:'Impossible de recevoir la réponse maintenant. Votre demande est conservée, réessayez.',retryLater:'Réessayez dans un instant.',qualityFail:'Résultat incomplet ou code non fermé : approbation non activée. Modifiez la demande et réessayez.',copyFail:'Copie impossible maintenant',handoffBlocked:'Le navigateur a bloqué la fenêtre. Ouvre le lien manuellement :',handoffMissing:"Ton accord est enregistré, mais le résultat n’a pas été transféré car le transfert n’est pas prêt. Ton résultat reste ici ; copie-le ou télécharge-le, ou ouvre le lien manuellement :",openLink:'Ouvrir le lien',timeout:'Cette étape a dépassé son délai. Ta demande et ce qui est arrivé restent ici ; réessaie.',wipeDone:'Tâches Tech effacées de cet appareil.',wipeFail:"Impossible d’effacer les tâches Tech de cet appareil. Ferme toute autre page Tech et réessaie."},
+    en:{micOff:'Microphone unavailable here; type your request.',micDone:'Your voice is now text; review it, then press “Build the code”.',micDenied:'Microphone unavailable here: allow it from the browser address lock, or type your request.',micRetry:'I did not hear you clearly; move closer or type your request.',micLabel:'Type your request by voice',micStop:'Listening; press to stop',micLive:'Listening… speak, then press again to stop.',writeHere:'Type, and your task will appear here.',ready:'Ready',building:'Programming…',buildingStatus:'Building the result…',codeReady:'Code ready',approved:'Approved',rejected:'Result rejected',stopped:'Stopped at your request',noAnswer:'No answer received',review:'For review',approvalNote:'Approval covers the result only; execution on the device remains locked.',restored:'Your last task was restored from this device.',approveOk:'Your signed approval is recorded. Execution on the device remains locked.',approveFail:'The signed approval did not arrive; try again.',editRetry:'Edit the task and try again.',mission:'Task',build:'Programming',fix:'Fix',reviewMode:'Review',check:'Check',copy:'Copy',download:'Download',preview:'Preview',copied:'Copied ✓',downloaded:'Download started ✓',previewTitle:'Safe code preview',previewSample:'Sample text to preview the styling.',previewHeading:'Preview',previewButton:'Button',console:'Isolated check: ',error:'Error',writeFirst:'Write the programming task first.',readyStatus:'Code checked. Copy, download or preview it, then approve or reject.',stoppedSaved:'Task stopped; what arrived is saved on your device.',stoppedStatus:'Task stopped at your request. Edit and try again.',failed:'Could not get the answer now. Your request is kept; try again.',retryLater:'Try again in a moment.',qualityFail:'Incomplete result or unclosed code, so approval stays off. Edit the request and try again.',copyFail:'Copy failed just now',handoffBlocked:'The browser blocked the window. Open the link manually:',handoffMissing:'Your approval is recorded, but the result was not transferred because transfer is not ready. Your result stays here; copy or download it, or open the link manually:',openLink:'Open link',timeout:'This step timed out. Your request and what arrived stay here; try again.',wipeDone:'Tech tasks deleted from this device.',wipeFail:'Could not delete Tech tasks from this device. Close any other Tech page and try again.'}
   };
   function tt(k){return (TECH_UI[techLang]&&TECH_UI[techLang][k])||TECH_UI.ar[k]||k;}
 
@@ -111,12 +111,7 @@
      Status/steps mirror the real request lifecycle only — no fake
      progress, approval stays locked until a device bridge exists. */
   var stateEl=document.getElementById('techState'),stateTx=document.getElementById('techStateTx');
-  var pvKind=document.getElementById('techPreviewKind'),pvText=document.getElementById('techPreviewText');
-  function setState(cls,tx,phase){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;
-    var dots=document.querySelectorAll('.techDots span');if(phase==null)phase=cls==='busy'?1:0;
-    dots.forEach(function(d,i){d.className=i<=phase?'on':'';});}
-  function syncPreview(){if(pvText)pvText.textContent=(text.value||'').trim().slice(0,140)||tt('writeHere');}
-  if(text)text.addEventListener('input',syncPreview);
+  function setState(cls,tx){if(stateEl)stateEl.className='techState'+(cls?' '+cls:'');if(stateTx)stateTx.textContent=tx;}
   /* simple: one approval only, real stop, no log/checkbox/confirm.
      Approval records the decision on the PLAN only, in this page
      session — no API call, nothing executed, bridge disconnected. */
@@ -150,9 +145,11 @@
     var copy=Object.assign({},techTask);
     techDb().then(function(db){
       if(!db)return;
-      try{var store=db.transaction('tasks','readwrite').objectStore('tasks');store.put(copy);
+      try{var tx=db.transaction('tasks','readwrite');var store=tx.objectStore('tasks');store.put(copy);
         var all=store.getAll();all.onsuccess=function(){var rows=(all.result||[]).sort(function(a,b){return b.at-a.at;});
-          rows.slice(20).forEach(function(r){try{store.delete(r.id);}catch(e){}});};}catch(e){}
+          rows.slice(20).forEach(function(r){try{store.delete(r.id);}catch(e){}});};
+        tx.oncomplete=function(){try{db.close();}catch(e){}};
+        tx.onerror=function(){try{db.close();}catch(e){}};}catch(e){try{db.close();}catch(_){}}
     });
   }
   function techLoadLast(){
@@ -160,7 +157,7 @@
       if(!db)return;
       try{
         var req=db.transaction('tasks','readonly').objectStore('tasks').getAll();
-        req.onsuccess=function(){
+        req.onsuccess=function(){try{db.close();}catch(e){}
           var rows=(req.result||[]).sort(function(a,b){return b.at-a.at;});
           if(rows[0]&&rows[0].result&&!text.value&&(rows[0].lang===techLang||(!rows[0].lang&&techLang==='ar'))){
             techTask=rows[0];text.value=rows[0].text||'';
@@ -172,7 +169,6 @@
             if(badge&&rows[0].approval==='approved')badge.textContent=tt('approved');
             if(badge&&rows[0].approval==='rejected')badge.textContent=tt('rejected');
             if(status)status.textContent=tt('restored');
-            syncPreview();
           }
         };
       }catch(e){}
@@ -195,12 +191,28 @@
       if(!r.ok||!j.ok)throw new Error('approve');
       techTask.approval='approved';techTask.approvalSig=j.sig;techTask.approvalExp=j.exp;techTask.approvalNonce=j.nonce;techTask.approvalHash=j.codeHash;techSave();
       if(badge)badge.textContent=tt('approved');
-      setState('',tt('approved'),2);
+      setState('',tt('approved'));
       if(status)status.textContent=tt('approveOk');
       if(techTask.wing==='poster'||techTask.wing==='studio'){
         var host=techTask.wing==='poster'?'https://poster.madindz.eu.org/':'https://studio.madindz.eu.org/';
-        var opened=window.open(host+(j.handoff?'?handoff='+encodeURIComponent(j.handoff):'?goal='+encodeURIComponent((techTask.text||'').slice(0,200))),'_blank','noopener');
-        if(!opened&&status)status.textContent=tt('approveOk')+' '+(techTask.wing==='poster'?'poster.madindz.eu.org':'studio.madindz.eu.org');
+        var wingUrl=host+(j.handoff?'?handoff='+encodeURIComponent(j.handoff):'?goal='+encodeURIComponent((techTask.text||'').slice(0,200)));
+        function manualLink(msg){
+          if(!status)return;
+          status.textContent=msg+' ';
+          var a=document.createElement('a');
+          a.href=wingUrl;a.target='_blank';a.rel='noopener';
+          a.textContent=tt('openLink');
+          status.appendChild(a);
+        }
+        if(!j.handoff){
+          /* No CACHE handoff was stored server-side: the result did
+             not travel. Say so; never dress it as transfer success. */
+          manualLink(tt('handoffMissing'));
+        }else{
+          var opened=null;
+          try{opened=window.open(wingUrl,'_blank','noopener');}catch(e){opened=null;}
+          if(!opened)manualLink(tt('handoffBlocked'));
+        }
       }
     }catch(e){
       approveBtn.disabled=false;rejectBtn.disabled=false;
@@ -215,38 +227,54 @@
     text.focus();
   });
   var wipeBtn=document.getElementById('techWipe');
-  if(wipeBtn)wipeBtn.addEventListener('click',function(){
-    try{localStorage.removeItem('madindz-tech-draft');}catch(e){}
-    try{indexedDB.deleteDatabase('madindz-tech');}catch(e){}
-    techTask={id:'',wing:'madindz',mode:'build',lang:techLang,text:'',result:'',approval:'pending',at:0};
-    if(text)text.value='';if(answer)answer.hidden=true;resetApproval();syncPreview();
-    if(status)status.textContent=tt('ready');
+  if(wipeBtn)wipeBtn.addEventListener('click',async function(){
     wipeBtn.disabled=true;
+    var gone=await new Promise(function(res){
+      var done=false;function fin(v){if(!done){done=true;res(v);}}
+      try{
+        var rq=indexedDB.deleteDatabase('madindz-tech');
+        rq.onsuccess=function(){fin(true);};
+        rq.onerror=function(){fin(false);};
+        rq.onblocked=function(){setTimeout(function(){fin(false);},2500);};
+      }catch(e){fin(false);}
+    });
+    if(!gone){
+      if(status)status.textContent=tt('wipeFail');
+      wipeBtn.disabled=false;
+      return;
+    }
+    try{localStorage.removeItem('madindz-tech-draft');}catch(e){}
+    techTask={id:'',wing:'madindz',mode:'build',lang:techLang,text:'',result:'',approval:'pending',at:0};
+    if(text)text.value='';if(answer)answer.hidden=true;resetApproval();
+    if(status)status.textContent=tt('wipeDone');
   });
   if(stopBtn)stopBtn.addEventListener('click',function(){
     if(abortCtl){abortCtl.abort();}
   });
+  /* Kind and wing are inferred from the one writing box at submit;
+     there are no chip rows in the DOM and no chip listeners. */
   var techKind='build';
-  if(pvKind)pvKind.textContent=tt('mission')+' · '+tt('build');
   var techWing='madindz';
-  document.querySelectorAll('.techWing').forEach(function(chip){
-    chip.addEventListener('click',function(){
-      document.querySelectorAll('.techWing').forEach(function(c){c.setAttribute('aria-pressed','false');});
-      techWing=chip.getAttribute('data-wing');
-      chip.setAttribute('aria-pressed','true');
-      text.focus();
-    });
-  });
-  document.querySelectorAll('.techKind:not(.techWing)').forEach(function(chip){
-    chip.addEventListener('click',function(){
-      document.querySelectorAll('.techKind:not(.techWing)').forEach(function(c){c.setAttribute('aria-pressed','false');});
-      techKind=chip.getAttribute('data-kind');
-      chip.setAttribute('aria-pressed','true');
-      if(pvKind)pvKind.textContent=tt('mission')+' · '+tt(techKind==='review'?'reviewMode':techKind);
-      text.focus();
-    });
-  });
 
+  /* tech follow-up helpers: only a follow-up cue after a result
+     carries the previous code to the model; a fresh task never
+     drags old code along. */
+  function techIsFollowUp(clean){
+    var t=String(clean||'').trim();
+    if(!t)return false;
+    return /(غيّ?ر|بدّ?ل|عدّ?ل|حوّ?ل)\s+(اللون|الشكل|الحجم|العنوان|النص|الخلفية|الخط|الزر|الصفحة|الكود|هذا|هذه|ذلك)/.test(t)
+      ||/(اجعله|خلّيه|خليه|عدّله|عدله|بدّله|بدله|غيّره|غيره|أضف عليه|اضف عليه|أضف لها|احذف منه|احذف منها|نفس الكود|نفس الصفحة|نفس النتيجة|كما هو لكن|مثل السابق)/.test(t)
+      ||/\b(change|modify|update|edit|fix)\s+(it|this|that|the\s+(color|colour|size|title|text|background|font|button|page|code))\b/i.test(t)
+      ||/\b(make it|add to it|remove from it|same code|same page|as before but)\b/i.test(t)
+      ||/\b(change|modifie|remplace)\s+(la couleur|le titre|le texte|le fond|la taille|ce code|cette page)\b/i.test(t)
+      ||/\b(rends-le|modifie-le|ajoute-lui|même code|même page|comme avant mais)\b/i.test(t);
+  }
+  function techFollowUpText(clean,prevResult){
+    var prev=String(prevResult||'').trim();
+    if(!prev||!techIsFollowUp(clean))return clean;
+    return clean+'\n\n[Previous result: apply only the requested change and return the complete updated result.]\n'+prev.slice(0,4000);
+  }
+  /* tech follow-up helpers end */
   /* tech code tools: extract fenced blocks, name files, build a
      sandboxed preview document. Pure helpers first (tested). */
   function techExtractCode(text){
@@ -479,10 +507,23 @@
     }
     return '';
   }
-  async function techAsk(clean,onText,signal){
-    var tok=await token(signal);
+  async function techAsk(clean,onText,signal,timeoutMs){
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var timedOut=false;
+    var deadline=setTimeout(function(){
+      timedOut=true;
+      if(ctl)try{ctl.abort();}catch(e){}
+    },timeoutMs==null?90000:timeoutMs);
+    function onStop(){if(ctl)try{ctl.abort();}catch(e){}}
+    if(signal){
+      if(signal.aborted)onStop();
+      else signal.addEventListener('abort',onStop,{once:true});
+    }
+    try{
+    var tok=await token(ctl?ctl.signal:signal);
+    if(timedOut){var te=new Error('tech-timeout');te.code='timeout';throw te;}
     if(signal&&signal.aborted)throw new DOMException('stopped','AbortError');
-    var r=await fetch('/api/tech',{method:'POST',signal:signal,
+    var r=await fetch('/api/tech',{method:'POST',signal:ctl?ctl.signal:signal,
       headers:{'content-type':'application/json'},
       body:JSON.stringify({wing:techWing,mode:techKind,lang:techLang,text:clean,
         taskId:techTask.id,turnstile:tok,hp:''})});
@@ -517,6 +558,18 @@
     var result=finalText||out;
     if(!result.trim())throw new Error('empty-answer');
     return result;
+    }catch(e){
+      if(timedOut){
+        var err=new Error('tech-timeout');
+        err.code='timeout';
+        err.partial=(typeof out==='string'&&out)||(e&&e.partial)||'';
+        throw err;
+      }
+      throw e;
+    }finally{
+      clearTimeout(deadline);
+      if(signal)try{signal.removeEventListener('abort',onStop);}catch(e){}
+    }
   }
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();
@@ -527,6 +580,8 @@
     /* One writing box: kind and destination are inferred, not chosen. */
     techKind=/أصلح|إصلاح|صحّح|خطأ|fix|corrige|erreur/i.test(clean)?'fix':/راجع|مراجعة|review|relis/i.test(clean)?'review':/افحص|فحص|check|vérifie/i.test(clean)?'check':'build';
     techWing=/poster|منشور/i.test(clean)?'poster':/studio|فيديو|صورة/i.test(clean)?'studio':'general';
+    var prevResult=(techTask&&techTask.result)||'';
+    var sendText=techFollowUpText(clean,prevResult);
     var submit=form.querySelector('button[type="submit"]');
     if(submit)submit.disabled=true;
     resetApproval();
@@ -535,13 +590,13 @@
     techSave();
     abortCtl=('AbortController' in window)?new AbortController():null;
     if(stopBtn){stopBtn.disabled=!abortCtl;stopBtn.hidden=!abortCtl;}
-    setState('busy',tt('building'),1);
+    setState('busy',tt('building'));
     status.textContent=tt('buildingStatus');
-    if(answer)answer.hidden=false;
+    if(answer){answer.hidden=false;answer.setAttribute('aria-busy','true');}
     if(answerText)answerText.textContent=tt('buildingStatus');
     var partial='';
     try{
-      var out=await techAsk(clean,function(p){
+      var out=await techAsk(sendText,function(p){
         partial=p;
         techTask.result=p;techSave();
         if(answerText)answerText.textContent=p;
@@ -558,7 +613,7 @@
         planReady=true;
         if(approveBtn)approveBtn.disabled=false;
         if(rejectBtn)rejectBtn.disabled=false;
-        setState('',tt('codeReady'),2);
+        setState('',tt('codeReady'));
         status.textContent=tt('readyStatus');
       }
     }catch(e){
@@ -568,6 +623,10 @@
         setState('err',tt('stopped'));
         if(answerText)answerText.textContent=kept?kept+'\n\n'+tt('stopped'):tt('stopped');
         status.textContent=kept?tt('stoppedSaved'):tt('stoppedStatus');
+      }else if(e&&e.code==='timeout'){
+        setState('err',tt('noAnswer'));
+        if(answerText)answerText.textContent=kept?kept+'\n\n'+tt('timeout'):tt('timeout');
+        status.textContent=tt('timeout');
       }else{
         setState('err',tt('noAnswer'));
         if(answerText)answerText.textContent=kept?kept+'\n\n'+tt('failed'):tt('failed');
@@ -575,6 +634,15 @@
       }
     }finally{
       abortCtl=null;
+      if(answer)answer.setAttribute('aria-busy','false');
+      /* One final announcement; streamed text and progress updates
+         are visual only, never a live region. */
+      var ann=document.getElementById('techAnnouncer');
+      if(ann&&status&&status.textContent){
+        ann.textContent='';
+        var finalMsg=status.textContent;
+        requestAnimationFrame(function(){ann.textContent=finalMsg;});
+      }
       if(stopBtn){stopBtn.disabled=true;stopBtn.hidden=true;}
       if(submit)submit.disabled=false;
     }

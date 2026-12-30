@@ -102,42 +102,55 @@ class El{
  }
 
  // 4) Wipe silent (owner 28 Dec «مسح صامت»): one press wipes at once,
- // no confirm banner/toast; busy/cooldown guard prevents refetch.
+ // tech tasks deleted with await, undo restores them, busy guard
+ // prevents refetch, and the note is honest about subdomain storage.
  {
   const els={};['wipeBtn','wipeTitle','wipeDesc','swMemory',
    'hero','chips','moreIdeas','clearedNote'].forEach(id=>els[id]=new El(id));
+  els.clearedNote.appendChild=function(c){this.children.push(c);};
   const toasts=[];let handler=null,fetchCalls=0,resolveFetch;
-  const timeouts=[];
+  const timeouts=[];const store=new Map([['chat','old']]);
+  let techDeleted=0,techRestored=null;
   const code=extract(js,'let wipeBusy=false','function eyeGreet')+
    ';return{get wipeBusy(){return wipeBusy},'+
    'get wipeDoneUntil(){return wipeDoneUntil}};';
   const W=new Function('on','$','toast','fetch','MADINDZState','msgs','inp',
    'conversation','consentAsked','localStorage','CHAT_KEY','CONSENT_KEY',
    'setAdaptive','clearAdaptiveResume','carry','savePrefs','forgetReturn',
-   'deviceId','setTimeout',
+   'deviceId','setTimeout','window','document','L3',
+   'techDbRead','techDbDelete','techDbRestore',
    'let lastIdea="x",memoryOn=true,confirmSave=false;'+code)(
    (id,fn)=>{if(id==='wipeBtn')handler=fn;},id=>els[id]||null,
    t=>toasts.push(t),
    ()=>{fetchCalls++;return new Promise(r=>resolveFetch=()=>r({ok:true}));},
    {clearDraft:async()=>{}},{innerHTML:'x'},{value:'x'},[],false,
-   {removeItem(){}},'chat','consent',()=>{},()=>{},()=>{},()=>{},()=>{},
+   {getItem:k=>store.has(k)?store.get(k):null,
+    setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+   'chat','consent',()=>{},()=>{},()=>{},()=>{},()=>{},
    'device_test_1234567890',
-   (fn,ms)=>{timeouts.push(fn);return timeouts.length;});
-  await handler(); // first press arms confirmation only
-  ok(fetchCalls===0,'first press only arms wipe confirmation');
-  const first=handler(); // second press wipes
+   (fn,ms)=>{timeouts.push(fn);return timeouts.length;},
+   {},{createElement:()=>{const e=new El();e.appendChild=function(c){this.children.push(c);};return e;},
+       createTextNode:t=>({textContent:t})},
+   (ar)=>ar,
+   async()=>[{id:'t1',result:'code'}],
+   async()=>{techDeleted++;return true;},
+   async rows=>{techRestored=rows;return true;});
+  const first=handler(); // one press wipes at once
+  await new Promise(r=>setTimeout(r,0));
   ok(W.wipeBusy===true&&els.wipeBtn.disabled===true&&fetchCalls===1,
-   'second press wipes after confirmation');
+   'one press wipes after no confirmation');
   await handler(); // extra click while busy
   ok(fetchCalls===1,'extra click during wipe cannot refetch');
   resolveFetch();await first;
   ok(W.wipeBusy===false&&W.wipeDoneUntil>Date.now()&&
-     els.wipeBtn.disabled===true&&els.wipeTitle.textContent==='تم مسح الذاكرة'&&
-     toasts.length===1,
-   'confirmed wipe: done state in place');
-  await handler(); // immediate click in cooldown
-  ok(fetchCalls===1&&toasts.length===1,
-   'no refetch and no banner in cooldown');
+     els.wipeBtn.disabled===false&&
+     els.wipeTitle.textContent==='تم مسح الذاكرة — تراجع'&&
+     techDeleted===1,
+   'wipe done: tech db deleted with await, undo offered in place');
+  await handler(); // undo press
+  ok(Array.isArray(techRestored)&&techRestored.length===1&&
+     store.get('chat')==='old'&&toasts.includes('رجعت ذاكرتك.'),
+   'undo restores memory and tech tasks');
  }
 
  // 5) Reload inside Settings > Voice restores Voice tab; invalid saved

@@ -55,10 +55,75 @@ function normalizeText(text) {
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0));
 }
 // Every external fetch gets a hard timeout: a hung upstream must not hang chat.
+// A caller signal (client disconnect / shared deadline) is combined, never
+// replaced: aborting the caller aborts the upstream fetch too.
 function fetchTimeout(url, opts = {}, ms = FETCH_TIMEOUT_MS) {
-  const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout
-    ? AbortSignal.timeout(ms) : undefined;
+  const signals = [];
+  if (opts.signal) signals.push(opts.signal);
+  if (typeof AbortSignal !== "undefined" && AbortSignal.timeout)
+    signals.push(AbortSignal.timeout(Math.max(1, ms)));
+  const signal = signals.length > 1 && AbortSignal.any
+    ? AbortSignal.any(signals) : signals[0];
   return fetch(url, { ...opts, signal });
+}
+/* One shared deadline budget for a whole request: every provider fallback
+   draws from the same ~75s instead of stacking its own 60/120s, and a
+   client disconnect aborts server work at once (no silent quota burn).
+   Internal limit only: never shown to the user as a number. */
+const CHAT_BUDGET_MS = 75000;
+function makeDeadline(request, ms = CHAT_BUDGET_MS) {
+  const ctrl = new AbortController();
+  const deadlineAt = Date.now() + ms;
+  const timer = setTimeout(() => {
+    try { ctrl.abort(new Error("deadline")); } catch {}
+  }, ms);
+  const onAbort = () => {
+    try { ctrl.abort(request.signal.reason || new Error("aborted")); }
+    catch {}
+  };
+  if (request && request.signal) {
+    if (request.signal.aborted) onAbort();
+    else request.signal.addEventListener("abort", onAbort, { once: true });
+  }
+  return {
+    signal: ctrl.signal,
+    deadlineAt,
+    remaining() { return Math.max(0, deadlineAt - Date.now()); },
+    get aborted() { return ctrl.signal.aborted; },
+    cap(capMs) {
+      return Math.max(1, Math.min(capMs, deadlineAt - Date.now()));
+    },
+    throwIfAborted() {
+      if (ctrl.signal.aborted)
+        throw ctrl.signal.reason || new Error("aborted");
+    },
+    dispose() {
+      clearTimeout(timer);
+      if (request && request.signal)
+        try { request.signal.removeEventListener("abort", onAbort); }
+        catch {}
+    },
+  };
+}
+/* Workers AI binding takes no abort signal: race it against the budget so
+   a hung primary cannot eat the whole request; the fallback chain then
+   still gets whatever time remains, and a disconnect stops the wait. */
+async function raceBudget(promise, budget) {
+  if (!budget) return promise;
+  budget.throwIfAborted();
+  let onAbort;
+  const aborted = new Promise((_, rej) => {
+    onAbort = () => rej(budget.signal.reason || new Error("aborted"));
+    budget.signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try { return await Promise.race([promise, aborted]); }
+  finally { budget.signal.removeEventListener("abort", onAbort); }
+}
+/* UI language from the client: `language` is the field the client sends;
+   `lang` stays accepted for older callers. Anything else fails to Arabic. */
+function clientLanguage(body, fallback = "ar") {
+  const v = body && (body.language || body.lang);
+  return ["ar", "fr", "en"].includes(v) ? v : fallback;
 }
 function isQuotaError(e) {
   // Narrow: a bare /limit/ also matched context-length errors -> wrong 429.
@@ -727,10 +792,15 @@ function json(obj, status = 200, extraHeaders = {}) {
 function methodNotAllowed(allow) {
   return json({ error: "method" }, 405, { allow });
 }
-const RATE_LIMIT_MESSAGE =
-  "طلبات كثيرة في وقت قصير. فكرتك محفوظة هنا، انتظر قليلاً وحاول مجدداً.";
-function rateLimited() {
-  return json({ error: "rate_limited", message: RATE_LIMIT_MESSAGE },
+const RATE_LIMIT_MESSAGES = {
+  ar: "طلبات كثيرة في وقت قصير. فكرتك محفوظة هنا، انتظر قليلاً وحاول مجدداً.",
+  fr: "Trop de demandes en peu de temps. Ton idée est gardée ici, attends un peu puis réessaie.",
+  en: "Too many requests in a short time. Your idea is kept here, wait a little and try again.",
+};
+function rateLimited(lang) {
+  const language = ["ar", "fr", "en"].includes(lang) ? lang : "ar";
+  return json({ error: "rate_limited", language,
+    message: RATE_LIMIT_MESSAGES[language] },
     429, { "retry-after": "60" });
 }
 /* Public cache only: health/skills/feature contain no user, chat, memory,
@@ -745,7 +815,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "aa806ce302c0", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "69e253d5a7b4", "/i18n.js": "2c07ef8fa5f4", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "6976ebb4a8d8", "/madindz.css": "697748d0d412", "/madindz.js": "2d1a0162f63d", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "68349764e309", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "62daf1cd7a06", "/studio/explain.js": "8a8b7af5cce2", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "01f19d34def8", "/studio/sw.js": "bb7c4d23efb5", "/tech.css": "9188050b7c94", "/tech.js": "c5022e121c59", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "0ae6e1f554e2", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "e7082b6d6993", "/boot.js": "fdcc564920ac", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "e1dea1a55164", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "e836d88f554a", "/extras.js": "35cc8b7da94c", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "e435918f4516", "/i18n-dict.js": "27b687134ee8", "/i18n.js": "bf1a8c8f86cf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "2bbff1353e01", "/madindz.css": "594717971ae2", "/madindz.js": "7bd292164177", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "443cf3346224", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "5d218a79eb9b", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "04e65fd0b840", "/studio/404.css": "0ae6e1f554e2", "/studio/_worker.js": "dbd0becc928f", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "dcb1c2575ebc", "/studio/explain.js": "0c4b980d0780", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/studio.css": "fd05db4ade66", "/studio/studio.js": "7baaba8f4b3a", "/studio/sw.js": "af8a4d972e6e", "/tech.css": "0f7622ffb252", "/tech.js": "37b887852d01", "/today.css": "5084497096f9", "/today.js": "ad295b318f55", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -1012,7 +1082,7 @@ async function guardSend(request, env, ctx, body, bucket, limit) {
   ]);
   if (!withinLimit) {
     audit(env, ctx, "rate_limited", bucket);
-    return rateLimited();
+    return rateLimited(clientLanguage(body));
   }
   if (!verdict.ok) {
     audit(env, ctx, "turnstile_failed", bucket + ":" + verdict.reason);
@@ -1071,6 +1141,37 @@ async function memoryPaused(env, deviceId) {
 }
 const SENSITIVE_RE = /كلمة السر|كلمه السر|mot de passe|password|رقم البطاقة|رقم البطاقه|حساب بنكي|\brib\b|\biban\b|\botp\b|رمز التحقق|رقم الهاتف|numéro de téléphone|0[567]\d{8}/i;
 const NO_STORE_RE = /ما تحفظش|لا تحفظ|ما تخزنش|لا تخزن|انسَ هذا|انسى هذا|don't remember|do not remember/i;
+/* Single-value facts: a person lives in one city, has one name/age/job.
+   A newer value REPLACES the older one (one D1 row, one vector, newest
+   wins) instead of piling up contradictions the recall then mixes.
+   Preferences/notes stay multi-value. */
+const SINGLE_VALUE_LABELS = new Set(["الاسم", "السكن", "الخدمة", "العمر",
+  "الدراسة", "الهدف", "لغة الرد المفضلة"]);
+function factLabel(fact) {
+  const i = String(fact || "").indexOf(": ");
+  return i > 0 ? String(fact).slice(0, i) : "";
+}
+function isSingleValueFact(fact) {
+  return SINGLE_VALUE_LABELS.has(factLabel(fact));
+}
+/* Latest wins per single-value label; multi-value facts dedupe exactly.
+   Input order is chronological, so a later fact overwrites its label. */
+function dedupeFacts(facts) {
+  const byKey = new Map();
+  for (const fact of facts || []) {
+    const key = isSingleValueFact(fact) ? "label:" + factLabel(fact)
+      : "fact:" + fact;
+    byKey.delete(key); /* re-insert: newest position wins too */
+    byKey.set(key, fact);
+  }
+  return [...byKey.values()];
+}
+/* Stable id seed: single-value facts key on the label, so re-stating the
+   city upserts the SAME row/vector instead of adding a rival one. */
+function factIdSeed(ns, fact) {
+  return isSingleValueFact(fact)
+    ? ns + "\nlabel:" + factLabel(fact) : ns + "\n" + fact;
+}
 // Rule-based fact extraction: identity/preferences/study/work only, short
 // normalized facts, sensitive content never stored. Returns [] most turns,
 // which is the point: no fact -> no embedding, no writes, no cost.
@@ -1105,7 +1206,7 @@ function extractFacts(userText) {
   if (lang) add("لغة الرد المفضلة", lang[1]); // Darija never stored: fusha-only rule
   return [...new Set(facts)].slice(0, 5);
 }
-async function memoryContext(env, deviceId, query, workspace, ctx) {
+async function memoryContext(env, deviceId, query, workspace, ctx, budget) {
   const ns = workspaceKey(deviceId, validWorkspace(workspace) || "general");
   if (!validDevice(deviceId)) return "";
   // Recall cache: repeated/similar turns skip embedding + Vectorize (cost).
@@ -1126,18 +1227,35 @@ async function memoryContext(env, deviceId, query, workspace, ctx) {
   try {
     let texts = [];
     if (env.VECTORIZE && env.AI) {
-      const emb = await aiRun(env, EMBED_MODEL, { text: [query.slice(0, 1000)] }, { cache: true });
+      const emb = await aiRun(env, EMBED_MODEL, { text: [query.slice(0, 1000)] }, { cache: true, budget });
       const vec = emb && emb.data && emb.data[0];
       if (vec) {
         const found = await env.VECTORIZE.query(vec, {
-          topK: 3, returnMetadata: "all", filter: { device: ns },
+          topK: 6, returnMetadata: "all", filter: { device: ns },
         });
         const words = new Set(query.toLowerCase().split(/\s+/).filter(x => x.length > 3));
-        texts = (found.matches || [])
+        const ranked = (found.matches || [])
           .filter(m => m.score > 0.62 && m.metadata && m.metadata.text)
           .map(m => ({ m, rank: m.score + [...words].filter(wd =>
             String(m.metadata.text).toLowerCase().includes(wd)).length * 0.03 }))
-          .sort((a, b) => b.rank - a.rank)
+          .sort((a, b) => b.rank - a.rank);
+        /* Legacy contradictions (pre single-value ids): keep only the
+           newest fact per single-value label, never both cities. */
+        const seenLabel = new Map();
+        for (const item of ranked) {
+          const label = factLabel(item.m.metadata.text);
+          if (!SINGLE_VALUE_LABELS.has(label)) continue;
+          const at = Number(item.m.metadata.at) || 0;
+          const prev = seenLabel.get(label);
+          if (!prev || at > prev.at) seenLabel.set(label, { item, at });
+        }
+        texts = ranked
+          .filter(item => {
+            const label = factLabel(item.m.metadata.text);
+            return !SINGLE_VALUE_LABELS.has(label) ||
+              seenLabel.get(label).item === item;
+          })
+          .slice(0, 3)
           .map(({ m }, i) => "[ذاكرة " + (i + 1) + "] " +
             String(m.metadata.text).slice(0, 300) +
             (m.metadata.source ? " (المصدر: " +
@@ -1150,9 +1268,12 @@ async function memoryContext(env, deviceId, query, workspace, ctx) {
         "SELECT text FROM memories WHERE device_id=? ORDER BY created_at DESC LIMIT 20")
         .bind(ns).all();
       const words = new Set(normalizeText(query).split(/\s+/).filter(x => x.length > 3));
-      texts = (rows.results || [])
+      /* Rows are newest-first: dedupeFacts on the reversed list keeps
+         the newest value per single-value label. */
+      texts = dedupeFacts((rows.results || [])
         .map(r => String(r.text || ""))
         .filter(tx => [...words].some(wd => normalizeText(tx).includes(wd)))
+        .reverse()).reverse()
         .slice(0, 3)
         .map((tx, i) => "[ذاكرة " + (i + 1) + "] " + tx.slice(0, 300));
     }
@@ -1190,28 +1311,47 @@ async function processMemoryJobs(env, jobs) {
     if (!facts.length) continue;
     const ns = workspaceKey(job.deviceId, validWorkspace(job.workspace) || "general");
     if (!byDevice.has(ns)) byDevice.set(ns, { deviceId: job.deviceId,
-      workspace: validWorkspace(job.workspace) || "general", facts: new Set() });
-    facts.forEach(f => byDevice.get(ns).facts.add(f));
+      workspace: validWorkspace(job.workspace) || "general", facts: [] });
+    /* Chronological append; dedupeFacts below lets the newest value of a
+       single-value label win inside the batch too. */
+    byDevice.get(ns).facts.push(...facts);
   }
   const items = [];
   for (const [ns, entry] of byDevice) {
     if (await memoryPaused(env, entry.deviceId)) continue;
-    for (const fact of [...entry.facts].slice(0, 10))
+    for (const fact of dedupeFacts(entry.facts).slice(0, 10))
       items.push({ deviceId: ns, workspace: entry.workspace, fact });
   }
   if (!items.length) return 0;
   const now = Date.now();
   const withIds = await Promise.all(items.map(async it => ({
-    ...it, id: "f" + (await sha256(it.deviceId + "\n" + it.fact)).slice(0, 40),
+    ...it, id: "f" + (await sha256(factIdSeed(it.deviceId, it.fact))).slice(0, 40),
   })));
+  /* Legacy rival rows (old id = hash of the whole fact): a new city must
+     delete the old city row + vector, or recall keeps contradicting. */
+  const legacyIds = [];
+  if (env.DB) {
+    for (const it of withIds) {
+      if (!isSingleValueFact(it.fact)) continue;
+      const rows = await env.DB.prepare(
+        "SELECT id FROM memories WHERE device_id=? AND text LIKE ? AND id<>?")
+        .bind(it.deviceId, factLabel(it.fact) + ": %", it.id).all()
+        .catch(() => ({ results: [] }));
+      for (const r of rows.results || []) legacyIds.push(String(r.id));
+    }
+  }
+  let stored = 0;
   if (env.VECTORIZE && env.AI) {
     const emb = await aiRun(env, EMBED_MODEL,
       { text: withIds.map(it => it.fact.slice(0, 500)) }, { cache: true });
     const vectors = (emb.data || []).map((values, i) => ({
       id: withIds[i].id, values,
-      metadata: { device: withIds[i].deviceId, workspace: withIds[i].workspace, text: withIds[i].fact.slice(0, 500) },
+      metadata: { device: withIds[i].deviceId, workspace: withIds[i].workspace,
+        text: withIds[i].fact.slice(0, 500), at: now },
     })).filter(v => Array.isArray(v.values));
-    if (vectors.length) await env.VECTORIZE.upsert(vectors);
+    if (vectors.length) { await env.VECTORIZE.upsert(vectors); stored = 1; }
+    if (legacyIds.length)
+      await env.VECTORIZE.deleteByIds(legacyIds).catch(() => {});
   }
   if (env.DB) {
     const stmts = [];
@@ -1220,12 +1360,23 @@ async function processMemoryJobs(env, jobs) {
         "INSERT INTO devices(id,created_at,last_seen) VALUES(?,?,?) " +
         "ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen")
         .bind(deviceId, now, now));
+    for (const id of legacyIds)
+      stmts.push(env.DB.prepare("DELETE FROM memories WHERE id=?").bind(id));
     for (const it of withIds)
       stmts.push(env.DB.prepare(
-        "INSERT OR IGNORE INTO memories(id,device_id,text,created_at) VALUES(?,?,?,?)")
+        "INSERT INTO memories(id,device_id,text,created_at) VALUES(?,?,?,?) " +
+        "ON CONFLICT(id) DO UPDATE SET text=excluded.text, " +
+        "created_at=excluded.created_at")
         .bind(it.id, it.deviceId, it.fact.slice(0, 500), now));
     await env.DB.batch(stmts);
+    stored = 1;
   }
+  if (!stored) return 0; /* no store bound: claim nothing was saved */
+  /* A new fact must be visible at once: bump the recall-cache generation
+     for every touched namespace, or the cached context keeps answering
+     with the old city for up to ten minutes. */
+  for (const ns of new Set(withIds.map(it => it.deviceId)))
+    await bumpMemoryGeneration(env, ns);
   analytics(env, "memory_facts", "", withIds.length);
   return withIds.length;
 }
@@ -1686,7 +1837,7 @@ function normalizeSegments(out) {
 /* Optional Darija correction / translation pass over timed segments.
    Count-preserving numbered lines; any mismatch keeps the originals —
    timing must never be sacrificed for wording. */
-async function transformSegments(env, segs, instruction) {
+async function transformSegments(env, segs, instruction, budget) {
   const total = segs.reduce((a, g) => a + g.text.length, 0);
   if (!segs.length || segs.length > 60 || total > 6000) return null;
   try {
@@ -1695,14 +1846,14 @@ async function transformSegments(env, segs, instruction) {
       { role: "system", content: instruction +
         " أعد نفس عدد الأسطر المرقمة بالضبط، كل سطر بصيغة «رقم. نص» فقط، بلا شرح ولا مقدمة." },
       { role: "user", content: numbered },
-    ], max_tokens: 1500, temperature: 0.1 }).catch(() => null);
+    ], max_tokens: 1500, temperature: 0.1 }, { budget }).catch(() => null);
     let rawText = String(out && out.response || "");
     if (!rawText.trim()) {
       const alt = await freeProviderText(env, [
         { role: "system", content: instruction +
           " أعد نفس عدد الأسطر المرقمة بالضبط، كل سطر بصيغة «رقم. نص» فقط، بلا شرح ولا مقدمة." },
         { role: "user", content: numbered },
-      ], { max_tokens: 1500, temperature: 0.1 }, modelPlan("translate", numbered, "dz", true));
+      ], { max_tokens: 1500, temperature: 0.1 }, modelPlan("translate", numbered, "dz", true), budget);
       if (alt) rawText = alt.text;
     }
     const lines = rawText.split("\n")
@@ -1729,16 +1880,18 @@ async function handleTranscribe(request, env, ctx) {
   let bytes;
   try { bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
   catch { return json({ error: "audio_format" }, 400); }
+  const budget = makeDeadline(request, 120000);
   try {
-    const lang = ["ar", "fr", "en"].includes(body.lang) ? body.lang : undefined;
+    const lang = clientLanguage(body, "") || undefined;
     let out = null, transcribeProvider = "workers-ai";
     try {
       out = await aiRun(env, "@cf/openai/whisper-large-v3-turbo", {
         audio: [...bytes], task: "transcribe", vad_filter: true,
         ...(lang ? { language: lang } : {}),
-      });
+      }, { budget });
     } catch (e) {
-      const alt = await transcribeFallback(env, bytes, lang);
+      const alt = budget.aborted ? null
+        : await transcribeFallback(env, bytes, lang, budget);
       if (!alt) throw e;
       transcribeProvider = alt.provider;
       out = { text: alt.text, segments: alt.segments, model: alt.model,
@@ -1750,13 +1903,13 @@ async function handleTranscribe(request, env, ctx) {
     const text0 = (out && out.text) || segments.map(g => g.text).join(" ");
     if (body.correct === true && segments.length) {
       const fixed = await transformSegments(env, segments,
-        "صحّح أخطاء التفريغ الصوتي مع الحفاظ على لهجة المتكلم كما نُطقت، لا تحوّلها إلى فصحى ولا تضف كلمات.");
+        "صحّح أخطاء التفريغ الصوتي مع الحفاظ على لهجة المتكلم كما نُطقت، لا تحوّلها إلى فصحى ولا تضف كلمات.", budget);
       if (fixed) { segments = fixed; corrected = true; }
     }
     if (["fr", "en"].includes(body.translateTo) && segments.length) {
       const target = body.translateTo === "fr" ? "الفرنسية" : "الإنجليزية";
       const done = await transformSegments(env, segments,
-        "ترجم كل سطر إلى " + target + " ترجمة طبيعية قصيرة تصلح ترجمةً على فيديو.");
+        "ترجم كل سطر إلى " + target + " ترجمة طبيعية قصيرة تصلح ترجمةً على فيديو.", budget);
       if (done) { segments = done; translated = body.translateTo; }
     }
     if (body.summarize === true && text0.trim()) {
@@ -1764,7 +1917,7 @@ async function handleTranscribe(request, env, ctx) {
         const so = await aiRun(env, TEXT_MODEL, { messages: [
           { role: "system", content: "لخّص المحاضرة أو الدرس بالعربية الفصحى البسيطة في نقاط قصيرة جداً تصلح ترجمةً على فيديو مراجعة: أهم الأفكار والقوانين فقط، كل نقطة في سطر، دون مقدمة ودون إضافة من عندك." },
           { role: "user", content: text0.slice(0, 8000) },
-        ], max_tokens: 500, temperature: 0.2 });
+        ], max_tokens: 500, temperature: 0.2 }, { budget });
         summary = String(so && so.response || "").trim().slice(0, 1500) || null;
       } catch { summary = null; }
     }
@@ -1776,7 +1929,7 @@ async function handleTranscribe(request, env, ctx) {
   } catch (e) {
     const quota = isQuotaError(e);
     return json({ error: quota ? "quota" : "transcribe_error" }, quota ? 429 : 502);
-  }
+  } finally { budget.dispose(); }
 }
 
 function chunkText(text, size = 800, overlap = 100) {
@@ -1924,17 +2077,22 @@ async function aiRun(env, model, inputs, opts = {}) {
   // no gateway cache, so opt-in caching simply does not apply there.
   const counted=()=>{bumpUsage(env,"ai_"+aiKind(model),opts.ctx,1);
     bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs))};
+  if (opts.budget) opts.budget.throwIfAborted();
+  const race = typeof raceBudget === "function" ? raceBudget : p => p;
   try {
     counted();
-    return await env.AI.run(model, inputs, {
+    return await race(env.AI.run(model, inputs, {
       gateway: { id: GATEWAY_ID, skipCache: !opts.cache, cacheTtl: 3600 },
-    });
+    }), opts.budget);
   } catch (e) {
+    // Client gone or budget spent: a direct retry would only burn quota
+    // for nobody. Fail fast so the caller stops the whole chain.
+    if (opts.budget && opts.budget.aborted) throw e;
     const category = aiErrorCategory(e);
     analytics(env, "ai_gateway_fallback", category, 0);
     if (opts.ctx) audit(env, opts.ctx, "ai_gateway_fallback", category);
     counted();
-    return env.AI.run(model, inputs);
+    return race(env.AI.run(model, inputs), opts.budget);
   }
 }
 
@@ -2000,13 +2158,19 @@ function providerStatus(env) {
 }
 // Last-resort local reply: service continuity without inventing an
 // answer. The UI stays alive and the user can retry or use a task.
-function localSafeText() {
+function localSafeText(lang) {
+  if (lang === "fr")
+    return "La réponse n'a pas pu se terminer maintenant. " +
+      "Réessaie dans un moment, ou lance une tâche prête depuis les cartes.";
+  if (lang === "en")
+    return "The reply could not finish right now. " +
+      "Try again in a moment, or use a ready task from the cards.";
   return "تعذّر إتمام الرد الآن. " +
     "حاول بعد قليل، أو جرّب مهمة جاهزة من البطاقات.";
 }
-function localSafeStream() {
+function localSafeStream(lang) {
   const body = "data: " + JSON.stringify(
-    { choices: [{ delta: { content: localSafeText() } }] }) +
+    { choices: [{ delta: { content: localSafeText(lang) } }] }) +
     "\n\ndata: [DONE]\n\n";
   return new Response(body).body;
 }
@@ -2053,10 +2217,11 @@ function geminiTextFromChunk(j) {
     j.candidates[0].content && j.candidates[0].content.parts) || [];
   return parts.map(p => (p && p.text) || "").join("");
 }
-async function geminiNativeChat(env, pr, messages, gen, plan) {
+async function geminiNativeChat(env, pr, messages, gen, plan, budget) {
   const payload = geminiPayload(messages, gen, null);
   let lastRes = null;
   for (const model of geminiModels(env, pr, plan)) {
+    if (budget && budget.aborted) return null;
     let res;
     try {
       res = await fetchTimeout(
@@ -2066,8 +2231,9 @@ async function geminiNativeChat(env, pr, messages, gen, plan) {
           headers: { "content-type": "application/json",
             "x-goog-api-key": env[pr.key] },
           body: JSON.stringify(payload),
-        }, 60000);
-    } catch { continue; }
+          signal: budget ? budget.signal : undefined,
+        }, budget ? budget.cap(60000) : 60000);
+    } catch { if (budget && budget.aborted) return null; continue; }
     if (!res.ok || !res.body) {
       lastRes = res;
       // Model-level fallback only where another model can plausibly
@@ -2083,9 +2249,17 @@ async function geminiNativeChat(env, pr, messages, gen, plan) {
       const data = d.slice(5).trim();
       if (!data || data === "[DONE]") return;
       try {
-        const delta = geminiTextFromChunk(JSON.parse(data));
-        if (delta) controller.enqueue(encoder.encode("data: " +
-          JSON.stringify({ choices: [{ delta: { content: delta } }] }) +
+        const j = JSON.parse(data);
+        const delta = geminiTextFromChunk(j);
+        // MAX_TOKENS is a truncated reply, not a finished one: surface it
+        // as finish_reason "length" + truncated so the client shows the
+        // continue button instead of silently cutting the answer.
+        const truncated = Boolean(j.candidates && j.candidates[0] &&
+          j.candidates[0].finishReason === "MAX_TOKENS");
+        if (delta || truncated) controller.enqueue(encoder.encode("data: " +
+          JSON.stringify({ truncated,
+            choices: [{ delta: { content: delta },
+              finish_reason: truncated ? "length" : null }] }) +
           "\n\n"));
       } catch {}
     };
@@ -2104,15 +2278,16 @@ async function geminiNativeChat(env, pr, messages, gen, plan) {
     });
     return { stream: res.body.pipeThrough(ts), provider: pr.id, model };
   }
-  coolProvider(pr.id, lastRes);
+  if (!(budget && budget.aborted)) coolProvider(pr.id, lastRes);
   return null;
 }
-async function geminiNativeVision(env, pr, prompt, imageDataUri) {
+async function geminiNativeVision(env, pr, prompt, imageDataUri, budget) {
   if (!geminiInlineImage(imageDataUri)) return null;
   const payload = geminiPayload(
     [{ role: "user", content: prompt }], GEN.image, imageDataUri);
   let lastRes = null;
   for (const model of geminiModels(env, pr, { task: "vision", tier: "complex" })) {
+    if (budget && budget.aborted) return null;
     let res;
     try {
       res = await fetchTimeout(
@@ -2122,8 +2297,9 @@ async function geminiNativeVision(env, pr, prompt, imageDataUri) {
           headers: { "content-type": "application/json",
             "x-goog-api-key": env[pr.key] },
           body: JSON.stringify(payload),
-        }, 90000);
-    } catch { continue; }
+          signal: budget ? budget.signal : undefined,
+        }, budget ? budget.cap(90000) : 90000);
+    } catch { if (budget && budget.aborted) return null; continue; }
     if (!res.ok) {
       lastRes = res;
       if ([404, 429, 503].includes(res.status)) continue;
@@ -2131,19 +2307,22 @@ async function geminiNativeVision(env, pr, prompt, imageDataUri) {
     }
     const j = await res.json().catch(() => null);
     const text = geminiTextFromChunk(j).trim();
-    if (text) return { reply: text, model, provider: "gemini-vision-fallback" };
+    if (text) return { reply: text, model, provider: "gemini-vision-fallback",
+      truncated: Boolean(j && j.candidates && j.candidates[0] &&
+        j.candidates[0].finishReason === "MAX_TOKENS") };
   }
-  coolProvider(pr.id, lastRes);
+  if (!(budget && budget.aborted)) coolProvider(pr.id, lastRes);
   return null;
 }
-async function freeProviderChat(env, messages, gen, plan) {
+async function freeProviderChat(env, messages, gen, plan, budget) {
   const order = (plan && plan.chain ? plan.chain : FREE_PROVIDERS.map(p => p.id))
     .map(id => FREE_PROVIDERS.find(p => p.id === id)).filter(Boolean);
   for (const pr of order) {
+    if (budget && budget.aborted) return null;
     if (!providerReady(env, pr) || !pr.caps.includes("text")) continue;
     if ((providerCooldown.get(pr.id) || 0) > Date.now()) continue;
     if (pr.native === "gemini") {
-      const alt = await geminiNativeChat(env, pr, messages, gen, plan);
+      const alt = await geminiNativeChat(env, pr, messages, gen, plan, budget);
       if (alt) return alt;
       continue;
     }
@@ -2156,21 +2335,27 @@ async function freeProviderChat(env, messages, gen, plan) {
         body: JSON.stringify({ model, messages, stream: true,
           max_tokens: gen.max_tokens, temperature: gen.temperature,
           top_p: gen.top_p ?? 0.9, frequency_penalty: gen.frequency_penalty ?? 0.2 }),
-      }, 60000);
+        signal: budget ? budget.signal : undefined,
+      }, budget ? budget.cap(60000) : 60000);
       if (res.ok && res.body) return { stream: res.body, provider: pr.id, model };
       coolProvider(pr.id, res);
-    } catch { coolProvider(pr.id, null); }
+    } catch {
+      // A client cancel / spent budget is not a provider failure: never
+      // cool the provider down for it, and stop the chain at once.
+      if (budget && budget.aborted) return null;
+      coolProvider(pr.id, null);
+    }
   }
   return null;
 }
 // Non-streaming text via the same chain (segment correction/summary):
 // collect SSE deltas; null keeps the caller's original text untouched.
-async function freeProviderText(env, messages, gen, plan) {
-  const alt = await freeProviderChat(env, messages, gen, plan);
+async function freeProviderText(env, messages, gen, plan, budget) {
+  const alt = await freeProviderChat(env, messages, gen, plan, budget);
   if (!alt) return null;
   try {
     const raw = await new Response(alt.stream).text();
-    let out = "";
+    let out = "", truncated = false;
     for (const line of raw.split("\n")) {
       const d = line.trim();
       if (!d.startsWith("data:")) continue;
@@ -2178,9 +2363,12 @@ async function freeProviderText(env, messages, gen, plan) {
       if (!data || data === "[DONE]") continue;
       try { const j = JSON.parse(data);
         out += (j.choices && j.choices[0] && ((j.choices[0].delta || {}).content || "")) || "";
+        if (j.truncated || (j.choices && j.choices[0] &&
+            j.choices[0].finish_reason === "length")) truncated = true;
       } catch {}
     }
-    return out.trim() ? { text: out.trim(), provider: alt.provider, model: alt.model } : null;
+    return out.trim() ? { text: out.trim(), provider: alt.provider,
+      model: alt.model, truncated } : null;
   } catch { return null; }
 }
 // MDZ_VISION_PURE_START
@@ -2188,19 +2376,19 @@ function visionText(out){
   const c=out&&out.choices&&out.choices[0]&&out.choices[0].message&&out.choices[0].message.content;
   return String((out&&out.response)||c||"").trim();
 }
-async function workersVision(env,prompt,bytes,dataUri,gen){
+async function workersVision(env,prompt,bytes,dataUri,gen,budget){
   // Llama 3.2 Vision needs Meta license accepted once per account:
   // first call fails 403/5016 until prompt "agree" is submitted
   // (Cloudflare tutorial). Never sent before -> every image failed.
   const call=()=>aiRun(env,VISION_MODEL,{prompt,image:[...bytes],
-    max_tokens:gen.max_tokens,temperature:gen.temperature});
+    max_tokens:gen.max_tokens,temperature:gen.temperature},{budget});
   try{
     const text=visionText(await call());
     if(text)return{reply:text,model:VISION_MODEL,provider:"workers-ai"};
     throw new Error("vision_empty");
   }catch(e){
     if(aiErrorCategory(e)==="agreement"){
-      await aiRun(env,VISION_MODEL,{prompt:"agree",max_tokens:8});
+      await aiRun(env,VISION_MODEL,{prompt:"agree",max_tokens:8},{budget});
       const text=visionText(await call());
       if(text)return{reply:text,model:VISION_MODEL,provider:"workers-ai"};
     }
@@ -2208,7 +2396,7 @@ async function workersVision(env,prompt,bytes,dataUri,gen){
     const out=await aiRun(env,VISION_MODEL2,{messages:[{role:"user",content:[
       {type:"text",text:prompt},
       {type:"image_url",image_url:{url:dataUri}}]}],
-      max_tokens:gen.max_tokens,temperature:gen.temperature});
+      max_tokens:gen.max_tokens,temperature:gen.temperature},{budget});
     const text=visionText(out);
     if(!text)throw e;
     return{reply:text,model:VISION_MODEL2,provider:"workers-ai-scout"};
@@ -2219,13 +2407,14 @@ async function workersVision(env,prompt,bytes,dataUri,gen){
 // via AI Gateway, then Gemini if its allow flag is on. The image leaves
 // the device only on this fallback and only to an already-configured
 // provider — configuring that key was the owner's egress opt-in.
-async function visionFallback(env, prompt, imageDataUri) {
+async function visionFallback(env, prompt, imageDataUri, budget) {
   const msgs = [{ role: "user", content: [
     { type: "text", text: prompt },
     { type: "image_url", image_url: { url: imageDataUri } },
   ]}];
   const groq = FREE_PROVIDERS.find(p => p.id === "groq");
-  if (providerReady(env, groq) && (providerCooldown.get("groq") || 0) <= Date.now()) {
+  if (!(budget && budget.aborted) && providerReady(env, groq) &&
+      (providerCooldown.get("groq") || 0) <= Date.now()) {
     try {
       const model = env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct";
       const res = await fetchTimeout(groq.url, { method: "POST",
@@ -2233,16 +2422,19 @@ async function visionFallback(env, prompt, imageDataUri) {
           "authorization": "Bearer " + env[groq.key] },
         body: JSON.stringify({ model, messages: msgs,
           max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
-      }, 90000);
+        signal: budget ? budget.signal : undefined,
+      }, budget ? budget.cap(90000) : 90000);
       if (res.ok) { const j = await res.json().catch(() => null);
         const text = j && j.choices && j.choices[0] && j.choices[0].message &&
           j.choices[0].message.content;
         if (typeof text === "string" && text.trim())
-          return { reply: text.trim(), model, provider: "groq-vision-fallback" }; }
+          return { reply: text.trim(), model, provider: "groq-vision-fallback",
+            truncated: Boolean(j.choices[0].finish_reason === "length") }; }
       coolProvider("groq", res);
-    } catch { coolProvider("groq", null); }
+    } catch { if (!(budget && budget.aborted)) coolProvider("groq", null); }
   }
-  if (env.OPENROUTER_API_KEY && env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID &&
+  if (!(budget && budget.aborted) && env.OPENROUTER_API_KEY &&
+      env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID &&
       (providerCooldown.get("openrouter") || 0) <= Date.now()) {
     try {
       const url = "https://gateway.ai.cloudflare.com/v1/" + env.CF_ACCOUNT_ID +
@@ -2255,18 +2447,24 @@ async function visionFallback(env, prompt, imageDataUri) {
         body: JSON.stringify({ models: openRouterModels(env, "vision"),
           provider: openRouterPrefs("vision"), messages: msgs,
           max_tokens: GEN.image.max_tokens, temperature: GEN.image.temperature }),
-      }, 90000);
+        signal: budget ? budget.signal : undefined,
+      }, budget ? budget.cap(90000) : 90000);
       if (res.ok) { const j = await res.json().catch(() => null);
         const text = j && j.choices && j.choices[0] && j.choices[0].message &&
           j.choices[0].message.content;
         if (typeof text === "string" && text.trim())
-          return { reply: text.trim(), model, provider: "openrouter-vision-fallback" }; }
+          return { reply: text.trim(), model,
+            provider: "openrouter-vision-fallback",
+            truncated: Boolean(j.choices[0].finish_reason === "length") }; }
       coolProvider("openrouter", res);
-    } catch { coolProvider("openrouter", null); }
+    } catch {
+      if (!(budget && budget.aborted)) coolProvider("openrouter", null);
+    }
   }
   const gem = FREE_PROVIDERS.find(p => p.id === "gemini");
-  if (providerReady(env, gem) && (providerCooldown.get("gemini") || 0) <= Date.now()) {
-    const alt = await geminiNativeVision(env, gem, prompt, imageDataUri);
+  if (!(budget && budget.aborted) && providerReady(env, gem) &&
+      (providerCooldown.get("gemini") || 0) <= Date.now()) {
+    const alt = await geminiNativeVision(env, gem, prompt, imageDataUri, budget);
     if (alt) return alt;
   }
   return null;
@@ -2274,7 +2472,7 @@ async function visionFallback(env, prompt, imageDataUri) {
 // Transcribe fallback: Groq Whisper (OpenAI-compatible multipart,
 // verbose_json segments). Audio egress only on Workers failure and
 // only when the owner configured the Groq secret.
-async function transcribeFallback(env, bytes, lang) {
+async function transcribeFallback(env, bytes, lang, budget) {
   const groq = FREE_PROVIDERS.find(p => p.id === "groq");
   if (!providerReady(env, groq) || (providerCooldown.get("groq") || 0) > Date.now())
     return null;
@@ -2287,7 +2485,8 @@ async function transcribeFallback(env, bytes, lang) {
     if (lang) fd.append("language", lang);
     const res = await fetchTimeout("https://api.groq.com/openai/v1/audio/transcriptions",
       { method: "POST", headers: { "authorization": "Bearer " + env[groq.key] },
-        body: fd }, 120000);
+        body: fd, signal: budget ? budget.signal : undefined },
+      budget ? budget.cap(120000) : 120000);
     if (!res.ok) { coolProvider("groq", res); return null; }
     const j = await res.json().catch(() => null);
     if (!j || typeof j.text !== "string") return null;
@@ -2296,9 +2495,12 @@ async function transcribeFallback(env, bytes, lang) {
       language: j.language || lang || null,
       model: env.GROQ_WHISPER_MODEL || "whisper-large-v3-turbo",
       provider: "groq-whisper-fallback" };
-  } catch { coolProvider("groq", null); return null; }
+  } catch {
+    if (!(budget && budget.aborted)) coolProvider("groq", null);
+    return null;
+  }
 }
-async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null) {
+async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null, budget) {
   // Multi-provider unified route: OpenRouter behind Cloudflare AI Gateway.
   // Active only when all secrets exist (secure entry, never in code/chat).
   if (!env.OPENROUTER_API_KEY || !env.CF_AIG_TOKEN || !env.CF_ACCOUNT_ID) return null;
@@ -2320,8 +2522,12 @@ async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null)
       temperature: gen.temperature, top_p: gen.top_p ?? 0.9,
       frequency_penalty: gen.frequency_penalty ?? 0.2,
     }),
-  }, 120000);
-  } catch (e) { coolProvider("openrouter", null); throw e; }
+    signal: budget ? budget.signal : undefined,
+  }, budget ? budget.cap(120000) : 120000);
+  } catch (e) {
+    if (!(budget && budget.aborted)) coolProvider("openrouter", null);
+    throw e;
+  }
   if (!res.ok || !res.body) { coolProvider("openrouter", res);
     throw new Error("openrouter_" + res.status); }
   return res.body;
@@ -2407,7 +2613,7 @@ async function handleStoryVision(request, env, ctx) {
   if (!(await verifyTurnstile(request, env, body.turnstile)))
     return json({ error: "turnstile" }, 403);
   const kind = body.kind === "ad" ? "ad" : body.kind === "explain" ? "explain" : "video";
-  const lang = ["ar", "fr", "en"].includes(body.lang) ? body.lang : "ar";
+  const lang = clientLanguage(body);
   const image = typeof body.image === "string" &&
     /^data:image\/(png|jpe?g|webp);base64,/.test(body.image) ? body.image : null;
   if (!image) return json({ error: "image_type" }, 415);
@@ -2429,14 +2635,17 @@ async function handleStoryVision(request, env, ctx) {
     'أعد JSON فقط دون شرح: {"title":"عنوان قصير","scenes":["مشهد1","مشهد2","مشهد3"],"badge":"شارة قصيرة أو فارغة"} ' +
     "كل مشهد جملة واحدة قصيرة بالفصحى البسيطة تناسب صورته.";
   let reply = "", provider = "workers-ai";
+  const budget = makeDeadline(request);
   try {
     const out = await workersVision(env, prompt, bytes, image,
-      { max_tokens: kind === "explain" ? 700 : 500, temperature: 0.3 });
+      { max_tokens: kind === "explain" ? 700 : 500, temperature: 0.3 },
+      budget);
     reply = out.reply; provider = out.provider;
   } catch {
-    const alt = await visionFallback(env, prompt, image);
+    const alt = budget.aborted ? null
+      : await visionFallback(env, prompt, image, budget);
     if (alt) { reply = alt.reply; provider = alt.provider; }
-  }
+  } finally { budget.dispose(); }
   let parsed = null;
   try {
     const m = /\{[\s\S]*\}/.exec(reply || "");
@@ -2491,14 +2700,17 @@ function multimodalPrompt(system,skill,history,task,count,mode){
     "\nطلب المستخدم الحالي: "+String(task||"").slice(0,3000);
 }
 // MDZ_MULTIMODAL_PURE_END
-async function multimodalTextFallback(env,system,history){
-  const msgs=[{role:"system",content:system+
-    "\nتعذر نموذج الرؤية الآن ولم ترَ الصورة. قل ذلك بصراحة في أول سطر بالفصحى البسيطة، ثم أجب عن الجزء النصي فقط أو اطلب وصفاً أو نصاً ظاهراً. لا تدّعِ أنك رأيت الصورة."},
-    ...history];
+async function multimodalTextFallback(env,system,history,budget,lang){
+  const honesty = lang === "fr"
+    ? "\nLe modèle de vision est indisponible et tu n'as pas vu l'image. Dis-le franchement en première ligne, puis réponds seulement à la partie texte ou demande une description. Ne prétends jamais avoir vu l'image."
+    : lang === "en"
+    ? "\nThe vision model is unavailable and you did not see the image. Say so honestly in the first line, then answer only the text part or ask for a description. Never claim you saw the image."
+    : "\nتعذر نموذج الرؤية الآن ولم ترَ الصورة. قل ذلك بصراحة في أول سطر بالفصحى البسيطة، ثم أجب عن الجزء النصي فقط أو اطلب وصفاً أو نصاً ظاهراً. لا تدّعِ أنك رأيت الصورة.";
+  const msgs=[{role:"system",content:system+honesty},...history];
   try{
-    const out=await aiRun(env,TEXT_MODEL,{messages:msgs,max_tokens:500,temperature:.3});
+    const out=await aiRun(env,TEXT_MODEL,{messages:msgs,max_tokens:500,temperature:.3},{budget});
     const text=String((out&&out.response)||"").trim();
-    if(text)return{reply:fixDialect(text,"fusha"),model:TEXT_MODEL,provider:"workers-text-fallback"};
+    if(text)return{reply:fixDialect(text,lang==="fr"||lang==="en"?null:"fusha"),model:TEXT_MODEL,provider:"workers-text-fallback"};
   }catch{}
   return null;
 }
@@ -2980,6 +3192,9 @@ async function handleChat(request, env, ctx) {
   if (error) return json({ error }, status);
   const guard = await guardSend(request, env, ctx, body, "chat", 30);
   if (guard) return guard;
+  /* One budget for the whole reply: enrichment + primary + every fallback
+     draw from it; client disconnect aborts server work immediately. */
+  const budget = makeDeadline(request);
 
   // Object.hasOwn: SKILLS["__proto__"]/"constructor" are truthy inherited
   // values and used to become the skill (and pollute the system prompt).
@@ -3033,13 +3248,14 @@ async function handleChat(request, env, ctx) {
   /* One complete language on screen: the chosen UI language governs
      the answer too (Darija input is understood, answered in the UI
      language); Arabic UI keeps dialect detection + fusha reply. */
-  const uiLang = ["ar", "fr", "en"].includes(body.language) ? body.language
-    : ["fr", "en"].includes(body.replyLanguage) ? body.replyLanguage : "ar";
+  const uiLang = clientLanguage(body,
+    ["fr", "en"].includes(body.replyLanguage) ? body.replyLanguage : "ar");
   const userLang = uiLang !== "ar" ? uiLang
     : lastUser ? detectLanguage(lastUser.content) : "fusha";
   const dateAnswer = !body.image && !shortcut
     ? hijriEventAnswer(lastUser.content, uiLang) : "";
-  if (dateAnswer) return json({ reply: dateAnswer });
+  if (dateAnswer) { budget.dispose();
+    return json({ reply: dateAnswer, language: uiLang }); }
   const route = intentRoute(skill, lastUser ? lastUser.content : "",
     { deep, shortcut: Boolean(shortcut), image: Boolean(body.image),
       history: cleaned.length });
@@ -3067,7 +3283,7 @@ async function handleChat(request, env, ctx) {
         return "";
       if (await memoryPaused(env, body.deviceId)) return "";
       memoryOn = true; // smart memory: automatic by default
-      return memoryContext(env, body.deviceId, lastUser.content, workspace, ctx);
+      return memoryContext(env, body.deviceId, lastUser.content, workspace, ctx, budget);
     })(),
     lastUser ? toolsContext(env, lastUser.content, ctx) : "",
     lastUser ? platformContext(env, lastUser.content) : "",
@@ -3165,6 +3381,7 @@ async function handleChat(request, env, ctx) {
         const hash = await keyOf(k);
         const hit = await env.CACHE.get(hash);
         if (hit) {
+          budget.dispose();
           analytics(env, "cache_hit", kind, Date.now() - started);
           return new Response("data: " + JSON.stringify(
             { response: sanitizeReply(hit, lastUser.content) }) +
@@ -3187,23 +3404,35 @@ async function handleChat(request, env, ctx) {
       const visionPrompt = multimodalPrompt(system, skill, kept,
         lastUser.content, imageCount, visionMode);
       let reply = "", visionModel = VISION_MODEL, visionProvider = "workers-ai";
+      let visionTruncated = false;
       try {
-        const out = await workersVision(env, visionPrompt, imageBytes, image, GEN.image);
+        const out = await workersVision(env, visionPrompt, imageBytes, image, GEN.image, budget);
         reply = out.reply; visionModel = out.model; visionProvider = out.provider;
+        visionTruncated = Boolean(out.truncated);
       } catch (e) {
         analytics(env, "vision_fail", aiErrorCategory(e), 0);
-        const alt = await visionFallback(env, visionPrompt, image) ||
-          await multimodalTextFallback(env, system, messages);
-        if (!alt) { reply = "لم نستطع قراءة الصورة الآن، ولن نخترع ما فيها. حاول بعد قليل أو اكتب ما تريد استخراجه منها.";
+        const alt = budget.aborted ? null
+          : await visionFallback(env, visionPrompt, image, budget) ||
+            await multimodalTextFallback(env, system, messages, budget, uiLang);
+        if (!alt) { reply = uiLang === "fr"
+            ? "Nous n'avons pas pu lire l'image maintenant, et nous n'inventerons pas son contenu. Réessaie dans un moment ou écris ce que tu veux en extraire."
+            : uiLang === "en"
+            ? "We could not read the image right now, and we will not invent what is in it. Try again in a moment or write what you want extracted from it."
+            : "لم نستطع قراءة الصورة الآن، ولن نخترع ما فيها. حاول بعد قليل أو اكتب ما تريد استخراجه منها.";
           visionModel = "local-safe"; visionProvider = "local-safe-fallback"; }
         else { reply = alt.reply; visionModel = alt.model;
-          visionProvider = alt.provider; }
+          visionProvider = alt.provider;
+          visionTruncated = Boolean(alt.truncated); }
       }
       reply = fixDialect(sanitizeReply(reply, lastUser.content), replyDialect);
       analytics(env, "chat_image", skill, Date.now() - started);
-      if (memoryOn) enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
+      if (memoryOn && !budget.aborted)
+        enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
       void visionModel; void visionProvider; void visionMode;
-      return json({ reply });
+      budget.dispose();
+      return json({ reply, language: uiLang,
+        ...(visionTruncated ? { truncated: true,
+          madindz_incomplete: "length" } : {}) });
     }
 
     let stream = null, provider = "workers-ai", providerModel = model, triedOpenRouter = false;
@@ -3213,9 +3442,14 @@ async function handleChat(request, env, ctx) {
       try {
         if ((providerCooldown.get("workers") || 0) > Date.now())
           throw new Error("workers_cooling");
-        stream = await aiRun(env, model, { messages, ...gen, stream: true });
+        stream = await aiRun(env, model, { messages, ...gen, stream: true },
+          { budget });
       } catch (e) {
-        if (String(e && e.message) !== "workers_cooling") {
+        if (budget.aborted) {
+          /* Client left or budget spent: no fallback may burn quota now. */
+          stream = localSafeStream(uiLang);
+          provider = "local-safe-fallback"; providerModel = "local-safe";
+        } else if (String(e && e.message) !== "workers_cooling") {
           // Circuit breaker: stop hammering a quota-dead Workers binding;
           // half-open automatically when the cooldown expires.
           providerCooldown.set("workers",
@@ -3227,27 +3461,28 @@ async function handleChat(request, env, ctx) {
         // Groq; code/reasoning: Groq before Gemini), then Workers fast.
         // 429s cool a provider down (circuit breaker above).
         const tryOpenRouter = async () => {
-          if (triedOpenRouter || stream) return;
-          try { stream = await openRouterChat(env, skill, messages, gen, plan); } catch {}
+          if (triedOpenRouter || stream || budget.aborted) return;
+          try { stream = await openRouterChat(env, skill, messages, gen, plan, budget); } catch {}
           if (stream) { provider = "openrouter-fallback";
             providerModel = openRouterModel(env, plan.task); }
         };
         const tryFree = async () => {
-          if (stream) return;
-          const alt = await freeProviderChat(env, messages, gen, plan);
+          if (stream || budget.aborted) return;
+          const alt = await freeProviderChat(env, messages, gen, plan, budget);
           if (alt) { stream = alt.stream; provider = alt.provider + "-fallback";
             providerModel = alt.model; }
         };
         if (plan.tier === "fast") { await tryFree(); await tryOpenRouter(); }
         else { await tryOpenRouter(); await tryFree(); }
-        if (!stream && model !== FAST_MODEL &&
+        if (!stream && !budget.aborted && model !== FAST_MODEL &&
             (providerCooldown.get("workers") || 0) <= Date.now()) {
           try {
-            stream = await aiRun(env, FAST_MODEL, { messages, ...gen, stream: true });
+            stream = await aiRun(env, FAST_MODEL, { messages, ...gen, stream: true },
+              { budget });
             providerModel = FAST_MODEL; provider = "workers-fast-fallback";
           } catch { /* every provider failed: local safe reply below */ }
         }
-        if (!stream) { stream = localSafeStream();
+        if (!stream) { stream = localSafeStream(uiLang);
           provider = "local-safe-fallback"; providerModel = "local-safe"; }
       }
     }
@@ -3264,6 +3499,7 @@ async function handleChat(request, env, ctx) {
       try {
         const j = JSON.parse(data);
         finishReason = j.finish_reason || (j.choices && j.choices[0] && j.choices[0].finish_reason) || finishReason;
+        if (j.truncated) finishReason = "length";
         captured += j.response || (j.choices && j.choices[0] &&
           ((j.choices[0].delta || {}).content || "")) || "";
       } catch {}
@@ -3285,11 +3521,23 @@ async function handleChat(request, env, ctx) {
       }
       if (final) { if (finishReason === "length" || provider === "local-safe-fallback")
           controller.enqueue(encoder.encode("data: " + JSON.stringify(
-            { madindz_incomplete: provider === "local-safe-fallback" ? "unavailable" : "length" }) + "\n\n"));
+            { madindz_incomplete: provider === "local-safe-fallback" ? "unavailable" : "length",
+              truncated: finishReason === "length" }) + "\n\n"));
         controller.enqueue(encoder.encode("data: [DONE]\n\n")); }
     };
     const capture = new TransformStream({
       transform(chunk, controller) {
+        if (budget.aborted) {
+          /* Budget spent mid-stream (Workers stream has no fetch to
+             abort): close honestly with the truncation flag instead of
+             hanging or cutting silently. */
+          if (!suppress) {
+            if (!finishReason) finishReason = "length";
+            try { emitFiltered(controller, true); } catch {}
+          }
+          try { controller.terminate(); } catch {}
+          return;
+        }
         if (!filtering) controller.enqueue(chunk);
         // Buffer partial lines: an SSE line split across chunks used to be
         // dropped, truncating stored memory and skewing the quality score.
@@ -3322,7 +3570,10 @@ async function handleChat(request, env, ctx) {
             const out = await aiRun(env, TEXT_MODEL, { messages: [
               ...messages,
               { role: "system", content: "الجواب السابق كان مختلطاً أو غير مفهوم أو فيه دارجة. أعد من الصفر: افهم قصد المستخدم من المحادثة، وأجب عنه مباشرة بالعربية الفصحى البسيطة فقط. ممنوع الدارجة نهائياً، ودون قوائم كلمات أو خطوات عامة جاهزة أو تكرار. إذا وردت مصادر مسترجعة فاستشهد بعلاماتها كما هي ولا تخترع مصدراً." },
-            ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 });
+            ], max_tokens: gen.max_tokens, temperature: 0.15, top_p: 0.85 },
+            { budget });
+            if (out && (out.truncated || out.finish_reason === "length"))
+              finishReason = "length";
             const retry = cleanReply(String((out && out.response) || "").trim());
             if (retry && !replyQualityBad(retry, replyDialect,
                 { grounded })) captured = retry;
@@ -3330,6 +3581,15 @@ async function handleChat(request, env, ctx) {
           emitted = 0;
           controller.enqueue(encoder.encode("data: " +
             JSON.stringify({ response: cleanReply(captured) }) + "\n\n"));
+          /* The retry path must carry the truncation flag too: a cut
+             answer regenerated here is still cut, and the client needs
+             the continue button instead of a silent full stop. */
+          if (finishReason === "length" ||
+              provider === "local-safe-fallback")
+            controller.enqueue(encoder.encode("data: " + JSON.stringify(
+              { madindz_incomplete: provider === "local-safe-fallback"
+                  ? "unavailable" : "length",
+                truncated: finishReason === "length" }) + "\n\n"));
           controller.enqueue(encoder.encode("data: [DONE]\n\n"));
         } else if (filtering) emitFiltered(controller, true);
         captured = cleanReply(captured);
@@ -3338,8 +3598,9 @@ async function handleChat(request, env, ctx) {
         analytics(env, "quality", skill, qs);
         analytics(env, "chat_total", skill, Date.now() - started);
         audit(env, ctx, "quality", skill + ":" + qs);
-        if (memoryOn)
+        if (memoryOn && !budget.aborted)
           enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
+        budget.dispose();
         if (cacheStoreKey && !suppress && provider !== "local-safe-fallback" &&
             captured.trim().length > 20 && captured.length < 4000 &&
             !replyQualityBad(captured, replyDialect, { grounded }))
@@ -3359,10 +3620,13 @@ async function handleChat(request, env, ctx) {
       },
     });
   } catch (e) {
+    budget.dispose();
     const quota = isQuotaError(e);
     audit(env, ctx, quota ? "quota" : "model_error", skill);
-    return quota ? json({ error: "quota" }, 429, { "retry-after": "60" })
-      : json({ error: "model_error" }, 502);
+    return quota ? json({ error: "quota", language: uiLang,
+        message: RATE_LIMIT_MESSAGES[uiLang] }, 429, { "retry-after": "60" })
+      : json({ error: "model_error", language: uiLang,
+          message: localSafeText(uiLang) }, 502);
   }
 }
 
@@ -3594,8 +3858,9 @@ async function deleteVectors(env, ids) {
   let deleted = 0;
   for (let i = 0; i < ids.length; i += 500) {
     const chunk = ids.slice(i, i + 500);
-    await env.VECTORIZE.deleteByIds(chunk); // throws -> caller keeps D1 ids
-    deleted += chunk.length;
+    const res = await env.VECTORIZE.deleteByIds(chunk); // throws -> keep ids
+    deleted += res && typeof res.count === "number" ? res.count
+      : chunk.length;
   }
   return deleted;
 }
@@ -3628,15 +3893,23 @@ async function handleMemory(request, env, ctx) {
         // the old code wiped them and falsely reported vectors_deleted.
         return json({ error: "memory_delete_failed" }, 502);
       }
-      if (allWs) await env.DB.batch([
+      const wipeResults = allWs ? await env.DB.batch([
         env.DB.prepare("DELETE FROM messages WHERE device_id=? OR device_id LIKE ? ESCAPE '\\'").bind(body.deviceId, likeNs),
         env.DB.prepare("DELETE FROM memories WHERE device_id=? OR device_id LIKE ? ESCAPE '\\'").bind(body.deviceId, likeNs),
         env.DB.prepare("DELETE FROM devices WHERE id=? OR id LIKE ? ESCAPE '\\'").bind(body.deviceId, likeNs),
-      ]); else await env.DB.batch([
+      ]) : await env.DB.batch([
         env.DB.prepare("DELETE FROM messages WHERE device_id=?").bind(ns),
         env.DB.prepare("DELETE FROM memories WHERE device_id=?").bind(ns),
         env.DB.prepare("DELETE FROM devices WHERE id=?").bind(ns),
       ]);
+      /* Honest count from the store itself (messages + memories rows);
+         claiming success when nothing existed was a silent lie. */
+      const changesOf = r => r && r.meta && typeof r.meta.changes === "number"
+        ? r.meta.changes : null;
+      const memChanges = changesOf(wipeResults && wipeResults[1]);
+      const msgChanges = changesOf(wipeResults && wipeResults[0]);
+      const deleted = memChanges === null && msgChanges === null
+        ? ids.length : (memChanges || 0) + (msgChanges || 0);
       if (allWs) {
         await bumpMemoryGeneration(env, body.deviceId);
         // Workspace namespaces are not enumerable from KV; their cached
@@ -3644,7 +3917,13 @@ async function handleMemory(request, env, ctx) {
         await bumpMemoryGeneration(env, body.deviceId + ":all");
       } else await bumpMemoryGeneration(env, ns);
       audit(env, ctx, "memory_cleared", workspace);
-      return json({ ok: true, vectors_deleted: vectors, workspace });
+      if (!deleted && !vectors)
+        return json({ ok: false, deleted: 0, vectors_deleted: 0,
+          reason: "nothing_to_delete", workspace,
+          language: clientLanguage(body) });
+      return json({ ok: true, deleted,
+        memories_deleted: memChanges === null ? ids.length : memChanges,
+        vectors_deleted: vectors, workspace });
     }
     if (body.action === "pause" || body.action === "resume") {
       if (!env.CACHE) return json({ error: "memory_unavailable" }, 503);
@@ -3677,15 +3956,25 @@ async function handleMemory(request, env, ctx) {
         : await env.DB.prepare(
         "SELECT id, device_id FROM memories WHERE id=? AND device_id=?")
         .bind(id, ns).first();
-      if (!row) return json({ ok: true, deleted: 0, workspace });
-      try { await deleteVectors(env, [id]); }
+      if (!row) return json({ ok: false, deleted: 0,
+        reason: "nothing_to_delete", workspace,
+        language: clientLanguage(body) });
+      let vectorsDeleted = 0;
+      try { vectorsDeleted = await deleteVectors(env, [id]); }
       catch { return json({ error: "memory_delete_failed" }, 502); }
-      await env.DB.prepare(
+      const delRes = await env.DB.prepare(
         "DELETE FROM memories WHERE id=? AND device_id=?")
         .bind(id, row.device_id).run();
+      const deleted = delRes && delRes.meta &&
+        typeof delRes.meta.changes === "number" ? delRes.meta.changes : 1;
       await bumpMemoryGeneration(env, row.device_id);
       audit(env, ctx, "memory_deleted_one", workspace);
-      return json({ ok: true, deleted: 1, workspace });
+      if (!deleted) return json({ ok: false, deleted: 0,
+        vectors_deleted: vectorsDeleted,
+        reason: "nothing_to_delete", workspace,
+        language: clientLanguage(body) });
+      return json({ ok: true, deleted, vectors_deleted: vectorsDeleted,
+        workspace });
     }
     const [msgRow, memRow, paused] = await Promise.all([
       env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE device_id=?")
@@ -4050,12 +4339,18 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T01:44:54.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T02:00:23.000Z";let skillsHealAt = 0;
+async function skillsFingerprint(skills) {
+  return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
+}
+/* Self-heal by CONTENT, not by age: the old rule only healed when the KV
+   copy predated the bundled release, so a webhook that synced stale or
+   wrong skills with a fresh timestamp silenced healing forever. Now any
+   fingerprint divergence from the repo heals, whatever updatedAt says;
+   identical content costs one throttled fetch and no KV write. */
 async function healSkills(env, stored) {
   if (!env.CACHE) return stored;
-  const stale = !stored || !stored.updatedAt ||
-    stored.updatedAt < SKILLS_BUNDLED_AT;
-  if (!stale || Date.now() - skillsHealAt < 60000) return stored;
+  if (Date.now() - skillsHealAt < 60000) return stored;
   skillsHealAt = Date.now();
   try {
     const repo = env.OFFICIAL_SKILLS_REPO || "madindzai/madindz";
@@ -4071,7 +4366,13 @@ async function healSkills(env, stored) {
       "poster", "bridge"];
     if (skills.length < 28 || requiredHuman.some(id => !human.has(id)))
       return stored;
-    const fresh = { skills, repo, sha: "self-heal",
+    const fp = await skillsFingerprint(skills);
+    if (stored && Array.isArray(stored.skills)) {
+      const storedFp = typeof stored.fp === "string" && stored.fp
+        ? stored.fp : await skillsFingerprint(stored.skills);
+      if (storedFp === fp) return stored; /* same content: no KV write */
+    }
+    const fresh = { skills, repo, sha: "self-heal", fp,
       updatedAt: new Date().toISOString() };
     await kvPut(env, SKILLS_KV_KEY, JSON.stringify(fresh));
     return fresh;
@@ -4209,7 +4510,8 @@ async function handleSkills(request, env, url) {
     storedFeatures++;
   }
   await kvPut(env,SKILLS_KV_KEY, JSON.stringify({
-    skills, repo, delivery, sha, updatedAt: new Date().toISOString() }));
+    skills, repo, delivery, sha, fp: await skillsFingerprint(skills),
+    updatedAt: new Date().toISOString() }));
   if (deliveryKey)
     await kvPut(env,deliveryKey, JSON.stringify({ sha,
       stored: skills.length, at: new Date().toISOString() }),
@@ -5211,10 +5513,10 @@ function techDefect(text, request, lang, mode) {
   return techLanguageDefect(s, lang) || techDuplicateDefect(s);
 }
 /* tech single-file language end */
-async function techModelStream(env, messages, signal, onDelta) {
+async function techModelStream(env, messages, signal, onDelta, budget) {
   const stream = await aiRun(env, TEXT_MODEL,
     { messages, max_tokens: 1600, temperature: 0.25, top_p: 0.85,
-      stream: true });
+      stream: true }, { budget });
   if (!stream || typeof stream.getReader !== "function")
     return String((stream && stream.response) || "");
   const reader = stream.getReader(), dec = new TextDecoder();
@@ -5258,7 +5560,7 @@ async function handleTech(request, env, ctx) {
   if (guard) return guard;
   const wing = Object.hasOwn(TECH_WINGS, body.wing) ? body.wing : "general";
   const mode = Object.hasOwn(TECH_MODES, body.mode) ? body.mode : "build";
-  const lang = techLang(body.lang);
+  const lang = techLang(body.language || body.lang);
   const text = String(body.text || "").trim().slice(0, 6000);
   if (!text) return json({ error: "empty" }, 400);
   const taskId = /^[a-zA-Z0-9_-]{8,64}$/.test(String(body.taskId || ""))
@@ -5278,6 +5580,7 @@ async function handleTech(request, env, ctx) {
         "event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n"));
       const seenFailures = new Set();
       let prompt = text, out = "";
+      const budget = makeDeadline(request, TECH_DEADLINE_MS);
       try {
         for (let step = 1; step <= TECH_MAX_STEPS; step++) {
           if (request.signal && request.signal.aborted) throw new Error("aborted");
@@ -5288,7 +5591,7 @@ async function handleTech(request, env, ctx) {
           out = await techModelStream(env, [
             { role: "system", content: system },
             { role: "user", content: prompt },
-          ], request.signal, piece => send("delta", { text: piece }));
+          ], budget.signal, piece => send("delta", { text: piece }), budget);
           out = out.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, "").trim();
           const defect = techDefect(out, text, lang, mode);
           if (!defect) break;
@@ -5311,6 +5614,7 @@ async function handleTech(request, env, ctx) {
           error: String(e && e.message) === "aborted" ? "aborted" : "tech_failed",
           partial: out || "" });
       } finally {
+        budget.dispose();
         try { controller.close(); } catch {}
       }
     },

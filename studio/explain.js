@@ -286,12 +286,11 @@ async function explainMakeVideo() {
     if (!blob.size) throw new Error("empty");
     const url = URL.createObjectURL(blob);
     const name = "madindz-explain." + (type.includes("mp4") ? "mp4" : "webm");
-    $("outVideo").hidden = false; $("outVideo").src = url;
-    publishResult(blob, name, type, url, "explainCard");
+    const shown = publishResult(blob, name, type, url, "explainCard");
     explainStatus(mdzPick("الفيديو جاهز. نزّله أو شاركه.",
       "La vidéo est prête. Télécharge-la ou partage-la.",
       "Your video is ready. Download or share it."));
-    $("resultActions").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (shown) $("resultActions").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
     explainStatus(mdzPick("لم يكتمل الفيديو في هذا المتصفح. جرّب متصفحاً أحدث، وصورتك وأجزاؤك باقية هنا.",
       "La vidéo n’a pas pu être créée dans ce navigateur. Essaie un navigateur plus récent ; ton image et tes parties restent ici.",

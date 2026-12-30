@@ -13,7 +13,7 @@ ok(!pro.includes('وافق وانشر'),'no publish promise that only saves');
 ok(studio.includes('lb.open = false')&&!studio.includes('lb.open = true'),'studio log never auto-opens');
 ok(!todayJs.includes('راجع، وافق'),'no instruction burned into today image');
 ok(!todayHtml.includes('publishBtn'),'dead publish button removed');
-ok(/techKinds"[^>]*hidden/.test(tech)&&/techCanvas" hidden/.test(tech),'tech choices folded, one writing box');
+ok(!tech.includes('techKinds')&&!tech.includes('techCanvas'),'dead tech rows removed from DOM, one writing box');
 ok(!worker.includes('تعذر جميع مزودي'),'no provider failure shown as assistant voice');
 ok(!worker.includes('حصة الخلفية المجانية'),'no free-quota wording');
 ok(!studioHtml.includes('selfieShareRow'),'duplicate platform share deleted');

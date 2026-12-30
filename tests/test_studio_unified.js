@@ -718,7 +718,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
      'bg uses existing FLUX schnell fast path');
   ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
   ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
-  ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
+  ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg",')&&js.includes('URL.createObjectURL(blob), "selfieCard")')&&!js.includes('outUrl'),'poster result inside selfie tab, own URL only');
   ok(js.includes('_ss.hidden=true'),'selfie duplicate share hidden, shared card only');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
   ok(html.includes('id="selfieLook"')&&html.includes('كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
@@ -763,7 +763,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('معالجة سريعة')&&js.includes('وضع التوافق')&&js.includes('التتبع الذكي'),'plain engine words in UI');
   ok(js.includes('log("engine: pro-webcodecs')&&js.includes('log("engine: ffmpeg-compat')&&
      js.includes('log("tracking: mediapipe'),'tech details live in processing log only');
-  ok(js.includes('publishResult(blob, name, type, outUrl, "reframeCard")'),'reframe result inside its tab');
+  ok(js.includes('publishResult(blob, name, type,')&&js.includes('URL.createObjectURL(blob), "reframeCard")'),'reframe result inside its tab, own URL only');
   const css5=fs.readFileSync(path.join(root,'studio.css'),'utf8');
   ok(css5.includes('.toolTabs{')&&css5.includes('min-height:52px')&&css5.includes('.promptBig{'),'tabs + prominent prompt styles');
 }

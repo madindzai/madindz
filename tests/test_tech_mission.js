@@ -22,12 +22,13 @@ ok(!h.includes('id="techPlan"') && !h.includes('data-step=') &&
 ok(j.includes("setState('busy'") && j.includes("setState('err'") &&
    j.includes('الكود جاهز'), 'status mirrors busy/error/done, no fake progress');
 
-/* task kinds reach the request, optional */
+/* task kinds are inferred from the one writing box; dead chip rows
+   are gone from the DOM and their listeners with them */
 for (const k of ['build', 'fix', 'review', 'check'])
-  ok(h.includes('data-kind="' + k + '"'), 'kind chip ' + k);
-ok((h.match(/aria-pressed="false"/g) || []).length >= 4, 'chips start unpressed');
-ok(j.includes('techKind') && j.includes("aria-pressed','true'"),
-  'kind toggles and is sent with the request');
+  ok(!h.includes('data-kind="' + k + '"'), 'no kind chip ' + k);
+ok(!h.includes('data-wing=') && !h.includes('techKinds'), 'no wing chip row in DOM');
+ok(j.includes('techKind') && j.includes('techWing') && !j.includes("querySelectorAll('.techKind"),
+  'kind/wing inferred and sent, no chip listeners');
 
 /* honesty + locked approval + owner privacy unchanged */
 ok(h.includes('لا يُنفّذ شيء على جهازك'),
@@ -46,7 +47,7 @@ ok(c.includes('#0b5ed7') && c.includes('#7b4ddb') && c.includes('#d6336c'),
   'locked gradient');
 ok(c.includes('620px') && c.includes('@media(max-width:420px)') &&
    c.includes('#techText{font-size:16px}'), '360 elegant, no iOS zoom');
-ok(c.includes('.techKind{min-height:44px') && c.includes('.techGo{min-height:50px'),
+ok(!c.includes('.techKind') && c.includes('.techGo{min-height:50px'),
   'tap targets >=44px');
 ok(!c.includes('.techSteps') && !c.includes('.techLinks') && !c.includes('.techMode'),
   'dead styles removed');

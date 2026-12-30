@@ -12,10 +12,10 @@ const worker = read('_worker.js'), js = read('tech.js'), html = read('tech.html'
 
 /* registry: wings + modes in one place, server-owned */
 for (const wing of ['madindz', 'poster', 'studio', 'general'])
-  ok(worker.includes(wing + ':') && html.includes('data-wing="' + wing + '"'),
-    'wing registered ' + wing);
+  ok(worker.includes(wing + ':') && !html.includes('data-wing="' + wing + '"'),
+    'wing registered server-side, no dead chip ' + wing);
 for (const mode of ['build', 'fix', 'review', 'check'])
-  ok(worker.includes(mode + ':') && html.includes('data-kind="' + mode + '"'),
+  ok(worker.includes(mode + ':') && !html.includes('data-kind="' + mode + '"'),
     'mode registered ' + mode);
 ok(worker.includes('TECH_MAX_STEPS = 2') && worker.includes('TECH_DEADLINE_MS'),
   'loop step cap + deadline');
@@ -33,7 +33,7 @@ ok(js.includes('حفظنا ما وصل'), 'partial saved on stop');
 /* guest IndexedDB, no account */
 ok(js.includes("indexedDB.open('madindz-tech'") && js.includes('techSave()') &&
    js.includes('techLoadLast()'), 'guest IndexedDB save/restore');
-ok(js.includes("window.open(host+(j.handoff?'?handoff='"), 'wing push only on approval with result handoff');
+ok(js.includes('window.open(wingUrl') && js.includes('manualLink'), 'wing push only on approval with result handoff');
 
 /* isolated sandbox */
 ok(js.includes("frame.setAttribute('sandbox','allow-scripts')") &&

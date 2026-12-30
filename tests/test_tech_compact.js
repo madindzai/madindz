@@ -10,8 +10,8 @@ for(const u of ['https://madindz.eu.org/','https://poster.madindz.eu.org/','http
 ok(h.includes('rows="3"')&&c.includes('min-height:68px'),'composer compact for code paste, not half phone');
 ok(!h.includes('techMicNote')&&!h.includes('techEyebrow'),'duplicate notes removed');
 ok(h.includes('class="techSr" for="techText"'),'label kept for screen readers');
-ok(c.includes('.techCanvas{')&&c.includes('padding:8px')&&c.includes('-webkit-line-clamp:2'),'canvas slim, preview clamped');
-ok(c.includes('.techKind{min-height:44px')&&c.includes('width:48px;height:48px'),'tap targets kept');
+ok(!c.includes('.techCanvas')&&!h.includes('techCanvas'),'dead canvas row and styles removed');
+ok(!c.includes('.techKind')&&c.includes('width:48px;height:48px'),'dead chip styles removed, tap targets kept');
 ok(/\/tech\.css\?v=[0-9a-f]{12}/.test(h)&&/\/tech\.js\?v=[0-9a-f]{12}/.test(h),'cache bumped');
 ok(!c.includes('.techFoot')&&!c.includes('.techBack'),'dead duplicate styles removed');
 console.log(`tech_compact ${n-f}/${n}`);process.exit(f?1:0);

@@ -105,9 +105,11 @@ class El{
  const toastEl=new El();let timerMs=0,timerFn=null;
  const toastCode=extract(js,'let toastT','window.toast=toast;');
  const toast=new Function('document','$','setTimeout','clearTimeout',
+  'localizeToast','L3',
   toastCode+';return toast;')(
   {querySelector:()=>null,createElement:()=>new El()},()=>toastEl,
-  (f,ms)=>{timerFn=f;timerMs=ms;return 1},()=>{});
+  (f,ms)=>{timerFn=f;timerMs=ms;return 1},()=>{},
+  t=>t,(ar)=>ar);
  toast('⚠️ صرا خلل صغير');
  ok(toastEl.children.length===2&&toastEl.children[1].dataset['aria-label']==='أغلق التنبيه'&&
   timerMs===2400,'toast has safe close and 2.4s duration');

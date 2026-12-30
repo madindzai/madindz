@@ -75,7 +75,7 @@ ok(js.includes('أصبح صوتك نصاً') && js.includes('أستمع إليك
 ok(!jsCode.includes('requestSubmit') && !jsCode.includes('form.submit') &&
    !jsCode.includes('getUserMedia') && !jsCode.includes('MediaRecorder'),
   'mic never auto-submits, no audio capture/upload by us');
-ok(html.includes('يبقى النص عندك حتى ترسله'),
-  'privacy one line, mic note duplication removed');
+ok(!html.includes('يبقى النص عندك حتى ترسله'),
+  'dead canvas privacy line removed with its row');
 
 console.log(`TECH_PAGE_OK checks=${n}`);
