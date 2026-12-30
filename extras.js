@@ -30,7 +30,7 @@ setInterval(syncActive,2500);
 const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openChats';
 btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true"></span><span class="btnLbl">محادثاتي</span>';btn.classList.add('labeled');
 $('newChat').before(btn);
-const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';
+const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';sheet.hidden=true;sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');
 sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
 sheet.innerHTML=`<div class="gripwrap" data-grip><div class="grip"></div></div>
 <h3 id="chatsTitle">محادثاتي</h3>

@@ -31,3 +31,4 @@ details{margin:0 0 var(--space-5)}details summary{min-height:48px;display:flex;a
 details>summary::after{content:"▾";margin-inline-start:auto}
 
 .langNav{display:flex;gap:14px;justify-content:center;padding:18px}.langNav a{display:inline-flex;align-items:center;min-height:48px;padding:10px}
+[hidden]{display:none!important}
