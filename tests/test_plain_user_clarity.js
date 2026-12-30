@@ -16,5 +16,5 @@ ok(!todayHtml.includes('publishBtn'),'dead publish button removed');
 ok(/techKinds"[^>]*hidden/.test(tech)&&/techCanvas" hidden/.test(tech),'tech choices folded, one writing box');
 ok(!worker.includes('تعذر جميع مزودي'),'no provider failure shown as assistant voice');
 ok(!worker.includes('حصة الخلفية المجانية'),'no free-quota wording');
-ok(studioHtml.includes('selfieShareRow" hidden'),'duplicate platform share hidden');
+ok(!studioHtml.includes('selfieShareRow'),'duplicate platform share deleted');
 console.log(fail?fail+' failures':'PLAIN_USER_CLARITY_OK');process.exit(fail?1:0);

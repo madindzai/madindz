@@ -321,6 +321,18 @@ summary{display:flex;align-items:center;min-height:48px}
 @media(max-width:560px){.topbar{position:static}}
 details>summary::after{content:"▾";margin-inline-start:auto}
 
+/* Explain one image: one calm column, big touch targets, no maze. */
+.toolTabs{grid-template-columns:repeat(4,1fr)}
+@media(max-width:420px){.toolTabs button{font-size:13px}}
+.explainRow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.explainPick{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:16px;font-weight:800;border-radius:14px;color:#fff;background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);cursor:pointer;padding:10px 18px;text-align:center}
+.explainRow button{min-height:52px;padding:10px 18px;font-size:16px;font-weight:800;border-radius:14px}
+#explainPreview{display:block;width:100%;max-width:480px;height:auto;margin:12px auto;border-radius:18px;cursor:pointer}
+#explainParts{display:grid;gap:10px;margin:12px 0}
+#explainParts input{width:100%;min-height:48px;padding:10px 14px;font-size:16px;border-radius:12px;border:1px solid var(--border,rgba(255,255,255,.22));background:var(--surface,rgba(255,255,255,.06));color:inherit;box-sizing:border-box}
+.explainPart{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--border,rgba(255,255,255,.16))}
+.explainPart button{min-height:44px;border-radius:12px;font-weight:700}
+#explainAdd{min-height:48px;padding:10px 18px;border-radius:14px;font-weight:800}
 .passbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,860px);display:flex;gap:2px;padding:6px 2px calc(6px + env(safe-area-inset-bottom));background:rgba(20,17,42,.97);border-top:1px solid #352d63;border-radius:20px 20px 0 0;z-index:60;transition:none}
 .passbar a{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 1px;border-radius:14px;color:#f4f1ff;text-decoration:none;font-size:11px;font-weight:800}
 .passbar a.on{background:linear-gradient(120deg,#0b5ed7,#7b4ddb,#d6336c);color:#fff}

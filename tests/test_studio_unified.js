@@ -49,7 +49,7 @@ ok(api.textKeyword('تخفيضات 50% اليوم')==='50%','keyword number high
 ok(api.textStyleFromPrompt('اشرح كيفاش تخدم الطاقة الشمسية')==='explain','style explain auto');
 ok(api.textStyleFromPrompt('علاش السماء زرقاء؟')==='explain','style explain why');
 const ex=api.textExplainScenes('اشرح الطاقة الشمسية: الشمس تعطي ضوء، اللوح يحولو كهرباء، البطارية تخزن، والدار تخدم بلا انقطاع');
-ok(ex.length===4&&ex[0].startsWith('واش هي؟')&&ex[3].startsWith('الهدف'),'explain 4 steps to goal '+JSON.stringify(ex));
+ok(ex.length===4&&ex[0].startsWith('ما هذا؟')&&ex[3].startsWith('الهدف'),'explain 4 steps to goal '+JSON.stringify(ex));
 ok(ex[0].includes('الطاقة الشمسية')&&ex[3].includes('بلا انقطاع'),'explain keeps user words, invents nothing');
 const exTopic=api.textExplainScenes('الذكاء الاصطناعي');
 ok(exTopic.length===4&&exTopic.every(x=>x.includes('\n')),'bare topic still framed 4 steps');
@@ -177,8 +177,7 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
   ok(html.includes('id="hookCard"')&&html.includes('id="scene1"')&&html.includes('id="scene3"'),'hook + editable scenes in UI');
   ok(js.includes('const scenes = currentScenes(prompt, style);'),'export uses handoff scenes as-is');
   ok((html.match(/data-thumb=/g)||[]).length===5&&js.includes('function drawStyleThumbs()'),'5 style thumbnails drawn by canvas');
-  for(const plat of ['TikTok','Reels','WhatsApp'])
-    ok(html.includes('data-share-platform="'+plat+'"'),'share button '+plat);
+  ok(!html.includes('data-share-platform'),'one share only, no platform maze');
   ok(js.includes('navigator.share({files:[f]')&&js.includes('قائمة مشاركة جهازك'),'share opens device sheet honestly');
 }
 // positive sound copy: generated music praised, no negative voice wording
@@ -283,7 +282,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('Ken Burns 1.0 -> 1.12')&&js.includes('parallax layers'),
     'ken burns + parallax');
   ok(js.includes('const dur = 3.5, td = 0.3'),'0.3s crossfade');
-  ok(js.includes('شاركها مع لي يحتاجها')&&js.includes('Ending: clear CTA'),
+  ok(js.includes('شاركه مع من يحتاج إليه')&&js.includes('Ending: clear CTA'),
     'cta ending');
   ok(js.includes('lp.frequency.value = 800')&&js.includes('ADSR envelope')&&
      js.includes('soft check click')&&js.includes('whoosh'),
@@ -584,8 +583,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok((html.match(/data-selfie-style=/g)||[]).length===4,'four style quick picks');
   for(const st of ['ملحمي ناري ','أسطوري سينمائي ','وسط المدرجات ','عالم خيالي '])
     ok(html.includes(st),'style pick '+st);
-  for(const plat of ['WhatsApp','Instagram','Facebook'])
-    ok(html.includes('data-selfie-share="'+plat+'"'),'selfie share '+plat);
+  ok(!html.includes('data-selfie-share'),'selfie one share only');
   ok(html.includes('على جهازك بلا رفع')&&!html.includes('crest'),'privacy said plainly, colour icons only no crests');
   const S=new Function(slice('/*selfie-start*/','/*selfie-end*/')+
     ';const brandIdentity={name:"@fan",show:true};'+
@@ -729,7 +727,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(!/logo|crest|شعار رسمي(?!.*بلا)/i.test(slice('const SELFIE_TEAMS','const SELFIE_STYLES')),'team table carries colours only, no crests');
   ok(js.includes('createImageBitmap(file, { imageOrientation: "from-image" })'),'selfie orientation respected');
   ok(js.includes('publishResult(blob, "madindz-selfie-poster.jpg", "image/jpeg", outUrl, "selfieCard")'),'poster result inside selfie tab');
-  ok(js.includes('data-selfie-share')&&js.includes('shareResult(b.dataset.selfieShare)'),'instant platform share wired');
+  ok(js.includes('$("selfieShare").onclick = () => shareResult("")'),'selfie one share wired');
   ok(js.includes('if (selfieState.img) selfieRender()'),'team/style change redraws instantly');
   ok(html.includes('id="selfieLook"')&&html.includes('كرتوني')&&js.includes('look: "real"'),'one small cartoon toggle, realistic default');
   ok(js.includes('وجهك يبقى حقيقي')&&js.includes('never claimed to become a cartoon'),'cartoon honest: poster grade only, face stays real');
@@ -751,19 +749,19 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 }
 {
   /* owner UI list 28 Dec 2026: tabs, no duplicates, plain engine words */
-  ok((html.match(/data-tool-tab=/g)||[]).length===3&&html.includes('صورة مع فريقك')&&
-     html.includes('فيديو من نص')&&html.includes('تحويل فيديو')&&!html.includes('↕️'),'three tool tabs on top');
-  ok((html.match(/data-tool-panel="video"/g)||[]).length===4&&
-     (html.match(/data-tool-panel="selfie"/g)||[]).length===1&&
+  ok((html.match(/data-tool-tab=/g)||[]).length===4&&html.includes('صورة مع فريقك')&&
+     html.includes('فيديو من نص')&&html.includes('شرح صورة')&&html.includes('تحويل فيديو'),'four tool tabs on top');
+  ok((html.match(/data-tool-panel="video"/g)||[]).length===3&&
+     (html.match(/data-tool-panel="explain"/g)||[]).length===1&&     (html.match(/data-tool-panel="selfie"/g)||[]).length===1&&
      (html.match(/data-tool-panel="reframe"/g)||[]).length===1,'panels grouped per tool');
   ok(html.indexOf('id="videoFlow"')>html.indexOf('data-tool-tab="reframe"')&&
      /id="videoFlow" data-tool-panel="video"[^>]*hidden/.test(html)&&
      /id="reframeCard" data-tool-panel="reframe" hidden/.test(html),'steps 1-2-3 inside video tab only, one tool at rest');
-  ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "reframe"]')&&
+  ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "explain", "reframe"]')&&
      js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
   ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
   ok((html.match(/صورتك مع فريقك/g)||[]).length===1&&html.includes('صوّر واصنع البوستر'),'selfie CTA not duplicated');
-  ok((html.match(/المشاركة تفتح قائمة جهازك/g)||[]).length===1,'share hint said once');
+  ok(!html.includes('المشاركة تفتح قائمة جهازك'),'no share hint clutter');
   ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
   for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])
     ok(new RegExp('id="'+id+'"[^>]*hidden').test(html),'stop/listen hidden until started: '+id);

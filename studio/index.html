@@ -41,7 +41,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Studio">
-<link rel="stylesheet" href="studio.css?v=65577d31bb4f" integrity="sha384-O+KdlMYV7qvDhJoUPIVSG5rBJfAMJ4SrhxvEbOS94pWQLjLkiCxZceaSpSH1CY3Y" crossorigin="anonymous">
+<link rel="stylesheet" href="studio.css?v=2703052aad1b" integrity="sha384-mJoerrH18xW4uDO/TqmUQIVmI7jVbs4uWCB5pdaVYSxp5oBuf3CAQDazertOR/sY" crossorigin="anonymous">
 <meta name="twitter:title" content="Studio — فيديوك يبقى عندك"><meta name="twitter:description" content="ميزة داخل MADINDZ للصور والفيديو: خدم على جهازك، راجع النتيجة، ونزّلها."><meta name="twitter:image" content="https://studio.madindz.eu.org/og.png?v=af79b1dbbe97"></head>
 <body>
 <main>
@@ -74,6 +74,7 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
   <nav class="toolTabs" role="tablist" aria-label="أدوات الاستوديو">
     <button type="button" role="tab" id="tab-selfie" data-tool-tab="selfie" aria-selected="true" aria-controls="selfieCard" class="selected">صورة مع فريقك</button>
     <button type="button" role="tab" id="tab-video" data-tool-tab="video" aria-selected="false" aria-controls="textCard">فيديو من نص</button>
+    <button type="button" role="tab" id="tab-explain" data-tool-tab="explain" aria-selected="false" aria-controls="explainCard">شرح صورة</button>
     <button type="button" role="tab" id="tab-reframe" data-tool-tab="reframe" aria-selected="false" aria-controls="reframeCard">تحويل فيديو</button>
   </nav>
 
@@ -115,13 +116,24 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
         <button type="button" id="selfieBg">خلفية ملعب </button>
         <button type="button" id="selfieDownload">نزّل الصورة</button>
         <button type="button" id="selfieShare">شارك الصورة</button>
-        <div class="selfieShareRow" hidden>
-          <button type="button" class="waShare" data-selfie-share="WhatsApp">WhatsApp</button>
-          <button type="button" data-selfie-share="Instagram">Instagram</button>
-          <button type="button" data-selfie-share="Facebook">Facebook</button>
-        </div>
       </div>
     </div>
+  </section>
+
+  <section class="card" id="explainCard" data-tool-panel="explain" hidden>
+    <h2 class="step"><span class="badge"></span> اشرح صورة</h2>
+    <p class="hint">اختر صورة، راجع أجزاءها وصححها، ثم اصنع فيديو بترجمة مكتوبة.</p>
+    <p class="hint">نسخة صغيرة تُرسل إلى MADINDZ للتحليل، والفيديو والموسيقى بلا حقوق على جهازك.</p>
+    <div class="explainRow">
+      <label class="explainPick">اختر صورة<input type="file" id="explainFile" accept="image/*" hidden></label>
+      <button type="button" id="explainAnalyze" hidden>افهم الأجزاء</button>
+      <button type="button" class="primary" id="explainMake" hidden>اصنع الفيديو</button>
+    </div>
+    <p class="hint" id="explainStatus" role="status" aria-live="polite"></p>
+    <canvas id="explainPreview" width="720" height="900" hidden aria-label="معاينة الصورة وأجزائها"></canvas>
+    <div id="explainParts"></div>
+    <button type="button" id="explainAdd" hidden>أضف جزءاً</button>
+    <div id="explainTs"></div>
   </section>
 
   <section class="card" id="reframeCard" data-tool-panel="reframe" hidden>
@@ -199,25 +211,19 @@ if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}}
       <div class="resultActions" id="resultActions">
         <a id="download" class="downloadBtn" download="madindz-text-video.mp4">نزّل الفيديو</a>
         <button type="button" id="shareBtn" hidden>شارك النتيجة</button>
-        <div class="sharePlatforms" hidden id="sharePlatforms" hidden>
-          <button type="button" data-share-platform="TikTok">TikTok</button>
-          <button type="button" data-share-platform="Reels">Reels</button>
-          <button type="button" class="waShare" data-share-platform="WhatsApp">WhatsApp</button>
-        </div>
-        <p class="hint shareHint">المشاركة تفتح قائمة جهازك، وانت تختار التطبيق.</p>
       </div>
-      <p class="resultName" id="resultName" dir="ltr"></p>
+      <p class="resultName" id="resultName" dir="ltr" hidden></p>
       <video id="outVideo" controls hidden></video>
     </div>
   </section>
 
-  <section class="card logCard" data-tool-panel="video" hidden>
+  <section class="card logCard" hidden aria-hidden="true">
     <details id="logBox"><summary>سجل المعالجة</summary>
     <div class="logProg"><div class="prog" aria-hidden="true"><i id="logBar"></i></div><strong id="logPct" role="status" aria-live="polite">0%</strong></div>
     <div id="log">جاهز.</div></details>
   </section>
 <footer class="wingFoot" aria-label="أجنحة MADINDZ"><a href="https://madindz.eu.org/">MADINDZ</a><a href="https://poster.madindz.eu.org/">المنشورات</a><a href="https://studio.madindz.eu.org/" aria-current="page">Studio</a><a href="https://tech.madindz.eu.org/">تقني</a><a href="https://madindz.eu.org/privacy">الخصوصية</a><a href="https://madindz.eu.org/terms">الشروط</a></footer>
 </main>
-<script defer src="studio.js?v=43865ef5ec13" integrity="sha384-NT1w7hrB+Ja3BPAZnhaYi5fPAl9szoPb6q/YXHsCan07kxeTfDmvL9XF9VztvWBJ" crossorigin="anonymous"></script>
+<script defer src="studio.js?v=e2f7381ecce0" integrity="sha384-uiKow8ueBsGCGv5fw3mgLRbS1Tj5YKJG/2Vz/ZINtHCx7Vk4KOnVLk/TLGQPXAV0" crossorigin="anonymous"></script>
 <nav class="passbar" aria-label="التنقل الرئيسي"><a href="https://madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg><span class="navLbl">محادثة</span></a><a class="on" aria-current="page" href="https://studio.madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><span class="navLbl">استوديو</span></a><a href="https://poster.madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="navLbl">منشورات</span></a><a href="https://tech.madindz.eu.org/"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg><span class="navLbl">تقني</span></a><a aria-label="المساعد الآلي في جهازك — لا يعمل بعد" href="https://madindz.eu.org/#bridge"><svg class="icSvg" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><span class="navLbl">جهازك</span><span class="navBadge">لا يعمل بعد</span></a></nav></body>
 </html>

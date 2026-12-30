@@ -7,8 +7,7 @@ let dictReady=false,dictPromise=null;
 function ensureDict(){if(dictReady)return Promise.resolve(true);
  if(dictPromise)return dictPromise;
  dictPromise=new Promise(res=>{const s=document.createElement('script');
-  s.src='dict-main.js?v=2c7e2814a1f7';s.integrity='sha384-x9ZuxFqqu3j1PhdHgIa6DhYB7WwWHpLHAvi7/IHrqs67pq3Jeq4dxjHJ2j/StBgB';s.crossOrigin='anonymous';
-  s.onload=()=>{try{Object.assign(REMAIN.fr,window.__MDZ_DICT.fr);
+  s.src='dict-main.js?v=8f21281cf007';s.integrity='sha384-xUZzRESxM/El6hJnZaZbj75K9VGHKRl26Ss+IrmrZYQoyB1TlyB0DMRVQnzvp1lg';s.crossOrigin='anonymous';  s.onload=()=>{try{Object.assign(REMAIN.fr,window.__MDZ_DICT.fr);
    Object.assign(REMAIN.en,window.__MDZ_DICT.en);buildRev();dictReady=true}
    catch(e){}res(dictReady)};
   s.onerror=()=>{dictPromise=null;res(false)};
@@ -44,12 +43,12 @@ const style=/اشرح|شرح|كيفاش|علاش|واش هي|واش هو|فهم�
 const parts=clean.split(/[.!؟?،,؛;\n]+/).map(x=>x.trim()).filter(Boolean);
 let hook,scenes;
 if(parts.length>=3){hook=parts[0];scenes=[parts[0],parts.slice(1,-1).join('، '),parts[parts.length-1]];}
-else if(parts.length===2){hook=parts[0];const w=parts[1].split(' ');scenes=w.length>=4?[parts[0],w.slice(0,Math.ceil(w.length/2)).join(' '),w.slice(Math.ceil(w.length/2)).join(' ')]:[parts[0],parts[1],'شاركها مع لي يحتاجها'];}
+else if(parts.length===2){hook=parts[0];const w=parts[1].split(' ');scenes=w.length>=4?[parts[0],w.slice(0,Math.ceil(w.length/2)).join(' '),w.slice(Math.ceil(w.length/2)).join(' ')]:[parts[0],parts[1],'شاركه مع من يحتاج إليه'];}
 else{const w=clean.split(' ').filter(Boolean);
-if(w.length>=6){const a=Math.ceil(w.length/3),b=Math.ceil((w.length-a)/2);hook=w.slice(0,a).join(' ');scenes=[hook,w.slice(a,a+b).join(' '),w.slice(a+b).join(' ')||'شاركها مع لي يحتاجها'];}
+if(w.length>=6){const a=Math.ceil(w.length/3),b=Math.ceil((w.length-a)/2);hook=w.slice(0,a).join(' ');scenes=[hook,w.slice(a,a+b).join(' '),w.slice(a+b).join(' ')||'شاركه مع من يحتاج إليه'];}
 else{
-hook='واش تعرف على '+clean+'؟';scenes=[hook,clean+' ببساطة، خطوة بخطوة','شاركها مع لي يحتاجها'];}}
-return{hook:hook.slice(0,90),scenes:scenes.map(x=>x.slice(0,160)),style,cta:'شاركها مع لي يحتاجها',autostart:true};}
+hook='واش تعرف على '+clean+'؟';scenes=[hook,clean+' ببساطة، خطوة بخطوة','شاركه مع من يحتاج إليه'];}}
+return{hook:hook.slice(0,90),scenes:scenes.map(x=>x.slice(0,160)),style,cta:'شاركه مع من يحتاج إليه',autostart:true};}
 window.MADINDZStudioHandoff=studioHandoffPayload;function injectStudio(){const sheet=$('sheetStudio');if(!sheet||$('studioTools'))return;const d=document.createElement('div');d.id='studioTools';d.className='panel toolForm';d.innerHTML='<p><b>Studio على جهازك</b> — جملة وحدة، فيديو 9:16 بصوت مولّد، بلا رفع ولا حفظ.</p>'+'<label data-tool-panel="studio.text-video">جملة الفيديو <input type="text" id="studioQuote" maxlength="300" placeholder="اكتب جملة وحدة…"></label>'+'<button type="button" id="studioQuoteBtn">حضّر السيناريو</button>'+'<div id="studioApprove" hidden></div>'+'<div id="studioOut" role="status"></div>';sheet.insertBefore(d,sheet.querySelector('.primary'));$('studioQuote').addEventListener('input',e=>syncStudioManualText(e.target.value));$('studioQuoteBtn').onclick=()=>{syncStudioManualText($('studioQuote').value);const idea=($('studioQuote').value||$('inp')?.value||'').trim();const payload=studioHandoffPayload(idea);const box=$('studioApprove');if(!payload){$('studioOut').textContent='اكتب فكرة برك، والباقي علينا.';$('studioQuote').focus();return;}
 const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 box.hidden=false;box.innerHTML='<p><b>بطاقة الاعتماد</b> — راجع النص المصحح:</p><p><b>'+esc(payload.hook)+'</b></p><ol>'+payload.scenes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>'+esc(payload.cta)+'</p><button type="button" id="studioEditBtn">تعديل النص</button> <button type="button" id="studioGoBtn">موافق، اصنع الفيديو</button>';
