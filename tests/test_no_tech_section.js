@@ -56,4 +56,15 @@ ok(skills.every(s => s.persona !== 'tech'), 'no skill points at deleted persona'
 ok(skills.find(s => s.id === 'code').prompt.includes('داخل المحادثة'),
   'code skill prompt synced');
 
+// Coding activated in chat: wing names and pasted code reach code skill.
+const vm = require('vm');
+const seg = worker.slice(worker.indexOf('function normalizeText'),
+  worker.indexOf('function wantsFusha'));
+const ctx = {}; vm.runInNewContext(seg + ';this.detect=detectSkillIntent;', ctx);
+ok(ctx.detect('أصلح كود المنشورات') === 'code', 'fix poster code is code');
+ok(ctx.detect('راجع كود الاستوديو') === 'code', 'review studio code is code');
+ok(ctx.detect('أصلح هذا ```js\nlet x=1```') === 'code', 'pasted code fix is code');
+ok(ctx.detect('حضّر منشور لمحلي') === 'poster', 'poster draft still poster');
+ok(ctx.detect('اكتب لي كود بايثون') === 'code', 'write code is code');
+
 console.log('test_no_tech_section ' + n + '/' + n);

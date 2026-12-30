@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 343,
- "total_bytes": 4702602,
+ "total_bytes": 4703898,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 325796,
-   "md5": "7ce6f0175286492d17b86c9b52c0a204"
+   "bytes": 326238,
+   "md5": "e8c95c0917813cca6d3599c456b3ebdf"
   },
   {
    "path": "apple-touch-icon.png",
@@ -546,8 +546,8 @@
   },
   {
    "path": "scripts/smoke_test.mjs",
-   "bytes": 10816,
-   "md5": "473ffefc9a8e804b94896f9caaa6dbd7"
+   "bytes": 10945,
+   "md5": "a7617c3d9fdda31d7673c0f08b41c431"
   },
   {
    "path": "scripts/sync_assets.py",
@@ -1161,8 +1161,8 @@
   },
   {
    "path": "tests/test_audit_fingerprints.js",
-   "bytes": 1761,
-   "md5": "13ce48c2ae3c2f2d2595fe83cea2f745"
+   "bytes": 1748,
+   "md5": "1268f78ebe0687c55c31c451860fefed"
   },
   {
    "path": "tests/test_auth_poster_webhook.js",
@@ -1381,8 +1381,8 @@
   },
   {
    "path": "tests/test_no_tech_section.js",
-   "bytes": 3390,
-   "md5": "1aa2a84ca382059c8115a0a8a4836bc6"
+   "bytes": 4138,
+   "md5": "f725fdad27fba7fa835fba9a6cbbbe74"
   },
   {
    "path": "tests/test_nothing_left.js",
@@ -1616,8 +1616,8 @@
   },
   {
    "path": "tests/test_ui_settings.js",
-   "bytes": 40301,
-   "md5": "b12e45613ac3476211c6b163c408c068"
+   "bytes": 40291,
+   "md5": "7e24351dc9ca0bab6e264fab5f1b8565"
   },
   {
    "path": "tests/test_upload_button.js",

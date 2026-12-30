@@ -273,6 +273,11 @@ function detectSkillIntent(text) {
   if (/افتح حاسوبي|تحكم في حاسوبي|نفذ.*(علي|في) (حاسوبي|جهازي|الهاتف)|جسر.*(حاسوب|جهاز|هاتف)|remote bridge|windows bridge/.test(s)) return "bridge";
   if (/نواه وكلاء|وكلاء هجين|نسق.*(ادوات|وكلاء|مهارات|خرائط|فيديو|نظام)|تنسيق.*(ادوات|وكلاء)|mesh|dag/.test(s)) return "mesh";
   if (/عقل مدبر|خطط.*نفذ.*تحقق|قسم المهمه|مهمه مركبه|نفذها خطوه خطوه|orchestrate|react loop/.test(s)) return "orchestrate";
+  // Coding wins over wing names: "أصلح كود المنشورات" is code in chat,
+  // and pasted code with a fix/review verb is code even without the word.
+  if (/(اصلح|صلح|صحح|راجع|افحص|اكتب|ابن|طور).{0,30}(كود|برمج|داله|function|bug|خطا برمجي)/.test(s) ||
+      (String(text).includes("```") && /(اصلح|صلح|صحح|راجع|افحص|fix|review|debug)/.test(s)))
+    return "code";
   if (/بوستر|poster|منشور.*(محل|محلي|بيع|تجاره|فيسبوك|انستغرام)|حضر.*منشور|مسوده منشور/.test(s)) return "poster";
   if (/استوديو|ستوديو|studio|مونتاج|عدل.*فيديو|قص.*فيديو|اصنع.*فيديو|دير.*فيديو/.test(s) &&
       !/(3|ثلاث|تلاته) (صور|تصاور)|اعلان.*(فيديو|ريلز)|(فيديو|ريلز).*اعلان|سيناريو|storyboard/.test(s)) return "studio";
@@ -4523,7 +4528,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:08:35.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T03:14:33.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
