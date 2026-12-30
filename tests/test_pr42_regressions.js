@@ -71,7 +71,7 @@ class El{
  ok(inp.value===''&&A.idea===''&&A.mode==='general'&&A.result===null&&
     !inp.dataset.exampleMode&&clearCount===1&&
     catBtns.every(b=>b.attrs['aria-pressed']==='false')&&
-    els.heroTitle.textContent==='واش حاب تدير؟',
+    els.heroTitle.textContent==='حاب تدير؟',
   'return general clears example, no misleading active shortcut');
  ok(A.activateCategory('writing')===true,'writing example activates');
  inp.value='نحب نكتب رسالة رسمية بخصوص شهادة إقامة';

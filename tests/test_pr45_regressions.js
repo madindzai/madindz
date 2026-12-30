@@ -155,7 +155,7 @@ class El{
  A.setAdaptive('merchant',olive);
  A.returnGeneral();
  ok(A.mode==='general'&&inp.value===''&&A.idea===''&&host.hidden===true&&
-    host.innerHTML===''&&aels.heroTitle.textContent==='واش حاب تدير؟'&&
+    host.innerHTML===''&&aels.heroTitle.textContent==='حاب تدير؟'&&
     chip.textContent==='عام',
   'return general from commerce: clean field and surface');
  ok(A.resume?.idea===olive&&A.resume?.intent==='merchant'&&

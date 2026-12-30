@@ -78,7 +78,7 @@ const oliveResult=prepare(olive,'merchant');
 ok(A.mode==='merchant'&&host.hidden===false&&host.innerHTML.includes('تجارة')&&
    host.innerHTML.includes('1200'),'commerce result prepared and visible');
 A.returnGeneral();
-ok(A.mode==='general'&&els.heroTitle.textContent==='واش حاب تدير؟'&&
+ok(A.mode==='general'&&els.heroTitle.textContent==='حاب تدير؟'&&
    chip.textContent==='عام'&&chip.dataset.intent==='general',
  'return general: clean general title and chip');
 ok(host.hidden===true&&host.innerHTML===''&&!host.innerHTML.includes('تجارة')&&

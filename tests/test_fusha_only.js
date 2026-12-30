@@ -66,7 +66,7 @@ ok(w.includes('["fr", "en"].includes(userLang) ? null : "fusha"'),
 ok(!/جاوب بالدارجة|بالدارجة الجزائرية:/.test(w), 'no prompt orders Darija reply');
 
 // UI Darija stays (owner scope: assistant speech only).
-ok(html.includes('واش حاب تدير؟'), 'UI Darija greeting stays');
+ok(html.includes('حاب تدير؟'), 'UI Darija greeting stays');
 ok(/\?v=[0-9a-f]{12}/.test(html), 'cache bump n');
 
 console.log('fusha_only ' + n + '/' + n);

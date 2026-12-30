@@ -12,9 +12,9 @@ ok(c.includes('header{background:transparent;border-bottom-color:transparent;bac
 ok(h.includes('<title>MADINDZ</title>'),'tab title is MADINDZ only');
 ok(!h.includes('مساعد ذكي يفهم الدارجة'),'smart-assistant title deleted');
 const hero=h.slice(h.indexOf('id="hero"'),h.indexOf('id="chips"'));
-ok(hero.includes('<h1 id="heroTitle">واش حاب تدير؟</h1><p id="heroSub">هنا نتيجة</p>'),'hero two lines only');
+ok(hero.includes('<h1 id="heroTitle">حاب تدير؟</h1><p id="heroSub">هنا نتيجة</p>'),'hero two lines only');
 ok(!hero.includes('trustLine')&&!hero.includes('مرحبا بيك'),'nothing under hero lines');
-ok(j.includes("hero:'واش حاب تدير؟',herop:'هنا نتيجة'"),'ar hero dict');
+ok(j.includes("hero:'حاب تدير؟',herop:'هنا نتيجة'"),'ar hero dict');
 ok(j.includes("hero:'Que veux-tu faire ?',herop:'Le résultat ici'"),'fr hero dict');
 ok(j.includes("hero:'What do you want to do?',herop:'Result here'"),'en hero dict');
 ok(!j.includes("brand:'إليك نتيجة جاهزة'")&&!j.includes('No account needed'),'brand dict deleted');

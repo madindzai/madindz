@@ -57,7 +57,7 @@ ok(sys.includes('لا قوائم كلمات') && sys.includes('لا على كل�
    'context over keyword instruction');
 ok(w.includes('chat:      { max_tokens: 450, temperature: 0.35 }'),
    'chat temperature in 0.3-0.5 band');
-ok(read('index.html').includes('واش حاب تدير؟'), 'first greeting Algerian');
+ok(read('index.html').includes('حاب تدير؟'), 'first greeting Algerian');
 
 // Post-filter behaviour, extracted from the real worker source.
 const fslice = w.slice(w.indexOf('const DIALECT_FIXES_DZ'),

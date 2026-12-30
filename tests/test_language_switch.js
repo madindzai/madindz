@@ -7,7 +7,7 @@ ok(Object.keys(REMAIN.fr).every(k=>k in REMAIN.en),'every fr key has en');
 ok(Object.keys(REMAIN.en).every(k=>k in REMAIN.fr),'every en key has fr');
 for(const k of ['إليك نتيجة جاهزة','بلا حساب','أعمق','سجّل صوتك','لخّص','بالدارجة','قصّر','مثال','الخطوة الجاية','محادثة جديدة','بضغطة وحدة','النشر المباشر غير متاح','متقدم — للمتمرسين برك','سجّل مجاناً','اضغط مرتين للتأكيد','جهّز الخطة','نوافق على هاد الفعل'])
   ok(REMAIN.fr[k]&&REMAIN.en[k],'dict covers '+k);
-ok(T.ar.hero==='واش حاب تدير؟'&&T.ar.herop==='هنا نتيجة'&&T.fr.herop&&T.en.herop&&!T.ar.brand&&!s.includes('قلب واحد'),'hero two lines all langs, no brand writing');
+ok(T.ar.hero==='حاب تدير؟'&&T.ar.herop==='هنا نتيجة'&&T.fr.herop&&T.en.herop&&!T.ar.brand&&!s.includes('قلب واحد'),'hero two lines all langs, no brand writing');
 ok(JSON.stringify(EXTRA.ar).includes('اضغط مرتين'),'wipe confirm copy present');
 ok(EXTRA.ar.micLabel==='سجّل صوتك','mic label matches UI');
 ok(Object.keys(EXTRA.ar).every(k=>k in EXTRA.fr&&k in EXTRA.en),'EXTRA parity');
