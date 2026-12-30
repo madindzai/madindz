@@ -267,12 +267,55 @@ function detectDialect(text) {
   return ranked[0][0];
 }
 function detectSkillIntent(text) {
-  const s = normalizeText(text);
+  // Accent-folded copy: résumé/écris must route like resume/ecris.
+  const s = normalizeText(text).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   // One clear path: the most specific deliverable wins before generic
   // write/explain/code words can steal the request.
   if (/افتح حاسوبي|تحكم في حاسوبي|نفذ.*(علي|في) (حاسوبي|جهازي|الهاتف)|جسر.*(حاسوب|جهاز|هاتف)|remote bridge|windows bridge/.test(s)) return "bridge";
   if (/نواه وكلاء|وكلاء هجين|نسق.*(ادوات|وكلاء|مهارات|خرائط|فيديو|نظام)|تنسيق.*(ادوات|وكلاء)|mesh|dag/.test(s)) return "mesh";
   if (/عقل مدبر|خطط.*نفذ.*تحقق|قسم المهمه|مهمه مركبه|نفذها خطوه خطوه|orchestrate|react loop/.test(s)) return "orchestrate";
+  /* Negative golden cases (measured 30 Dec): a wing/domain noun inside
+     the object must not steal an explicit leading verb — «لخص هذا
+     المنشور» is summarize, «ترجم كلمة studio» is translate, «اكتب قصة
+     عن مبرمج» is write. Compound requests keep final-deliverable wins,
+     and a negated verb yields to the verb that follows it. */
+  if (/(ترجم|لخص|اشرح).{0,40}(و|ثم)\s*(اكتب|حرر|صاوب|دير).{0,30}(اعلان|منشور|رساله|رد|مقال|نص)/.test(s)) return "write";
+  if (/(اشرح|فسر).{0,40}(و|ثم)\s*(صحح|صلح|اصلح).{0,30}(كود|خطا|bug)/.test(s)) return "code";
+  if (/(لخص|اختصر).{0,40}(و|ثم)\s*ترجم/.test(s)) return "translate";
+  if (/(ترجم).{0,40}(و|ثم)\s*(لخص|اختصر)/.test(s)) return "summarize";
+  const VERB_SKILL = { "ترجم": "translate", "لخص": "summarize",
+    "اختصر": "summarize", "اشرح": "explain", "فسر": "explain",
+    "اكتب": "write", "حرر": "write", "tarjem": "translate",
+    "lakhes": "summarize", "echrah": "explain", "achrah": "explain",
+    "kteb": "write", "aktab": "write", "resume": "summarize",
+    "ecris": "write", "translate": "translate",
+    "summarize": "summarize", "explain": "explain", "write": "write" };
+  const negated = s.trim().match(
+    /^(?:لا|ما|ماشي|مش)\s*ت?(?:ترجم|لخص|اكتب|اشرح|فسر)[^،,]{0,40}[،,]\s*(ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر)(?=[\s:،,]|$)/);
+  if (negated) return VERB_SKILL[negated[1]];
+  const lead = s.trim().match(
+    /^(ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|ecris|translate|summarize|explain|write)(?=[\s:،,]|$)/);
+  if (lead) {
+    if (/^(اكتب|حرر|kteb|aktab|ecris|write)(?=[\s:،,]|$)/.test(s.trim())) {
+      if (/سيره ذاتيه|\bcv\b/.test(s)) return "jobs";
+      if (/(طلب|رساله).{0,30}(رسمي|خطي|بلديه|اداره|طبيب|سكن|منحه)/.test(s))
+        return "admin";
+      if (/(صفحه|ملف|موقع).{0,20}html|html.{0,20}(كامل|واحد)/.test(s))
+        return "code";
+      if (/^(اكتب|حرر)\s+(لي\s+)?(كود|برنامج|داله|سكريبت)/.test(s.trim()))
+        return "code";
+    }
+    if (/^(اشرح|فسر|echrah|achrah|explain)(?=[\s:،,]|$)/.test(s.trim()) &&
+        /درس.{0,30}للتلاميذ|للتلاميذ/.test(s)) return "teacher";
+    if (/بالدارجه|دارجه جزائريه/.test(s)) return "darija";
+    return VERB_SKILL[lead[1]];
+  }
+  // A letter to a doctor/administration is admin even after symptoms.
+  if (/(اكتب|حرر).{0,20}(رساله|طلب).{0,30}(طبيب|بلديه|اداره|رسمي|خطي)/.test(s))
+    return "admin";
+  // Looking for work is jobs, never a place search.
+  if (/(وين|فين|اين).{0,25}(خدمه|عمل|وظيفه)/.test(s)) return "jobs";
   // Coding wins over wing names: "أصلح كود المنشورات" is code in chat,
   // and pasted code with a fix/review verb is code even without the word.
   if (/(اصلح|صلح|صحح|راجع|افحص|اكتب|ابن|طور).{0,30}(كود|برمج|داله|function|bug|خطا برمجي)/.test(s) ||
@@ -379,7 +422,9 @@ function resolveSkill(text) {
   const domain = detectDomain(text);
   const generic = ["write", "explain", "summarize", "translate", "code", "chat"];
   if (intent && !generic.includes(intent)) return intent;
-  if (intent && /^(ترجم|لخص|اختصر|اشرح|فسر)/.test(normalizeText(text).trim()))
+  if (intent && /^(ترجم|لخص|اختصر|اشرح|فسر|اكتب|حرر|tarjem|lakhes|echrah|achrah|kteb|aktab|resume|ecris|translate|summarize|explain|write)(?=[\s:،,]|$)/
+      .test(normalizeText(text).normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "").trim()))
     return intent;
   if (domain) return domain;
   return intent || "chat";
@@ -4528,7 +4573,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T03:14:33.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T03:23:01.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
