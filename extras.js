@@ -28,7 +28,7 @@ function syncActive(){if(document.hidden)return;
     c.title=(msgs.find(m=>m.role==='user')?.content||'محادثة').slice(0,60);save(CONV_KEY,convs);renderConvs();}}
 setInterval(syncActive,2500);
 const btn=document.createElement('button');btn.type='button';btn.className='iconbtn';btn.id='openChats';
-btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true"></span><span class="btnLbl">محادثاتي</span>';btn.classList.add('labeled');
+btn.setAttribute('aria-label','محادثاتي');btn.title='محادثاتي';btn.innerHTML='<span aria-hidden="true"></span>';
 $('newChat').before(btn);
 const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';sheet.hidden=true;sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');
 sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
@@ -264,8 +264,8 @@ async function syncInit(){try{const r=await fetch('/api/auth/me');
     if(r.ok){syncBase=d.updatedAt||0;if(d.data)syncMerge(d.data);}
   }catch(e){}
   lastSyncSig='';await syncPush();
-  setInterval(()=>{const sig=JSON.stringify(syncPayload());
-    if(sig!==lastSyncSig)syncSoon();},4000);}
+  setInterval(()=>{if(document.hidden)return;const sig=JSON.stringify(syncPayload());
+    if(sig!==lastSyncSig)syncSoon();},15000);}
 syncInit();
 $('syncExport').onclick=()=>{syncActive();
   const data={app:'MADINDZ',version:1,exported:new Date().toISOString(),

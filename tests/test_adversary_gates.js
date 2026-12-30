@@ -176,9 +176,11 @@ console.log('adversary gates plan-hardening OK',n,'checks');
     delete: async k => { deleted.push(k); return true; },
   };
   vm.runInNewContext(read('boot.js'), sandbox);
-  ok(read('index.html').includes("k.indexOf('madindz-studio-')!==0") &&
-     read('index.html').includes("pathname.indexOf('/studio/')===0"),
-     'inline watchdog also spares studio cache and scope');
+  ok(!read('index.html').includes('bootFallback') && !read('boot.js').includes('bootFallback') &&
+     !read('index.html').includes('عاود التحميل'),
+     'no boot fallback message distracts the user');
+  ok(read('boot.js').includes('madindz-boot-retry'),
+     'silent one-time boot recovery instead of a message');
   setTimeout(() => {
     ok(deleted.includes('madindz-main-old') && deleted.includes('other-old'),
        'boot still clears main-site old caches');

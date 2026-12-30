@@ -1,0 +1,12 @@
+const fs=require('fs');let n=0;const ok=(c,m)=>{n++;if(!c){console.error('FAIL',m);process.exit(1)}};
+const boot=fs.readFileSync('boot.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('madindz.js','utf8'),extras=fs.readFileSync('extras.js','utf8');
+ok(!boot.includes('bootFallback')&&!idx.includes('bootFallback'),'no fallback box anywhere');
+ok(!boot.includes('عاود التحميل')&&!idx.includes('عاود التحميل'),'no reload message');
+ok(boot.includes('madindz-boot-retry')&&boot.includes('12000'),'silent one-time recovery after 12s');
+ok(main.includes("on('send',()=>send());window.__madindzBooted=true"),'booted announced as soon as send is wired');
+ok(!extras.includes('btnLbl'),'chats button icon only, no visible label');
+console.log('boot no message OK',n,'checks');
+ok(!main.includes('requestIdleCallback(()=>prewarmTurnstile()'),'no Turnstile background network for passive visitors');
+ok(extras.includes('document.hidden)return;const sig=JSON.stringify(syncPayload())'),'sync check skips hidden tab');
+ok(boot.includes('3600000'),'service worker update throttled to hourly');
+console.log('background network OK');

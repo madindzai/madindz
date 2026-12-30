@@ -113,7 +113,7 @@ ok(!/<header>[\s\S]*?<\/header>/.exec(html)[0].replace(/<[^>]+>/g,'').trim() && 
 for (const label of ['ارفع', 'سجّل صوتك', 'ابعت', 'وقّف'])
   ok(html.includes('class="btnLbl">' + label + '<') || html.includes('id="micLbl">' + label + '<'), 'visible label ' + label);
 ok(html.includes('class="navLbl" id="navMenuLbl">قائمة<') && html.includes('aria-label="الإعدادات"'), 'settings one entry in bottom nav');
-ok(extras.includes('محادثاتي</span>'), 'chats icon labelled');
+ok(extras.includes("btn.setAttribute('aria-label','محادثاتي')") && !extras.includes('btnLbl'), 'chats icon only, aria label, no visible word');
 
 // Composer: expanding textarea, send disabled when empty, Shift+Enter newline.
 ok(html.includes('<textarea id="inp" rows="1"'), 'composer textarea');

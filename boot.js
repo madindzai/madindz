@@ -7,12 +7,12 @@ function registerSW(){try{
  if(!navigator.serviceWorker||typeof navigator.serviceWorker.register!=='function')return;
  if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
  var go=function(){navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(function(reg){
-  if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(!document.hidden&&reg.update)reg.update().catch(function(){})});
+  var lastUpd=Date.now();if(document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.hidden||!reg.update||Date.now()-lastUpd<3600000)return;lastUpd=Date.now();reg.update().catch(function(){})});
  }).catch(function(){})};
  if(document.readyState==='complete')setTimeout(go,1200);
  else if(window.addEventListener)window.addEventListener('load',function(){setTimeout(go,1200)});
 }catch(e){}}
-if(staleController){try{sessionStorage.setItem('madindz-sw-escape','1')}catch(e){}cleanup(function(){location.reload()});setTimeout(function(){location.reload()},2500)}else{cleanup(registerSW)}function watchdog(){setTimeout(function(){if (window.__madindzBooted) return;if (!document.getElementById('inp')) return;if (document.getElementById('bootFallback')) return;var box = document.createElement('div');box.id = 'bootFallback';box.className = 'bootFallback';box.setAttribute('role', 'alert');var txt = document.createElement('div');txt.textContent = 'المحادثة ما بداتش في هذا المتصفح. اضغط الزر، نمسحو الكاش القديم ونعاودو التحميل — بياناتك ما تتمسش.';var btn = document.createElement('button');btn.type = 'button';btn.textContent = 'عاود التحميل';btn.onclick = function () {btn.disabled = true;cleanup(function(){ location.reload(); });setTimeout(function(){ location.reload(); }, 2500);};box.appendChild(txt);box.appendChild(btn);document.body.appendChild(box);}, 3000);}watchdog();})();
+if(staleController){try{sessionStorage.setItem('madindz-sw-escape','1')}catch(e){}cleanup(function(){location.reload()});setTimeout(function(){location.reload()},2500)}else{cleanup(registerSW)}function watchdog(){setTimeout(function(){if(window.__madindzBooted)return;try{if(sessionStorage.getItem('madindz-boot-retry')==='1')return;sessionStorage.setItem('madindz-boot-retry','1')}catch(e){return}cleanup(function(){location.reload()});setTimeout(function(){location.reload()},2500)},12000)}watchdog();})();
 
 /* Disclosure: */
 (function(){var bridgeNeed=false;try{bridgeNeed=sessionStorage.getItem('madindz-bridge-need')==='1'}catch(e){} function reveal(){/* Advanced stays folded for everyone; nothing auto-reveals after N messages. *//* Bridge locked, honest. */

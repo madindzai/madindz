@@ -202,6 +202,7 @@ function runBoot({ controller, details }) {
     },
   };
   sandbox.window = sandbox;
+  sandbox.__madindzBooted = true;
   sandbox.addEventListener = () => {};
   vm.createContext(sandbox);
   vm.runInContext(boot, sandbox);
