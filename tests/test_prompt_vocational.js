@@ -17,7 +17,7 @@ const api = new Function(
   ex("function dynamicPrompt", "const SECURITY_HEADERS") +
   ex("function needsSearch", "async function liveSearch") +
   ";return { promptIntent, promptContract, needsSearch," +
-  " resolveSkill };")();
+  " resolveSkill, schoolIntent, schoolContract };")();
 let n = 0; const fails = [];
 function ok(c, label) { n++; if (!c) fails.push(label); }
 function eq(got, want, label) { n++;
@@ -73,6 +73,23 @@ ok(sk && /CFPS\/CAP\/CMP\/BT\/BTS/.test(sk.prompt) &&
 const md = fs.readFileSync(
   path.join(root, "skills/site/proprompt.md"), "utf8");
 ok(md.includes(sk.prompt), "md synced with skills.json");
+
+
+/* Previous edits same completeness: school contract + detection */
+for (const q of ["وجدلي فرض تكوين مهني تخصص كهرباء مستوى 4",
+  "حضرلي درس متربصين CAP تخصص حلاقة",
+  "مذكرة أستاذ متخصص تكوين مهني مستوى 5 تخصص إعلام آلي",
+  "برنامج تكوين مهني تخصص ميكانيك مستوى 3"]) {
+  const sc = api.schoolIntent(q);
+  ok(sc && sc.vocational && sc.complete, "school voc complete: " + q +
+     " " + JSON.stringify(sc));
+  const c = api.schoolContract(sc, "ar");
+  ok(/الشعبة المهنية والتخصص/.test(c) && /CFPS \/ 2 CAP/.test(c) &&
+     /حضوري\/تمهين\/عن بعد/.test(c) && /CFPA\/INSFP/.test(c) &&
+     /الهندسة البيداغوجية/.test(c), "school composition: " + q);
+}
+ok(!api.schoolIntent("وجدلي فرض رياضيات رابعة متوسط").vocational,
+  "school plain untouched");
 
 if (fails.length) {
   console.error("prompt_vocational FAIL " + fails.length + "/" + n);

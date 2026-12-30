@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 364,
- "total_bytes": 5035508,
+ "total_bytes": 5039472,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 418618,
-   "md5": "3a3b7d47189b663000dbcbaecc7ab981"
+   "bytes": 420151,
+   "md5": "3029cac32b62b5a6d90db5864f6c491b"
   },
   {
    "path": "apple-touch-icon.png",
@@ -866,8 +866,8 @@
   },
   {
    "path": "skills/site/bac.md",
-   "bytes": 2367,
-   "md5": "7e2499d5145f5dd39943c24f8dc4c4d2"
+   "bytes": 2539,
+   "md5": "f19de6b48b80735f734131a74d46824a"
   },
   {
    "path": "skills/site/bridge.md",
@@ -971,8 +971,8 @@
   },
   {
    "path": "skills/site/teacher.md",
-   "bytes": 1975,
-   "md5": "e7dc830320e7506a25c31a85f26c8d3b"
+   "bytes": 2522,
+   "md5": "32ddecfa0e3cc49614fc8f30715c33dc"
   },
   {
    "path": "skills/site/toolconnect.md",
@@ -981,8 +981,8 @@
   },
   {
    "path": "skills/site/training.md",
-   "bytes": 1843,
-   "md5": "94f0524eefd5a1e236272159935cd49b"
+   "bytes": 2068,
+   "md5": "b0ff1cf31eea3f33861509c2b8a6507c"
   },
   {
    "path": "skills/site/translate.md",
@@ -1001,8 +1001,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 25267,
-   "md5": "be42151e54035caa5d97eea1f485b172"
+   "bytes": 25772,
+   "md5": "6de4ccf06ca13b4c9996448c5a7943a6"
   },
   {
    "path": "studio/404.css",
@@ -1551,8 +1551,8 @@
   },
   {
    "path": "tests/test_prompt_vocational.js",
-   "bytes": 4603,
-   "md5": "f19718b0e8b17cca628f9317a9b281ac"
+   "bytes": 5585,
+   "md5": "4b7771547d235a2275dee5d2b3b87c9f"
   },
   {
    "path": "tests/test_public_surface.js",
