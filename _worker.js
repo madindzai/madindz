@@ -1329,7 +1329,8 @@ function openRouterPrefs(task) {
   // openRouterModel: only :free ids or openrouter/free ever leave here.
   const sort = ["code", "reasoning", "write", "summarize"].includes(task)
     ? "throughput" : "latency";
-  return { sort, allow_fallbacks: true, data_collection: "deny" };
+  return { sort, allow_fallbacks: true, data_collection: "deny",
+    max_price: { prompt: 0, completion: 0 } };
 }
 function openRouterModels(env, task) {
   const primary = openRouterModel(env, task);
@@ -3490,6 +3491,10 @@ async function aiRun(env, model, inputs, opts = {}) {
   // fell to localSafeText): if the gateway call throws, retry once
   // directly on the AI binding without the gateway option. Direct has
   // no gateway cache, so opt-in caching simply does not apply there.
+  // Zero-dollar guard: Workers AI free allocation only (@cf models);
+  // any other id is refused before it can reach a paid route.
+  if (!String(model || "").startsWith("@cf/"))
+    throw new Error("zero_dollar_blocked");
   const counted=()=>{bumpUsage(env,"ai_"+aiKind(model),opts.ctx,1);
     bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs))};
   if (opts.budget) opts.budget.throwIfAborted();
@@ -3543,15 +3548,43 @@ const FREE_PROVIDERS = [
     modelEnv:"SAMBANOVA_MODEL", caps:["text"],
     models:{ fast:"gpt-oss-120b", complex:"gpt-oss-120b" } },
 ];
+// Zero-dollar guard (owner 2026-12-30: platform stays $0/month, no
+// $5 plan, no card): every external model id must be on this free
+// allowlist. An env override pasted by mistake can never select a
+// paid model; it falls back to the free default instead. OpenRouter
+// keeps its :free rule in openRouterModel plus max_price 0 above.
+// SambaNova free credit is a bonus, never a base: on 402 it cools
+// down long and the chain falls silently to the next free provider.
+const FREE_MODEL_ALLOWLIST = Object.freeze({
+  groq: Object.freeze(["openai/gpt-oss-20b", "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b", "whisper-large-v3-turbo",
+    "canopylabs/orpheus-arabic-saudi"]),
+  gemini: Object.freeze(["gemini-3.5-flash-lite", "gemini-3.6-flash",
+    "gemini-3.1-flash-lite"]),
+  nvidia: Object.freeze(["openai/gpt-oss-20b"]),
+  sambanova: Object.freeze(["gpt-oss-120b"]),
+});
+function zeroDollarModel(providerId, candidate, fallback) {
+  const v = typeof candidate === "string" ? candidate.trim() : "";
+  if (providerId === "openrouter")
+    return (v === "openrouter/free" || v.endsWith(":free")) ? v : fallback;
+  const allow = FREE_MODEL_ALLOWLIST[providerId] || [];
+  return allow.includes(v) ? v : fallback;
+}
 function providerModel(env, pr, plan) {
-  if (env[pr.modelEnv]) return env[pr.modelEnv];
   const task = plan && plan.task, tier = plan && plan.tier;
-  return (task && pr.models[task]) || pr.models[tier] || pr.models.complex;
+  const fallback = (task && pr.models[task]) || pr.models[tier] ||
+    pr.models.complex;
+  return zeroDollarModel(pr.id, env[pr.modelEnv], fallback);
 }
 function coolProvider(id, res) {
   const ra = res ? Number(res.headers.get("retry-after")) : 0;
-  const wait = res && res.status === 429
-    ? Math.min(Math.max(ra || 60, 5), 3600) * 1000 : 30000;
+  // 402 = free credit/quota exhausted: stop knocking for hours and
+  // let the free chain serve; never retry into a payment path.
+  const wait = res && res.status === 402
+    ? Math.max(ra || 0, 6 * 3600) * 1000
+    : res && res.status === 429
+      ? Math.min(Math.max(ra || 60, 5), 3600) * 1000 : 30000;
   providerCooldown.set(id, Date.now() + wait);
 }
 const providerCooldown = new Map(); // per-isolate circuit breaker
@@ -3595,11 +3628,12 @@ function geminiModelName(v) {
   return /^[a-z0-9][a-z0-9._-]{2,80}$/.test(s) ? s : null;
 }
 function geminiModels(env, pr, plan) {
-  const primary = geminiModelName(env[pr.modelEnv]) ||
+  const primary = zeroDollarModel("gemini", geminiModelName(env[pr.modelEnv]), null) ||
     geminiModelName(providerModel(env, pr, plan)) || "gemini-3.5-flash-lite";
   const chain = [primary,
     geminiModelName(env.GEMINI_FALLBACK_MODEL),
-    ...(pr.fallbackModels || [])].filter(Boolean);
+    ...(pr.fallbackModels || [])]
+    .filter(m => FREE_MODEL_ALLOWLIST.gemini.includes(m));
   return [...new Set(chain)];
 }
 function geminiInlineImage(imageDataUri) {
@@ -3833,7 +3867,8 @@ async function visionFallback(env, prompt, imageDataUri, budget) {
     try {
       // Groq catalog (checked 30 Dec 2026): the only vision model is
       // qwen/qwen3.8-27b; the old llama-4-scout id 404s silently.
-      const model = env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
+      const model = zeroDollarModel("groq",
+        env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b", "qwen/qwen3.8-27b");
       const res = await fetchTimeout(groq.url, { method: "POST",
         headers: { "content-type": "application/json",
           "authorization": "Bearer " + env[groq.key] },
@@ -3896,7 +3931,9 @@ async function transcribeFallback(env, bytes, lang, budget) {
   try {
     const fd = new FormData();
     fd.append("file", new Blob([bytes], { type: "audio/webm" }), "audio.webm");
-    fd.append("model", env.GROQ_WHISPER_MODEL || "whisper-large-v3-turbo");
+    fd.append("model", zeroDollarModel("groq",
+      env.GROQ_WHISPER_MODEL || "whisper-large-v3-turbo",
+      "whisper-large-v3-turbo"));
     fd.append("response_format", "verbose_json");
     fd.append("timestamp_granularities[]", "segment");
     if (lang) fd.append("language", lang);
@@ -3910,7 +3947,9 @@ async function transcribeFallback(env, bytes, lang, budget) {
     return { text: j.text, segments: Array.isArray(j.segments) ? j.segments : [],
       duration: typeof j.duration === "number" ? j.duration : null,
       language: j.language || lang || null,
-      model: env.GROQ_WHISPER_MODEL || "whisper-large-v3-turbo",
+      model: zeroDollarModel("groq",
+        env.GROQ_WHISPER_MODEL || "whisper-large-v3-turbo",
+        "whisper-large-v3-turbo"),
       provider: "groq-whisper-fallback" };
   } catch {
     if (!(budget && budget.aborted)) coolProvider("groq", null);
@@ -5429,7 +5468,9 @@ async function handleTts(request, env, ctx) {
         method: "POST",
         headers: { "content-type": "application/json",
           authorization: "Bearer " + env.GROQ_API_KEY },
-        body: JSON.stringify({ model: env.GROQ_TTS_MODEL || "canopylabs/orpheus-arabic-saudi",
+        body: JSON.stringify({ model: zeroDollarModel("groq",
+          env.GROQ_TTS_MODEL || "canopylabs/orpheus-arabic-saudi",
+          "canopylabs/orpheus-arabic-saudi"),
           voice: env.GROQ_TTS_VOICE || "abdullah",
           input: text.slice(0, 200), response_format: "wav" }) });
       if (!r.ok) return json({ error: "arabic_browser_voice" }, 422);
@@ -6121,7 +6162,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T13:45:08.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-30T13:55:32.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -7261,6 +7302,7 @@ async function route(request, env, ctx) {
         chat: Boolean(env.AI && env.TURNSTILE_SECRET),
         poster: Boolean(env.CACHE && env.SESSION_SECRET),
         remote_bridge: false,
+        zero_dollar: true,
       },
     }, PUBLIC_CACHE.health);
   }

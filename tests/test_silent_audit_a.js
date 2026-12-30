@@ -103,6 +103,10 @@ for (const [name, next] of [
   ["cleanSkills", "handleSkills"],
   ["canonicalJson", "featureFingerprint"],
 ]) (0, eval)(sliceFn(name, next));
+global.FREE_MODEL_ALLOWLIST = { gemini: ["gemini-3.5-flash-lite",
+  "gemini-3.6-flash", "gemini-3.1-flash-lite"] };
+global.zeroDollarModel = (id, v, fb) =>
+  (FREE_MODEL_ALLOWLIST[id] || []).includes(v) ? v : fb;
 global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   ? v : null);
 
@@ -142,12 +146,12 @@ global.geminiModelName = v => (/^[a-z0-9][a-z0-9._-]{2,80}$/.test(v || "")
   // Workers AI: aborted budget never starts a call; hung call is raced
   let aiCalls = 0;
   const envAi = { AI: { run: async () => { aiCalls++; return {}; } } };
-  await assert.rejects(aiRun(envAi, "m", {}, { budget: b2 })); n++;
+  await assert.rejects(aiRun(envAi, "@cf/test-model", {}, { budget: b2 })); n++;
   ok(aiCalls === 0, "no Workers call after disconnect (no quota burn)");
   const bHung = makeDeadline(null, 30);
   const envHung = { AI: { run: () => { aiCalls++;
     return new Promise(() => {}); } } };
-  await assert.rejects(aiRun(envHung, "m", {}, { budget: bHung })); n++;
+  await assert.rejects(aiRun(envHung, "@cf/test-model", {}, { budget: bHung })); n++;
   ok(aiCalls === 1, "hung Workers call raced, no direct retry on deadline");
 
   // free provider chain: aborted budget calls nobody; cap inside budget

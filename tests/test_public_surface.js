@@ -70,8 +70,8 @@ for (const leak of ["ai_binding_missing", "webhook_ready",
   ok(JSON.stringify(Object.keys(d).sort()) === '["ok","services"]',
     "health keys slim");
   ok(JSON.stringify(Object.keys(d.services).sort()) ===
-     '["chat","poster","remote_bridge"]' &&
-     d.services.remote_bridge === false, "health services slim, bridge false");
+     '["chat","poster","remote_bridge","zero_dollar"]' &&
+     d.services.remote_bridge === false && d.services.zero_dollar === true, "health services slim, bridge false");
 
   d = await (await call("/api/route", { method: "POST",
     headers: { "content-type": "application/json" },

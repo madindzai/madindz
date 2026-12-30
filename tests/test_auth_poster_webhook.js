@@ -78,7 +78,8 @@ function mockKv() {
     r = await call(env, '/api/health'); d = await r.json();
     ok(d.services.chat === false && d.services.poster === false &&
       d.services.remote_bridge === false &&
-      Object.keys(d.services).length === 3 && !('ai' in d) &&
+      d.services.zero_dollar === true &&
+      Object.keys(d.services).length === 4 && !('ai' in d) &&
       !('skills' in d) && !('tts' in d),
       'health slim: availability + locked bridge only');
     r = await call(env, '/api/auth/google/start');

@@ -29,6 +29,10 @@ ok(!worker.includes('"gemini-3.5-flash"'), "undocumented model not default");
 global.GEN = { image: { max_tokens: 600, temperature: 0.2 } };
 global.providerModel = (env, pr, plan) =>
   (plan && pr.models[plan.task]) || pr.models[plan.tier];
+global.FREE_MODEL_ALLOWLIST = { gemini: ["gemini-3.5-flash-lite",
+  "gemini-3.6-flash", "gemini-3.1-flash-lite"] };
+global.zeroDollarModel = (id, v, fb) =>
+  FREE_MODEL_ALLOWLIST[id].includes(v) ? v : fb;
 for (const name of ["geminiModelName", "geminiModels", "geminiInlineImage",
   "geminiPayload", "geminiTextFromChunk"]) (0, eval)(grab(name));
 const pr = { modelEnv: "GEMINI_MODEL",
@@ -41,7 +45,7 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(
   geminiModels({ GEMINI_MODEL: "gemini-3.5-flash",
     GEMINI_FALLBACK_MODEL: "bad/name" }, pr, { task: "chat", tier: "fast" }),
-  ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]); n++;
+  ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]); n++;
 ok(geminiModelName("../secret") === null, "model name injection rejected");
 
 const payload = geminiPayload([

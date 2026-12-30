@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 370,
- "total_bytes": 5141480,
+ "file_count": 371,
+ "total_bytes": 5148206,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -156,8 +156,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 473012,
-   "md5": "ce6c41de71d4cb9ab6cd35f271f25f33"
+   "bytes": 475096,
+   "md5": "98e6fc0e5da20fd60fd921bac713ad6f"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1171,8 +1171,8 @@
   },
   {
    "path": "tests/test_auth_poster_webhook.js",
-   "bytes": 12059,
-   "md5": "8fa2a58657af20491f03425556365be3"
+   "bytes": 12100,
+   "md5": "8b15d5c86ec8b4ce668d3f10970f2bc1"
   },
   {
    "path": "tests/test_autopilot.js",
@@ -1296,8 +1296,8 @@
   },
   {
    "path": "tests/test_fallback_continuity.js",
-   "bytes": 7877,
-   "md5": "e42c0ed07f84f9b08f0d3637d030164c"
+   "bytes": 7903,
+   "md5": "5a7c153b3b0ea205dde0e34288b5e0e2"
   },
   {
    "path": "tests/test_full_audit.js",
@@ -1311,8 +1311,8 @@
   },
   {
    "path": "tests/test_gemini_provider.js",
-   "bytes": 4625,
-   "md5": "37cb8043b0735cf36b3179a21cab93f1"
+   "bytes": 4810,
+   "md5": "14a99c2b387cbc6b62660e766143c5ba"
   },
   {
    "path": "tests/test_golden_batch.js",
@@ -1581,8 +1581,8 @@
   },
   {
    "path": "tests/test_public_surface.js",
-   "bytes": 4933,
-   "md5": "b81a52fa98339f7e478319bc98cf7ac1"
+   "bytes": 4982,
+   "md5": "5fe440e6bb64c584a88e18e685933243"
   },
   {
    "path": "tests/test_ready_batch.js",
@@ -1651,8 +1651,8 @@
   },
   {
    "path": "tests/test_silent_audit_a.js",
-   "bytes": 19165,
-   "md5": "9460d6269115d7c61a874ffa7a393db0"
+   "bytes": 19404,
+   "md5": "4706ec3d1bc69a098abd91652b459efc"
   },
   {
    "path": "tests/test_silent_client.js",
@@ -1793,6 +1793,11 @@
    "path": "tests/test_weight_guard.js",
    "bytes": 2546,
    "md5": "bf861a8d5f620539ab8c4fbcd379c9e9"
+  },
+  {
+   "path": "tests/test_zero_dollar.js",
+   "bytes": 4102,
+   "md5": "66a68cd09b6e15d6aff427dad4951bb3"
   },
   {
    "path": "today.css",

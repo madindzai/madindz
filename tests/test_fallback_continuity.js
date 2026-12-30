@@ -130,7 +130,7 @@ const fail = status => ({ ok: false, status, body: null,
       throw new Error("gateway 410 deprecated secret-content-xyz");
     return { response: "ok" };
   } } };
-  const out = await aiRun(envAi, "m", { messages: msgs },
+  const out = await aiRun(envAi, "@cf/test-model", { messages: msgs },
     { ctx: { waitUntil() {} } });
   ok(out.response === "ok" && aiCalls.length === 2 &&
      aiCalls[0].gateway.id === "madindz" &&
@@ -145,7 +145,7 @@ const fail = status => ({ ok: false, status, body: null,
   aiCalls.length = 0;
   const envOk = { AI: { run: async (model, inputs, opts) => {
     aiCalls.push(opts); return { response: "gw" }; } } };
-  const out2 = await aiRun(envOk, "m", {}, { cache: true });
+  const out2 = await aiRun(envOk, "@cf/test-model", {}, { cache: true });
   ok(out2.response === "gw" && aiCalls.length === 1 &&
      aiCalls[0].gateway.skipCache === false,
      "gateway success single call, cache opt-in on");
