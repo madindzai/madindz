@@ -55,7 +55,7 @@ let n=0;const fails=[];const ok=(c,l)=>{n++;if(!c)fails.push(l);};
   ok(c3===1,'negative cached');
 
   // Wiring in the real worker.
-  ok(/twoTierCache\(key, 600, \(\) => liveSearchUpstream/.test(w),'search two-tier');
+  ok(/twoTierCache\(key, searchCacheTtl\(query\),/.test(w),'search two-tier');
   ok(/t1Get\(tierKey\)/.test(w)&&/t2Get\(tierKey\)/.test(w),'cachedJson tiers before KV');
   ok(/t1Get\("sem:" \+ hash\)/.test(w),'semantic tier1 first');
   ok(/CACHE_IN_FLIGHT_MAX = 256/.test(w),'in-flight bounded');

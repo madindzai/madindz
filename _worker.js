@@ -1553,6 +1553,27 @@ function isSimpleChat(text) {
   if (!s || s.length > 60) return false;
   return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|مرحبا|واش راك|واش راكم|لاباس|كيفاش راك|كيف راك|شكرا|شكرا بزاف|صحيت|يعطيك الصحه|بارك الله فيك|بسلامه|مع السلامه|الى اللقاء|تصبح علي خير|انت من وين|منين انت|واش اصلك|شكون انت|انت شكون|واش انت|hi|hello|bonjour|salut|merci|thanks|thank you)( خويا| اخويا| صديقي| يا صديقي| بزاف)?$/.test(s);
 }
+/* Pyramid base: greetings/thanks/farewells are known locally, so no
+   model, no quota and no waiting. Anchored only; anything with a real
+   request still goes through the full path. */
+function localSimpleAnswer(text, lang) {
+  const s = normalizeText(text).replace(/^\[[^\]]*\]\s*/, "")
+    .replace(/[؟?!.،,؛:«»"()]/g, " ").replace(/\s+/g, " ").trim();
+  const pick = (ar, fr, en) => lang === "fr" ? fr : lang === "en" ? en : ar;
+  if (/^(شكرا|شكرا بزاف|صحيت|يعطيك الصحه|بارك الله فيك|merci|thanks|thank you)( خويا| اخويا| صديقي| يا صديقي| بزاف)?$/.test(s))
+    return pick("العفو، يسعدني مساعدتك. ما الذي تريد إنجازه بعد ذلك؟",
+      "Avec plaisir. Que veux-tu faire ensuite ?",
+      "You're welcome. What would you like to do next?");
+  if (/^(بسلامه|مع السلامه|الى اللقاء|تصبح علي خير)$/.test(s))
+    return pick("إلى اللقاء، وأهلاً بك في أي وقت.",
+      "À bientôt, et bienvenue à tout moment.",
+      "Goodbye, and welcome back any time.");
+  if (isGreetingOnly(text))
+    return pick("وعليكم السلام، مرحباً بك. ما الذي تريد إنجازه اليوم؟",
+      "Bonjour et bienvenue. Que veux-tu accomplir aujourd'hui ?",
+      "Hello and welcome. What would you like to get done today?");
+  return "";
+}
 function genParams(skill, text, grounded, simple) {
   const g = { ...(GEN[skill] || GEN.chat) };
   if (grounded) { g.temperature = Math.min(g.temperature, 0.2);
@@ -1585,6 +1606,17 @@ function genParams(skill, text, grounded, simple) {
 // Trim history sent to the model: drop duplicate assistant turns (the main
 // repetition amplifier), truncate stale long assistant turns, then keep
 // the most recent turns inside a char budget sized to the model tier.
+function compressContextText(text) {
+  const lines = String(text || "").replace(/\r\n?/g, "\n")
+    .split("\n").map(x => x.replace(/[ \t]+/g, " ").trim());
+  const out = [];
+  for (const line of lines) {
+    if (!line && (!out.length || !out[out.length - 1])) continue;
+    if (line && out[out.length - 1] === line) continue;
+    out.push(line);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 function prepareHistory(cleaned, fast) {
   const seen = new Set();
   const deduped = [];
@@ -1596,9 +1628,14 @@ function prepareHistory(cleaned, fast) {
     }
     deduped.push(m);
   }
-  const windowed = deduped.slice(fast ? -4 : -6).map((m, i, arr) =>
-    m.role === "assistant" && i < arr.length - 2 && m.content.length > 700
-      ? { role: m.role, content: m.content.slice(0, 700) + "…" } : m);
+  const windowed = deduped.slice(fast ? -4 : -6).map((m, i, arr) => {
+    if (i === arr.length - 1) return m; // current ask: never compressed
+    const content = compressContextText(m.content);
+    return m.role === "assistant" && i < arr.length - 2 &&
+        content.length > 700
+      ? { role: m.role, content: content.slice(0, 700) + "…" }
+      : { role: m.role, content };
+  });
   const budget = fast ? 3200 : 6500;
   const kept = [];
   let total = 0;
@@ -2052,7 +2089,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "6a77b1a01426", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "9073e1713217", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "64ce980ef144", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "dd1717513489", "/i18n-dict.js": "981fefab1465", "/i18n.js": "0c9980a45c4c", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "04df0d29ca7a", "/madindz.css": "4e8f4236a02a", "/madindz.js": "76f889d8eda2", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d60f34b73bd3", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "9a5940aceba4", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "c3e7be26c734", "/studio/sw.js": "15e493f2c5ab", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "a3abee8588a5", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "d7b4684ea67c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "64ce980ef144", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "dd1717513489", "/i18n-dict.js": "c161fc566828", "/i18n.js": "bdcffc2a8b10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "5e1f11487233", "/madindz.css": "271f43688dc5", "/madindz.js": "7a71f4c50627", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d386fb094ea5", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "1a8deb5a28b6", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "35f6cb42d389", "/studio/sw.js": "e472a6f1967f", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -2972,13 +3009,19 @@ async function twoTierCache(key, ttlSec, fn, ctx, negTtlSec = 60) {
     return value;
   });
 }
+function searchCacheTtl(query) {
+  // Fresh facts stay short; stable reference search may reuse for 6h.
+  return /(اخبار|أخبار|اليوم|الان|الآن|درك|سعر|ثمن|طقس|نتيجه|نتيجة|مباراه|مباراة|news|actualité|actualite|today|price|météo|meteo|weather)/i
+      .test(String(query || "")) ? 600 : 21600;
+}
 async function liveSearch(env, query, ctx) {
   const norm = normalizeText(query).replace(/\s+/g, " ").trim().slice(0, 400);
   if (!norm) return null;
-  /* Hashed key: the raw query never sits in a cache listing. 10 min
-     fresh keeps news honest while repeated asks cost zero quota. */
+  /* Hashed key: the raw query never sits in a cache listing. Fresh
+     queries keep 10 min; stable ones reuse 6h at zero quota. */
   const key = "search:" + (await sha256(norm)).slice(0, 40);
-  return twoTierCache(key, 600, () => liveSearchUpstream(env, query), ctx, 60);
+  return twoTierCache(key, searchCacheTtl(query),
+    () => liveSearchUpstream(env, query), ctx, 60);
 }
 async function liveSearchUpstream(env, query) {
   // Primary: Tavily (1,000 free credits/month, no card). Fallback: Google
@@ -3809,7 +3852,12 @@ async function aiRun(env, model, inputs, opts = {}) {
   if (!String(model || "").startsWith("@cf/"))
     throw new Error("zero_dollar_blocked");
   const counted=()=>{bumpUsage(env,"ai_"+aiKind(model),opts.ctx,1);
-    bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs))};
+    bumpUsage(env,"neurons_est",opts.ctx,neuronEstimate(model,inputs));
+    if (typeof quotaLedgerRecord === "function")
+      quotaLedgerRecord("workers", quotaEstimateTokens(
+        inputs && inputs.messages || [{ content:
+          String((inputs && (inputs.prompt || inputs.text)) || "") }],
+        inputs));};
   if (opts.budget) opts.budget.throwIfAborted();
   const race = typeof raceBudget === "function" ? raceBudget : p => p;
   /* Streaming creation gets a first-byte deadline too: a stalled
@@ -3934,6 +3982,193 @@ function providerStatus(env) {
       [pr.id, providerReady(env, pr) ? st(pr.id)
         : "ready_waiting_secret_or_allow"])),
   };
+}
+/* Budget-gated inverted pyramid (owner 31 Dec): most work is local
+   or cached, free models are a measured cascade, and the strong lane
+   is reserved for complex/quality work. Soft internal budgets below
+   are deliberately below free-tier danger: at 85% projected use the
+   cascade moves on BEFORE a 429 can waste the visitor's time. No KV
+   write per request and no content in any ledger or timing sample. */
+const PYRAMID_TARGET_LOCAL = 0.7;
+const PYRAMID_QUOTA_SOFT = Object.freeze({
+  groq: { rpm: 24, tpm: 90000 },
+  gemini: { rpm: 12, tpm: 120000 },
+  openrouter: { rpm: 16, tpm: 60000 },
+  workers: { rpm: 40, tpm: 120000 },
+  sambanova: { rpm: 12, tpm: 60000 },
+  nvidia: { rpm: 12, tpm: 60000 },
+});
+const quotaLedger = new Map();
+function quotaEstimateTokens(messages, gen) {
+  let chars = 0;
+  for (const m of (Array.isArray(messages) ? messages : []))
+    chars += String((m && m.content) || "").length;
+  return Math.max(1, Math.ceil(chars / 3) +
+    Math.max(0, Number(gen && gen.max_tokens) || 0));
+}
+function quotaLedgerEvents(id, now = Date.now()) {
+  const kept = (quotaLedger.get(id) || [])
+    .filter(e => now - e.at < 60000).slice(-240);
+  quotaLedger.set(id, kept);
+  return kept;
+}
+function quotaLedgerPressure(id, tokens = 0, now = Date.now()) {
+  const cap = PYRAMID_QUOTA_SOFT[id];
+  if (!cap) return 0;
+  const events = quotaLedgerEvents(id, now);
+  const tpm = events.reduce((a, e) => a + e.tokens, 0);
+  return Math.max((events.length + 1) / cap.rpm,
+    (tpm + Math.max(0, Number(tokens) || 0)) / cap.tpm);
+}
+function quotaLedgerRecord(id, tokens, now = Date.now()) {
+  if (!PYRAMID_QUOTA_SOFT[id]) return;
+  const events = quotaLedgerEvents(id, now);
+  events.push({ at: now, tokens: Math.max(1, Number(tokens) || 1) });
+  quotaLedger.set(id, events.slice(-240));
+}
+function quotaLedgerReserve(id, tokens, now = Date.now(), force = false) {
+  const ratio = quotaLedgerPressure(id, tokens, now);
+  const allowed = force || ratio < 0.85;
+  if (allowed) quotaLedgerRecord(id, tokens, now);
+  return { allowed, ratio };
+}
+function quotaOrder(ids, tokens, now = Date.now()) {
+  // Stable: only the 85% bucket changes order, quality order inside
+  // each bucket is exactly the plan's order.
+  return (Array.isArray(ids) ? ids : []).map((id, i) => ({
+      id, i, hot: quotaLedgerPressure(id, tokens, now) >= 0.85 ? 1 : 0,
+    })).sort((a, b) => a.hot - b.hot || a.i - b.i).map(x => x.id);
+}
+function quotaLedgerSnapshot(now = Date.now()) {
+  return Object.fromEntries(Object.keys(PYRAMID_QUOTA_SOFT).map(id => {
+    const events = quotaLedgerEvents(id, now);
+    return [id, { rpm: events.length,
+      tpm: events.reduce((a, e) => a + e.tokens, 0),
+      pressure: Math.round(quotaLedgerPressure(id, 0, now) * 100) / 100 }];
+  }));
+}
+const PYRAMID_STAGES = ["guard", "route", "enrichment", "search",
+  "cache", "provider_first_byte", "first_useful", "complete"];
+const pyramidSamples = new Map();
+const pyramidOutcomes = { local: 0, cache: 0, model: 0 };
+function pyramidRecord(stage, ms) {
+  if (!PYRAMID_STAGES.includes(stage)) return;
+  const value = Math.min(120000, Math.max(0, Math.round(Number(ms) || 0)));
+  const list = pyramidSamples.get(stage) || [];
+  list.push(value);
+  pyramidSamples.set(stage, list.slice(-240));
+}
+function pyramidOutcome(kind) {
+  if (Object.hasOwn(pyramidOutcomes, kind)) pyramidOutcomes[kind]++;
+}
+function pyramidPercentile(values, p) {
+  const sorted = [...(Array.isArray(values) ? values : [])]
+    .sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  return sorted[Math.min(sorted.length - 1,
+    Math.max(0, Math.ceil(p * sorted.length) - 1))];
+}
+function pyramidSnapshot() {
+  const stages = {};
+  for (const stage of PYRAMID_STAGES) {
+    const values = pyramidSamples.get(stage) || [];
+    stages[stage] = { n: values.length,
+      p50: pyramidPercentile(values, 0.5),
+      p75: pyramidPercentile(values, 0.75),
+      p95: pyramidPercentile(values, 0.95) };
+  }
+  const total = pyramidOutcomes.local + pyramidOutcomes.cache +
+    pyramidOutcomes.model;
+  const localShare = total
+    ? (pyramidOutcomes.local + pyramidOutcomes.cache) / total : null;
+  return { targetLocalShare: PYRAMID_TARGET_LOCAL,
+    outcomes: { ...pyramidOutcomes, total },
+    localShare: localShare === null ? null
+      : Math.round(localShare * 1000) / 1000,
+    stages, quota: quotaLedgerSnapshot(), contentStored: false };
+}
+/* First useful sentence, not first raw character and not a held
+   paragraph: a complete sentence of substance, or the old 120-char
+   cap for heading/code-shaped replies with no sentence boundary. */
+function firstUsefulGateReady(text) {
+  const t = String(text || "");
+  if (t.length >= 120) return true;
+  const m = /[.!؟?؛\n]/.exec(t.slice(40));
+  return Boolean(m);
+}
+function childBudget(budget, signal) {
+  if (!budget) return null;
+  return {
+    signal,
+    deadlineAt: budget.deadlineAt,
+    remaining: () => budget.remaining(),
+    cap: ms => budget.cap(ms),
+    get aborted() { return budget.aborted || signal.aborted; },
+    throwIfAborted() {
+      if (signal.aborted)
+        throw signal.reason || new Error("aborted");
+      budget.throwIfAborted();
+    },
+    dispose() {},
+  };
+}
+/* Hedged race, conditional only: the second free provider starts if
+   the first has not produced headers by hedgeMs (or fails fast).
+   First real stream wins and the loser is aborted, so quota is not
+   burned twice on ordinary fast replies. */
+async function hedgedProviderRace(attempts, hedgeMs, budget) {
+  const list = (Array.isArray(attempts) ? attempts : []).slice(0, 2);
+  if (!list.length) return null;
+  if (list.length === 1) {
+    const ctrl = new AbortController();
+    try { return await list[0].run(ctrl.signal); } catch { return null; }
+  }
+  return await new Promise(resolve => {
+    const ctrls = list.map(() => new AbortController());
+    const started = [false, false];
+    let pending = 0, done = 0, settled = false, timer = null;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      ctrls.forEach((c, i) => {
+        if (!value || value.__pyramidIndex !== i) {
+          try { c.abort(new Error("hedge_loser")); } catch {}
+        }
+      });
+      if (value) delete value.__pyramidIndex;
+      resolve(value || null);
+    };
+    const start = i => {
+      if (settled || started[i]) return;
+      started[i] = true; pending++;
+      Promise.resolve()
+        .then(() => list[i].run(ctrls[i].signal))
+        .then(value => {
+          pending--; done++;
+          if (settled) {
+            try { value && value.stream && value.stream.cancel(); } catch {}
+            return;
+          }
+          if (value) { value.__pyramidIndex = i; finish(value); return; }
+          if (!started[1 - i]) start(1 - i);
+          else if (done >= list.length) finish(null);
+        })
+        .catch(() => {
+          pending--; done++;
+          if (settled) return;
+          if (!started[1 - i]) start(1 - i);
+          else if (done >= list.length) finish(null);
+        });
+    };
+    if (budget && budget.signal) {
+      if (budget.aborted) { finish(null); return; }
+      budget.signal.addEventListener("abort", () => finish(null),
+        { once: true });
+    }
+    start(0);
+    timer = setTimeout(() => start(1), Math.max(1, hedgeMs || 2500));
+  });
 }
 // Last-resort local reply: service continuity without inventing an
 // answer. The UI stays alive and the user can retry or use a task.
@@ -4096,12 +4331,28 @@ async function geminiNativeVision(env, pr, prompt, imageDataUri, budget) {
   return null;
 }
 async function freeProviderChat(env, messages, gen, plan, budget) {
-  const order = (plan && plan.chain ? plan.chain : FREE_PROVIDERS.map(p => p.id))
+  const chainIds = plan && plan.chain ? plan.chain
+    : FREE_PROVIDERS.map(p => p.id);
+  const estTokens = typeof quotaEstimateTokens === "function"
+    ? quotaEstimateTokens(messages, gen) : 0;
+  const orderedIds = typeof quotaOrder === "function"
+    ? quotaOrder(chainIds, estTokens) : chainIds;
+  const order = orderedIds
     .map(id => FREE_PROVIDERS.find(p => p.id === id)).filter(Boolean);
-  for (const pr of order) {
+  for (let idx = 0; idx < order.length; idx++) {
+    const pr = order[idx];
     if (budget && budget.aborted) return null;
     if (!providerReady(env, pr) || !pr.caps.includes("text")) continue;
     if ((providerCooldown.get(pr.id) || 0) > Date.now()) continue;
+    if (typeof quotaLedgerReserve === "function") {
+      const laterReady = order.slice(idx + 1).some(next =>
+        providerReady(env, next) && next.caps.includes("text") &&
+        (providerCooldown.get(next.id) || 0) <= Date.now() &&
+        quotaLedgerPressure(next.id, estTokens) < 0.85);
+      const reserve = quotaLedgerReserve(pr.id, estTokens,
+        Date.now(), !laterReady);
+      if (!reserve.allowed) continue; // move on before the 429
+    }
     if (pr.native === "gemini") {
       const alt = await geminiNativeChat(env, pr, messages, gen, plan, budget);
       if (alt) return alt;
@@ -4312,11 +4563,17 @@ async function transcribeFallback(env, bytes, lang, budget) {
     return null;
   }
 }
-async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null, budget) {
+async function openRouterChat(env, skill, messages, gen = GEN.chat, plan = null, budget, opts = {}) {
   // Multi-provider unified route: OpenRouter behind Cloudflare AI Gateway.
   // Active only when all secrets exist (secure entry, never in code/chat).
   if (!env.OPENROUTER_API_KEY || !env.CF_AIG_TOKEN || !env.CF_ACCOUNT_ID) return null;
   if ((providerCooldown.get("openrouter") || 0) > Date.now()) return null;
+  if (typeof quotaLedgerReserve === "function") {
+    const reserve = quotaLedgerReserve("openrouter",
+      quotaEstimateTokens(messages, gen), Date.now(),
+      Boolean(opts && opts.force));
+    if (!reserve.allowed) return null; // cascade moves on before 429
+  }
   const url = "https://gateway.ai.cloudflare.com/v1/" + env.CF_ACCOUNT_ID +
     "/" + GATEWAY_ID + "/openrouter/v1/chat/completions";
   let res;
@@ -5795,7 +6052,10 @@ async function handleChat(request, env, ctx) {
   const { body, error, status } = await readBody(request);
   if (error) return json({ error }, status);
   const guard = await guardSend(request, env, ctx, body, "chat", 30);
+  pyramidRecord("guard", Date.now() - started);
+  analytics(env, "pyramid_guard", "chat", Date.now() - started);
   if (guard) return guard;
+  const routeStarted = Date.now();
   /* One budget for the whole reply: enrichment + primary + every fallback
      draw from it; client disconnect aborts server work immediately. */
   const budget = makeDeadline(request);
@@ -5879,37 +6139,44 @@ async function handleChat(request, env, ctx) {
     ["fr", "en"].includes(body.replyLanguage) ? body.replyLanguage : "ar");
   const userLang = uiLang !== "ar" ? uiLang
     : lastUser ? detectLanguage(lastUser.content) : "fusha";
+  const localDone = () => { pyramidOutcome("local");
+    pyramidRecord("complete", Date.now() - started);
+    analytics(env, "pyramid_local", skill, Date.now() - started); };
   const dateAnswer = !body.image && !shortcut
     ? hijriEventAnswer(lastUser.content, uiLang) : "";
-  if (dateAnswer) { budget.dispose();
+  if (dateAnswer) { localDone(); budget.dispose();
     return json({ reply: dateAnswer, language: uiLang }); }
   const ambAnswer = !body.image && !shortcut
     ? ambiguousReference(lastUser.content, cleaned, uiLang) : "";
-  if (ambAnswer) { budget.dispose();
+  if (ambAnswer) { localDone(); budget.dispose();
     return json({ reply: ambAnswer, language: uiLang }); }
   const capAnswer = !body.image && !shortcut
     ? capabilityAnswer(lastUser.content, uiLang) : "";
-  if (capAnswer) { budget.dispose();
+  if (capAnswer) { localDone(); budget.dispose();
     return json({ reply: capAnswer, language: uiLang }); }
   const calcAnswer = !body.image && !shortcut
     ? exactCalcAnswer(lastUser.content, uiLang) : "";
-  if (calcAnswer) { budget.dispose();
+  if (calcAnswer) { localDone(); budget.dispose();
     return json({ reply: calcAnswer, language: uiLang }); }
+  const simpleAnswer = simple && !body.image && !shortcut
+    ? localSimpleAnswer(lastUser.content, uiLang) : "";
+  if (simpleAnswer) { localDone(); budget.dispose();
+    return json({ reply: simpleAnswer, language: uiLang }); }
   if (promptAsk && !promptAsk.complete && !body.image && !shortcut) {
-    budget.dispose();
+    localDone(); budget.dispose();
     return json({ reply: promptQuestion(uiLang), language: uiLang });
   }
   if (ready && !ready.complete && !body.image && !shortcut) {
-    budget.dispose();
+    localDone(); budget.dispose();
     return json({ reply: readyQuestion(ready, uiLang),
       language: uiLang });
   }
   if (maint && !maint.complete && !body.image && !shortcut) {
-    budget.dispose();
+    localDone(); budget.dispose();
     return json({ reply: maintQuestion(uiLang), language: uiLang });
   }
   if (school && !school.complete && !body.image && !shortcut) {
-    budget.dispose();
+    localDone(); budget.dispose();
     return json({ reply: schoolQuestion(school, uiLang),
       language: uiLang });
   }
@@ -5954,6 +6221,7 @@ async function handleChat(request, env, ctx) {
   const externalBlocked = userShield.verdict === "flag" ||
     agentCalls.some(c => c.needsApproval &&
     c.reason === "human_approval_required");
+  const enrichmentStarted = Date.now();
   const [memCtx, toolCtx, platformCtx] = simple ? ["", "", ""] :
     await Promise.all([
     (async () => {
@@ -5978,6 +6246,7 @@ async function handleChat(request, env, ctx) {
     lastUser && agentTools.includes("search_platform")
       ? platformContext(env, lastUser.content) : "",
   ]);
+  pyramidRecord("enrichment", Date.now() - enrichmentStarted);
   system += capContextPart(memCtx, 1800) + capContextPart(toolCtx, 2600) +
     capContextPart(platformCtx, 1600);
   /* Evaluate the retrieval loop that actually ran (evidence per
@@ -6005,7 +6274,10 @@ async function handleChat(request, env, ctx) {
   const linksAsked = wantsLinks(workText);
   let searchResults = [];
   if (needsSearch(workText) && (!toolCtx || toolFailed)) {
-    const found = await liveSearch(env, searchQuery(workText));
+    const searchStarted = Date.now();
+    const found = await liveSearch(env, searchQuery(workText), ctx);
+    pyramidRecord("search", Date.now() - searchStarted);
+    analytics(env, "pyramid_search", skill, Date.now() - searchStarted);
     if (found && found.results.length) {
       grounded = true;
       searchResults = found.results.filter(r => /^https?:\/\//.test(r.url));
@@ -6118,6 +6390,7 @@ async function handleChat(request, env, ctx) {
   const gen = genParams(skill, askText, grounded, simple);
   if (promptExec && !simple) gen.max_tokens = Math.max(gen.max_tokens, 1400);
   if (deep) { gen.max_tokens = Math.max(gen.max_tokens, 900); gen.temperature = Math.min(gen.temperature, 0.25); gen.top_p = 0.85; }
+  pyramidRecord("route", Date.now() - routeStarted);
   const replyDialect = ["fr", "en"].includes(userLang) ? null : "fusha";
   const kept = prepareHistory(cleaned, model === FAST_MODEL);
   const layers = memoryLayers({ history: cleaned,
@@ -6143,7 +6416,8 @@ async function handleChat(request, env, ctx) {
 
   // Exact/semantic cache: single-turn public general chat only, never
   // with memory/tools/search/image/deep/shortcut/autopilot context.
-  let cacheStoreKey = null, cacheState = "off";
+  let cacheStoreKey = null, cacheState = "off", cacheStoreTtl = 21600;
+  const cacheStarted = Date.now();
   if (!image && skill === "chat" && cleaned.length === 1 &&
       !memCtx && !toolCtx && !platformCtx && !grounded && !deep && !shortcut && !autopilot) {
     const exact = exactCacheKey(lastUser.content);
@@ -6168,6 +6442,9 @@ async function handleChat(request, env, ctx) {
       }));
       for (const { kind, hash, hit } of cacheKeys) {
         if (hit) {
+          pyramidOutcome("cache");
+          pyramidRecord("cache", Date.now() - cacheStarted);
+          pyramidRecord("complete", Date.now() - started);
           budget.dispose();
           analytics(env, "cache_hit", kind, Date.now() - started);
           return new Response("data: " + JSON.stringify(
@@ -6177,8 +6454,10 @@ async function handleChat(request, env, ctx) {
               "cache-control": "no-store" } });
         }
         cacheStoreKey = hash; cacheState = "miss";
+        cacheStoreTtl = kind === "exact" ? 86400 : 21600;
       }
     } catch { cacheStoreKey = null; cacheState = "off"; }
+    pyramidRecord("cache", Date.now() - cacheStarted);
   }
   analytics(env, "route_" + route.intent, skill, system.length);
   if (agentTools.length) analytics(env, "agent_tools",
@@ -6215,6 +6494,8 @@ async function handleChat(request, env, ctx) {
       if (!/[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(lastUser.content) &&
           !/(الصينية|اليابانية|الكورية|chinese|japanese|korean)/i.test(lastUser.content))
         reply = reply.replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]+/g, "");
+      pyramidOutcome("model");
+      pyramidRecord("complete", Date.now() - started);
       analytics(env, "chat_image", skill, Date.now() - started);
       if (memoryOn && !budget.aborted)
         enqueueMemory(env, ctx, body.deviceId, lastUser.content, skill, workspace);
@@ -6226,15 +6507,49 @@ async function handleChat(request, env, ctx) {
     }
 
     let stream = null, provider = "workers-ai", providerModel = model, triedOpenRouter = false;
+    let workersSkippedPressure = false;
+    const providerStarted = Date.now();
     // Fast tier: Groq first when ready (speed + neuron saving).
     // Quality-first complex work: strongest free first (Groq, then
     // OpenRouter :free); any failure/cooldown falls through to
-    // Workers below, never blocks, never pays.
+    // Workers below, never blocks, never pays. Hedged only when both
+    // ledgers are calm: a slow Groq header race starts Gemini (fast)
+    // or OpenRouter (quality) after 2.5/3.5s and aborts the loser.
     if ((plan.tier === "fast" || plan.qualityFirst) && !budget.aborted) {
-      const alt = await freeProviderChat(env, messages, gen,
-        { ...plan, chain: ["groq"] }, budget);
-      if (alt) { stream = alt.stream; provider = "groq";
-        providerModel = alt.model; }
+      const estTokens = quotaEstimateTokens(messages, gen);
+      const hedgeId = plan.qualityFirst ? "openrouter" : "gemini";
+      const groqAttempt = { id: "groq", run: async signal => {
+        const alt = await freeProviderChat(env, messages, gen,
+          { ...plan, chain: ["groq"] }, childBudget(budget, signal));
+        return alt ? { stream: alt.stream, provider: "groq",
+          model: alt.model } : null;
+      } };
+      const canHedge = quotaLedgerPressure("groq", estTokens) < 0.5 &&
+        quotaLedgerPressure(hedgeId, estTokens) < 0.5;
+      let alt = null;
+      if (canHedge) {
+        alt = await hedgedProviderRace([groqAttempt, {
+          id: hedgeId,
+          run: async signal => {
+            const child = childBudget(budget, signal);
+            if (plan.qualityFirst) {
+              const st = await openRouterChat(env, skill, messages, gen,
+                plan, child).catch(() => null);
+              return st ? { stream: st, provider: "openrouter-fallback",
+                model: openRouterModel(env, plan.task) } : null;
+            }
+            const g = await freeProviderChat(env, messages, gen,
+              { ...plan, chain: ["gemini"] }, child);
+            return g ? { stream: g.stream, provider: g.provider,
+              model: g.model } : null;
+          },
+        }], plan.qualityFirst ? 3500 : 2500, budget);
+      } else {
+        alt = await groqAttempt.run(budget.signal);
+      }
+      if (alt) { stream = alt.stream; provider = alt.provider;
+        providerModel = alt.model;
+        if (provider.startsWith("openrouter")) triedOpenRouter = true; }
     }
     /* Quality-first order after Groq is Workers-70B, not the OpenRouter
        :free queue (heavy-reply hunt: its queue was the slowest hop).
@@ -6245,6 +6560,11 @@ async function handleChat(request, env, ctx) {
       try {
         if ((providerCooldown.get("workers") || 0) > Date.now())
           throw new Error("workers_cooling");
+        if (quotaLedgerPressure("workers",
+            quotaEstimateTokens(messages, gen)) >= 0.85) {
+          workersSkippedPressure = true;
+          throw new Error("workers_quota_pressure");
+        }
         stream = await aiRun(env, model, { messages, ...gen, stream: true },
           { budget });
       } catch (e) {
@@ -6252,7 +6572,8 @@ async function handleChat(request, env, ctx) {
           /* Client left or budget spent: no fallback may burn quota now. */
           stream = localSafeStream(uiLang);
           provider = "local-safe-fallback"; providerModel = "local-safe";
-        } else if (String(e && e.message) !== "workers_cooling") {
+        } else if (!["workers_cooling", "workers_quota_pressure"]
+            .includes(String(e && e.message))) {
           // Circuit breaker: stop hammering a quota-dead Workers binding;
           // half-open automatically when the cooldown expires.
           providerCooldown.set("workers",
@@ -6276,7 +6597,8 @@ async function handleChat(request, env, ctx) {
             providerModel = alt.model; }
         };
         await tryFree(); await tryOpenRouter();
-        if (!stream && !budget.aborted && model !== FAST_MODEL &&
+        if (!stream && !budget.aborted &&
+            (model !== FAST_MODEL || workersSkippedPressure) &&
             (providerCooldown.get("workers") || 0) <= Date.now()) {
           try {
             stream = await aiRun(env, FAST_MODEL, { messages, ...gen, stream: true },
@@ -6289,6 +6611,12 @@ async function handleChat(request, env, ctx) {
       }
     }
     analytics(env, deep ? "chat_deep" : "chat", skill, Date.now() - started);
+    if (provider !== "local-safe-fallback") {
+      pyramidOutcome("model");
+      pyramidRecord("provider_first_byte", Date.now() - providerStarted);
+      analytics(env, "pyramid_provider_first_byte", skill,
+        Date.now() - providerStarted);
+    }
 
     // Tee stream: capture assistant text for quality scoring without delaying user.
     let captured = ""; let finishReason = "";
@@ -6311,12 +6639,17 @@ async function handleChat(request, env, ctx) {
       sanitizeReply(t, lastUser ? lastUser.content : ""), replyDialect);
     const encoder = new TextEncoder();
     let held = "", emitted = 0, gateChecked = false, suppress = false;
+    let firstUsefulRecorded = false;
     const emitFiltered = (controller, final) => {
       const fixed = cleanReply(captured);
       // Hold back a tail so a banned word split across tokens (كو|يس)
       // is never emitted half-filtered; flush releases everything.
       const safe = final ? fixed.length : Math.max(emitted, fixed.length - 32);
       if (safe > emitted) {
+        if (!firstUsefulRecorded) { firstUsefulRecorded = true;
+          pyramidRecord("first_useful", Date.now() - started);
+          analytics(env, "pyramid_first_useful", skill,
+            Date.now() - started); }
         controller.enqueue(encoder.encode("data: " +
           JSON.stringify({ response: fixed.slice(emitted, safe) }) + "\n\n"));
         emitted = safe;
@@ -6358,19 +6691,19 @@ async function handleChat(request, env, ctx) {
         pending = lines.pop() || "";
         for (const line of lines) captureLine(line.trim());
         if (filtering && !suppress) {
-          const cleanLen = cleanReply(captured).length;
-          if (!gateChecked && cleanLen >= 120) {
+          const cleanText = cleanReply(captured);
+          const gateReady = firstUsefulGateReady(cleanText);
+          if (!gateChecked && gateReady) {
             gateChecked = true;
-            if (replyQualityBad(cleanReply(captured), gateMode,
+            if (replyQualityBad(cleanText, gateMode,
                   { ...gateOpts, prefix: true })) suppress = true;
-          } else if (qualityHold && cleanLen >= 120 &&
-              replyQualityBad(cleanReply(captured), gateMode,
+          } else if (qualityHold && emitted === 0 && gateReady &&
+              replyQualityBad(cleanText, gateMode,
                 { ...gateOpts, prefix: true })) suppress = true;
-          // Held replies emit nothing until the 120-char prefix gate
-          // passes; then they stream like ordinary chat so a heavy
-          // phone sees the answer start instead of a frozen bubble.
-          // A bad prefix still suppresses and retries unemitted, and
-          // the final gate strips any contaminated tail.
+          // Progressive streaming: first complete useful sentence
+          // passes the same prefix gate, then sections flow. Complete-
+          // result contracts stay held whole so a bad result can still
+          // be retried unseen; a bad prefix never reaches the screen.
           if (!suppress && gateChecked && !contractHold)
             emitFiltered(controller, false);
         }
@@ -6390,7 +6723,7 @@ async function handleChat(request, env, ctx) {
           captured += "\n\n🔗 الروابط:\n" + searchResults.slice(0, 5)
             .map(r => "- " + r.title + ": " + r.url).join("\n");
         };
-        /* Final gate, always: a clean 120-char prefix no longer
+        /* Final gate, always: a clean first sentence no longer
            exempts the rest of the reply. If part already streamed
            (ordinary chat), strip CJK contamination from the tail
            instead of duplicating the answer with a retry. */
@@ -6484,9 +6817,11 @@ async function handleChat(request, env, ctx) {
           t1Set("sem:" + cacheStoreKey, captured, 1800),
           ctx.waitUntil(env.CACHE
             ? kvPut(env,cacheStoreKey, captured,
-                { expirationTtl: 21600 }).catch(() => {})
+                { expirationTtl: cacheStoreTtl }).catch(() => {})
             : Promise.resolve());
-        } finally { if (heartbeat) clearInterval(heartbeat); }
+        } finally { if (heartbeat) clearInterval(heartbeat);
+          pyramidRecord("complete", Date.now() - started);
+          analytics(env, "pyramid_complete", skill, Date.now() - started); }
       },
     });
     return new Response(idleGuardStream(stream).pipeThrough(capture), {
@@ -7467,7 +7802,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-30T23:33:49.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T06:13:28.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -8599,6 +8934,7 @@ async function route(request, env, ctx) {
       const today = {};
       for (const r of (rows.results || [])) today[r.kind] = r.n;
       return json({ ok: true, day: usageDay(), today,
+        pyramid: pyramidSnapshot(),
         limits: { neurons_day: 10000, kv_writes_day: 1000 },
         note: "عدّادات تقريبية، neurons_est سقف تقديري والحقيقي في Cloudflare" });
     } catch { return json({ error: "usage_unavailable" }, 503); }

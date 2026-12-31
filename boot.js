@@ -27,10 +27,7 @@ m.addEventListener('click',function(e){if(e.target.closest('#attach'))set(false)
 document.addEventListener('click',function(e){if(!m.hidden&&!e.target.closest('.composer'))set(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});})();
 
-/* Non-critical wings load after first paint/idle (or first touch):
-   account auth + back-navigation resilience are not needed to read
-   or send the first message, so weak phones parse ~14KB less up
-   front. Fingerprint+SRI are synced by scripts/sync_assets.py. */
+/* Non-critical wings load after paint/idle/touch. */
 (function(){var done=false;function loadOne(src,sri,next){var s=document.createElement('script');s.src=src;s.integrity=sri;s.crossOrigin='anonymous';s.defer=true;s.onload=next;s.onerror=next;document.head.appendChild(s)}
 function go(){if(done)return;done=true;try{if(!document.createElement||!document.head)return;
 var s=document.createElement('script');s.src='auth.js?v=79bdd650b734';s.integrity='sha384-P5dZQt9PG8YMxkLrDgCq02iqV68KnCYKHOvCqMdLRaPPrRNitEw2CvBGWSiqSRDe';s.crossOrigin='anonymous';s.defer=true;s.onload=function(){

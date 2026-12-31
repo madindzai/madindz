@@ -8,7 +8,7 @@ ok(!sys.includes('نافيكاتور'),'no lexicon list in prompt');
 ok(w.includes('chat:      { max_tokens: 450'),'chat cap 450');
 ok(w.includes('grounded ? 700 : 280'),'short cap 280 grounded 700');
 ok(w.includes('fast ? 3200 : 6500'),'history budget capped');
-ok(w.includes('semCacheKey')&&w.includes('expirationTtl: 21600'),'semantic cache 6h');
+ok(w.includes('semCacheKey')&&w.includes('cacheStoreTtl = kind === "exact" ? 86400 : 21600'),'exact cache 24h semantic 6h');
 ok(!w.includes('x-madindz-cache'),'no cache header leak');
 ok(/مودباس/.test(w.slice(w.indexOf('function semCacheKey'),w.indexOf('async function handleChat'))),'personal markers excluded');
 for(const x of ['video','publier','كونيكسيون'])ok(w.includes(x),'franco routing '+x);

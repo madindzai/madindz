@@ -34,8 +34,9 @@ ok(!w.includes('budget.cap(20000)') && !w.includes('budget.cap(15000)'),
   'no 15s/20s first-byte stacks left');
 ok(!w.includes('triedOpenRouter = true;\n      try { stream = await openRouterChat'),
   'quality-first does not queue on OpenRouter before Workers');
-ok(w.includes('cleanLen >= 120') && !w.includes('cleanLen >= 320'),
-  'reply streams after 120-char gate, not 320');
+ok(w.includes('firstUsefulGateReady(cleanText)') &&
+   !w.includes('cleanLen >= 320'),
+  'reply streams after first useful sentence gate, not 320');
 ok(w.includes('attempt === 0 ? 4000 : 3000'),
   'Turnstile verify bounded 4s/3s');
 ok(w.includes('if (!agentTools.includes("search_memory")) return "";') &&

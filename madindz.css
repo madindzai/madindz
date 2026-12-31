@@ -93,9 +93,7 @@ header .logoBtn{margin-inline-end:auto}
 .msg .acts button.iconAct.voteAct:disabled{cursor:default;opacity:.45}
 .msg .acts button.iconAct.voteAct.voted:disabled{opacity:1;background:rgba(123,77,219,.38);border-color:rgba(255,255,255,.55)}
 body.light .msg .acts button.iconAct.voteAct{border-color:rgba(27,23,56,.25)}
-/* Lite mode (weak phone / slow network / reduced motion, set in
-   boot.js): no blur, no animation, no heavy shadows. Same layout,
-   same words — only the expensive paint is gone. */
+/* Lite: no blur/animation/heavy shadows. */
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 html.lite body:not(.light){background:#14112a}
 html.lite .msg{content-visibility:auto;contain-intrinsic-size:auto 96px}

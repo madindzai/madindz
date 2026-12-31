@@ -428,12 +428,13 @@ const prior=[...conversation].reverse().find(x=>x.role==='user'&&x.content!==q);
 +'<p class="proMeta">Studio · فيديو 9:16 حركة متصفح على جهازك — ماشي توليد فيديو بالذكاء.</p>'
 +'<div class="acts"><a class="proDl" download="madindz-video-9x16.webm" href="'+url+'">نزّل الفيديو</a></div>';host.appendChild(d);chat.scrollTop=chat.scrollHeight;}catch(e){toast('الفيديو ما كملش في هذا المتصفح — جرّب Chrome ولا اطلب صورة.');renderStudioCard(host,q);}
 }
+function pyramidStatus(q,files){const t=String(q||'').toLowerCase(),S=[[/./,'نقرأ المرفق…','Lecture de la pièce jointe…','Reading the attachment…'],[/اخبار|أخبار|بحث|سعر|طقس|روابط|news|recherche|prix|search|price|weather/,'نبحث في مصادر موثوقة…','Recherche dans des sources fiables…','Searching trusted sources…'],[/اختبار|فرض|درس|تمرين|سيرة|cv|طلب خطي|examen|leçon|exam|lesson|resume/,'نحضّر النتيجة كاملة…','Préparation du résultat complet…','Preparing the complete result…']];const x=files&&files.length?0:S.findIndex((a,i)=>i&&a[0].test(t)),a=x<0?['نجهّز الرد…','Préparation de la réponse…','Preparing the reply…']:S[x].slice(1);return L3(a[0],a[1],a[2])}
 async function ask(q,opts){
 opts=opts||{};q=(q||'').trim();const inputMode=opts.inputMode==='voice'?'voice':'text';const files=opts.files||[];if(!q&&!files.length){toast('اكتب فكرتك في سطر واحد أو أرفق ملفاً، ثم أرسل.');inp.focus();return}
 if(busy){toast('انتظر حتى يكتمل الرد، أو أوقفه بزر الوقف.');return}if(!navigator.onLine){toast('أنت دون اتصال. بقي نصك هنا، أرسله عند عودة الإنترنت.');return}if(q.length>8000){toast('النص طويل جداً. قصّره أو أرسله على جزأين.');return}
 const autoQ=!q;if(autoQ)q='انظر إلى هذا المرفق وقل لي ما فيه';const shown=opts.display||(autoQ?'':q);lastIdea=shown;if(!opts.shortcut)setAdaptive(adaptiveEffectiveMode(q,files),q);$('hero').style.display='none';$('chips').style.display='none';const dupAttempt=opts.addUser!==false&&conversation.length&&conversation[conversation.length-1].role==='user'&&window.__madindzLastShown===shown&&Date.now()-(window.__madindzLastShownAt||0)<120000;if(opts.addUser!==false&&!dupAttempt){window.__madindzLastShown=shown;window.__madindzLastShownAt=Date.now();
 const meD=add('me','',shown+(files.some(f=>!isImageFile(f))?(shown?'\n':'')+'ملف مرفق':''));files.filter(isImageFile).slice(0,1).forEach(f=>{const im=document.createElement('img');im.className='msgImg';im.alt='';im.src=URL.createObjectURL(f);meD.insertBefore(im,meD._txt)});conversation.push({role:'user',content:shown});persistChat();if(shown)setActs(meD,userActs(shown));}
-if(opts.addUser===false&&(!conversation.length||conversation[conversation.length-1].role!=='user'))conversation.push({role:'user',content:q});busy=true;document.body.classList.add('speaking');$('send').hidden=true;$('stop').hidden=false;const wait=add('bot','MADINDZ',L3('وصل طلبك…','Demande reçue…','Request received…'));if(files.length)setMsgText(wait._txt,L3('نقرأ المرفق…','Lecture…','Reading…'),true);wait.classList.add('skeleton');wait.setAttribute('aria-busy','true');const t0=performance.now();window.__madindzFirstTokenMs=null;let answer='',stopped=false,imgRetrying=false;abortCtl=new AbortController();let timer=setTimeout(()=>abortCtl.abort(),90000);const armReplyTimer=()=>{clearTimeout(timer);timer=setTimeout(()=>abortCtl.abort(),85000)};try{
+if(opts.addUser===false&&(!conversation.length||conversation[conversation.length-1].role!=='user'))conversation.push({role:'user',content:q});busy=true;document.body.classList.add('speaking');$('send').hidden=true;$('stop').hidden=false;const wait=add('bot','MADINDZ',L3('وصل طلبك…','Demande reçue…','Request received…'));setMsgText(wait._txt,pyramidStatus(q,files),true);wait.classList.add('skeleton');wait.setAttribute('aria-busy','true');const t0=performance.now();window.__madindzFirstTokenMs=null;let answer='',stopped=false,imgRetrying=false;abortCtl=new AbortController();let timer=setTimeout(()=>abortCtl.abort(),90000);const armReplyTimer=()=>{clearTimeout(timer);timer=setTimeout(()=>abortCtl.abort(),85000)};try{
 const phaseDeadline=(p,ms,fb)=>Promise.race([p,new Promise((res,rej)=>{const t=setTimeout(()=>fb!==undefined?res(fb):rej(new Error('http 403 turnstile')),ms),done=()=>clearTimeout(t);p.then(done,done);if(abortCtl)abortCtl.signal.addEventListener('abort',()=>{done();rej(new DOMException('Aborted','AbortError'))},{once:true});})]);
 const attP=phaseDeadline(readAttachments(files),20000,{image:null,extra:files.length?'\n[مرفق محتواه ما تقراش هنا — قل ذلك بصراحة وما تخترعش محتواه]':''});
 const waitToken=async p=>{let t=await phaseDeadline(p,30000,0);if(t!==0)return t;const b=$('turnstileBox');if(b&&b.classList.contains('ts-show')){t=await phaseDeadline(p,60000,0);if(t!==0)return t;}cancelTurnstileWait();return '';};
@@ -591,8 +592,7 @@ sendTimer=setTimeout(()=>{if(pendingSend)finishMic(true)},1500);};
 const armSilence=()=>{clearTimeout(silenceTimer);if(!want||!spoke)return;
 const wait=interim?4000:2500;silenceTimer=setTimeout(()=>{if(want&&spoke&&Date.now()-lastHeard>=wait-150)stopAndSend();else armSilence();},wait);};
 const startRec=()=>{if(!want||running)return;try{rec.start();running=true}catch(_){restartTimer=setTimeout(startRec,120)}};
-/* Honest start: Chrome needs a beat to open the mic + speech service;
-   words before audiostart are lost, so say preparing until it fires. */
+/* Honest mic start: preparing until audiostart. */
 rec.onaudiostart=()=>{micReady=true;netFails=0;if(want)micUi(true)};
 rec.onstart=()=>{if(want&&!micReady)micUi(true)};
 rec.onresult=e=>{let f='',im='';for(const r of e.results)(r.isFinal?f+=r[0].transcript:im+=r[0].transcript);
@@ -614,17 +614,13 @@ base=inp.value.trim();finals='';sessFinal='';interim='';held='';spoke=false;pend
 want=true;startedAt=Date.now();lastHeard=Date.now();micUi(true);wakeOn();
 try{prewarmTurnstile()}catch(_){}
 startRec();};
-/* Start on pointerdown, not click: the mic opens while the finger is
-   still down instead of after it lifts. Click stays for keyboard. */
+/* Mic starts on pointerdown; click stays for keyboard. */
 let micPointerAt=0;
 if(micBtn.addEventListener)micBtn.addEventListener('pointerdown',e=>{micPointerAt=Date.now();micTap()},{passive:true});
 micBtn.onclick=()=>{if(Date.now()-micPointerAt<700)return;micTap()};}
 function syncAfterReturn(){const text=inp.value.trim();const mode=text?adaptiveEffectiveMode(text,pendingFiles):'general';const forced=text?adaptiveToneFor(text,mode):null;if(forced&&forced!==tone&&!window.__toneManual)setContextTone(forced);setAdaptive(mode,text);carry();syncComposer();document.dispatchEvent(new CustomEvent('madindz:return-sync',{detail:{idea:text,intent:mode}}));}
 window.addEventListener('pageshow',syncAfterReturn);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAfterReturn()});syncComposer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncComposer()});addEventListener('resize',()=>syncComposer(),{passive:true});window.__madindzBooted=true;restoreSheets();;wipeTop&&(wipeTop.onclick=()=>{try{
-/* Delete-chat root fix: clear EVERY copy (current chat + conversations
-   list active entry + draft), stop a streaming reply first so it cannot
-   resurrect the chat, and restore hero via display (send hid it with
-   style.display, so hidden=false alone left a blank screen). */
+/* Delete chat: clear every copy, stop stream first. */
 if(window.__madindzChatSnap&&Date.now()<window.__madindzChatSnapUntil){
   for(const [k,v] of Object.entries(window.__madindzChatSnap))
     v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
