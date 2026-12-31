@@ -7334,8 +7334,8 @@ async function handleImageGen(request, env, ctx) {
         method: "POST",
         headers: { "content-type": "application/json",
           authorization: "Bearer " + env.GROQ_API_KEY },
-        body: JSON.stringify({ model: "llama-3.1-8b-instant",
-          messages: [{ role: "system", content: "Translate this image request into a concise descriptive English image prompt. Output only the prompt." },
+        body: JSON.stringify({ model: "qwen/qwen3.8-27b",
+          messages: [{ role: "system", content: "Translate this image request into one English image prompt. Keep the main subject first and exact, keep place and details, add nothing else. Output only the prompt." },
             { role: "user", content: prompt }], max_tokens: 150 }),
       }, 8000);
       if (tr.ok) { const j = await tr.json();
@@ -8144,7 +8144,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T14:24:55.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T14:28:53.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
