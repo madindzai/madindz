@@ -1,7 +1,7 @@
 /*
   Cache-Control: public, max-age=0, must-revalidate
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-3NYkiXi+Z+ShlyO14OSz3h7u+0aYfXFFTBf1EagbV2M='; style-src-attr 'none'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com 'sha256-FoxSoxHl6XFNqz0ptVmVV7J4SmPuV1XIhW6HGHDLMpo=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'sha256-k3iyMatvsbQagDMSVhHBapBxj9GSiAfpJuyuKYOUj7E=' 'sha256-3NYkiXi+Z+ShlyO14OSz3h7u+0aYfXFFTBf1EagbV2M='; style-src-attr 'none'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com https://challenges.cloudflare.com wss://madindz.eu.org; frame-src https://accounts.google.com https://challenges.cloudflare.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), accelerometer=(), gyroscope=(), magnetometer=()
@@ -59,4 +59,4 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /
-  Link: </madindz.css?v=b465016a18fd>; rel="preload"; as="style", </resilience.css?v=5fc236ece25b>; rel="preload"; as="style", </boot.js?v=2343f09c7c28>; rel="preload"; as="script"
+  Link: </madindz.css?v=b465016a18fd>; rel="preload"; as="style", </resilience.css?v=5fc236ece25b>; rel="preload"; as="style", </boot.js?v=48e3b117855a>; rel="preload"; as="script"
