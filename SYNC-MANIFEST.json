@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 398,
- "total_bytes": 5397252,
+ "file_count": 401,
+ "total_bytes": 5417892,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -68,6 +68,11 @@
    "path": ".gitignore",
    "bytes": 322,
    "md5": "da1bd626a9dede62c38f5c330e71c902"
+  },
+  {
+   "path": ".vscode/extensions.json",
+   "bytes": 73,
+   "md5": "9f1f7b81fd212ea18d1e4941488a6b17"
   },
   {
    "path": "404.css",
@@ -147,7 +152,7 @@
   {
    "path": "_headers",
    "bytes": 2728,
-   "md5": "f4e2ce075cbac698ef340ec0619b0cc1"
+   "md5": "91d881d03f549d65b5b4cd5a1995ba81"
   },
   {
    "path": "_routes.json",
@@ -157,7 +162,7 @@
   {
    "path": "_worker.js",
    "bytes": 567166,
-   "md5": "00f1bc6f7639bcd27b0844c923ec94be"
+   "md5": "e4f522e0f6fa096038a94b725f440bc1"
   },
   {
    "path": "apple-touch-icon.png",
@@ -357,7 +362,7 @@
   {
    "path": "extras.js",
    "bytes": 54580,
-   "md5": "64ce980ef144f03520917ed200c694b0"
+   "md5": "629a6fd0ab6dd27cf071581380dc92f2"
   },
   {
    "path": "favicon-16.png",
@@ -382,7 +387,7 @@
   {
    "path": "hybrid.js",
    "bytes": 3548,
-   "md5": "dd171751348935d50ae3dbd3a9e6f460"
+   "md5": "885ab6011cd7bbb59e2e1faf06eeaeb6"
   },
   {
    "path": "i18n-dict.js",
@@ -406,8 +411,8 @@
   },
   {
    "path": "index.html",
-   "bytes": 31044,
-   "md5": "02a1fb26bea17b8ea1972eca3246b6b2"
+   "bytes": 31038,
+   "md5": "1e39d24f1d3b7a202bf5b424c23fbf5a"
   },
   {
    "path": "integrated.js",
@@ -426,8 +431,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 104059,
-   "md5": "271f43688dc5057eb99ba84aa941637d"
+   "bytes": 103832,
+   "md5": "6aa7f4daf471bbe7a5ca421fb8077c8d"
   },
   {
    "path": "madindz.js",
@@ -533,6 +538,11 @@
    "path": "scripts/audit-sync.py",
    "bytes": 4683,
    "md5": "55769f5eb99d9d86f8e4a764d4f167d3"
+  },
+  {
+   "path": "scripts/check_markup.py",
+   "bytes": 17940,
+   "md5": "fbfb8f3d838b9c8ff92469f8cd34fccc"
   },
   {
    "path": "scripts/check_release.py",
@@ -1473,6 +1483,11 @@
    "path": "tests/test_maintenance_batch.js",
    "bytes": 9470,
    "md5": "6cb5dad769980131978a345c23720b61"
+  },
+  {
+   "path": "tests/test_markup_modern.js",
+   "bytes": 2860,
+   "md5": "987c95d4d6098d216abca2d2df50f9eb"
   },
   {
    "path": "tests/test_master_prompt.js",

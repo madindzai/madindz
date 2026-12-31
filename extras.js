@@ -33,7 +33,7 @@ $('newChat').before(btn);
 const sheet=document.createElement('section');sheet.className='sheet';sheet.id='sheetChats';sheet.hidden=true;sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');
 sheet.setAttribute('inert','');sheet.setAttribute('aria-hidden','true');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','chatsTitle');
 sheet.innerHTML=`<div class="gripwrap" data-grip><div class="grip"></div></div>
-<h3 id="chatsTitle">محادثاتي</h3>
+<h2 id="chatsTitle">محادثاتي</h2>
 <p class="lead">المسجل بـ Gmail تتزامن محادثاتو وحدها بين أجهزتو. الضيف محلي على هذا الجهاز برك.</p>
 <label class="srch"><input id="convSearch" type="search" placeholder="ابحث في محادثاتك…" aria-label="ابحث في محادثاتك"></label>
 <label class="chk"><input type="checkbox" id="showArchived"> بيّن المؤرشفة</label>
