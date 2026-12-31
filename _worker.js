@@ -1220,6 +1220,8 @@ function detectSkillIntent(text) {
   // Two ordered requests: final deliverable routes, both steps run.
   if (/(ومن بعد|من بعد|ثم|وبعدها).{0,20}(دير|اعطيني|حضر).{0,15}تمرين/.test(s))
     return "bac";
+  if (/مهمه مركبه|نظم.*مهمه|orchestrate/.test(s)) return "orchestrate";
+  if (/وزع.*وكلاء|وكلاء متعددين|mesh/.test(s)) return "mesh";
   const steps = compoundSteps(text);
   if (steps.length >= 2) {
     const last = steps[steps.length - 1];
