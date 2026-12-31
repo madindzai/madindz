@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5536355,
+ "total_bytes": 5536523,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_headers",
    "bytes": 2811,
-   "md5": "60932403b0b7f0a47ec86607ab32890a"
+   "md5": "720254de8304b747fb1409893a95c122"
   },
   {
    "path": "_routes.json",
@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 601538,
-   "md5": "206bdf36025e0b91b60845be9ce2555f"
+   "md5": "d4f0c899d71a032d0124d363ff34cde8"
   },
   {
    "path": "apple-touch-icon.png",
@@ -422,7 +422,7 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "246209010ce3ca42eda49f76ebe7e5ca"
+   "md5": "b45d71f93635ffb66b0cd9f691f5ae88"
   },
   {
    "path": "integrated.js",
@@ -441,8 +441,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 103859,
-   "md5": "77acc9cf431ab1fc10f8f09118c0f110"
+   "bytes": 104019,
+   "md5": "64289fe93ada27005ea784a12cc07b62"
   },
   {
    "path": "madindz.js",
@@ -1156,8 +1156,8 @@
   },
   {
    "path": "tests/test_adaptive.js",
-   "bytes": 10722,
-   "md5": "1bdc085b200a4bf502e0a8e4998d966e"
+   "bytes": 10724,
+   "md5": "a6a6f6a43de63b0d5da08abc3e7b8b3a"
   },
   {
    "path": "tests/test_adversary_gates.js",
@@ -1166,8 +1166,8 @@
   },
   {
    "path": "tests/test_advice_routing.js",
-   "bytes": 2935,
-   "md5": "c3a0d0d9a16c151dd0fcebf860d46cb5"
+   "bytes": 2937,
+   "md5": "ac7de76ce12bf2c5ae63eae3fe5d41f0"
   },
   {
    "path": "tests/test_agent_safety.py",
@@ -1291,8 +1291,8 @@
   },
   {
    "path": "tests/test_coherence.js",
-   "bytes": 8469,
-   "md5": "70a66bebc833c3da5aac779100b10808"
+   "bytes": 8471,
+   "md5": "7fee9d2d4a902756b946efe61f3341bc"
   },
   {
    "path": "tests/test_composer_bar_pro.js",
@@ -1476,8 +1476,8 @@
   },
   {
    "path": "tests/test_image_radical.js",
-   "bytes": 2278,
-   "md5": "d4081b32831630b97fc88ad8a009cb4c"
+   "bytes": 2280,
+   "md5": "5ec0b3d13d30b4dfbc9e26fa45768457"
   },
   {
    "path": "tests/test_image_webp.js",
