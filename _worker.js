@@ -1043,6 +1043,16 @@ const SKILLS = {
   orchestrate: "تنسيق مهمة مركبة: افهم الهدف، خطط بخطوات قصيرة، اختر الأداة الأأمن، تحقق من النتيجة قبل قول تم، وتوقف بصدق عند غياب دليل.",
   training: "أداة التكوين: خطة تعلّم واقعية حسب المستوى والوقت، وللمتربص في التكوين المهني حسب شعبته وتخصصه ومستوى تأهيله 1-5 بشهادته (CFPS/CAP/CMP/BT/BTS) ونمطه (حضوري/تمهين/عن بعد) ومؤسسته (CFPA/INSFP)، دروس قصيرة وتمارين متدرجة وقياس تقدم؛ لا وعود احتراف سريع ولا مصادر مخترعة. والتكوين فيه كل فئات الصيانة: هواتف وإلكترونيات وحاسوب وشبكات ومعدات وورشات وسيارات وميكانيك وكهرباء وتبريد وتكييف وأجهزة منزلية وسباكة وغاز وتدفئة وبناء وعدد، كل تخصص بشعبته ومستواه وسلامة ورشته وتطبيقه العملي.",
 };
+/* Skill contracts: typed inputs/outputs, tools, checks, proof. */
+const SKILL_CONTRACTS = Object.freeze(Object.fromEntries(
+  Object.keys(SKILLS).map(id => [id, Object.freeze({
+    id, input: "text|voice|image|file", output: "result",
+    tools: ["search", "files"].filter(t =>
+      id === "news" ? t === "search" : true),
+    checks: ["complete", "no-invention", "one-language"],
+    timeoutMs: 45000, proof: "eval",
+  })])));
+
 
 // Personas: quick buttons above composer, each a style + default skill.
 // Whitelisted server-side; client cannot inject a persona prompt.
@@ -8134,7 +8144,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T14:07:34.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T14:11:24.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -9149,7 +9159,7 @@ function taskSpecFrom(body, text, skill) {
     language: ["ar", "fr", "en"].includes(body.language) ? body.language : "ar",
     depth: body.deep === true ? "deep" : "normal", output, attachments,
     missing: [], risk: "internal",
-    acceptance: ["complete", "no_invention", "one_language"] };
+    acceptance: SKILL_CONTRACTS[skill]?.checks || ["complete"] };
 }
 function resultDocFrom(text, spec) {
   const lines = String(text || "").split(/\n+/).map(x => x.trim()).filter(Boolean);

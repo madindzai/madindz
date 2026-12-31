@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 410,
- "total_bytes": 5531318,
+ "file_count": 411,
+ "total_bytes": 5532068,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 600014,
-   "md5": "5e523a5a31b8b18ecd9a88f1ed0b770f"
+   "bytes": 600447,
+   "md5": "537cef16b54799e30636df7e06502d48"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1813,6 +1813,11 @@
    "path": "tests/test_simplify_studio_today_poster.js",
    "bytes": 4098,
    "md5": "58f514517d424c2ed73c39260827a862"
+  },
+  {
+   "path": "tests/test_skill_contracts.js",
+   "bytes": 317,
+   "md5": "3dec92ae0b2b7879f08175a06be6c297"
   },
   {
    "path": "tests/test_skills28_sync.js",
