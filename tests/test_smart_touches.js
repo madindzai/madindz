@@ -25,7 +25,7 @@ ok(madindz.includes('ar-DZ') && integrated.includes("'ar-DZ'") &&
 /* 1+2. Result card actions in one place + three next steps. */
 for (const label of ['انسخ', 'عدّل', 'نزّل', 'شارك'])
   ok(madindz.includes("['" + label + "',false,"), 'result action ' + label);
-ok(madindz.includes('navigator.share') && madindz.includes('madindz-result.txt'),
+ok(madindz.includes('navigator.share') && madindz.includes('loadFilesEngine'),
    'share + download are real executors');
 ok(madindz.includes('edited=v') && madindz.includes('persistChat()'),
    'inline edit updates the saved result');

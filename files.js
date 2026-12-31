@@ -1,0 +1,355 @@
+/* MADINDZ Files: lazy, on-device read/create. No upload, no CDN. */
+(function () {
+  'use strict';
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const clean = s => String(s || '').replace(/\r/g, '').trim();
+  function parseDoc(text) {
+    const lines = clean(text).split('\n');
+    const title = (lines.find(x => x.trim()) || 'MADINDZ')
+      .replace(/^#+\s*/, '').replace(/\*\*/g, '').slice(0, 120);
+    const blocks = [], tables = [];
+    let table = [];
+    const flush = () => {
+      if (table.length) { blocks.push({ type: 'table', rows: table }); tables.push(table); table = []; }
+    };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (/^\|.*\|$/.test(line)) {
+        if (/^\|[\s:|-]+\|$/.test(line)) continue;
+        table.push(line.slice(1, -1).split('|').map(x => x.trim().replace(/\*\*/g, '')));
+        continue;
+      }
+      flush();
+      if (!line) continue;
+      const h = line.match(/^(#{1,3})\s+(.+)$/);
+      if (h) blocks.push({ type: 'heading', level: h[1].length, text: h[2].replace(/\*\*/g, '') });
+      else blocks.push({ type: 'paragraph', text: line.replace(/\*\*/g, '') });
+    }
+    flush();
+    return { title, blocks, tables, text: clean(text) };
+  }
+  const CRC = (() => {
+    const t = [];
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return bytes => {
+      let c = 0xffffffff;
+      for (const b of bytes) c = t[(c ^ b) & 255] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+  })();
+  function zipStore(files) {
+    const parts = [], central = [];
+    let offset = 0;
+    const u16 = n => [n & 255, (n >>> 8) & 255];
+    const u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+    for (const [name, content] of Object.entries(files)) {
+      const nameB = enc.encode(name);
+      const data = typeof content === 'string' ? enc.encode(content) : content;
+      const crc = CRC(data);
+      const local = new Uint8Array([80, 75, 3, 4, ...u16(20), ...u16(0x800),
+        ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length),
+        ...u32(data.length), ...u16(nameB.length), ...u16(0)]);
+      parts.push(local, nameB, data);
+      central.push(new Uint8Array([80, 75, 1, 2, ...u16(20), ...u16(20),
+        ...u16(0x800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc),
+        ...u32(data.length), ...u32(data.length), ...u16(nameB.length),
+        ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), nameB);
+      offset += local.length + nameB.length + data.length;
+    }
+    const centralSize = central.reduce((a, x) => a + x.length, 0);
+    const end = new Uint8Array([80, 75, 5, 6, ...u16(0), ...u16(0),
+      ...u16(Object.keys(files).length), ...u16(Object.keys(files).length),
+      ...u32(centralSize), ...u32(offset), ...u16(0)]);
+    return new Blob([...parts, ...central, end], { type: 'application/zip' });
+  }
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), view = new DataView(buf), out = {};
+    let eocd = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 66000); i--)
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('zip');
+    let p = view.getUint32(eocd + 16, true);
+    const count = view.getUint16(eocd + 10, true);
+    for (let i = 0; i < count; i++) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      const method = view.getUint16(p + 10, true);
+      const size = view.getUint32(p + 20, true);
+      const nameLen = view.getUint16(p + 28, true);
+      const extraLen = view.getUint16(p + 30, true);
+      const commentLen = view.getUint16(p + 32, true);
+      const local = view.getUint32(p + 42, true);
+      const name = dec.decode(b.slice(p + 46, p + 46 + nameLen));
+      const lName = view.getUint16(local + 26, true);
+      const lExtra = view.getUint16(local + 28, true);
+      const start = local + 30 + lName + lExtra;
+      const raw = b.slice(start, start + size);
+      if (method === 0) out[name] = raw;
+      else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const stream = new Blob([raw]).stream()
+          .pipeThrough(new DecompressionStream('deflate-raw'));
+        out[name] = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return out;
+  }
+  const xmlText = (xml, tag) => {
+    const out = [], re = new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>', 'g');
+    let m;
+    while ((m = re.exec(xml))) out.push(m[1].replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
+    return out;
+  };
+  async function extract(file) {
+    const name = String(file.name || 'file');
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    if (file.size > 10 * 1024 * 1024) throw new Error('too_large');
+    if (['txt', 'md', 'csv'].includes(ext)) return { kind: ext, text: await file.text() };
+    const buf = await file.arrayBuffer();
+    if (ext === 'pdf') return { kind: 'pdf', text: await pdfText(buf) };
+    const files = await unzip(buf);
+    const get = n => files[n] ? dec.decode(files[n]) : '';
+    if (ext === 'docx') {
+      const xml = get('word/document.xml');
+      const paras = xml.split(/<w:p[\s>]/).slice(1)
+        .map(p => xmlText(p, 'w:t').join('')).filter(x => x.trim());
+      return { kind: 'docx', text: paras.join('\n') };
+    }
+    if (ext === 'xlsx') {
+      const shared = get('xl/sharedStrings.xml').split(/<si>/).slice(1)
+        .map(x => xmlText(x, 't').join(''));
+      const sheets = Object.keys(files).filter(x => /^xl\/worksheets\/sheet\d+\.xml$/.test(x)).sort();
+      const text = sheets.map((sheet, si) => {
+        const rows = get(sheet).split(/<row[\s>]/).slice(1).map(row => {
+          const cells = [];
+          const re = /<c[^>]*(?:\st="([^"]*)")?[^>]*>([\s\S]*?)<\/c>/g;
+          let m;
+          while ((m = re.exec(row))) {
+            const v = xmlText(m[2], 'v')[0] ?? xmlText(m[2], 't').join('');
+            cells.push(m[1] === 's' ? (shared[Number(v)] || '') : v);
+          }
+          return cells.join(' | ');
+        }).filter(x => x.replace(/[|\s]/g, ''));
+        return '[ورقة ' + (si + 1) + ']\n' + rows.join('\n');
+      }).join('\n\n');
+      return { kind: 'xlsx', text };
+    }
+    if (ext === 'pptx') {
+      const slides = Object.keys(files).filter(x => /^ppt\/slides\/slide\d+\.xml$/.test(x))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      return { kind: 'pptx', text: slides.map((s, i) =>
+        '[شريحة ' + (i + 1) + ']\n' + xmlText(get(s), 'a:t').join('\n')).join('\n\n') };
+    }
+    throw new Error('unsupported');
+  }
+  async function pdfText(buf) {
+    const raw = dec.decode(new Uint8Array(buf));
+    const chunks = [];
+    const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+    let m, page = 0;
+    while ((m = streamRe.exec(raw))) {
+      let content = m[1];
+      const bytes = Uint8Array.from(content, c => c.charCodeAt(0) & 255);
+      try {
+        if (typeof DecompressionStream !== 'undefined') {
+          const stream = new Blob([bytes]).stream()
+            .pipeThrough(new DecompressionStream('deflate'));
+          content = dec.decode(await new Response(stream).arrayBuffer());
+        }
+      } catch (e) { /* plain stream */ }
+      const texts = [];
+      const re = /\((?:\\.|[^\\)])*\)\s*Tj|<([0-9A-Fa-f\s]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
+      let t;
+      while ((t = re.exec(content))) {
+        if (t[1]) {
+          const hex = t[1].replace(/\s/g, '');
+          const bs = [];
+          for (let i = 0; i + 1 < hex.length; i += 2) bs.push(parseInt(hex.slice(i, i + 2), 16));
+          texts.push(bs[0] === 0xfe && bs[1] === 0xff
+            ? new TextDecoder('utf-16be').decode(new Uint8Array(bs.slice(2)))
+            : dec.decode(new Uint8Array(bs)));
+        } else {
+          const src = t[2] || t[0];
+          for (const s of src.matchAll(/\((?:\\.|[^\\)])*\)/g))
+            texts.push(s[0].slice(1, -1).replace(/\\([()\\])/g, '$1')
+              .replace(/\\n/g, '\n').replace(/\\r/g, ''));
+        }
+      }
+      const joined = texts.join(' ').replace(/\s+/g, ' ').trim();
+      if (joined.length > 20) chunks.push('[صفحة ' + (++page) + ']\n' + joined);
+    }
+    if (!chunks.join('').trim()) throw new Error('pdf_no_text');
+    return chunks.join('\n\n');
+  }
+  function docx(doc) {
+    const body = doc.blocks.map(b => {
+      if (b.type === 'table') return '<w:tbl>' + b.rows.map(r => '<w:tr>' +
+        r.map(c => '<w:tc><w:p><w:r><w:t xml:space="preserve">' + esc(c) +
+          '</w:t></w:r></w:p></w:tc>').join('') + '</w:tr>').join('') + '</w:tbl>';
+      const size = b.type === 'heading' ? 32 - b.level * 4 : 24;
+      return '<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:rPr><w:rtl/><w:sz w:val="' +
+        size + '"/>' + (b.type === 'heading' ? '<w:b/>' : '') +
+        '</w:rPr><w:t xml:space="preserve">' + esc(b.text) + '</w:t></w:r></w:p>';
+    }).join('');
+    return zipStore({
+      '[Content_Types].xml': '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+      '_rels/.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+      'word/document.xml': '<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>'
+    });
+  }
+  function xlsx(doc) {
+    const rows = doc.tables[0] || doc.blocks.filter(b => b.type !== 'table')
+      .map(b => b.text.split(/\t|،|,/).map(x => x.trim()));
+    const col = n => { let s = ''; n++; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
+    const sheet = rows.map((r, i) => '<row r="' + (i + 1) + '">' + r.map((c, j) => {
+      const num = /^-?\d+(?:\.\d+)?$/.test(String(c).trim());
+      return '<c r="' + col(j) + (i + 1) + '"' + (num ? '' : ' t="inlineStr"') + '>' +
+        (num ? '<v>' + esc(c) + '</v>' : '<is><t>' + esc(c) + '</t></is>') + '</c>';
+    }).join('') + '</row>').join('');
+    return zipStore({
+      '[Content_Types].xml': '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+      '_rels/.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="MADINDZ" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      'xl/worksheets/sheet1.xml': '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews><sheetData>' + sheet + '</sheetData></worksheet>'
+    });
+  }
+  function pptx(doc) {
+    const slides = [];
+    let cur = { title: doc.title, lines: [] };
+    for (const b of doc.blocks) {
+      if (b.type === 'heading' && cur.lines.length) { slides.push(cur); cur = { title: b.text, lines: [] }; }
+      else if (b.type === 'table') cur.lines.push(...b.rows.map(r => r.join(' | ')));
+      else if (b.text !== doc.title) cur.lines.push(b.text);
+      if (cur.lines.length >= 8) { slides.push(cur); cur = { title: doc.title, lines: [] }; }
+    }
+    if (cur.lines.length || !slides.length) slides.push(cur);
+    const files = {
+      '[Content_Types].xml': '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+        slides.map((_, i) => '<Override PartName="/ppt/slides/slide' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('') + '</Types>',
+      '_rels/.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>',
+      'ppt/presentation.xml': '<?xml version="1.0"?><p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst>' +
+        slides.map((_, i) => '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 1) + '"/>').join('') +
+        '</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/></p:presentation>',
+      'ppt/_rels/presentation.xml.rels': '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        slides.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (i + 1) + '.xml"/>').join('') + '</Relationships>'
+    };
+    slides.forEach((s, i) => {
+      const shape = (id, y, text, size, bold) =>
+        '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+        '<p:spPr><a:xfrm><a:off x="685800" y="' + y + '"/><a:ext cx="10820400" cy="900000"/></a:xfrm></p:spPr>' +
+        '<p:txBody><a:bodyPr wrap="square"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr rtl="1"/><a:r><a:rPr lang="ar-DZ" sz="' + size + '"' +
+        (bold ? ' b="1"' : '') + '/><a:t>' + esc(text) + '</a:t></a:r></a:p></p:txBody></p:sp>';
+      files['ppt/slides/slide' + (i + 1) + '.xml'] =
+        '<?xml version="1.0"?><p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree>' +
+        shape(2, 457200, s.title, 3200, true) +
+        s.lines.map((line, j) => shape(3 + j, 1500000 + j * 600000, line, 2000, false)).join('') +
+        '</p:spTree></p:cSld></p:sld>';
+    });
+    return zipStore(files);
+  }
+  async function pdf(doc) {
+    if (typeof document === 'undefined') throw new Error('pdf_browser');
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240; canvas.height = 1754;
+    const x = canvas.getContext('2d');
+    const pages = [];
+    let y = 120;
+    const newPage = () => {
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1240, 1754);
+      x.fillStyle = '#111827'; x.textAlign = 'right'; y = 120;
+    };
+    const wrap = (text, size, bold) => {
+      x.font = (bold ? '700 ' : '') + size + 'px system-ui, sans-serif';
+      const words = String(text).split(/\s+/), lines = [];
+      let line = '';
+      for (const w of words) {
+        if (x.measureText(line + ' ' + w).width > 1040 && line) { lines.push(line); line = w; }
+        else line = line ? line + ' ' + w : w;
+      }
+      if (line) lines.push(line);
+      return lines;
+    };
+    newPage();
+    for (const b of doc.blocks) {
+      const rows = b.type === 'table' ? b.rows.map(r => r.join(' | ')) : [b.text];
+      for (const row of rows) {
+        const size = b.type === 'heading' ? 44 - b.level * 5 : 32;
+        for (const line of wrap(row, size, b.type === 'heading')) {
+          if (y > 1640) { pages.push(canvas.toDataURL('image/jpeg', .88)); newPage(); }
+          x.font = (b.type === 'heading' ? '700 ' : '') + size + 'px system-ui, sans-serif';
+          x.fillText(line, 1140, y); y += size * 1.55;
+        }
+        y += 18;
+      }
+    }
+    pages.push(canvas.toDataURL('image/jpeg', .88));
+    const objects = [], offsets = [];
+    const add = s => { objects.push(typeof s === 'string' ? enc.encode(s) : s); return objects.length; };
+    const pageIds = [], contentIds = [], imageIds = [];
+    add('<< /Type /Catalog /Pages 2 0 R >>');
+    add('');
+    for (const dataUrl of pages) {
+      const jpeg = Uint8Array.from(atob(dataUrl.split(',')[1]), c => c.charCodeAt(0));
+      const imgId = add(new Uint8Array([...enc.encode(
+        '<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 ' +
+        '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
+        jpeg.length + ' >>\nstream\n'), ...jpeg, ...enc.encode('\nendstream')]));
+      const content = 'q 595 0 0 842 0 0 cm /Im0 Do Q';
+      const contentId = add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+      const pageId = add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] ' +
+        '/Resources << /XObject << /Im0 ' + imgId + ' 0 R >> >> /Contents ' + contentId + ' 0 R >>');
+      imageIds.push(imgId); contentIds.push(contentId); pageIds.push(pageId);
+    }
+    objects[1] = enc.encode('<< /Type /Pages /Kids [' +
+      pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + pageIds.length + ' >>');
+    let out = [enc.encode('%PDF-1.4\n')], pos = out[0].length;
+    objects.forEach((obj, i) => {
+      offsets[i] = pos;
+      const head = enc.encode((i + 1) + ' 0 obj\n'), tail = enc.encode('\nendobj\n');
+      out.push(head, obj, tail); pos += head.length + obj.length + tail.length;
+    });
+    const xref = pos;
+    let tail = 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+    for (const off of offsets) tail += String(off).padStart(10, '0') + ' 00000 n \n';
+    tail += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    out.push(enc.encode(tail));
+    return new Blob(out, { type: 'application/pdf' });
+  }
+  async function create(text, format) {
+    const doc = parseDoc(text);
+    const base = doc.title.replace(/[^\p{L}\p{N} -]/gu, '').trim().slice(0, 50) || 'madindz-result';
+    let blob;
+    if (format === 'docx') blob = docx(doc);
+    else if (format === 'xlsx') blob = xlsx(doc);
+    else if (format === 'pptx') blob = pptx(doc);
+    else if (format === 'pdf') blob = await pdf(doc);
+    else if (format === 'csv') {
+      const rows = doc.tables[0] || doc.blocks.map(b => [b.text || '']);
+      blob = new Blob(['\ufeff' + rows.map(r => r.map(c =>
+        '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')],
+        { type: 'text/csv;charset=utf-8' });
+    } else if (format === 'html') {
+      blob = new Blob(['<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>' +
+        esc(doc.title) + '</title><body style="font-family:system-ui;line-height:1.8;max-width:800px;margin:auto;padding:24px">' +
+        doc.blocks.map(b => b.type === 'table'
+          ? '<table border="1" cellspacing="0" cellpadding="8">' + b.rows.map(r =>
+            '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>'
+          : '<' + (b.type === 'heading' ? 'h' + b.level : 'p') + '>' + esc(b.text) +
+            '</' + (b.type === 'heading' ? 'h' + b.level : 'p') + '>').join('') + '</body></html>'],
+        { type: 'text/html;charset=utf-8' });
+    } else blob = new Blob([doc.text], { type: 'text/plain;charset=utf-8' });
+    const ext = format === 'md' ? 'md' : format;
+    return { blob, filename: base + '.' + ext, title: doc.title,
+      preview: doc.text.slice(0, 600), blocks: doc.blocks.length,
+      tables: doc.tables.length };
+  }
+  window.MADINDZFiles = { extract, create, parseDoc, _zipStore: zipStore, _unzip: unzip };
+})();

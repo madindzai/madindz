@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=701359375828';s.integrity='sha384-zpi6jduCcPuyVfc4TsHePk/vol6/pjznDF7xFnhM2p4dv/o3291a/svj8OwpY8rw';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=e332e13dc0be';s.integrity='sha384-TKRnyFl7f5lbH6Hn0gIggeIa+N5TQDS6iEqFI5eO77ZF9z9hLYAje1J2fA7G2b2P';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -602,7 +602,7 @@ function setRunning(on){
   $("runCmd").disabled = on;
   $("cancelBtn").hidden = !on;
   document.querySelectorAll("#textCard textarea, #textCard button, #textCard input")
-    .forEach(b => b.disabled = on);
+    .forEach(b => { if (b.id !== "cancelBtn") b.disabled = on; });
   if (on) { const lb = $("logBox"); if (lb) lb.open = false;
     lastLogPhase = ""; lastLogPct = -10; }
 }
@@ -610,7 +610,7 @@ $("cancelBtn").onclick = () => {
   if (!running) return;
   cancelled = true;
   if (ffmpeg) { try { ffmpeg.terminate(); } catch (e) {} }
-  ffmpeg = null; loading = null;
+  ffmpeg = null; loading = null; setRunning(false);
   status("أوقفت المعالجة. يمكنك البدء من جديد.");
 };
 $("download").addEventListener("click", e => {
