@@ -11,3 +11,5 @@
 - Poster متوقف مؤقتاً بقرار المالك في 2026-12-31؛ لا يُبنى عليه في دفعة الأساس.
 - الأولوية: ثقة وجذر وأساس، ثم ملفات قراءة وإنشاء، ثم إعدادات وأدوات ومهارات، ثم ربط اختياري.
 - الوثائق التاريخية لا تقود العمل؛ عند التعارض هذا الملف والكود الحي أولاً.
+
+Storage map 2026-12-31: v8 prefs unified; lang authority separate; conversations/memory/draft/device separate by purpose, migrate stage by stage without deleting user memory.
