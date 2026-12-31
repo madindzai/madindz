@@ -5205,6 +5205,15 @@ const AGENT_TOOLS = Object.freeze({
   answer: { kind: "internal", approval: false, args: ["goal"],
     description: "Answer directly inside the chat",
     permission: "safe", timeoutMs: 20000, result: "ready_text" },
+  generate_image: { kind: "internal", approval: false, args: ["goal"],
+    description: "Generate an image with FLUX inside the chat",
+    permission: "safe", timeoutMs: 60000, result: "image" },
+  make_file: { kind: "internal", approval: false, args: ["goal"],
+    description: "Create a downloadable file on the device",
+    permission: "safe", timeoutMs: 20000, result: "file" },
+  save_drive: { kind: "external", approval: true, args: ["target"],
+    description: "Save result to the user MADINDZ Drive folder",
+    permission: "confirm", timeoutMs: 30000, result: "drive_file" },
   publish: { kind: "external", approval: true, args: ["target"],
     description: "Publish outside MADINDZ (never executed here)",
     permission: "confirm", timeoutMs: 0, result: "approval_required" },
@@ -8144,7 +8153,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T14:33:31.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T15:21:29.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
