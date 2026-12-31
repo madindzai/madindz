@@ -24,10 +24,10 @@ ok(!replyQualityBad('يظهر لاعب كرة قدم في ملعب مضيء لي
 ok(!repetitionLoopBad('أولاً اغسل يديك، ثم جففهما، ثم ضع الكريم، وكرر ذلك صباحاً ومساءً كل يوم بانتظام.'),
   'normal list not a loop');
 // Wiring: every vision provider escalates on quality, not only failure.
-ok(w.includes('budget, visionAccept)') && w.includes('visionFallback(env, visionPrompt, image, budget, visionAccept)'),
+ok(w.includes('budget, visionAccept)') && w.includes('visionFallback(env, visionPrompt, image, budget, visionAccept, visionGen)'),
   'chat vision accept wired');
 ok((w.match(/accept\(text/g) || []).length >= 3, 'groq/openrouter/gemini accept');
-ok(w.includes('frequency_penalty: GEN.image.frequency_penalty'), 'vision frequency penalty');
+ok(w.includes('frequency_penalty: gen.frequency_penalty'), 'vision frequency penalty');
 ok(w.includes('لا تخترع قبعة أو حذاء'), 'visible-only prompt');
 ok(w.includes('رداً طبيعياً مباشراً'), 'natural reply prompt');
 ok(w.includes('poisoned/looped cache'), 'cache gate');

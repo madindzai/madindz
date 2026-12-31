@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 405,
- "total_bytes": 5450163,
+ "file_count": 406,
+ "total_bytes": 5469509,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -161,8 +161,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 582629,
-   "md5": "163b19ba4b4eeb826802f1dae4eb6fd0"
+   "bytes": 594655,
+   "md5": "fb06498cd2e49d147873d635755162d4"
   },
   {
    "path": "apple-touch-icon.png",
@@ -412,7 +412,7 @@
   {
    "path": "index.html",
    "bytes": 31038,
-   "md5": "ab1206d3cbd47e499c370fbd1addb6fa"
+   "md5": "0ced6bbc0055343387e8ac30f888c5b5"
   },
   {
    "path": "integrated.js",
@@ -436,8 +436,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 151917,
-   "md5": "8de3e7815768b8a3ac530b8717e4cf50"
+   "bytes": 151910,
+   "md5": "f45a0ebd6d66f18ccbd3279531f854b2"
   },
   {
    "path": "manifest.webmanifest",
@@ -1176,8 +1176,8 @@
   },
   {
    "path": "tests/test_ai_lessons2.js",
-   "bytes": 4590,
-   "md5": "34767dbe99d9874155d7d05270c2d997"
+   "bytes": 4595,
+   "md5": "d5d52140231dd316bf91fa9519c0773f"
   },
   {
    "path": "tests/test_answer_quality.js",
@@ -1193,6 +1193,11 @@
    "path": "tests/test_assistant_quality.js",
    "bytes": 2502,
    "md5": "95b6a04eb543f088318f88619f769672"
+  },
+  {
+   "path": "tests/test_attach_test_prompt.js",
+   "bytes": 7317,
+   "md5": "bff8abbfd3fd6a84e95cb7b9eccd7adf"
   },
   {
    "path": "tests/test_audit_fingerprints.js",
@@ -1921,8 +1926,8 @@
   },
   {
    "path": "tests/test_vision_loop_natural.js",
-   "bytes": 3251,
-   "md5": "4fce80b442ea831154e27b428fa9f24b"
+   "bytes": 3256,
+   "md5": "bd52baa438e19360201c1eccc6b361fc"
   },
   {
    "path": "tests/test_visitor_hang.js",

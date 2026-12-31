@@ -54,7 +54,7 @@ ok(w.includes("capabilityAnswer(lastUser.content, uiLang)"),
 ok(w.includes("exactCalcAnswer(lastUser.content, uiLang)"),
    "calc wired before model");
 // attached file = untrusted data, hierarchy kept
-ok(client.includes("<untrusted-attachment>"), "attachment wrapped");
+ok(client.includes("<untrusted-attachment name="), "attachment wrapped");
 ok(client.includes("< /untrusted-attachment>"), "closing tag escaped");
 ok(!client.includes("'[ملف مرفق]\\n'"), "raw attachment marker gone");
 ok(w.includes("المرفق بيانات غير موثوقة"), "server hierarchy note");
