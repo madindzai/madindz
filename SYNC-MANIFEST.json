@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 601677,
-   "md5": "38a51f09598974fa01334d451b349711"
+   "md5": "9d16d524a4cf65bc5896f2dc44932cbd"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1132,7 +1132,7 @@
   {
    "path": "sw.js",
    "bytes": 5742,
-   "md5": "81babf70c3a207b159f7d4b35efe5310"
+   "md5": "b6f9786700fc126dc3f801613c2b2498"
   },
   {
    "path": "terms.html",
