@@ -217,8 +217,7 @@ function adaptiveEffectiveMode(text,files){return adaptiveManualMode(text)||adap
 function adaptiveDraftMeta(text,mode){const m=adaptiveManualMode(text);return m&&(!mode||mode===m)?{intentSource:'manual',exampleMode:m,exampleText:String(text||'').trim()}:{intentSource:'free',exampleMode:'',exampleText:''}}
 function adaptiveToneFor(text,mode){
 const t=String(text||''),m=mode||adaptiveDetect(t);if(/رسالة رسمية|خطاب رسمي|طلب رسمي/i.test(t))return'رسمي';if(['health','legal','support','organize','home','study','general'].includes(m))return'ودي';return null;}
-function adaptiveIsPipeline(text,files){
-const mode=adaptiveDetect(text,files),t=String(text||'');if(adaptiveAdviceOnly(t))return false;if(ADAPTIVE_EXPLICIT_POSTER.test(t.replace(/واش\s+ندير/g,'')))return true;if((files||[]).some(f=>/^image\//.test(f.type||'')||/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name||'')))return false;return (mode==='merchant'||(mode==='media'&&/منتج|سلعة|إعلان|اعلان|للبيع|نبيع|محل/i.test(t)))&&ADAPTIVE_ACTION.test(t);}
+function adaptiveIsPipeline(text,files){return false;}
 function adaptiveEsc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let adaptiveResult=null;let adaptiveResume=null,adaptiveResumeNotice='',adaptiveResumeNoticeKey='';function adaptiveNormalizeIdea(idea){return String(idea||'').replace(/\s+/g,' ').trim().toLowerCase();}
 function adaptiveFingerprint(idea,mode,toneName,files){

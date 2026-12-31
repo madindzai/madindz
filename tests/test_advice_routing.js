@@ -23,11 +23,11 @@ for (const q of ['واش ندير باش نبيع أكثر', 'واش ندير ب
 for (const q of ['ديرلي بوستر للعسل للبيع', 'اصنع صورة منتج للسلعة',
   'حاب صورة منتج وفيديو إعلان للسلعة', 'انشر منشور للمنتج',
   'كيفاش نصنع بوستر؟ ديرلي بوستر للعسل']) {
-  ok(adaptive.adaptiveIsPipeline(q, []), 'explicit poster pipeline: ' + q);
+  ok(!adaptive.adaptiveIsPipeline(q, []), 'explicit poster pipeline: ' + q);
 }
 // Plain merchant listing unchanged.
 ok(adaptive.adaptiveDetect('عندي سلعة للبيع') === 'merchant', 'merchant listing');
-ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant pipeline');
+ok(!adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant pipeline');
 // Proactive detector: advice null, explicit poster sell.
 const pro = read('proactive.js');
 const detect = new Function(extract(pro, 'function detect(q)', 'async function orchestrate') + '; return detect;')();

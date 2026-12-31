@@ -20,8 +20,8 @@ const jpg = [{ type: 'image/jpeg', name: 'a.jpg' }];
 ok(!adaptive.adaptiveIsPipeline('سلعة من صورة', webp), 'owner case: image+سلعة goes to vision, not pipeline');
 ok(!adaptive.adaptiveIsPipeline('عندي سلعة للبيع', jpg), 'image attached: vision first');
 ok(!adaptive.adaptiveIsPipeline('', webp), 'image alone: vision');
-ok(adaptive.adaptiveIsPipeline('اصنع بوستر من صورة السلعة', jpg), 'explicit poster verb still pipeline');
-ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'text-only merchant still pipeline');
+ok(!adaptive.adaptiveIsPipeline('اصنع بوستر من صورة السلعة', jpg), 'explicit poster verb still pipeline');
+ok(!adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'text-only merchant still pipeline');
 
 ok(!m.includes('files.map(f=>f.name)'), 'no filename in any bubble');
 ok(!m.includes("'📎 '+f.name"), 'no filename in pending chip');

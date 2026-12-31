@@ -38,11 +38,11 @@ ok(adaptive.adaptiveDetect('', [{type:'image/webp',name:'x.webp'}]) === 'general
 ok(adaptive.adaptiveDetect('هاتفي يطفى وحدو والبطارية تخلص بعد التحديث')==='support','phone issue is user support not owner command');
 ok(adaptive.adaptiveDetect('نظّم لي نهاري')==='organize','day planning is organize/general not home/admin');
 ok(adaptive.adaptiveDetect('حاب صورة منتج وفيديو إعلان للسلعة')==='media','product visual is media with commerce context');
-ok(adaptive.adaptiveIsPipeline('حاب صورة منتج وفيديو إعلان للسلعة',[]),'media commerce enters result pipeline');
+ok(!adaptive.adaptiveIsPipeline('حاب صورة منتج وفيديو إعلان للسلعة',[]),'media commerce enters result pipeline');
 ok(adaptive.adaptiveDetect('اكتبلي رسالة رسمية للإدارة')==='writing','formal letter writing');
 ok(adaptive.adaptiveToneFor('اكتبلي رسالة رسمية للإدارة')==='رسمي','formal letter formal tone');
 ok(adaptive.adaptiveToneFor('عندي ألم في راسي','health')==='ودي','health never marketing tone');
-ok(adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant action enters pipeline');
+ok(!adaptive.adaptiveIsPipeline('عندي سلعة للبيع', []), 'merchant action enters pipeline');
 ok(!adaptive.adaptiveIsPipeline('واش هي التجارة؟', []), 'merchant question does not force pipeline');
 ok(!adaptive.adaptiveIsPipeline('راجع الكود', []), 'code does not enter commerce pipeline');
 

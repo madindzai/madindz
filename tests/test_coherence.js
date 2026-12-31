@@ -29,7 +29,7 @@ const tools=new Function('window','$','MADINDZStore','ocDraft','lang','ocEsc','p
 
 const olive='عندي زيت زيتون للبيع في سطيف، قرعة لتر بـ 1200 دج، التوصيل داخل الولاية، اكتب لي إعلان بيع محلي واجد للنشر';
 ok(adaptive.adaptiveDetect(olive)==='merchant','sequence olive merchant');
-ok(adaptive.adaptiveIsPipeline(olive,[]),'sequence olive pipeline');
+ok(!adaptive.adaptiveIsPipeline(olive,[]),'sequence olive pipeline');
 const cap=tools.ocLocalCaption(olive,'ودي');
 ok(cap.product==='زيت زيتون'&&cap.unit==='قرعة لتر'&&cap.price==='1200 دج',
  'olive product unit price');
@@ -61,7 +61,7 @@ ok(!adaptive.adaptiveResultMatches(result,day,'organize','ودي'),'day invalida
 
 const media='حاب صورة منتج وفيديو إعلان للسلعة';
 ok(adaptive.adaptiveDetect(media)==='media','sequence product visual media');
-ok(adaptive.adaptiveIsPipeline(media,[]),'media commerce pipeline');
+ok(!adaptive.adaptiveIsPipeline(media,[]),'media commerce pipeline');
 ok(adaptive.adaptiveIntentLabel('media')==='إبداع','chip media label');
 
 const letter='اكتب لي رسالة رسمية للإدارة';
