@@ -7,6 +7,7 @@
 // No secrets in code: bindings + Worker secrets only.
 
 const TEXT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const CODE_MODEL = "@cf/qwen/qwen2.5-coder-32b-instruct";
 // Fast tier for short/simple turns (verified in Workers AI catalog):
 // 8B FP8 decodes several times faster than 70B; complex skills stay on 70B.
 // @cf/meta/llama-3.1-8b-instruct-fp8 was deprecated 2026-11-20 (410/5028,
@@ -6691,7 +6692,7 @@ async function handleChat(request, env, ctx) {
         " خارجي توقف واطلب موافقة الإنسان صراحة. جهّز واعرض للمراجعة.";
     }
   }
-  const model = deep || route.tier !== "fast" ? TEXT_MODEL : FAST_MODEL;
+  const model = skill === "code" ? CODE_MODEL : deep || route.tier !== "fast" ? TEXT_MODEL : FAST_MODEL;
   const plan = modelPlan(skill, workText,
     ["dz","franco","tn","ma","eg"].includes(userLang) ? (userLang === "franco" ? "dz" : userLang) : null, grounded);
   if (deep || deepFollow) { plan.tier = "complex"; plan.complexity = { ...plan.complexity, band: "complex", deep: true }; }
