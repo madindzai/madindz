@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5533828,
+ "total_bytes": 5533674,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 601091,
-   "md5": "8891e4b61c5e869b4eb3418f4730df4d"
+   "md5": "83cda86efeeed1d21f5b929b896800fe"
   },
   {
    "path": "apple-touch-icon.png",
@@ -422,12 +422,12 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "e55bd820a1f114c2142fd37e35c337b7"
+   "md5": "a66b4c24b66466d52a666c1b9acca524"
   },
   {
    "path": "integrated.js",
-   "bytes": 126421,
-   "md5": "845ea12da4bfcb519610458442b0f776"
+   "bytes": 126267,
+   "md5": "5062406e84d8de86615d9a03da0b765e"
   },
   {
    "path": "madindz-bridge.zip",
