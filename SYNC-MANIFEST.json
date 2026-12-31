@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 410,
- "total_bytes": 5531201,
+ "total_bytes": 5531318,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 600014,
-   "md5": "33cc2b60bf056977cf2d5c444eb7d262"
+   "md5": "5e523a5a31b8b18ecd9a88f1ed0b770f"
   },
   {
    "path": "apple-touch-icon.png",
@@ -422,12 +422,12 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "3c7ba4578ef4546c9dc6d1eff8d0ee48"
+   "md5": "dc2aff7ac8779c884e4552cc92dd8212"
   },
   {
    "path": "integrated.js",
-   "bytes": 126600,
-   "md5": "b6bb9bd5f3c42c961c1d252efec3c512"
+   "bytes": 126741,
+   "md5": "e61a1d6ffdb414c70469dcb1c85a8019"
   },
   {
    "path": "madindz-bridge.zip",
@@ -1741,8 +1741,8 @@
   },
   {
    "path": "tests/test_reply_clean.js",
-   "bytes": 3896,
-   "md5": "7a80fbbd293aeea6fa141026eda5f8b0"
+   "bytes": 3872,
+   "md5": "41ff070e7ff70021cb869b506e37f248"
   },
   {
    "path": "tests/test_reply_no_blink_fast.js",
