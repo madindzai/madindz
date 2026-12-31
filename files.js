@@ -336,7 +336,7 @@
       blob = new Blob(['\ufeff' + rows.map(r => r.map(c =>
         '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')],
         { type: 'text/csv;charset=utf-8' });
-    } else if (format === 'html') {
+    } else if (format === 'ics') { blob = new Blob(['BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:'+doc.title+'\r\nDESCRIPTION:'+doc.text.replace(/\n/g,'\\n')+'\r\nEND:VEVENT\r\nEND:VCALENDAR'],{type:'text/calendar'}); } else if (format === 'html') {
       blob = new Blob(['<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>' +
         esc(doc.title) + '</title><body bgcolor="#14112a" text="#ffffff" style="font-family:system-ui;line-height:1.8;max-width:800px;margin:auto;padding:24px">' +
         doc.blocks.map(b => b.type === 'table'
