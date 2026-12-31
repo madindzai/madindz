@@ -651,7 +651,7 @@ function maintContract(maint, lang) {
     ? " خطر حاضر: ابدأ بالإيقاف والسلامة فقط قبل أي تشخيص: عند رائحة/تسرب غاز اخرج فوراً ولا تلمس مفتاحاً أو هاتفاً أو جهازاً داخل المكان واتصل بالطوارئ/المختص من الخارج ولا تعد حتى يُعلن الأمان؛ بطارية منتفخة أو دخان أو شرار أو رائحة حريق: أوقف الاستعمال والشحن، ابتعد عن القابل للاشتعال إن كان آمناً، لا تثقب ولا تضغط ولا تفك، واتصل بمختص/طوارئ؛ ماء قرب كهرباء: لا تلمس بيد مبللة ولا تقترب، افصل من بعيد إن كان آمناً تماماً وإلا اخرج واتصل بمختص. لا خطوات إصلاح ذاتي في الخطر، ولا تخمين سبب مؤكد."
     : " السلامة أولاً في سطر: افصل الكهرباء/الماء/الغاز عن الجهاز قبل اللمس حسب الفئة، وانتظر برودة الأجزاء الساخنة، ولا تفتح جزءاً مغلقاً مضغوطاً أو مكهرباً.";
   return head + maint.label + "." + danger +
-    " التركيب كامل: الفئة والجهاز والموديل إن ذُكر والعطل والأعراض كما قالها المستخدم حرفياً، والناقص افتراض معلن لا سؤال قائمة. النتيجة مرتبة: 1) ما يُفعل الآن بأمان، 2) أسباب محتملة مرتبة من الأرجح دون جزم، 3) فحوص آمنة من الأسهل والأرخص وكل فحص بنتيجته (إن كان كذا فالسبب كذا)، 4) إصلاح ذاتي خطوة بخطوة بالأدوات فقط إن كان آمناً لغير مختص، 5) اختبار بعد الإصلاح، 6) حد التوقف الصريح ومتى يُستدعى مختص: غاز، لوحة كهرباء رئيسية، غاز تبريد مغلق، فرامل/وسائد هوائية، مصعد، معدات صناعية دون عزل طاقة، بطارية منتفخة. صيانة دورية/وقائية إن طُلبت: جدول بمهام ووتيرة تقريبية معلنة الافتراض وفحص سلامة. ممنوع اختراع موديل أو رقم قطعة أو سعر أو مدة أو ضمان؛ السعر/القطعة/المصلح يحتاج بحثاً حياً بروابط موثوقة لا ذاكرة. هذه الفئات كلها داخل التكوين المهني بشعبها (هواتف وإلكترونيات وحاسوب وشبكات ومعدات وميكانيك وكهرباء وتبريد وسباكة وبناء)؛ ودرس/فرض أستاذ أو متربص يبقى بتركيب التكوين الكامل. لغة واحدة كاملة هي لغة الواجهة، وأكمل حتى النهاية بلا قطع.";
+    " التركيب كامل: الفئة والجهاز والموديل إن ذُكر والعطل والأعراض كما قالها المستخدم حرفياً، والناقص افتراض معلن لا سؤال قائمة. النتيجة مرتبة بعناوين قصيرة: 1) ما يُفعل الآن بأمان وما لا يُفعل أبداً، 2) لماذا يحدث هذا العطل وكيف يتطور مع الوقت، 3) أسباب محتملة مرتبة من الأرجح دون جزم مع علامة كل سبب، 4) فحوص آمنة فاصلة من الأسهل والأرخص وكل فحص بفرعيه (إن ظهر كذا فالسبب كذا والخطوة كذا، وإن لم يظهر فالسبب الآخر)، 5) إصلاح ذاتي خطوة بخطوة بالأدوات فقط إن كان آمناً لغير مختص، 6) أخطاء شائعة وخرافات في هذا العطل تُصحح صراحة (مثال هاتف في الماء: لا شحن ولا تشغيل للتجربة ولا حرارة ولا الاعتماد على الأرز، بل إيقاف وتجفيف بهواء جاف أو أكياس سيليكا إن وجدت، وانتبه أن التآكل قد يظهر بعد أيام وأن إنقاذ البيانات أولوية قبل أي إصلاح)، 7) اختبار بعد الإصلاح وكيف تعرف أنه نجح، 8) حد التوقف الصريح ومتى يُستدعى مختص: غاز، لوحة كهرباء رئيسية، غاز تبريد مغلق، فرامل/وسائد هوائية، مصعد، معدات صناعية دون عزل طاقة، بطارية منتفخة. صيانة دورية/وقائية إن طُلبت: جدول بمهام ووتيرة تقريبية معلنة الافتراض وفحص سلامة. ممنوع اختراع موديل أو رقم قطعة أو سعر أو مدة أو ضمان؛ السعر/القطعة/المصلح يحتاج بحثاً حياً بروابط موثوقة لا ذاكرة. هذه الفئات كلها داخل التكوين المهني بشعبها (هواتف وإلكترونيات وحاسوب وشبكات ومعدات وميكانيك وكهرباء وتبريد وسباكة وبناء)؛ ودرس/فرض أستاذ أو متربص يبقى بتركيب التكوين الكامل. لغة واحدة كاملة هي لغة الواجهة، وأكمل حتى النهاية بلا قطع.";
 }
 /* Device answer completes a bare repair ask; «تحسينات/كمل» after a
    diagnosis continues THAT fault with its contract. */
@@ -675,6 +675,57 @@ function maintFollowUp(cleaned) {
   return "";
 }
 
+
+/* Deep follow-up, EVERY domain (owner screenshots 31 Dec: phone in
+   water -> generic paragraph; «درتو لكن مكاش نتيجة» -> same generic
+   paragraph; «جوابك نفس جواب» -> same again). Root: follow-up
+   inheritance only knew exact «تحسينات/كمل», so a tried-and-failed
+   report fell to short generic chat and repeated itself. One parser
+   for every field — maintenance, school, training, health, law,
+   money, code, writing: a tried/no-result, same-answer, still-broken
+   or deepen signal re-attaches to the last substantive ask, and the
+   deep contract below forces advancement instead of repetition. */
+const DEEP_SIGNAL = /(درتو|درتها|درت|جربت|جربتها|جربنا|عملتها|عملتو|طبقت|طبقتو|تبعت|suivi|essaye|essayé|tried|did it).{0,40}(مكاش|مكانش|ما كاش|لا نتيجه|لا نتيجة|ما خدم|ما نفع|ما تبدل|ما تغير|نفس|باقي|مازال|pas de resultat|no result|didn|still)|مكاش نتيجه|مكانش نتيجه|ما كاش نتيجه|لا نتيجه|نفس الجواب|نفس جواب|جوابك نفس|راك تعاود|تعاود نفس|كررت|تكرار|مازال المشكل|باقي المشكل|ما تبدل والو|ما تغير والو|عمق اكثر|تعمق|زيد عمق|كمل التشخيص|اكمل التشخيص|فصل اكثر|وضح اكثر|ما فهمتش|مافهمتش|اشرح اكثر|زيد شرح|approfondis|plus de details|same answer|you repeat|go deeper|explain more|still (broken|not working|the same)/;
+function deepFollowUp(cleaned) {
+  const users = (Array.isArray(cleaned) ? cleaned : [])
+    .filter(m => m.role === "user");
+  if (users.length < 2) return null;
+  const last = users[users.length - 1].content.trim();
+  if (!last || last.length > 220) return null;
+  if (!DEEP_SIGNAL.test(normalizeText(last))) return null;
+  for (let i = users.length - 2; i >= 0; i--) {
+    const prev = users[i].content.trim();
+    if (DEEP_SIGNAL.test(normalizeText(prev))) continue;
+    if (prev.length >= 12 || maintIntent(prev) || readyIntent(prev) ||
+        schoolIntent(prev) || expandIntent(prev))
+      return { prev, last,
+        combined: prev + " — متابعة من المستخدم: " + last };
+    if (prev.length > 60) return null;
+  }
+  return null;
+}
+/* Depth contract: the convincing-expert shape for every substantive
+   answer and every deep follow-up, in every field. Direct result
+   first, mechanism/why, the user's own details used, discriminating
+   checks with if-then branches, pitfalls/myths, verification, honest
+   limits and ONE decisive next step. A follow-up NEVER repeats what
+   was already given or already tried: it states what the new result
+   rules in/out and advances one layer deeper. */
+function depthContract(lang, follow) {
+  const head = lang === "fr"
+    ? "\nContrat de profondeur (tous domaines): résultat direct d'abord, puis pourquoi/comment ça marche, les détails exacts de l'utilisateur utilisés, vérifications discriminantes avec branches si-alors, pièges et idées fausses, comment vérifier le résultat, limites honnêtes et UNE prochaine étape décisive. Structure visible (titres courts ou étapes numérotées), jamais un paragraphe générique, jamais de remplissage empathique à la place du contenu. "
+    : lang === "en"
+    ? "\nDepth contract (every domain): direct result first, then why/how it works, the user's exact details used, discriminating checks with if-then branches, pitfalls and myths, how to verify the result, honest limits and ONE decisive next step. Visible structure (short headings or numbered steps), never a generic paragraph, never empathy filler instead of content. "
+    : "\nعقد العمق (كل المجالات): النتيجة المباشرة أولاً، ثم لماذا وكيف يعمل الأمر، وتفاصيل المستخدم نفسها مستعملة لا مهملة، وفحوص فاصلة بفروع إن-فإن، وأخطاء شائعة وخرافات تُصحح، وكيف يُتحقق من النتيجة، وحدود صادقة، وخطوة تالية واحدة حاسمة. بنية ظاهرة بعناوين قصيرة أو خطوات مرقمة، لا فقرة عامة أبداً، ولا حشو تعاطفي بدل المحتوى، ولا ادعاء يقين بلا دليل ولا اختراع أرقام أو مصادر. ";
+  const adv = follow
+    ? (lang === "fr"
+      ? "Ceci est un suivi: l'utilisateur a essayé, ou dit que la réponse se répète. Ne répète JAMAIS les étapes déjà données ou déjà essayées. Dis brièvement ce que le nouveau résultat écarte ou confirme, reclasse les causes restantes, donne les vérifications discriminantes suivantes avec leurs branches, puis l'action immédiate et le seuil d'escalade vers un spécialiste. Une seule question décisive à la fin seulement si les branches sont déjà données."
+      : lang === "en"
+      ? "This is a follow-up: the user tried it, or says the answer repeats. NEVER repeat steps already given or already tried. State briefly what the new result rules in or out, re-rank the remaining causes, give the next discriminating checks with their branches, then the immediate action and the escalation threshold to a specialist. One decisive question at the end only if the branches are already given."
+      : "هذه متابعة: المستخدم جرّب، أو قال إن الجواب يتكرر. ممنوع منعاً باتاً إعادة الخطوات المعطاة أو المجرّبة. قل باختصار ما الذي تستبعده النتيجة الجديدة وما الذي تؤكده، وأعد ترتيب الأسباب الباقية، واعطِ الفحوص الفاصلة التالية بفروعها، ثم الفعل الفوري وحد التصعيد إلى مختص. سؤال واحد حاسم في آخر سطر فقط إن كانت الفروع معطاة قبله.")
+    : "";
+  return head + adv;
+}
 
 /* Expansion (owner 30 Dec «توسع»): a 100-example sweep of every daily
    category showed whole families falling to short generic chat
@@ -1584,7 +1635,7 @@ function genParams(skill, text, grounded, simple) {
       (promptIntent(text) || promptExecuteIntent(text)))
     g.max_tokens = Math.max(g.max_tokens, 1400);
   if (typeof maintIntent === "function" && maintIntent(text) && maintIntent(text).complete && !simple)
-    g.max_tokens = Math.max(g.max_tokens, 1400);
+    g.max_tokens = Math.max(g.max_tokens, 1700);
   if (typeof expandIntent === "function" && expandIntent(text) && !simple)
     g.max_tokens = Math.max(g.max_tokens, 1400);
   const ready = readyIntent(text);
@@ -1929,7 +1980,8 @@ function replyQualityBad(text, mode, opts = {}) {
       return true;
   }
   if (opts.expand && (t.match(/[؟?]/g) || []).length >= 3) return true;
-  if (!opts.prefix && opts.expand && t.trim().length < 350) return true;
+  if (!opts.prefix && opts.expand && (t.trim().length < 450 ||
+      ((t.match(/(^|\n)\s*(#{1,3}\s|\d+[.)-]\s|[-•]\s|\*\*[^*]+\*\*)/g) || []).length < 2))) return true;
   if (!opts.prefix && opts.explain && t.trim().length < 180) return true;
   if (mode === "fusha") {
     // Owner ban: any Darija in the assistant reply is bad. Quoted speech
@@ -2014,6 +2066,27 @@ function replyQualityBad(text, mode, opts = {}) {
     if (/(ملخص عام|نظره عامه|نظرة عامة)/.test(n) &&
         !/(تمرين|تطبيق|سؤال|التصحيح)/.test(t)) return true;
   }
+  /* Deep follow-up gate (owner screenshots): a follow-up answered
+     with a short unstructured paragraph, or near-copying the previous
+     assistant answer, is the exact defect — retry on the strong tier. */
+  if (opts.deepFollow && !opts.prefix) {
+    const marks = (t.match(/(^|\n)\s*(#{1,3}\s|\d+[.)-]\s|[-•]\s|\*\*[^*]+\*\*)/g) || []).length;
+    if (t.trim().length < 500 || marks < 2) return true;
+    if (opts.prevAssistant) {
+      const words = x => new Set(normalizeText(x)
+        .split(/[^؀-ۿa-z0-9]+/i).filter(v => v.length > 2));
+      const a = words(t), b = words(opts.prevAssistant);
+      if (a.size > 30 && b.size > 30) {
+        let hit = 0; for (const v of a) if (b.has(v)) hit++;
+        if (hit / Math.min(a.size, b.size) > 0.62) return true;
+      }
+    }
+  }
+  /* Latin-extended contamination («băng» inside an Arabic answer):
+     Vietnamese/Turkish/Polish diacritic letters are never French. */
+  if (mode === "fusha" && /[؀-ۿ]/.test(t) &&
+      /[ăâđêôơưłøæœßıșț]/i.test(bareScript.replace(/https?:\/\/\S+/g, " ")))
+    return true;
   /* Maintenance gate: a fault answer without safety, ordered
      checks and a stop/pro limit is the generic-chat defect; a
      danger answer must lead with stopping/leaving/pro. */
@@ -2022,10 +2095,12 @@ function replyQualityBad(text, mode, opts = {}) {
       if (t.trim().length < 120 ||
           !/(اخرج|اوقف|أوقف|لا تلمس|ابتعد|مختص|طوارئ|leave|stop|sort|arrete|arrête)/i.test(t))
         return true;
-    } else if (t.trim().length < 350 ||
+    } else if (t.trim().length < 600 ||
         !/(سلامه|سلامة|افصل|فصل الكهرباء|فصل الماء|safety|securite|sécurité)/i.test(t) ||
         !/(فحص|خطوه|خطوة|check|etape|étape|step)/i.test(t) ||
-        !/(مختص|توقف|professional|technicien)/i.test(t))
+        !/(مختص|توقف|professional|technicien)/i.test(t) ||
+        ((t.match(/(^|\n)\s*(#{1,3}\s|\d+[.)-]\s|[-•]\s|\*\*[^*]+\*\*)/g) || []).length < 3) ||
+        !/(إن |إذا |اذا |si |if )/i.test(t))
       return true;
   }
   /* Ready-prompt gate: a prompt ask answered without the copyable
@@ -6162,7 +6237,9 @@ async function handleChat(request, env, ctx) {
   const workspace = validWorkspace(body.workspace);
   if (!workspace) return json({ error: "workspace" }, 400);
   const lastUser = cleaned[cleaned.length - 1];
-  const askText = promptFollowUp(cleaned) || schoolFollowUp(cleaned) || readyFollowUp(cleaned) || maintFollowUp(cleaned) || lastUser.content;
+  const deepFollow = deepFollowUp(cleaned);
+  const askText = promptFollowUp(cleaned) || schoolFollowUp(cleaned) || readyFollowUp(cleaned) || maintFollowUp(cleaned) ||
+    (deepFollow ? deepFollow.combined : lastUser.content);
   const promptAsk = promptIntent(askText);
   const promptExec = promptAsk ? null : promptExecuteIntent(askText);
   const workText = promptExec ? promptExec.underlying : askText;
@@ -6379,6 +6456,12 @@ async function handleChat(request, env, ctx) {
     ready: ready && ready.complete ? readyContract(ready, uiLang) : "",
     expand: expand && expand.complete ? expandContract(expand, uiLang) : "",
   }).text;
+  /* Depth for every substantive contract ask and every deep
+     follow-up, every domain; simple chat stays light and fast. */
+  if (deepFollow || maint || expand || school || ready ||
+      ["medical", "training", "admin", "jobs", "teacher", "bac", "code"]
+        .includes(skill))
+    system += depthContract(uiLang, Boolean(deepFollow));
   const readyOpts = ready && ready.complete
     ? { ready: ready.kind,
         userText: cleaned.filter(m => m.role === "user")
@@ -6404,13 +6487,18 @@ async function handleChat(request, env, ctx) {
     ...schoolOpts, ...readyOpts, ...maintOpts, ...expandOpts,
     promptDeliver: Boolean(promptAsk && promptAsk.complete &&
       promptAsk.kind !== "internal"),
-    promptExecute: Boolean(promptExec) };
+    promptExecute: Boolean(promptExec),
+    deepFollow: Boolean(deepFollow),
+    prevAssistant: deepFollow
+      ? ([...cleaned].reverse().find(m => m.role === "assistant")?.content || "")
+      : "" };
   const gateMode = ["fr", "en"].includes(uiLang) ? uiLang : "fusha";
-  const contractHold = Boolean(promptAsk && promptAsk.complete) ||
+  const contractHold = Boolean(deepFollow) ||
+    Boolean(promptAsk && promptAsk.complete) ||
     Boolean(promptExec) || Boolean(ready && ready.complete) ||
     Boolean(school && school.complete) || Boolean(maint && maint.complete) ||
     Boolean(expand && expand.complete);
-  const qualityHold = deep ||
+  const qualityHold = deep || Boolean(deepFollow) ||
     Boolean(promptAsk && promptAsk.complete) || Boolean(promptExec) ||
     Boolean(ready && ready.complete) || Boolean(school && school.complete) ||
     Boolean(maint && maint.complete) || Boolean(expand && expand.complete) ||
@@ -6450,10 +6538,12 @@ async function handleChat(request, env, ctx) {
   const model = deep || route.tier !== "fast" ? TEXT_MODEL : FAST_MODEL;
   const plan = modelPlan(skill, workText,
     ["dz","franco","tn","ma","eg"].includes(userLang) ? (userLang === "franco" ? "dz" : userLang) : null, grounded);
-  if (deep) { plan.tier = "complex"; plan.complexity = { ...plan.complexity, band: "complex", deep: true }; }
+  if (deep || deepFollow) { plan.tier = "complex"; plan.complexity = { ...plan.complexity, band: "complex", deep: true }; }
   const gen = genParams(skill, askText, grounded, simple);
   if (promptExec && !simple) gen.max_tokens = Math.max(gen.max_tokens, 1400);
   if (deep) { gen.max_tokens = Math.max(gen.max_tokens, 900); gen.temperature = Math.min(gen.temperature, 0.25); gen.top_p = 0.85; }
+  if (deepFollow) { gen.max_tokens = Math.max(gen.max_tokens, 1600);
+    gen.temperature = Math.min(gen.temperature, 0.25); }
   pyramidRecord("route", Date.now() - routeStarted);
   const replyDialect = ["fr", "en"].includes(userLang) ? null : "fusha";
   const kept = prepareHistory(cleaned, model === FAST_MODEL);
@@ -7878,7 +7968,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T07:21:49.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T08:05:48.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
