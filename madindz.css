@@ -81,7 +81,7 @@ html[lang=fr] .passbar .navLbl.navLbl{font-size:10.5px;letter-spacing:-.2px}
 #chat .hero{margin-top:auto}
 #chat #chips{margin-bottom:auto}
 header .logoBtn{margin-inline-end:auto}
-#inp[dir=rtl],.msg .txt[dir=rtl]{text-align:right}#inp[dir=ltr],.msg .txt[dir=ltr]{text-align:left}.msg .txt,textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}.msg .mdPre,.msg code,.msg a{direction:ltr;unicode-bidi:isolate}.msg .mdPre,.msg code{text-align:left}
+#inp[dir=rtl],.msg .txt[dir=rtl]{text-align:right}#inp[dir=ltr],.msg .txt[dir=ltr]{text-align:left}textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}.msg .mdPre,.msg code,.msg a{direction:ltr;unicode-bidi:isolate}.msg .mdPre,.msg code{text-align:left}
 .msg .acts button.iconAct.voteAct{width:auto;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;white-space:nowrap}
 .msg .acts button.iconAct.voteAct svg{width:18px;height:18px}
 .msg .acts button.iconAct.voteAct:active{transform:scale(.97)}

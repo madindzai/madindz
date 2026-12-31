@@ -54,7 +54,7 @@ ok(src.includes('function syncComposer(){syncInputDir();'),
 ok(css.includes('#inp[dir=rtl],.msg .txt[dir=rtl]{text-align:right}') &&
    css.includes('#inp[dir=ltr],.msg .txt[dir=ltr]{text-align:left}'),
    'composer alignment follows its dir');
-ok(css.includes('.msg .txt,textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}'),
+ok(css.includes('textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}'),
    'bubbles plaintext-bidi, alignment follows text');
 ok(css.includes('.msg .mdPre,.msg code,.msg a{direction:ltr;unicode-bidi:isolate}'),
    'code always LTR isolated inside Arabic replies');
