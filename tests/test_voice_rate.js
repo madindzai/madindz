@@ -36,7 +36,7 @@ function makeEnv(storage=new Map()){
  const audios=[];
  class Audio extends El{constructor(src){super();this.src=src;audios.push(this);}}
  const code=extract('let fixedVoiceAudio=null,voiceRate=1.25','function toggleContextMemory()')+
-  extract("const PREF_KEY='madindz-v7-prefs';",'try{restorePrefs()}')+
+  extract("const PREF_KEY='madindz-v8-prefs',PREF_KEY_OLD='madindz-v7-prefs';",'try{restorePrefs()}')+
   ';return{get voiceRate(){return voiceRate},get fixedVoiceAudio(){return fixedVoiceAudio},'+
   'setVoiceRate,syncVoiceRate,bindFixedVoice,applyFixedVoice,toggleFixedVoice,restorePrefs,savePrefs,voiceDurationLabel};';
  const api=new Function('document','$','localStorage','Audio','effectiveMemory',

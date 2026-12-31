@@ -32,8 +32,8 @@ ok(css.includes('.msg .acts button.iconAct{width:44px;height:44px')&&
 const voicePanel=html.indexOf('id="settingsVoice"');
 const toneSeg=html.indexOf('data-settone="ودي"');
 const voiceCard=html.indexOf('id="fixedVoiceSettings"');
-ok(voicePanel>0&&toneSeg>voicePanel&&toneSeg<voiceCard,
-   'tone seg inside settings voice panel before Mustafa card');
+ok(voicePanel>0&&toneSeg>0&&toneSeg<voicePanel&&voiceCard>voicePanel,
+   'tone seg in assistant settings before voice panel');
 for(const t of ['ودي','تسويقي','رسمي'])
   ok(html.includes('data-settone="'+t+'"'),'settings tone choice '+t);
 ok(!/data-settone[^>]*data-owner-only/.test(html)&&

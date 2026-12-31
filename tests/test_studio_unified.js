@@ -166,8 +166,8 @@ ok(bad.status!==0,'deliberate ffmpeg failure nonzero');
   ok(api.cleanStudioHandoff(null)===null&&api.cleanStudioHandoff({scenes:['أ','','ج']})===null,'handoff rejects junk');
   const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
   ok(integrated.includes('حضّر السيناريو')&&integrated.includes('studioHandoffPayload'),'main button prepares scenario');
-  ok(integrated.includes("localStorage.setItem('madindz-studio-handoff',JSON.stringify(payload))"),'handoff stored once same origin');
-  ok(integrated.includes("'?autostart=1&text='+encodeURIComponent(idea)"),'?text= fallback kept in main');
+  ok(integrated.includes("mdz-studio-ready") && integrated.includes("studio.madindz.eu.org/?handoff="),'handoff secure cross origin');
+  ok(!integrated.includes('autostart=1&text='),'no private text in studio URL');
   ok(js.includes('localStorage.getItem(HANDOFF_KEY)')&&js.includes('localStorage.removeItem(HANDOFF_KEY)'),'studio reads once and erases');
   ok(js.indexOf('localStorage.removeItem(HANDOFF_KEY)')<js.indexOf('applyHandoff(JSON.parse(raw))'),'erased before apply');
   ok(js.includes('applyText(preParams.get("text") || preParams.get("goal") || "")'),'studio ?text= still works');
@@ -289,7 +289,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   const integrated=fs.readFileSync(path.join(__dirname,'..','integrated.js'),'utf8');
   ok(integrated.includes('بطاقة الاعتماد')&&integrated.includes('تعديل النص')&&
      integrated.includes('موافق، اصنع الفيديو'),'approval card edit + approve');
-  ok(integrated.includes('autostart:true')&&integrated.includes('?autostart=1'),
+  ok(integrated.includes('autostart:true')&&integrated.includes('mdz-handoff'),
     'approval autostarts studio');
   ok(integrated.includes('studioCorrectText'),'local honest correction');
   ok(js.includes('handoffState.autostart')&&js.includes('runTextVideo(false), 400'),

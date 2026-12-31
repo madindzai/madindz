@@ -17,7 +17,7 @@ function mdzEnsureDict(){
   if (mdzDictReady || MDZ_LANG === "ar") return Promise.resolve(mdzDictReady);
   if (mdzDictPromise) return mdzDictPromise;
   mdzDictPromise = new Promise(res => { const s = document.createElement('script');
-    s.src='dict-studio.js?v=1a8deb5a28b6';s.integrity='sha384-tf7O8SyhKxr/jw86C0sRd53ppXQkENA0OzumN0r1RsJ4xAm33jVLtCSnyUME+BZz';s.crossOrigin='anonymous';
+    s.src='dict-studio.js?v=701359375828';s.integrity='sha384-zpi6jduCcPuyVfc4TsHePk/vol6/pjznDF7xFnhM2p4dv/o3291a/svj8OwpY8rw';s.crossOrigin='anonymous';
     s.onload=()=>{ try{ Object.assign(MDZ_UI_TEXT, window.MDZ_UI_TEXT_DATA||{}); mdzKeys=null; mdzDictReady=true; }catch(e){}
       if (mdzDictReady && MDZ_LANG !== "ar") mdzTranslateTree(document.body); res(mdzDictReady); };
     s.onerror=()=>{ mdzDictPromise=null; res(false); };
@@ -2561,7 +2561,7 @@ $("runCmd").onclick = () => runTextVideo(false);
       if (!d || typeof d !== "object" || d.nonce !== nonce) return;
       if (d.type === "mdz-handoff" && d.payload) {
         window.removeEventListener("message", onText);
-        activateTool("video"); applyHandoff(d.payload);
+        activateTool("video"); if (applyHandoff(d.payload) && d.payload.autostart === true) setTimeout(() => runTextVideo(false), 400);
       } else if ((d.type === "mdz-text" || d.type === "mdz-story") &&
           typeof (d.text || d.story) === "string") {
         window.removeEventListener("message", onText);

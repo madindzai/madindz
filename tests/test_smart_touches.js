@@ -126,8 +126,10 @@ function runI18n({ saved, search }) {
       addEventListener: (ev, fn) => { listeners[ev] = fn; },
       querySelectorAll: () => [],
       createElement: () => {
-        const el = { style: {}, innerHTML: '',
-          buttons: [mkBtn(), mkBtn()], removed: false,
+        const el = { style: {}, innerHTML: '', children: [],
+          buttons: [], removed: false,
+          append(...kids) { el.children.push(...kids);
+            el.buttons = kids.slice(1); },
           querySelectorAll: () => el.buttons,
           remove() { el.removed = true; } };
         return el;
@@ -146,7 +148,7 @@ function runI18n({ saved, search }) {
 let p = runI18n({ saved: 'ar', search: '?lang=fr' });
 ok(p.lang === 'ar' && p.store['madindz-lang'] === 'ar',
    'returning user language not flipped by link');
-ok(p.bar && p.bar.innerHTML.includes('Français'), 'link language offered clearly');
+ok(p.bar && p.bar.children.some(c=>c.textContent==='Français'), 'link language offered clearly');
 p.bar.buttons[0].onclick();
 ok(p.store['madindz-lang'] === 'fr' && p.reloaded,
    'one tap accepts the link language');

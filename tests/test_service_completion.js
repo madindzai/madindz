@@ -56,7 +56,7 @@ ok(!integrated.includes('المسودة واجدة') && integrated.includes('ا�
 // Coding lives in chat with copy/download/preview
 ok(main.includes('decorateCodeBlocks'), 'code actions in chat');
 // 404 offers a way back
-ok(notFound.includes('history.back()') && notFound.includes('الاستوديو'), '404 back + fusha names');
+ok(notFound.includes('backBtn') && !notFound.includes('onclick=') && notFound.includes('الاستوديو'), '404 back + fusha names');
 console.log('service_completion ' + n + '/' + n);
 // System prompt: one clean short source, no contradictions or dead promises
 const workerPrompt = worker;

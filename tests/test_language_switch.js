@@ -5,7 +5,7 @@ function extract(name,src){src=src||s;let i=src.indexOf('const '+name+'=');let j
 const REMAIN=JSON.parse(d.match(/const REMAIN=(\{[\s\S]*\});\nwindow\.__MDZ_DICT/)[1]);EXTRA=eval('('+extract('EXTRA')+')'),T=eval('('+extract('T')+')');
 ok(Object.keys(REMAIN.fr).every(k=>k in REMAIN.en),'every fr key has en');
 ok(Object.keys(REMAIN.en).every(k=>k in REMAIN.fr),'every en key has fr');
-for(const k of ['إليك نتيجة جاهزة','بلا حساب','أعمق','سجّل صوتك','لخّص','بالدارجة','قصّر','مثال','الخطوة الجاية','محادثة جديدة','بضغطة وحدة','النشر المباشر غير متاح','متقدم — للمتمرسين برك','سجّل مجاناً','اضغط مرتين للتأكيد','جهّز الخطة','نوافق على هاد الفعل'])
+for(const k of ['إليك نتيجة جاهزة','بلا حساب','أعمق','سجّل صوتك','لخّص','بالدارجة','قصّر','مثال','الخطوة الجاية','محادثة جديدة','بضغطة وحدة','النشر المباشر غير متاح','متقدم — للمتمرسين برك','سجّل مجاناً','نقرة واحدة، وتقدر تتراجع','جهّز الخطة','نوافق على هاد الفعل'])
   ok(REMAIN.fr[k]&&REMAIN.en[k],'dict covers '+k);
 ok(T.ar.hero==='واش حاب تدير؟'&&T.ar.herop==='هنا نتيجة'&&T.fr.herop&&T.en.herop&&!T.ar.brand&&!s.includes('قلب واحد'),'hero two lines all langs, no brand writing');
 ok(JSON.stringify(EXTRA.ar).includes('اضغط مرتين'),'wipe confirm copy present');

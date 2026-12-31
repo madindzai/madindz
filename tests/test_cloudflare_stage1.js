@@ -12,7 +12,7 @@ const routes = JSON.parse(read("_routes.json"));
 ok(routes.version === 1, "routes version 1");
 ok(routes.include.includes("/*"), "worker included everywhere else");
 for (const ext of ["js", "css", "png", "jpg", "jpeg", "webp", "svg",
-    "ico", "mp3", "woff2", "json", "zip", "txt", "xml", "webmanifest"]) {
+    "ico", "mp3", "woff2", "xml", "webmanifest"]) {
   ok(routes.exclude.includes("/*." + ext), "static bypass ." + ext);
   ok(routes.exclude.includes("/*/*." + ext), "nested static bypass ." + ext);
 }

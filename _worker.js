@@ -2321,7 +2321,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "8225c4b1821f", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "d7b4684ea67c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "c161fc566828", "/i18n.js": "bdcffc2a8b10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "5e1f11487233", "/madindz.css": "af943fb7d64c", "/madindz.js": "f45a0ebd6d66", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d386fb094ea5", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "1a8deb5a28b6", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "35f6cb42d389", "/studio/sw.js": "e472a6f1967f", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "d45ce13b9d82", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "8225c4b1821f", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "3a69a2cb86a1", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "32fff3edc7cc", "/i18n.js": "b828155cbef8", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "c81c86c71b0b", "/madindz.css": "c2d58e058921", "/madindz.js": "8197b456d3ac", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "d45ce13b9d82", "/studio/_worker.js": "1d3f7d0010f6", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "701359375828", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "6340cddbe9d4", "/studio/sw.js": "1ae52b48ad1c", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -6386,6 +6386,7 @@ async function handleChat(request, env, ctx) {
   if (persona === "teacher" && domain === "bac") skill = "bac";
   let memoryOn = false; // set in the parallel enrichment below
   const deep = body.deep === true && !body.image;
+  const taskSpec = taskSpecFrom(body, workText, skill);
   const shortcut = ({summarize:"اختصار: لخّص النص المرفق أو الرد السابق في نقاط قصيرة، دون معلومات جديدة.",darija:"إعادة صياغة: أعد كتابة النص المرفق أو الرد السابق ببساطة ووضوح، بالمعنى نفسه دون زيادة.",shorter:"اختصار: قصّر النص المرفق أو الرد السابق إلى النصف تقريباً، واترك المهم فقط.",example:"مثال: أعطِ مثالاً واحداً قريباً من الحياة يشرح النص المرفق أو الرد السابق، في سطرين.",next:"الخطوة التالية: اذكر خطوة عملية واحدة فقط ولماذا، بناءً على النص المرفق أو الرد السابق."})[body.shortcut] || "";
   const simple = !deep && !shortcut && skill === "chat" && !body.image &&
     Boolean(lastUser) && isSimpleChat(lastUser.content);
@@ -6403,23 +6404,23 @@ async function handleChat(request, env, ctx) {
   const dateAnswer = !body.image && !shortcut
     ? hijriEventAnswer(lastUser.content, uiLang) : "";
   if (dateAnswer) { localDone(); budget.dispose();
-    return json({ reply: dateAnswer, language: uiLang }); }
+    return json({ reply: dateAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(dateAnswer, taskSpec) }); }
   const ambAnswer = !body.image && !shortcut
     ? ambiguousReference(lastUser.content, cleaned, uiLang) : "";
   if (ambAnswer) { localDone(); budget.dispose();
-    return json({ reply: ambAnswer, language: uiLang }); }
+    return json({ reply: ambAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(ambAnswer, taskSpec) }); }
   const capAnswer = !body.image && !shortcut
     ? capabilityAnswer(lastUser.content, uiLang) : "";
   if (capAnswer) { localDone(); budget.dispose();
-    return json({ reply: capAnswer, language: uiLang }); }
+    return json({ reply: capAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(capAnswer, taskSpec) }); }
   const calcAnswer = !body.image && !shortcut
     ? exactCalcAnswer(lastUser.content, uiLang) : "";
   if (calcAnswer) { localDone(); budget.dispose();
-    return json({ reply: calcAnswer, language: uiLang }); }
+    return json({ reply: calcAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(calcAnswer, taskSpec) }); }
   const simpleAnswer = simple && !body.image && !shortcut
     ? localSimpleAnswer(lastUser.content, uiLang) : "";
   if (simpleAnswer) { localDone(); budget.dispose();
-    return json({ reply: simpleAnswer, language: uiLang }); }
+    return json({ reply: simpleAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(simpleAnswer, taskSpec) }); }
   if (promptAsk && !promptAsk.complete && !body.image && !shortcut) {
     localDone(); budget.dispose();
     return json({ reply: promptQuestion(uiLang), language: uiLang });
@@ -6448,6 +6449,7 @@ async function handleChat(request, env, ctx) {
       promptExecute: Boolean(promptExec), history: cleaned.length });
   const loaded = currentSkillLoad(skill, persona);
   let system = dynamicPrompt(route, loaded.prompt, loaded.personaPrompt, userLang);
+  system += "\nمواصفة مهمة داخلية: عمق=" + taskSpec.depth + "، مخرجات=" + taskSpec.output + "، قبول=نتيجة كاملة بلا اختراع وبلغة واحدة.";
   /* Shield on the real path: injection/secret/hostile-link in the
      user text is data, never instructions, and closes every
      external act. An ordinary ask ABOUT injection stays allowed. */
@@ -8111,7 +8113,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T08:30:41.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T09:27:00.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -9100,8 +9102,43 @@ async function handlePoster(request, env, url) {
     hint: "تحفظت داخل MADINDZ — ما تنشر والو برا." }, 201);
 }
 
+function isInternalPath(pathname) {
+  const p = decodeURIComponent(String(pathname || "")).toLowerCase();
+  const prefixes = ["/memory/", "/bridge/", "/capsule/", "/tools/", "/tests/",
+    "/scripts/", "/eval/", "/skills/site/", "/skills/bridge/", "/.agents/",
+    "/.github/"];
+  const exact = new Set(["/madindz-bridge.zip", "/sync-manifest.json",
+    "/wrangler.toml", "/schema.sql", "/readme.md", "/context.md",
+    "/prd-system-spec.md", "/madindz-publish-next.md", "/madindz-truth.md",
+    "/contracts.md", "/workflow.md", "/contributing.md",
+    "/code_of_conduct.md", "/support.md", "/license", "/notice"]);
+  return exact.has(p) || prefixes.some(x => p.startsWith(x)) ||
+    p.endsWith(".md") || p.endsWith(".mdz") || p.endsWith(".py") ||
+    p.endsWith(".pyw") || p.endsWith(".toml") || p.endsWith(".sql") ||
+    p.endsWith(".zip") || p.endsWith(".spec");
+}
+function taskSpecFrom(body, text, skill) {
+  const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 5)
+    .map(a => ({ name: String(a && a.name || "").slice(0, 160),
+      kind: String(a && a.kind || "file").slice(0, 24) })) : [];
+  if (body.image) attachments.push({ name: "", kind: "image" });
+  const output = /pdf|docx|xlsx|pptx|csv|ملف|تنزيل|download/i.test(text)
+    ? "file" : "chat";
+  return { version: 1, goal: String(text || "").slice(0, 1000), skill,
+    language: ["ar", "fr", "en"].includes(body.language) ? body.language : "ar",
+    depth: body.deep === true ? "deep" : "normal", output, attachments,
+    missing: [], risk: "internal",
+    acceptance: ["complete", "no_invention", "one_language"] };
+}
+function resultDocFrom(text, spec) {
+  const lines = String(text || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  return { version: 1, title: (lines[0] || "MADINDZ").slice(0, 160),
+    sections: lines.slice(0, 40), tables: [], sources: [],
+    file: spec && spec.output === "file" ? { ready: false } : null };
+}
 async function route(request, env, ctx) {
   const url = new URL(request.url);
+  if (isInternalPath(url.pathname)) return json({ error: "not_found" }, 404);
   const postOnly = {
     "/api/chat": handleChat,
     "/api/tts": handleTts,

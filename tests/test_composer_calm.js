@@ -34,8 +34,8 @@ ok(css.includes('.turnstileBox.ts-show{max-height:96px;visibility:visible'),
 const wipe = js.slice(js.indexOf('let wipeBusy=false'), js.indexOf('function eyeGreet'));
 ok(!wipe.includes('اضغط مرة أخرى للتأكيد') && wipe.includes('wipeSnapshot'),
    'wipe handler: one click with silent undo');
-ok(html.includes('اضغط مرتين للتأكيد'),
-   'wipe copy says confirm');
+ok(html.includes('نقرة واحدة، وتقدر تتراجع') && !html.includes('اضغط مرتين'),
+   'wipe copy one press undo');
 ok(!html.includes('id="wipeCount"'), 'no countdown chip');
 ok(!integrated.includes('⚙') && integrated.includes("settings:'الإعدادات'"),
    'settings title plain, no gold gear emoji overlapping it');

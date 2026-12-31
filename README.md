@@ -1,5 +1,7 @@
 # MADINDZ
 
+> مصدر الحقيقة الحالي: [MADINDZ-TRUTH.md](MADINDZ-TRUTH.md). ما بعده تاريخي عند التعارض.
+
 قولها بكلامك، وخود نتيجة واجدة — محادثة وحدة بالدارجة الجزائرية، بلا تعقيد.
 
 [الموقع](https://madindz.eu.org) · [Studio](https://studio.madindz.eu.org) · [الدعم](SUPPORT.md) · [المساهمة](CONTRIBUTING.md) · [الأمان](SECURITY.md)
@@ -14,7 +16,7 @@
 - النتيجة قبل الشرح.
 - صفر دولار: مسارات مجانية رسمية فقط، بلا شراء Credits وبلا وعد سعة.
 - لا نشر ولا حذف ولا تعديل خارجي دون موافقة صريحة.
-- الأسرار في Cloudflare Worker Secrets فقط.
+- الأسرار في Cloudflare Pages Production فقط.
 
 ## البنية
 
@@ -38,4 +40,4 @@
 2. بعد النشر: تطهير كاش، ثم `scripts/audit-sync.py` وفحص حي متكرر (200 + MD5 + ترويسات).
 3. إن انكسر شيء: rollback فوري لآخر نشر سليم في Cloudflare Pages/Workers، ثم إصلاح محلياً.
 4. دفع `main` هنا يطلق ويبهوك المهارات الموقّع فيحدّث KV من `skills.json` عند نفس الـcommit.
-5. الأسرار في Cloudflare Worker Secrets فقط؛ لا تُكتب في الكود ولا في هذا المستودع.
+5. الأسرار في Cloudflare Pages Production فقط؛ لا تُكتب في الكود ولا في هذا المستودع.

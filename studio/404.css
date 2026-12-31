@@ -34,3 +34,5 @@ main button:focus-visible{outline:3px solid #e2497f;outline-offset:2px}
 .passbar .navLbl{white-space:nowrap}
 .passbar .navBadge{position:static;white-space:nowrap;font-size:10px;line-height:1.35;padding:1px 6px;border-radius:99px;background:rgba(123,77,219,.38);color:#fff}
 html[lang=fr] .passbar .navLbl{font-size:10.5px;letter-spacing:-.2px}
+
+main a.backBtn{min-height:52px;width:100%;margin-top:20px;padding:12px 20px;border-radius:16px;background:linear-gradient(135deg,#0b5ed7,#7b4ddb,#d6336c);color:#fff;font-weight:800;text-decoration:none}

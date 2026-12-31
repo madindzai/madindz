@@ -68,8 +68,8 @@ ok(Object.keys(REMAIN.fr).every(k=>studioPairs[k]&&studioPairs[k][0]===REMAIN.fr
 const sameOk=new Set(['Studio','WhatsApp','Normal','Mode','Darija','Code','TikTok','Oran','Blida','Mostaganem','Service','Facebook','Constantine','Tlemcen','Source','WhatsApp</button>','Navigation','Auto','MC Alger','JS Kabylie','Image','Instagram','Ouargla','USM Alger','USM El Harrach','YouTube','Marketing','Interface','Darija','Annaba','Chabab Belouizdad','Menu','العربية','CR Belouizdad','ES Sétif','s',',']);
 for(const k of Object.keys(REMAIN.fr))
   ok(REMAIN.fr[k]!==REMAIN.en[k]||sameOk.has(REMAIN.fr[k]),'fr not english: '+k+' => '+REMAIN.fr[k]);
-ok(REMAIN.fr['اضغط مرتين للتأكيد']==='Appuie deux fois pour confirmer','wipe confirm fr honest');
-ok(REMAIN.en['اضغط مرتين للتأكيد']==='Press twice to confirm','wipe confirm en honest');
+ok(REMAIN.fr['نقرة واحدة، وتقدر تتراجع']==='Un appui, annulation possible','wipe one press fr honest');
+ok(REMAIN.en['نقرة واحدة، وتقدر تتراجع']==='One press, undo available','wipe one press en honest');
 for(const k of ['تجارة حية','قريباً','تجربة','معاينة حية','اصنع الفيديو','حضّر مسودة داخل MADINDZ'])
   ok(REMAIN.fr[k]&&REMAIN.en[k],'runtime key covered: '+k);
 // First screen quick actions visible; dead soon tiles hidden in sheets.

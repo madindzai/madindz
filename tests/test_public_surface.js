@@ -15,7 +15,7 @@ const terms = read("terms.html"), privacy = read("privacy.html"),
 for (const [name, page] of [["terms", terms], ["privacy", privacy],
     ["data-deletion", deletion]]) {
   ok(!page.includes('lang="en"'), name + ": no orphan English block");
-  ok(page.includes("آخر تحديث: 29 ديسمبر 2026."), name + ": dated");
+  ok(/آخر تحديث: (29|31) ديسمبر 2026\./.test(page), name + ": dated");
   ok(!/برك|واش|كيفاه|ما كاش|ندّعيوش|نبيعوش|يترفعوش|درك/.test(
     page.replace(/<script[\s\S]*?<\/script>/g, "")),
     name + ": visible text is fusha, no Darija");
