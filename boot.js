@@ -13,6 +13,7 @@ function registerSW(){try{
 }catch(e){}}
 if(staleController){try{sessionStorage.setItem('madindz-sw-escape','1')}catch(e){}cleanup(function(){location.reload()});setTimeout(function(){location.reload()},2500)}else{cleanup(registerSW)}function watchdog(){setTimeout(function(){if(window.__madindzBooted)return;try{if(sessionStorage.getItem('madindz-boot-retry')==='1')return;sessionStorage.setItem('madindz-boot-retry','1')}catch(e){return}cleanup(function(){location.reload()});setTimeout(function(){location.reload()},2500)},12000)}watchdog();})();
 
+/* Disclosure: */
 (function(){var bridgeNeed=false;try{bridgeNeed=sessionStorage.getItem('madindz-bridge-need')==='1'}catch(e){} function reveal(){var b=true;document.querySelectorAll&&document.querySelectorAll('[data-bridge-only]').forEach(function(el){el.hidden=!b});} function needBridge(t){if(!/(الجسر|افتح تطبيق|حرّك ملف|حرك ملف|تحكم في جهازي|نفذ على جهازي|open app|move file|bridge)/i.test(t||''))return;bridgeNeed=true;try{sessionStorage.setItem('madindz-bridge-need','1')}catch(e){}reveal();}
 if(document.addEventListener)document.addEventListener('input',function(e){if(e.target.id==='inp')needBridge(e.target.value)}); if(document.addEventListener)document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#send:not([disabled])')){var inp=document.getElementById('inp');needBridge(inp&&inp.value);setTimeout(reveal,0);}});
 if(document.addEventListener)document.addEventListener('madindz-auth',reveal);setTimeout(reveal,600);setTimeout(reveal,2500);reveal();})();
