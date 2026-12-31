@@ -59,4 +59,4 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /
-  Link: </madindz.css?v=a7db0236d00f>; rel="preload"; as="style", </resilience.css?v=069b75778fb1>; rel="preload"; as="style", </boot.js?v=eb0f4330bd88>; rel="preload"; as="script"
+  Link: </madindz.css?v=f9d87f90feae>; rel="preload"; as="style", </resilience.css?v=069b75778fb1>; rel="preload"; as="style", </boot.js?v=eb0f4330bd88>; rel="preload"; as="script"
