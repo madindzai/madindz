@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 410,
- "total_bytes": 5530618,
+ "total_bytes": 5531302,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_headers",
    "bytes": 2811,
-   "md5": "6684e84d48889940a5d93149e453041f"
+   "md5": "a15991182c70eeedbf271ef095c093ca"
   },
   {
    "path": "_routes.json",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 599356,
-   "md5": "ef7a721d3739a7a8e9e465661ca65494"
+   "bytes": 600014,
+   "md5": "0253fcc85c0f3650c7243e6dcfdc8705"
   },
   {
    "path": "apple-touch-icon.png",
@@ -182,7 +182,7 @@
   {
    "path": "boot.js",
    "bytes": 6981,
-   "md5": "48e3b117855ae2ad2316fe0c3bf02d5b"
+   "md5": "ec0734a669c5aa773ebd1e0b1c3b705f"
   },
   {
    "path": "bridge/MADINDZ-Bridge.spec",
@@ -422,12 +422,12 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "6629b78c416f3b9b35c1a30cc1ac9884"
+   "md5": "a56a1a223216c382064ebfe1e94fb18c"
   },
   {
    "path": "integrated.js",
-   "bytes": 126892,
-   "md5": "2fe4b938886894bcf54904edccfe892a"
+   "bytes": 126701,
+   "md5": "e5a145c59291bbe9d3f9a5de1dd23875"
   },
   {
    "path": "madindz-bridge.zip",
@@ -446,8 +446,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 155968,
-   "md5": "803c1c8730b53e46fc7bf913a1e1556e"
+   "bytes": 156038,
+   "md5": "f14b61a6f370bb132c8a0e33971586f8"
   },
   {
    "path": "manifest.webmanifest",
@@ -526,13 +526,13 @@
   },
   {
    "path": "resilience.css",
-   "bytes": 1894,
-   "md5": "1626ce6dc3967c8568c3c49b789013ec"
+   "bytes": 1853,
+   "md5": "8b0f835a1d0ef75768ed06a684962801"
   },
   {
    "path": "resilience.js",
-   "bytes": 10231,
-   "md5": "b36a4e8976c3cbce1252f475bb27c8c7"
+   "bytes": 10406,
+   "md5": "45d66ec3cddf76e279be81216fbcb61d"
   },
   {
    "path": "robots.txt",
@@ -1471,8 +1471,8 @@
   },
   {
    "path": "tests/test_image_models.js",
-   "bytes": 1659,
-   "md5": "cbfe163ad89e22eb6015fb8f428d2318"
+   "bytes": 1672,
+   "md5": "c20548930c4879774365d6bd709b971a"
   },
   {
    "path": "tests/test_image_radical.js",

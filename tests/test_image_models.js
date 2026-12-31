@@ -1,4 +1,4 @@
-/* Image model chain: schnell default, klein quality, SDXL last, dev excluded. */
+/* Image model chain: klein quality default, schnell fast fallback, SDXL last, dev excluded. */
 const fs = require("fs");
 const assert = require("assert");
 const worker = fs.readFileSync(__dirname + "/../_worker.js", "utf8");
@@ -9,11 +9,11 @@ const plan = worker.match(/function imagePlan[\s\S]*?\n}\n/)[0];
 eval(norm + plan);
 
 assert.deepStrictEqual(imagePlan("ارسم قطة", "fast").chain,
-  ["fast", "quality", "sdxl"], "default schnell first");
+  ["quality", "fast", "sdxl"], "default klein first");
 assert.deepStrictEqual(imagePlan("ارسم قطة بجودة عالية", "fast").chain,
   ["quality", "fast", "sdxl"], "quality words -> klein first");
 assert.deepStrictEqual(imagePlan("صورة عريضة للبحر", "fast").chain,
-  ["sdxl", "quality", "fast"], "wide -> SDXL aspect first");
+  ["quality", "fast", "sdxl"], "wide -> klein aspect first");
 assert.deepStrictEqual(imagePlan("ارسم قطة", "quality").chain[0], "quality");
 assert.strictEqual(imagePlan("صورة طويلة ريلز", "fast").size.height, 1344);
 
