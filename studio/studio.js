@@ -3437,21 +3437,11 @@ function drawSelfieAtmosphere(x,W,H,t,st,rnd,styleKey){
     const bx=col*46,by=512+row*34;
     if(bx>250&&bx<800)continue;
     const d=Math.abs(col-11.5)+Math.abs(row-4)*1.6;
-    x.globalAlpha=.16+.30*Math.max(0,1-d/14);
+    x.globalAlpha=.05+.10*Math.max(0,1-d/14);
     x.fillStyle=(row+col)%3===0?t.c1:(row+col)%3===1?t.c2:t.accent;
     x.fillRect(bx+2,by+2,42,30);
   }
   x.globalAlpha=1;
-  for(const baseY of[706,968,1230])for(let i=0;i<18;i++){
-    const sx=i*62-20;
-    if(sx>300&&sx<720&&baseY>900)continue;
-    x.save();x.translate(sx,baseY+Math.sin(i*.85+baseY)*16);
-    x.rotate(Math.sin(i*1.3)*.10);x.globalAlpha=.78;
-    x.fillStyle=i%2?t.c1:t.c2;x.beginPath();
-    if(x.roundRect)x.roundRect(0,0,56,15,7);else x.rect(0,0,56,15);
-    x.fill();x.fillStyle=i%2?t.c2:t.accent;x.fillRect(0,6,56,3);
-    x.restore();
-  }
   x.globalAlpha=1;
   for(const fx of[96,984]){
     for(let i=0;i<16;i++){
@@ -3507,10 +3497,6 @@ function drawSelfiePoster(canvas, img, teamKey, styleKey, faceBox, cutout, bgImg
   /* Team name huge behind the person, then clear at the top */
   x.save();
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.globalAlpha = .15; x.fillStyle = "#ffffff";
-  x.font = "900 168px system-ui,'Segoe UI',Arial,sans-serif";
-  x.fillText(t.label, 540, 760);
-  x.globalAlpha = 1;
   x.font = "900 92px system-ui,'Segoe UI',Arial,sans-serif";
   x.lineWidth = 12; x.strokeStyle = "rgba(3,8,24,.85)";
   if (x.strokeText) x.strokeText(t.label, 540, 252);
