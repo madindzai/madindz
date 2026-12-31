@@ -313,14 +313,14 @@ function attachTestIntent(text, hasImage) {
 }
 function attachTestQuestion(lang, at) {
   if (lang === "fr") return at && at.unread
-    ? "Je n'ai pas pu lire ce fichier ici, et je n'inventerai pas son contenu. Envoie le texte collé, un fichier texte (txt/md/csv) ou des photos lisibles des pages, et je prépare le test uniquement à partir de ce contenu."
-    : "Envoie d'abord le cours: texte collé, fichier texte (txt/md/csv) ou photos lisibles des pages. Je préparerai le test uniquement à partir de ce contenu, sans rien inventer.";
+    ? "Je n'ai pas pu lire ce fichier ici, et je n'inventerai pas son contenu. Envoie le texte collé, un fichier (PDF/Word/Excel/PowerPoint/txt/md/csv) ou des photos lisibles des pages, et je prépare le test uniquement à partir de ce contenu."
+    : "Envoie d'abord le cours: texte collé, fichier (PDF/Word/Excel/PowerPoint/txt/md/csv) ou photos lisibles des pages. Je préparerai le test uniquement à partir de ce contenu, sans rien inventer.";
   if (lang === "en") return at && at.unread
-    ? "I could not read that file here, and I will not invent its contents. Send the pasted text, a text file (txt/md/csv), or readable photos of the pages, and I will build the test only from that content."
-    : "Send the lesson first: pasted text, a text file (txt/md/csv), or readable photos of the pages. I will build the test only from that content, inventing nothing.";
+    ? "I could not read that file here, and I will not invent its contents. Send the pasted text, a file (PDF/Word/Excel/PowerPoint/txt/md/csv), or readable photos of the pages, and I will build the test only from that content."
+    : "Send the lesson first: pasted text, a file (PDF/Word/Excel/PowerPoint/txt/md/csv), or readable photos of the pages. I will build the test only from that content, inventing nothing.";
   return at && at.unread
-    ? "لم أستطع قراءة هذا الملف هنا، ولن أخترع محتواه. أرسل النص ملصقاً، أو ملفاً نصياً (txt/md/csv)، أو صوراً واضحة للصفحات، وأحضّر الاختبار من هذا المحتوى وحده."
-    : "أرسل الدرس أولاً: نصاً ملصقاً، أو ملفاً نصياً (txt/md/csv)، أو صوراً واضحة للصفحات. أحضّر الاختبار من هذا المحتوى وحده، دون اختراع أي معلومة.";
+    ? "لم أستطع قراءة هذا الملف هنا، ولن أخترع محتواه. أرسل النص ملصقاً، أو ملفاً (PDF أو Word أو Excel أو PowerPoint أو txt/md/csv)، أو صوراً واضحة للصفحات، وأحضّر الاختبار من هذا المحتوى وحده."
+    : "أرسل الدرس أولاً: نصاً ملصقاً، أو ملفاً (PDF أو Word أو Excel أو PowerPoint أو txt/md/csv)، أو صوراً واضحة للصفحات. أحضّر الاختبار من هذا المحتوى وحده، دون اختراع أي معلومة.";
 }
 function attachTestContract(lang, at) {
   if (!at || !at.complete) return "";
@@ -2321,7 +2321,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "d45ce13b9d82", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "8225c4b1821f", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "3e3284aca8ce", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/files.js": "5be0e4f322f9", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "9ec97d056bec", "/i18n.js": "b8ca4944166f", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "12e9dd6f0f56", "/madindz.css": "8507b9f5dd1a", "/madindz.js": "f5c03147868e", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "d45ce13b9d82", "/studio/_worker.js": "4f13866505ab", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "e332e13dc0be", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "e25c44ee3814", "/studio/sw.js": "646446984178", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "d45ce13b9d82", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "851c3a4e00cd", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "fc22410a638c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/files.js": "e739ce4a89c3", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "1f5822f6efab", "/i18n.js": "6fcbcca1ceac", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "6b8c70972f72", "/madindz.css": "8507b9f5dd1a", "/madindz.js": "735d255a680e", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "d69b198d3261", "/studio/404.css": "d45ce13b9d82", "/studio/_worker.js": "9f50b15ecfa7", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "68263be67020", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "20c5befa1419", "/studio/sw.js": "f334b82e6095", "/sw.js": "37e6045e1dd0", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -8113,7 +8113,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T09:34:29.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T10:03:36.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }

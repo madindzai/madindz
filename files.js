@@ -351,5 +351,6 @@
       preview: doc.text.slice(0, 600), blocks: doc.blocks.length,
       tables: doc.tables.length };
   }
-  window.MADINDZFiles = { extract, create, parseDoc, _zipStore: zipStore, _unzip: unzip };
+  async function safeFile(f){try{if(!f||!f.size||f.size>10485760)return false;const ext=(String(f.name||'').split('.').pop()||'').toLowerCase();if(!['png','jpg','jpeg','gif','webp','bmp','avif','txt','md','csv','pdf','docx','xlsx','pptx'].includes(ext))return false;const head=new Uint8Array(await f.slice(0,16).arrayBuffer());const ascii=String.fromCharCode(...head);if(ascii.startsWith('MZ')||(head[0]===0x7f&&ascii.slice(1,4)==='ELF')||ascii.startsWith('#!'))return false;if(ext==='pdf')return ascii.startsWith('%PDF-');if(['docx','xlsx','pptx'].includes(ext))return head[0]===0x50&&head[1]===0x4b;if(ext==='png')return head[0]===0x89&&ascii.slice(1,4)==='PNG';if(ext==='jpg'||ext==='jpeg')return head[0]===0xff&&head[1]===0xd8;if(ext==='gif')return ascii.startsWith('GIF8');if(ext==='webp')return ascii.startsWith('RIFF')&&ascii.slice(8,12)==='WEBP';if(['txt','md','csv'].includes(ext)){const sample=await f.slice(0,4096).text();return !sample.includes('\0')&&!/<\s*(script|html|iframe)/i.test(sample)}return true}catch(e){return false}}
+window.MADINDZFiles = { extract, create, parseDoc, safeFile, _zipStore: zipStore, _unzip: unzip };
 })();

@@ -70,6 +70,29 @@ self.addEventListener("activate", event => {
 });
 self.addEventListener("fetch", event => {
   const req = event.request;
+  const reqUrl = new URL(req.url);
+  if (req.method === "POST" && reqUrl.pathname === "/share-target") {
+    event.respondWith((async () => {
+      try {
+        const form = await req.formData();
+        const cache = await caches.open("madindz-share-v1");
+        const files = form.getAll("files").filter(f => f && f.size && f.size <= 10485760 && /\.(png|jpe?g|gif|webp|bmp|avif|txt|md|csv|pdf|docx|xlsx|pptx)$/i.test(f.name || ""));
+        for (let i = 0; i < Math.min(files.length, 5); i++) {
+          const f = files[i];
+          await cache.put("/shared-file-" + i, new Response(f, { headers: {
+            "content-type": f.type || "application/octet-stream",
+            "x-file-name": encodeURIComponent(f.name || ("shared-" + i))
+          }}));
+        }
+        await cache.put("/shared-meta", new Response(JSON.stringify({
+          count: Math.min(files.length, 5),
+          text: String(form.get("text") || form.get("title") || form.get("url") || "")
+        }), { headers: { "content-type": "application/json" } }));
+      } catch {}
+      return Response.redirect("/?shared=1", 303);
+    })());
+    return;
+  }
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
