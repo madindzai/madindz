@@ -58,11 +58,11 @@ ok(html.indexOf('id="swMemory"')>html.indexOf('id="settingsMemory"'),
 ok(!js.includes("effectiveMemory()?'الذاكرة خدامة':'الذاكرة موقوفة'"),
    'no memory chip rendered on reply card');
 
-// i18n settings rows follow new DOM order (tone before voice) in ar/fr/en.
-for(const pair of [['النبرة','صوت مصطفى'],['Ton','Voix de Mustapha'],
-                   ['Tone','Mustapha voice']]){
+// i18n settings rows follow DOM order (tone before memory) in ar/fr/en.
+for(const pair of [['النبرة','الذاكرة'],['Ton','Mémoire'],
+                   ['Tone','Memory']]){
   const rows=integrated.slice(integrated.indexOf("rows:[['"));
-  ok(rows.indexOf("['"+pair[0]+"','']")<rows.indexOf("['"+pair[1]+"','']"),
-     'i18n row order tone before voice: '+pair[0]);
+  ok(rows.indexOf("['"+pair[0]+"','']")<rows.indexOf("['"+pair[1]+"',"),
+     'i18n row order tone before memory: '+pair[0]);
 }
 console.log('REPLY_CLEAN_OK checks='+n);
