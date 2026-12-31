@@ -73,6 +73,6 @@ ok(!replyQualityBad(good, 'fusha',
 ok(w.includes('const deepFollow = deepFollowUp(cleaned)'), 'wired askText');
 ok(w.includes('depthContract(uiLang, Boolean(deepFollow))'), 'wired contract');
 ok(w.includes('deepFollow: Boolean(deepFollow)'), 'wired gate');
-ok(w.includes('gen.max_tokens = Math.max(gen.max_tokens, 1600)'), 'follow tokens');
+ok(w.includes('gen.max_tokens = Math.max(gen.max_tokens, 1200)'), 'follow tokens');
 ok(w.includes('لا الاعتماد على الأرز'), 'rice myth in maint contract');
 console.log(`deep_followup_all ${n - f}/${n}`); process.exit(f ? 1 : 0);

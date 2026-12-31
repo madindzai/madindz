@@ -1775,6 +1775,8 @@ function sanitizeReply(text, question) {
   let out = String(text || "").split(/(```[\s\S]*?```)/g).map(seg => {
     if (seg.startsWith("```")) return seg;
     let x = trimRepetitionLoop(seg)
+      .replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]+/g,
+        /[\u3400-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]|الصينية|اليابانية|الكورية/.test(String(question||"")) ? "$&" : "")
       .replace(/\[\[(?:studio-image|studio-video|site-mockup)\]\]/gi, " ")
       .replace(/<think>[\s\S]*?<\/think>/gi, " ")
       .replace(/<think>[\s\S]*$/i, " ")
@@ -2066,6 +2068,19 @@ function replyQualityBad(text, mode, opts = {}) {
     if (/(ملخص عام|نظره عامه|نظرة عامة)/.test(n) &&
         !/(تمرين|تطبيق|سؤال|التصحيح)/.test(t)) return true;
   }
+  /* Rice myth as advice is bad (owner screenshots: it returned after
+     the contract forbade it); negated correction passes. */
+  if (/(ضع|حط|وعاء مليء|حبيبات|التجفيف العميق)[^\n]{0,40}(أرز|ارز|الأرز|الارز)/.test(t) &&
+      !/(لا تعتمد|لا يفيد|خرافة|لا تضع|ليس علاجا|ليس علاجاً)/.test(t)) return true;
+  /* Deep follow-up prefix: near-copy opening is bad before streaming,
+     so the advance streams progressively instead of holding whole. */
+  if (opts.deepFollow && opts.prefix && opts.prevAssistant) {
+    const head = normalizeText(t).replace(/[^\u0600-\u06FFa-z0-9 ]/gi, " ")
+      .replace(/\s+/g, " ").trim().slice(0, 90);
+    if (head.length >= 60 &&
+        normalizeText(opts.prevAssistant).replace(/[^\u0600-\u06FFa-z0-9 ]/gi, " ")
+          .replace(/\s+/g, " ").includes(head)) return true;
+  }
   /* Deep follow-up gate (owner screenshots): a follow-up answered
      with a short unstructured paragraph, or near-copying the previous
      assistant answer, is the exact defect — retry on the strong tier. */
@@ -2210,7 +2225,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "8225c4b1821f", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "d7b4684ea67c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "c161fc566828", "/i18n.js": "bdcffc2a8b10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "5e1f11487233", "/madindz.css": "af943fb7d64c", "/madindz.js": "8ffc2b767ff6", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d386fb094ea5", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "1a8deb5a28b6", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "35f6cb42d389", "/studio/sw.js": "e472a6f1967f", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "8de98a6dd66d", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "8225c4b1821f", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "d7b4684ea67c", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/hybrid.js": "885ab6011cd7", "/i18n-dict.js": "c161fc566828", "/i18n.js": "bdcffc2a8b10", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "5e1f11487233", "/madindz.css": "af943fb7d64c", "/madindz.js": "8de3e7815768", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "74e2b32d2fb5", "/resilience.js": "c7d05862cbc6", "/studio/404.css": "8de98a6dd66d", "/studio/_worker.js": "d386fb094ea5", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "1a8deb5a28b6", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "35f6cb42d389", "/studio/sw.js": "e472a6f1967f", "/sw.js": "10cb1186b3f2", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -6493,8 +6508,10 @@ async function handleChat(request, env, ctx) {
       ? ([...cleaned].reverse().find(m => m.role === "assistant")?.content || "")
       : "" };
   const gateMode = ["fr", "en"].includes(uiLang) ? uiLang : "fusha";
-  const contractHold = Boolean(deepFollow) ||
-    Boolean(promptAsk && promptAsk.complete) ||
+  /* Deep follow-up streams after the prefix gate: holding the whole
+     1600-token reply + silent retries = empty bubble for minutes
+     (owner: «آخر سؤال تبلوكا / جامي جواب / طول في اجابة»). */
+  const contractHold = Boolean(promptAsk && promptAsk.complete) ||
     Boolean(promptExec) || Boolean(ready && ready.complete) ||
     Boolean(school && school.complete) || Boolean(maint && maint.complete) ||
     Boolean(expand && expand.complete);
@@ -6542,7 +6559,7 @@ async function handleChat(request, env, ctx) {
   const gen = genParams(skill, askText, grounded, simple);
   if (promptExec && !simple) gen.max_tokens = Math.max(gen.max_tokens, 1400);
   if (deep) { gen.max_tokens = Math.max(gen.max_tokens, 900); gen.temperature = Math.min(gen.temperature, 0.25); gen.top_p = 0.85; }
-  if (deepFollow) { gen.max_tokens = Math.max(gen.max_tokens, 1600);
+  if (deepFollow) { gen.max_tokens = Math.max(gen.max_tokens, 1200);
     gen.temperature = Math.min(gen.temperature, 0.25); }
   pyramidRecord("route", Date.now() - routeStarted);
   const replyDialect = ["fr", "en"].includes(userLang) ? null : "fusha";
@@ -6832,8 +6849,13 @@ async function handleChat(request, env, ctx) {
         /* Heartbeat while the reply is held for the quality gate or
            a retry runs: the client idle timer must only fire on a
            real stall, never on a slow-but-alive held reply. */
+        const statusEv = () => controller.enqueue(encoder.encode(
+          "data: " + JSON.stringify({ madindz_status:
+            gateOpts.deepFollow ? "deep" : contractHold ? "contract" : "writing" }) + "\n\n"));
+        try { statusEv(); } catch {}
         heartbeat = setInterval(() => {
-          try { controller.enqueue(encoder.encode(": ping\n\n")); }
+          try { controller.enqueue(encoder.encode(": ping\n\n"));
+            if (emitted === 0) statusEv(); }
           catch { clearInterval(heartbeat); }
         }, 8000);
       },
@@ -6940,7 +6962,8 @@ async function handleChat(request, env, ctx) {
                 ? ["gemini", "sambanova", "nvidia"]
                 : ["groq", "gemini", "sambanova"] }, budget));
           if (provider === "workers-ai") retryAttempts.push(workersRetry);
-          for (const attempt of retryAttempts.slice(0, 3)) {
+          for (const attempt of retryAttempts.slice(0, gateOpts.deepFollow ? 1 : 3)) {
+            if (budget.remaining && budget.remaining() < 18000) break;
             if (budget.aborted) break;
             try {
               const r = await attempt();
@@ -7968,7 +7991,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T08:05:48.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T08:20:59.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
