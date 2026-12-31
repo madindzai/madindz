@@ -375,6 +375,7 @@ function schoolFollowUp(cleaned) {
    «وجدلي CV» delivers instead of asking. */
 function readyIntent(text) {
   const s = trapClean(text);
+  if (/صفحه هبوط|landing page|موقع (الكتروني|ويب)|site web|web ?site/.test(s)) return null;
   const lead = s.trim();
   // Golden rule (owner 30 Dec): write or speak -> ready answer now.
   // «لخص الدرس في 5 نقاط + 3 أسئلة» and «صحح النص الفرنسي» are
@@ -1220,6 +1221,7 @@ function detectSkillIntent(text) {
   // Two ordered requests: final deliverable routes, both steps run.
   if (/(ومن بعد|من بعد|ثم|وبعدها).{0,20}(دير|اعطيني|حضر).{0,15}تمرين/.test(s))
     return "bac";
+  if (/صفحه هبوط|landing page|موقع (الكتروني|ويب)|site web|web ?site/.test(s)) return "code";
   if (/مهمه مركبه|نظم.*مهمه|orchestrate/.test(s)) return "orchestrate";
   if (/وزع.*وكلاء|وكلاء متعددين|mesh/.test(s)) return "mesh";
   const steps = compoundSteps(text);
