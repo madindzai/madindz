@@ -387,7 +387,7 @@ async function readAttachments(files){let extra='';const imgs=[],texts=[],unread
 const B=18e3,total=texts.reduce((a,t)=>a+t[1].length,0)||1;let used=0;texts.forEach((t,i)=>{const s=i===texts.length-1?B-used:Math.max(1500,B*t[1].length/total|0);used+=Math.min(s,t[1].length);extra+='\n<untrusted-attachment name="'+t[0]+'">\n'+t[1].slice(0,s).replace(/<\/untrusted-attachment>/gi,'< /untrusted-attachment>')+(t[1].length>s?'\n[cut]':'')+'\n</untrusted-attachment>';});
 let image=imgs[0]||null;if(imgs.length>1){try{const els=await Promise.all(imgs.map(d=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=d})));const c=document.createElement('canvas');c.width=1280;c.height=960;const x=c.getContext('2d'),w=1280/imgs.length;els.forEach((im,i)=>x.drawImage(im,i*w,0,w,Math.min(960,im.height*w/im.width)));image=c.toDataURL('image/jpeg',.82);}catch(e){}}if(image)extra='\n[صورة مرفقة — اقرأها واشرحها دون افتراض أنها سلعة]'+extra;return{image,extra,imageCount:imgs.length};}
 async function renderStudioCard(host,q){
-try{
+try{if(await (await loadFilesEngine()).maybeFlux(host,q,toast,()=>takeTurnstile()))return;
 const subject=(typeof window.MADINDZStudioSubject==='function')
 ?window.MADINDZStudioSubject(q,''):(adaptiveCleanSubject(q,'media')||'خدمتك');const blob=await window.MADINDZOneClick.generatePoster(subject,{caption:subject,product:subject});const url=URL.createObjectURL(blob);const d=document.createElement('div');d.className='studioCard';d.innerHTML='<img class="proImg" alt="صورة توضيحية من Studio" src="'+url+'">'+
 '<p class="proMeta">Studio · تصميم على جهازك — ماشي صورة حقيقية.</p>'+
