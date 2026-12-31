@@ -283,6 +283,7 @@ function attachTestIntent(text, hasImage) {
   const s = normalizeText(raw);
   const exam = /(اختبار|امتحان|فرض|اسئله|تقويم|examen|devoir|\btest\b|\bexam\b|questions)/.test(s);
   if (!exam) return null;
+  if (raw.length > 800 && !/(اعتمادا حصريا|شروط الزاميه)/.test(s) && !/^(دير|اصنع|حضر|اعمل|اختبار|امتحان|فرض)/.test(s.trim())) return null;
   const blocks = [...raw.matchAll(/<untrusted-attachment[^>]*>([\s\S]*?)<\/untrusted-attachment>/gi)];
   const contentChars = blocks.reduce((a, b) => a + b[1].trim().length, 0);
   const signature = /(اعتمادا حصريا|حصريا علي محتوى|من الملفات المرفقه|شروط الزاميه|مفتاح الاجابه|uniquement.*pieces jointes|only from the attached)/.test(s);
@@ -8154,7 +8155,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T20:54:50.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T21:03:03.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
