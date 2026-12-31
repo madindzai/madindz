@@ -45,7 +45,7 @@ body.light
 .btnLbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.btnLbl{display:none}.iconbtn.labeled{width:46px;height:46px}}
 .msg{overflow-wrap:anywhere}.msg .acts{max-width:100%}.msg .acts button{min-width:0;flex:0 1 auto}.sheet.show{z-index:60;visibility:visible;opacity:1}html[dir=ltr] #inp{text-align:left}
-/* Quick actions. */
+
 .hero .contextChip[data-intent="general"]{display:none}
 .sheet .tile[data-feature-state="soon"]{display:none}
 .sheet .tiles:not(:has(.tile:not([data-feature-state="soon"]))){display:none}
@@ -64,7 +64,7 @@ html[lang=fr] .passbar .navLbl{font-size:9.5px;letter-spacing:-.4px}
 html[lang=fr] .passbar .navBadge{font-size:7px;letter-spacing:-.3px}
 @media (max-width:380px){.passbar .navLbl{font-size:10.5px}html[lang=fr] .passbar .navLbl{font-size:9px}}
 .pendingChip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:99px}.pendingChip button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer}
-/* Nav/perf: badge inside section. */
+
 .passbar .navBadge{left:50%;right:auto;inset-inline-end:auto;transform:translateX(-50%);top:2px}
 main{overscroll-behavior:contain}
 @media(max-width:560px){
@@ -77,7 +77,7 @@ main{overscroll-behavior:contain}
 }
 .passbar .navBadge{position:static;transform:none;inset-inline-end:auto;left:auto;right:auto;top:auto;max-width:100%;overflow:visible}
 .codeBox{margin:10px 0}.codeActs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.codeActs button{white-space:normal;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:inherit;font:inherit;cursor:pointer}.codePreview{display:block;width:100%;height:min(70dvh,560px);border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:8px}
-/* Calm first screen. */
+
 .passbar .navBadge.navBadge{font-size:10px;line-height:1.35;padding:1px 6px;background:rgba(123,77,219,.32)}
 html[lang=fr] .passbar .navBadge.navBadge{font-size:10px;letter-spacing:0}
 html[lang=fr] .passbar .navLbl.navLbl{font-size:10.5px;letter-spacing:-.2px}
@@ -92,7 +92,7 @@ header .logoBtn{margin-inline-end:auto}
 .msg .acts button.iconAct.voteAct:disabled{cursor:default;opacity:.45}
 .msg .acts button.iconAct.voteAct.voted:disabled{opacity:1;background:rgba(123,77,219,.38);border-color:rgba(255,255,255,.55)}
 body.light .msg .acts button.iconAct.voteAct{border-color:rgba(27,23,56,.25)}
-/* Lite: no blur/animation/heavy shadows. */
+
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;filter:none!important}
 html.lite body:not(.light){background:#14112a}
 html.lite .msg{content-visibility:auto;contain-intrinsic-size:auto 96px}
@@ -100,7 +100,7 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
  .msg .acts button.iconAct[data-listen-voice][aria-pressed=true]{background:rgba(123,77,219,.28);opacity:1}body.light .msg .acts button.iconAct[data-listen-voice][aria-pressed=true]{background:rgba(123,77,219,.18)}
 
 
- /* One entry per intent, centred. */
+ 
  main{display:flex;flex-direction:column}
  main:has(>#msgs:empty){justify-content:safe center}
  .hero{margin-top:0}
@@ -116,7 +116,8 @@ body.light{--light-bg:#F8FAFC;--light-card:#FFFFFF;--light-border:#E2E8F0;--ligh
   .brand h1{font-size:17px}
  }
 
- /* Composer Bar pro row. */
+ 
+/* Composer Bar pro row. */
  .composer .row{flex-wrap:wrap;gap:8px;align-items:center}
  .composer #inp{order:-1;flex:1 1 100%;width:100%;min-width:0;min-height:52px;padding:12px 10px 6px;font-size:16px;line-height:1.55}
  .composer .tool.labeled,.composer .send.labeled{flex:0 1 auto;width:auto;min-width:48px;height:48px;min-height:48px;padding:0 14px;border-radius:999px;flex-direction:row;gap:7px;overflow:visible}
