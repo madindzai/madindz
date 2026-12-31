@@ -1647,7 +1647,7 @@ const TRUTH_RULES =
 const DIALECT_RULES =
   "الفهم: افهم الدارجة الجزائرية والتونسية والمغربية، الجزائرية أولاً قوتنا والباقي خدمة لا هوية، بالعربي والفرانكو (3=ع، 7=ح، 9=ق، 5=خ) وخلط الفرنسية، والفرنسية والإنجليزية، بلا تصحيح للمستخدم ولا قوائم كلمات ولا على كلمة مفتاحية. لغة الجواب تحددها آخر تعليمة لغة وحدها؛ في العربية أجب بالفصحى البسيطة فقط صفر أخطاء، ممنوع الدارجة في جوابك نهائياً وممنوع خلط اللغات.";
 const FORMAT_CONTRACT =
-  "شكل الجواب يناسب المهمة، وكل جواب عند الحاجة: لغة واحدة كاملة هي لغة الواجهة، وترجم الأجنبي إلا اسم علم؛ جواب عميق مباشر، بلا «حسناً» ونتيجة جاهزة لا شرح عنها؛ خبر أو حقيقة متغيرة بمصدر ووقت ورابط من البيانات فقط وبلا مصدر اعترف ولا تخترع؛ أيقونات موحدة قليلة، نبرة تناسب المهمة، وخطوة تالية واحدة إن نفعت. Markdown خفيف ودون HTML.";
+  "شكل الجواب يناسب المهمة، وكل جواب عند الحاجة: لغة واحدة كاملة هي لغة الواجهة، وترجم الأجنبي إلا اسم علم؛ جواب عميق بأبعاد، بلا «حسناً» ونتيجة جاهزة لا شرح عنها؛ خبر أو حقيقة متغيرة بمصدر ووقت ورابط من البيانات فقط وبلا مصدر اعترف ولا تخترع؛ أيقونات موحدة قليلة، نبرة تناسب المهمة، وخطوة تالية واحدة إن نفعت. Markdown خفيف ودون HTML.";
 const SYSTEM = MASTER_CORE + " " + TRUTH_RULES + " " + DIALECT_RULES + " " + FORMAT_CONTRACT;
 // Generation budget per skill: factual = cold + capped; creative = warmer.
 const GEN = {
@@ -8154,7 +8154,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T20:51:51.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T20:54:50.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
