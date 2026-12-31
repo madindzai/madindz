@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5538732,
+ "total_bytes": 5538909,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 601700,
-   "md5": "b0a187d71821d738657188c450f7c1fe"
+   "bytes": 601677,
+   "md5": "38a51f09598974fa01334d451b349711"
   },
   {
    "path": "apple-touch-icon.png",
@@ -422,7 +422,7 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "05b749f103c62f2854b4c5d542802ef4"
+   "md5": "31e5fb57be712293546a94911721ac9c"
   },
   {
    "path": "integrated.js",
@@ -446,8 +446,8 @@
   },
   {
    "path": "madindz.js",
-   "bytes": 156106,
-   "md5": "eb4e5966574746616c1cd2873444633f"
+   "bytes": 156306,
+   "md5": "fdfcba742286063511488734073d931c"
   },
   {
    "path": "manifest.webmanifest",
