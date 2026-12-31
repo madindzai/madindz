@@ -338,7 +338,7 @@
         { type: 'text/csv;charset=utf-8' });
     } else if (format === 'html') {
       blob = new Blob(['<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>' +
-        esc(doc.title) + '</title><body style="font-family:system-ui;line-height:1.8;max-width:800px;margin:auto;padding:24px">' +
+        esc(doc.title) + '</title><body bgcolor="#14112a" text="#ffffff" style="font-family:system-ui;line-height:1.8;max-width:800px;margin:auto;padding:24px">' +
         doc.blocks.map(b => b.type === 'table'
           ? '<table border="1" cellspacing="0" cellpadding="8">' + b.rows.map(r =>
             '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table>'
