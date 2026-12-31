@@ -8,7 +8,7 @@ const html = r('index.html'), js = r('madindz.js'), boot = r('boot.js'),
 
 for (const [kind, label] of [['summarize','لخّص'],['darija','ببساطة'],
   ['shorter','قصّر'],['example','مثال'],['next','الخطوة الجاية']]) {
-  ok(js.includes(`['${kind}','${label}']`), 'shortcut ' + kind);
+  ok(!js.includes(`['${kind}','${label}']`), 'shortcut removed ' + kind);
   ok(worker.includes(kind + ':"'), 'worker instruction ' + kind);
 }
 ok(js.includes("class:'shortcutAct'") && js.includes("'data-shortcut':kind"),

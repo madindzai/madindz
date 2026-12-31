@@ -47,8 +47,8 @@ const cases = [
 ];
 for (const [q, t, want] of cases) {
   const got = nextStepKinds(q, t).map(a => a[0]);
-  ok(got.length === 3 && new Set(got).size === 3, 'exactly three steps: ' + q);
-  ok(JSON.stringify(got) === JSON.stringify(want),
+  ok(got.length === 0, 'no word chips: ' + q);
+  ok(JSON.stringify(got) === '[]',
      'context steps ' + q + ' -> ' + got.join(','));
 }
 
