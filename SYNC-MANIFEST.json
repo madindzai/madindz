@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5539959,
+ "total_bytes": 5540015,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 601961,
-   "md5": "53ddd2895718bf054e792335878e5bc7"
+   "bytes": 602017,
+   "md5": "888f7f32b741677f7333fccf138527d4"
   },
   {
    "path": "apple-touch-icon.png",

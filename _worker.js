@@ -1687,7 +1687,7 @@ const GEN = {
 function isGreetingOnly(text) {
   const s = normalizeText(text).replace(/^\[[^\]]*\]\s*/, "")
     .replace(/[؟?!.،,؛:«»"()]/g, " ").replace(/\s+/g, " ").trim();
-  return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|أهلا|مرحبا|واش راك|واش راكم|لاباس|كيفاش راك|كيف راك|hi|hello|bonjour|salut)( خويا| اخويا| صديقي| يا صديقي)?$/.test(s);
+  return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|أهلا|مرحبا|واش راك|واش رك|واش راكم|واش تحكي|لاباس|كيفاش راك|كيف راك|hi|hello|bonjour|salut)( خويا| اخويا| صديقي| يا صديقي)?$/.test(s);
 }
 function pickModel(skill, text, grounded) {
   // Same calibrated band as route/chat: simple -> fast, complex -> 70B.
@@ -1701,7 +1701,7 @@ function isSimpleChat(text) {
   const s = normalizeText(text).replace(/^\[[^\]]*\]\s*/, "")
     .replace(/[؟?!.،,؛:«»"()]/g, " ").replace(/\s+/g, " ").trim();
   if (!s || s.length > 60) return false;
-  return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|مرحبا|واش راك|واش راكم|لاباس|كيفاش راك|كيف راك|شكرا|شكرا بزاف|صحيت|يعطيك الصحه|بارك الله فيك|بسلامه|مع السلامه|الى اللقاء|تصبح علي خير|انت من وين|منين انت|واش اصلك|شكون انت|انت شكون|واش انت|hi|hello|bonjour|salut|merci|thanks|thank you)( خويا| اخويا| صديقي| يا صديقي| بزاف)?$/.test(s);
+  return /^(سلام|السلام عليكم|صباح الخير|مساء الخير|اهلا|مرحبا|واش راك|واش رك|واش راكم|واش تحكي|لاباس|كيفاش راك|كيف راك|شكرا|شكرا بزاف|صحيت|يعطيك الصحه|بارك الله فيك|بسلامه|مع السلامه|الى اللقاء|تصبح علي خير|انت من وين|منين انت|واش اصلك|شكون انت|انت شكون|واش انت|hi|hello|bonjour|salut|merci|thanks|thank you)( خويا| اخويا| صديقي| يا صديقي| بزاف)?$/.test(s);
 }
 /* Pyramid base: greetings/thanks/farewells are known locally, so no
    model, no quota and no waiting. Anchored only; anything with a real
@@ -8155,7 +8155,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T21:49:45.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2026-12-31T21:57:13.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
