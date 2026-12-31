@@ -9,7 +9,7 @@
    user content ever passes through this worker. Identity is DZ:
    Algerian Darija first; other dialects are understood as a service,
    never the default. */
-const CACHE = "madindz-shell-v2";
+const CACHE = "madindz-shell-v3";
 const SHELL = [
   "/",
   "/index.html",

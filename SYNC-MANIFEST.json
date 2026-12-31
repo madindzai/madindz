@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5535468,
+ "total_bytes": 5536706,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -157,7 +157,7 @@
   {
    "path": "_headers",
    "bytes": 2811,
-   "md5": "2d5357acbbdf3d1edf8488a061bfdf3d"
+   "md5": "60932403b0b7f0a47ec86607ab32890a"
   },
   {
    "path": "_routes.json",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 601123,
-   "md5": "db9784da618b75762bf444bd0461c0c8"
+   "bytes": 601538,
+   "md5": "3c06b868efbf73e3c6e074afe762a19a"
   },
   {
    "path": "apple-touch-icon.png",
@@ -422,7 +422,7 @@
   {
    "path": "index.html",
    "bytes": 30783,
-   "md5": "cef3a7d6a674959eb0bbe2fcf288ef52"
+   "md5": "75fa8a29e2d0b50238ee142cc43e7239"
   },
   {
    "path": "integrated.js",
@@ -441,8 +441,8 @@
   },
   {
    "path": "madindz.css",
-   "bytes": 103866,
-   "md5": "f9d87f90feae7790dab1e70876b8c5cb"
+   "bytes": 103859,
+   "md5": "77acc9cf431ab1fc10f8f09118c0f110"
   },
   {
    "path": "madindz.js",
@@ -911,8 +911,8 @@
   },
   {
    "path": "skills/site/darija.md",
-   "bytes": 1552,
-   "md5": "3973e614a65986d366d1fafb0931c9e1"
+   "bytes": 1967,
+   "md5": "43a7a43e9982a800cf75279bc880e302"
   },
   {
    "path": "skills/site/design.md",
@@ -1021,8 +1021,8 @@
   },
   {
    "path": "skills.json",
-   "bytes": 28282,
-   "md5": "a0468c9d3e5d48a3ab6edc0a20d56ca1"
+   "bytes": 28697,
+   "md5": "8fb6096c0cc2f84b7a378a5a45b9493f"
   },
   {
    "path": "studio/404.css",
@@ -1132,7 +1132,7 @@
   {
    "path": "sw.js",
    "bytes": 5742,
-   "md5": "77621c5c720949749049c1bec588d4cc"
+   "md5": "81babf70c3a207b159f7d4b35efe5310"
   },
   {
    "path": "terms.html",
