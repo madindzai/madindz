@@ -28,7 +28,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 /* Non-critical wings load after paint/idle/touch. */
 (function(){var done=false;function loadOne(src,sri,next){var s=document.createElement('script');s.src=src;s.integrity=sri;s.crossOrigin='anonymous';s.defer=true;s.onload=next;s.onerror=next;document.head.appendChild(s)}
 function go(){if(done)return;done=true;try{if(!document.createElement||!document.head)return;
-var s=document.createElement('script');s.src='auth.js?v=79bdd650b734';s.integrity='sha384-P5dZQt9PG8YMxkLrDgCq02iqV68KnCYKHOvCqMdLRaPPrRNitEw2CvBGWSiqSRDe';s.crossOrigin='anonymous';s.defer=true;s.onload=function(){
+var s=document.createElement('script');s.src='auth.js?v=bd8bb80f92e4';s.integrity='sha384-oCz1NsEWZbifaCwEbYa4e+3/lnwUxCP/zlryCC1wZNdi7BDoWRCYs5HQxem9DtHJ';s.crossOrigin='anonymous';s.defer=true;s.onload=function(){
 var s=document.createElement('script');s.src='resilience.js?v=45d66ec3cddf';s.integrity='sha384-RFD3ydcncicoFSN3ShrpmmGr2uQd279Fk25x3InrkutE+EMdBNEpAGZKfYALtT3k';s.crossOrigin='anonymous';s.defer=true;document.head.appendChild(s)};s.onerror=s.onload;document.head.appendChild(s)}catch(e){}}
 window.__madindzLazyWings=go;
 if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200);

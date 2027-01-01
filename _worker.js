@@ -2338,7 +2338,7 @@ const PUBLIC_CACHE = {
 const HTML_CACHE = "public, max-age=0, s-maxage=0, must-revalidate, stale-if-error=86400";
 const FINGERPRINT_CACHE = "public, max-age=31536000, immutable";
 const REVALIDATE_CACHE = "public, max-age=0, must-revalidate";
-const ASSET_FINGERPRINTS = {"/404.css": "d45ce13b9d82", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "79bdd650b734", "/boot.js": "eb0f4330bd88", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "575c0e35daa0", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/files.js": "057cd21674ee", "/hybrid.js": "d3dd574c8027", "/i18n-dict.js": "4afa8154092c", "/i18n.js": "30adffa4142d", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "51016efbe113", "/madindz.css": "586c0e4f62c4", "/madindz.js": "515c59b6db6a", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "069b75778fb1", "/resilience.js": "45d66ec3cddf", "/studio/404.css": "d45ce13b9d82", "/studio/_worker.js": "205feae1799a", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "2f2a6475ae22", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "5376f8d15b6e", "/studio/sw.js": "0a5a50d0925e", "/sw.js": "db772d921869", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
+const ASSET_FINGERPRINTS = {"/404.css": "d45ce13b9d82", "/apple-touch-icon.png": "42c56c44bb8a", "/auth.js": "bd8bb80f92e4", "/boot.js": "0256a9770acc", "/capsule/capsule.js": "083446815d76", "/dict-main.js": "0bcfb8343c0a", "/dynamic-voice.js": "e62b0318ec01", "/eval/run_eval.js": "39ad2f492486", "/extras.js": "629a6fd0ab6d", "/favicon-16.png": "5788f5294048", "/favicon-32.png": "f8005630e8a0", "/favicon.ico": "75c8ad0e3863", "/favicon.svg": "9d7c3614a5df", "/files.js": "057cd21674ee", "/hybrid.js": "d3dd574c8027", "/i18n-dict.js": "004c3af6532b", "/i18n.js": "913a433deadf", "/icon-192.png": "5880d51bab06", "/icon-512.png": "3480300df9e8", "/integrated.js": "f01ed3443d59", "/madindz.css": "586c0e4f62c4", "/madindz.js": "515c59b6db6a", "/maskable-512.png": "ffb34de1fb29", "/og.png": "be6e85524111", "/pages.css": "8d35576aae7f", "/poster-image-worker.js": "a37eb2d032b5", "/poster-media.js": "eb7383d5ec8a", "/proactive.js": "efec1cb12e26", "/resilience.css": "069b75778fb1", "/resilience.js": "45d66ec3cddf", "/studio/404.css": "d45ce13b9d82", "/studio/_worker.js": "1eeb476a632f", "/studio/apple-touch-icon.png": "42c56c44bb8a", "/studio/dict-studio.js": "48f4ae26fec2", "/studio/explain.js": "5f092cdfd8c4", "/studio/favicon.ico": "75c8ad0e3863", "/studio/favicon.svg": "9d7c3614a5df", "/studio/icon-192.png": "5880d51bab06", "/studio/icon-512.png": "3480300df9e8", "/studio/maskable-512.png": "ffb34de1fb29", "/studio/og.png": "af79b1dbbe97", "/studio/stock.js": "1ffe30018725", "/studio/studio.css": "b4fb483071ea", "/studio/studio.js": "4f3d21205655", "/studio/sw.js": "180f67b29165", "/sw.js": "db772d921869", "/today.css": "6a8d87e825db", "/today.js": "eef7d73fb154", "/voice-madindz.mp3": "4407fb3729a0"};const VERSIONED_ASSET = /\.(?:js|css|png|jpe?g|webp|svg|ico|mp3|woff2)$/;
 function assetCacheControl(url) {
   const path = url.pathname;
   if (path === "/" || path.endsWith("/") || path.endsWith(".html"))
@@ -8084,6 +8084,23 @@ async function handleGithub(request, env, url) {
       "mdz_gh_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/github; Max-Age=0");
     return new Response(null, { status: 302, headers });
   }
+  if (sub === "delete-account") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+    const s = await getSession(request, env);
+    if (!s) return json({ error: "auth_required" }, 401);
+    const syncKey = "sync:v1:" + (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 40);
+    const owner = (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 32);
+    await env.CACHE.delete(syncKey).catch(() => {});
+    for (const prefix of ["poster:draft:" + owner + ":", "poster:order:" + owner + ":"]) {
+      const listed = await env.CACHE.list({ prefix, limit: 100 }).catch(() => null);
+      for (const k of (listed && listed.keys) || []) await env.CACHE.delete(k.name).catch(() => {});
+    }
+    await env.CACHE.delete("poster:shop:" + owner).catch(() => {});
+    await env.CACHE.delete(await sessionKey(env, s.sid)).catch(() => {});
+    return json({ ok: true, deleted: true }, 200, { "set-cookie":
+      "mdz_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" + cookieDomain(request) });
+  }
   if (sub === "logout") {
     if (request.method !== "POST") return methodNotAllowed("POST");
     if (!sameOrigin(request)) return json({ error: "origin" }, 403);
@@ -8236,7 +8253,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2027-01-01T17:10:18.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T20:12:16.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
@@ -8876,6 +8893,23 @@ async function handleAuth(request, env, url) {
     const s = await getSession(request, env);
     return json({ ok: true, user: publicUser(s),
       role: s ? s.role : "guest" });
+  }
+  if (sub === "delete-account") {
+    if (request.method !== "POST") return methodNotAllowed("POST");
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+    const s = await getSession(request, env);
+    if (!s) return json({ error: "auth_required" }, 401);
+    const syncKey = "sync:v1:" + (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 40);
+    const owner = (await sha256(s.sub + "." + env.SESSION_SECRET)).slice(0, 32);
+    await env.CACHE.delete(syncKey).catch(() => {});
+    for (const prefix of ["poster:draft:" + owner + ":", "poster:order:" + owner + ":"]) {
+      const listed = await env.CACHE.list({ prefix, limit: 100 }).catch(() => null);
+      for (const k of (listed && listed.keys) || []) await env.CACHE.delete(k.name).catch(() => {});
+    }
+    await env.CACHE.delete("poster:shop:" + owner).catch(() => {});
+    await env.CACHE.delete(await sessionKey(env, s.sid)).catch(() => {});
+    return json({ ok: true, deleted: true }, 200, { "set-cookie":
+      "mdz_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" + cookieDomain(request) });
   }
   if (sub === "logout") {
     if (request.method !== "POST") return methodNotAllowed("POST");
