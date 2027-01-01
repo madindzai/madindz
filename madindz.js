@@ -51,7 +51,7 @@ if(part.length>1&&part[0]==='`'&&part.endsWith('`'))return '<code>'+esc(part.sli
 let h=esc(part);
 h=h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g,'$1');
 h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-h=h.replace(/(^|[\s(])((?:https?:\/\/)[^\s<)]+[^\s<).,،؛!?؟])/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+h=h.replace(/(^|[\s(])((?:https?:\/\/)[^\s<)]+[^\s<).,،؛!?؟])/g,(m,a,u)=>a+'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u.split('/')[2].replace('www.','')+'</a>');
 h=h.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 h=h.replace(/~~([^~]+)~~/g,'<del>$1</del>');
 h=h.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
@@ -365,14 +365,14 @@ if(typeof syncComposer==='function')syncComposer();toast('تمسحت المسو�
 window.MADINDZDeleteDraft=deleteDraftEverywhere;inp.addEventListener('input',()=>{
 const text=inp.value.trim();if(inp.dataset.exampleText&&text!==inp.dataset.exampleText){delete inp.dataset.exampleMode;delete inp.dataset.exampleText;delete inp.dataset.intentSource;}
 const mode=text?adaptiveEffectiveMode(text,pendingFiles):'general';const forcedTone=text?adaptiveToneFor(text,mode):null;if(forcedTone&&forcedTone!==tone)setContextTone(forcedTone);setAdaptive(mode,text);});function consentPrompt(q){
-if(consentAsked||memoryConsent()||(q&&q.length<20))return;consentAsked=true;const d=add('bot consent','','نحفظ نصك باش نتفكرك؟ وتمسحو وقت ما تحب.');setActs(d,[['إيه',true,()=>{
+if(consentAsked||memoryConsent()||(q&&q.length<20))return;consentAsked=true;const d=add('bot consent','','نحفظ نصك؟ وتمسحو وقت ما تحب.');setActs(d,[['إيه',true,()=>{
 try{localStorage.setItem(CONSENT_KEY,'yes')}catch(e){}
 if(memoryConsent()==='yes'){memoryOn=true;$('swMemory').setAttribute('aria-checked','true');savePrefs();setMsgText(d._txt,'تمام، الذاكرة خدامة.',true)}
 else{memoryOn=false;setMsgText(d._txt,'تعذّر حفظ الموافقة في هذا المتصفح، الذاكرة بقيت مطفأة.',true)}
 setActs(d,[]);}],['لا',false,async()=>{
 try{localStorage.setItem(CONSENT_KEY,'no')}catch(e){}
 memoryOn=false;$('swMemory').setAttribute('aria-checked','false');savePrefs();setActs(d,[]);
-await techDbDelete();setMsgText(d._txt,L3('تمام، بلا حفظ.','D’accord, sans enregistrement.','OK, nothing will be saved.'),true);}]]);}
+await techDbDelete();setMsgText(d._txt,L3('بلا حفظ.','D’accord, sans enregistrement.','OK, nothing will be saved.'),true);}]]);}
 const isImageFile=f=>/^image\//.test(f.type||'')||/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name||'');async function shrinkImage(f){const orig=()=>f.size<=2.2*1024*1024?new Promise(res=>{const r=new FileReader();r.onload=()=>res(/^data:image\/(png|jpe?g|gif|webp);/.test(r.result)?r.result:null);r.onerror=()=>res(null);r.readAsDataURL(f)}):Promise.resolve(null);try{return await Promise.race([shrinkInner(f),new Promise(res=>setTimeout(()=>res(orig()),10000))])}catch(e){return orig()}}
 async function shrinkInner(f){try{let bmp;try{bmp=await createImageBitmap(f)}catch(e){bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}const s=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){throw e}}
 let filesEnginePromise=null;function loadFilesEngine(){if(window.MADINDZFiles)return Promise.resolve(window.MADINDZFiles);if(!filesEnginePromise)filesEnginePromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='files.js?v=057cd21674ee';sc.onload=()=>res(window.MADINDZFiles);sc.onerror=rej;document.head.appendChild(sc)});return filesEnginePromise}
