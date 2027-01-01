@@ -6449,9 +6449,9 @@ async function handleChat(request, env, ctx) {
       const u = new URL(priorUrl.replace(/[)\].,،]+$/, ""));
       const r = await fetch(u.href, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "user-agent": "MADINDZ/1.0" } });
       const html = await r.text();
-      const titles = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)]
+      const titles = [...html.matchAll(/<(?:h[1-3]|a)[^>]*>([\s\S]*?)<\/(?:h[1-3]|a)>/gi)]
         .map(m => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
-        .filter(t => t.length > 12).slice(0, 5);
+        .filter((t,i,a) => t.length > 18 && a.indexOf(t) === i).slice(0, 5);
       reply = titles.length
         ? "آخر ما في " + u.hostname.replace(/^www\./, "") + ":\n\n" + titles.map(t => "📰 " + t).join("\n\n") + "\n\n🔗 " + u.href
         : "ما لقيتش عناوين واضحة في " + u.hostname.replace(/^www\./, "") + " الآن، وما نجيبش من موقع آخر.";
