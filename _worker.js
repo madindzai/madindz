@@ -3750,7 +3750,7 @@ async function toolContextOne(env, query, tool, ctx, lang = "ar") {
           try {
             return new Intl.DateTimeFormat(
               lang === "fr" ? "fr-DZ" : lang === "en" ? "en-GB" : "ar-DZ",
-              { timeZone: "Africa/Algiers", day: "numeric", month: "long",
+              { timeZone: "Africa/Algiers", day: "numeric", month: "long", year: "numeric",
                 hour: "2-digit", minute: "2-digit" }).format(t);
           } catch { return t.toISOString().slice(0, 16).replace("T", " "); }
         };
