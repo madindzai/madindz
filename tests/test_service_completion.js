@@ -21,7 +21,7 @@ ok(worker.includes('madindz_incomplete') && worker.includes('finishReason'),
   'worker reports truncation/unavailable');
 ok(main.includes('wait.dataset.incomplete') && main.includes('توقف الرد هنا قبل اكتماله'),
   'client labels incomplete answer');
-ok(main.includes("['أكمل'") && main.includes('أكمل من حيث توقف الرد السابق'),
+ok(main.includes("['أكمل'") && main.includes('أكمل دون تكرار'),
   'continue action exists');
 ok(!main.includes("['darija','بالدارجة']"), 'shortcut no longer promises darija');
 // Local memories reach the assistant
