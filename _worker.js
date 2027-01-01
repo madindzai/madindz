@@ -3731,6 +3731,7 @@ async function toolContextOne(env, query, tool, ctx, lang = "ar") {
       return wrap("أداة الخرائط لم تجد المكان: لا تخترع عنواناً أو إحداثيات أو تقييماً، اطلب توضيحاً (النشاط + المدينة/الحي).");
     }
     if (tool === "news") {
+      if (/تونس|المغرب|tunisie|tunisia|maroc|morocco/i.test(s)) return "";
       const xml = await cachedJson(env, "rss:tsa", 900, async () => {
         const res = await fetchTimeout("https://www.tsa-algerie.com/feed/");
         return res.ok ? { xml: (await res.text()).slice(0, 60000) } : null;
@@ -3764,7 +3765,7 @@ async function toolContextOne(env, query, tool, ctx, lang = "ar") {
             return { title: pick("title"), link: pick("link"),
               time: fmtTime(pick("pubDate")) };
           })
-          .filter(i => i.title && i.link && i.time).slice(0, 5);
+          .filter(i => i.title && i.link && i.time).slice(0, 3);
         if (items.length) {
           const data = items.map((i, n) => (n + 1) + ") " + i.title +
             " | المصدر: TSA Algérie | الوقت: " + i.time +
@@ -6559,7 +6560,7 @@ async function handleChat(request, env, ctx) {
     system += taskSequencePrompt(taskSequencePlan(lastUser.content, {
       image: Boolean(body.image), memory: memoryOn, tools: agentTools,
       history: cleaned, checkpoint: body.goalCheckpoint }));
-  const toolFailed = /غير متاحة|لم تجد|لم يجد|indisponible|unavailable/.test(toolCtx);
+  const toolFailed = /غير متاحة|لم تجد|لم يجد|بلا مصدر موثق|لا تملك خبر|indisponible|unavailable|sans source/.test(toolCtx);
   const newsAnswer = /عقد (جواب الأخبار|منشور الأخبار)|Contrat (actualités|publication)|News (contract|post contract)/.test(toolCtx);
   const posterNews = newsAnswer &&
     /(منشور|بوستر|poster|نشرو|انشر)/.test(normalizeText(lastUser.content));
@@ -8155,7 +8156,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2027-01-01T10:14:58.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T10:20:34.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
