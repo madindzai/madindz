@@ -40,6 +40,7 @@ REQUIRED_GATES = [
     ".github/CODEOWNERS",
     ".github/workflows/tests.yml",
     "voice-madindz.mp3",
+    "skills/schema.json",
 ]
 # مهارات الموافقة البشرية: ما تتبدلش لتلقائية بصمت
 HUMAN_SKILLS = {"findskills", "mesh", "toolconnect", "memory", "poster", "bridge"}
@@ -104,6 +105,28 @@ def main():
             errors += fail(f"skill {sid} governance missing")
         if sid in HUMAN_SKILLS and skill.get("mode") != "human":
             errors += fail(f"skill {sid} must stay mode=human")
+
+    schema_path = ROOT / "skills/schema.json"
+    if not schema_path.is_file():
+        errors += fail("skill schema missing")
+    else:
+        contracts = json.loads(schema_path.read_text(encoding="utf-8")).get("contracts", {})
+        for skill in skills:
+            sid = skill.get("id")
+            contract = contracts.get(sid)
+            if not isinstance(contract, dict):
+                errors += fail(f"skill {sid} schema contract missing")
+                continue
+            for field in ("id", "version", "input", "output", "tools", "checks", "timeoutMs", "quota", "proof"):
+                if field not in contract:
+                    errors += fail(f"skill {sid} schema field missing {field}")
+            if contract.get("quota") != "free-only":
+                errors += fail(f"skill {sid} schema quota must be free-only")
+            if sid == "news" and not {"title", "source", "time", "link"}.issubset(contract.get("checks", [])):
+                errors += fail("skill news schema checks incomplete")
+    for old in ("app.js", "app.css"):
+        if (ROOT / old).exists():
+            errors += fail(f"old isolated file returned {old}")
 
     self_rel = "scripts/check_release.py"
     for entry in files:

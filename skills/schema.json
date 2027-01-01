@@ -1,0 +1,826 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MADINDZ skill contract",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "input",
+    "output",
+    "tools",
+    "checks",
+    "timeoutMs",
+    "quota",
+    "proof"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "input": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "text",
+          "voice",
+          "image",
+          "file"
+        ]
+      }
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "type",
+        "language",
+        "sources"
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "search",
+          "files",
+          "news"
+        ]
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timeoutMs": {
+      "const": 45000
+    },
+    "quota": {
+      "const": "free-only"
+    },
+    "proof": {
+      "const": "eval+live"
+    }
+  },
+  "contracts": {
+    "chat": {
+      "id": "chat",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "write": {
+      "id": "write",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "explain": {
+      "id": "explain",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "summarize": {
+      "id": "summarize",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "translate": {
+      "id": "translate",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "code": {
+      "id": "code",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "image": {
+      "id": "image",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "bac": {
+      "id": "bac",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "jobs": {
+      "id": "jobs",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "admin": {
+      "id": "admin",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "teacher": {
+      "id": "teacher",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "medical": {
+      "id": "medical",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "training": {
+      "id": "training",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "maps": {
+      "id": "maps",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "cinematic": {
+      "id": "cinematic",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "design": {
+      "id": "design",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "findskills": {
+      "id": "findskills",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "mesh": {
+      "id": "mesh",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "projectideas": {
+      "id": "projectideas",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "proprompt": {
+      "id": "proprompt",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "toolconnect": {
+      "id": "toolconnect",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "darija": {
+      "id": "darija",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "voice": {
+      "id": "voice",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "memory": {
+      "id": "memory",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "studio": {
+      "id": "studio",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "poster": {
+      "id": "poster",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "bridge": {
+      "id": "bridge",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    },
+    "orchestrate": {
+      "id": "orchestrate",
+      "version": 1,
+      "input": [
+        "text",
+        "voice",
+        "image",
+        "file"
+      ],
+      "output": {
+        "type": "result",
+        "language": "ui",
+        "sources": false
+      },
+      "tools": [
+        "search",
+        "files"
+      ],
+      "checks": [
+        "complete",
+        "no-invention",
+        "one-language"
+      ],
+      "timeoutMs": 45000,
+      "quota": "free-only",
+      "proof": "eval+live"
+    }
+  }
+}

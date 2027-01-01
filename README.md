@@ -9,7 +9,7 @@
 ## واش يدير؟
 - دردشة بالدارجة الجزائرية وعينة صوت MADINDZ الثابتة في الإعدادات؛ قراءة الردود العامة بالمتصفح ماشي الصوت الثابت حتى يثبت الاستنساخ.
 - كتابة وشرح وتلخيص وترجمة وبرمجة ومحتوى.
-- Studio للفيديو والصور، وPoster قريباً: مسارات النشر والجدولة ما هيش مربوطة في Worker درك.
+- Studio للفيديو والصور. Poster منفصل تماماً عن الواجهة ووقته وحده.
 - ذاكرة ومهارات، بلا بيع ولا إعلانات ولا بيانات مالية.
 
 ## مبادئ المشروع
@@ -28,15 +28,15 @@
 - `SYNC-MANIFEST.json`: أحجام وMD5 لقطة المزامنة.
 - `scripts/audit-sync.py`: تدقيق محلي/حي/GitHub و`/api/skills`.
 - `voice-madindz.mp3`: عينة صوت MADINDZ الثابتة في إعدادات الدردشة.
-- `app.js` و`app.css`: مصدر قديم محفوظ للاختبارات والجسر، ماشي مدخل الموقع الحي.
+- الملفات القديمة `app.js` و`app.css` محذوفة، وبوابة الإصدار تمنع رجوعها.
 
 ## عقد Worker الحقيقي
 
-`_worker.js` هو Worker الحي المسترجع من Cloudflare بتاريخ 2026-12-25 مع alias محلي `/api/voice` إلى `handleTranscribe` وحد ضغط خلفي له. المسارات المثبتة فيه تشمل `/api/health` و`/api/chat` و`/api/tts` و`/api/transcribe` و`/api/voice` و`/api/memory` و`/api/skills`. ما فيهش `/api/auth/google/start` ولا مسارات `/api/poster/*`؛ لذلك دخول Google وPoster يبقاو `soon` في الواجهة حتى تتربط وتتختبر. مالك `/api/*` في Cloudflare لازم يتأكد قبل أي نشر، وCSP الحية في `_headers` هي المرجع.
+`_worker.js` يخدم داخل Cloudflare Pages من GitHub `main`. المسارات تشمل `/api/health` و`/api/chat` و`/api/tts` و`/api/transcribe` و`/api/voice` و`/api/memory` و`/api/skills` ودخول Google وGitHub. Poster منفصل عن الواجهة.
 
 ## النشر والاسترجاع
 
-1. ناشر واحد في كل مرة، لقطة ثابتة وبعد معاينة وبوابة خضراء: Worker ثم Pages الرئيسي ثم الأستوديو، مع تأكيد مالك `/api/*` قبل نشر Worker.
+1. بوابة آلية قبل الدفع: اختبارات وبصمة وأسرار وschema مهارات؛ الفشل يمنع النشر. Pages ينشر من GitHub `main`.
 2. بعد النشر: تطهير كاش، ثم `scripts/audit-sync.py` وفحص حي متكرر (200 + MD5 + ترويسات).
 3. إن انكسر شيء: rollback فوري لآخر نشر سليم في Cloudflare Pages/Workers، ثم إصلاح محلياً.
 4. دفع `main` هنا يطلق ويبهوك المهارات الموقّع فيحدّث KV من `skills.json` عند نفس الـcommit.

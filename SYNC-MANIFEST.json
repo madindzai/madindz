@@ -1,8 +1,8 @@
 {
  "generated": "scripts/sync_assets.py",
  "source": "",
- "file_count": 412,
- "total_bytes": 5551882,
+ "file_count": 413,
+ "total_bytes": 5568323,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -131,8 +131,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 4090,
-   "md5": "a763a74ffe8c4f18c83fd4fa1277c025"
+   "bytes": 3616,
+   "md5": "df8cf68c652a7bb04af00208f631bff3"
   },
   {
    "path": "SECURITY.md",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 609574,
-   "md5": "8774e0d773938380c495e4834c43a109"
+   "bytes": 610317,
+   "md5": "1ada91cb9ab8b9b495a6d0cbd21b10ca"
   },
   {
    "path": "apple-touch-icon.png",
@@ -556,8 +556,8 @@
   },
   {
    "path": "scripts/check_release.py",
-   "bytes": 7653,
-   "md5": "465bfa3954a30c118d4e8b18374c7634"
+   "bytes": 8841,
+   "md5": "f5c3bddc6640c3998cf4eb53c7b5beac"
   },
   {
    "path": "scripts/check_voice.py",
@@ -878,6 +878,11 @@
    "path": "skills/inspect_skills.py",
    "bytes": 4281,
    "md5": "864b25f939e2831eec16a519ba4f6fb7"
+  },
+  {
+   "path": "skills/schema.json",
+   "bytes": 14984,
+   "md5": "0259808d52477e3b465a7416f6aced52"
   },
   {
    "path": "skills/site/admin.md",
