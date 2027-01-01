@@ -6442,6 +6442,13 @@ async function handleChat(request, env, ctx) {
     ? capabilityAnswer(lastUser.content, uiLang) : "";
   if (capAnswer) { localDone(); budget.dispose();
     return json({ reply: capAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(capAnswer, taskSpec) }); }
+  if (!body.image && !shortcut && /^(شكون انت|انت شكون|من انت|من أنت|وين تسكن|انت أين تسكن|أين تسكن|منين انت|انت من وين)[؟?!. ]*$/.test(lastUser.content.trim())) {
+    const reply = /تسكن/.test(lastUser.content)
+      ? "أنا MADINDZ، مساعد ذكي جزائري. ما عنديش سكن ولا جسم، نخدمك من هنا بكل احترام."
+      : "أنا MADINDZ، مساعد ذكي جزائري يفهمك بكلامك ويعطيك نتيجة جاهزة، بصدق وتهذيب وبلا خلط.";
+    localDone(); budget.dispose();
+    return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
+  }
   const priorUrl = [...cleaned].reverse().slice(1).map(m => m.content.match(/https?:\/\/[^\s]+/i)?.[0]).find(Boolean);
   if (!body.image && !shortcut && priorUrl && /اقرأ|اقرا|تصفح|آخر أخبار|اخر اخبار/.test(lastUser.content) && !/https?:/i.test(lastUser.content)) {
     let reply;
