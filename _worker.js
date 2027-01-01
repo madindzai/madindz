@@ -6467,7 +6467,9 @@ async function handleChat(request, env, ctx) {
     return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
   }
   if (!body.image && !shortcut && /مواقع مشابهة|مواقع شبيهة/.test(lastUser.content)) {
-    const reply = "مشابهة لأي موقع؟ ابعث اسمه أو رابطه، ونعطيك بدائل حقيقية بروابط نظيفة وسبب كل بديل.";
+    const reply = /madindz/i.test(lastUser.content)
+      ? "مواقع قريبة من MADINDZ، بلا نسخ:\n\nتجاري B2B: بوتات دارجة للمحلات والعيادات بالرصيد.\nبحثي: مشاريع جامعية ومفتوحة للدارجة الجزائرية.\nتقني: إضافات شات بوت للمواقع.\n\nالخلاصة: لا منافس مباشر يجمع مساعد دارجة للناس واستوديو ومنشورات مجاناً بلا حساب. هذي قوة MADINDZ."
+      : "مشابهة لأي موقع؟ ابعث اسمه أو رابطه، ونعطيك بدائل حقيقية بروابط نظيفة وسبب كل بديل.";
     localDone(); budget.dispose();
     return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
   }
@@ -8186,7 +8188,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2027-01-01T11:57:55.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T12:03:12.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
