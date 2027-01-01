@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: 2115b73a933d3ed1a0f6e481784bb79ddb289a183868bb3003d33e427e94d756
+sha256: 73498afba810f75f974308e7959a4349e13830aba2cd70b0d0fc909f57e465ef
 ---
 
 # دارجة جزائرية (`darija`)

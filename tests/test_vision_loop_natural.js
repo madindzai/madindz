@@ -39,4 +39,5 @@ ok(client.includes('const mediaAllowed=!files.some(isImageFile)||explicitMedia')
 ok(client.includes('imgs.length<3') && client.includes('imageCount:att.imageCount'),
   'up to 3 images contact sheet');
 ok(!client.includes('files.filter(isImageFile).slice(0,1)'), 'display 3 images');
+ok(w.includes('const prior=""&&history.slice'),'new image carries no prior image context');
 console.log(`vision_loop_natural ${n - f}/${n}`); process.exit(f ? 1 : 0);

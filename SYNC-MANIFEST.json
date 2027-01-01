@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5540279,
+ "total_bytes": 5541099,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 602021,
-   "md5": "449b517aa8fe25527421cd97a4e2d37c"
+   "md5": "45449aaafb92a05589ae0c063b1303a4"
   },
   {
    "path": "apple-touch-icon.png",
@@ -566,8 +566,8 @@
   },
   {
    "path": "scripts/smoke_test.mjs",
-   "bytes": 11001,
-   "md5": "314b83b4a91b225579ffc4e42a435b88"
+   "bytes": 10999,
+   "md5": "c98cffa92bf61f2c64f840731875de80"
   },
   {
    "path": "scripts/sync_assets.py",
@@ -871,8 +871,8 @@
   },
   {
    "path": "skills/index.json",
-   "bytes": 179520,
-   "md5": "b1e22fdd9457a93d24232e09393cf5f5"
+   "bytes": 180112,
+   "md5": "0eee68fc28cf3a25273dd0e8425e1e20"
   },
   {
    "path": "skills/inspect_skills.py",
@@ -907,12 +907,12 @@
   {
    "path": "skills/site/code.md",
    "bytes": 2910,
-   "md5": "20b76b3336808c5b07498365e04f1c52"
+   "md5": "6df6ace4a415bf12313e60eb790a69c0"
   },
   {
    "path": "skills/site/darija.md",
    "bytes": 1967,
-   "md5": "43a7a43e9982a800cf75279bc880e302"
+   "md5": "90ad084401390010894275b3f992fbc3"
   },
   {
    "path": "skills/site/design.md",
@@ -1022,7 +1022,7 @@
   {
    "path": "skills.json",
    "bytes": 28859,
-   "md5": "de179533bc283a4add656d6404c98471"
+   "md5": "f5598d9c45aab9f033f67d720c30a3b4"
   },
   {
    "path": "studio/404.css",
@@ -1956,8 +1956,8 @@
   },
   {
    "path": "tests/test_vision_loop_natural.js",
-   "bytes": 3256,
-   "md5": "bd52baa438e19360201c1eccc6b361fc"
+   "bytes": 3348,
+   "md5": "e8c4437f29fdc428b372b72481e471aa"
   },
   {
    "path": "tests/test_visitor_hang.js",
@@ -1996,8 +1996,8 @@
   },
   {
    "path": "tests/test_weight_guard.js",
-   "bytes": 2572,
-   "md5": "53d5d08d19cc5b2eae35a242c2cce97b"
+   "bytes": 2710,
+   "md5": "d4e74150ee5c12dbb7cad713f552576e"
   },
   {
    "path": "tests/test_zero_dollar.js",

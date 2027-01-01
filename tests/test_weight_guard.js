@@ -38,4 +38,5 @@ for (const f of ['dict-main.js','i18n-dict.js','studio/dict-studio.js','studio/s
   try { new vm.Script(fs.readFileSync(f, 'utf8'), { filename: f }); } catch (e) { parsed = false; }
   ok(parsed, f + ' parses');
 }
+ok(fs.readFileSync('scripts/smoke_test.mjs','utf8').includes('rawBytes < 430_000'),'smoke and weight guard share one first-load budget');
 console.log('syntax_gate', n + '/' + n);

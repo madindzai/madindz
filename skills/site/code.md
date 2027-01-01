@@ -12,7 +12,7 @@ permissions: prompt-only-no-code
 cost: zero-dollar-policy
 status: active-governance-unreviewed
 version: 1
-sha256: e0c38d691702f755c4ca874d0f707addb080d75dbdc11b2f4fce2b19758b5531
+sha256: 13b1db569107009470ce5ff3ac973441c1e2fb5d09169db2f18474da831e71a4
 ---
 
 # برمجة (`code`)

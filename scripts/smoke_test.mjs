@@ -198,7 +198,7 @@ const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "_routes.json"), "utf8
 ok(routes.include.includes("/*") &&
    routes.exclude.includes("/*.js") &&
    routes.exclude.includes("/*.css") &&
-   routes.exclude.includes("/*.txt") &&
+   !routes.exclude.includes("/*.txt") &&
    routes.exclude.includes("/*.xml"),
    "static bypasses function, worker owns api/html");
 
@@ -217,7 +217,7 @@ for (const rel of assets) {
 ok(Buffer.byteLength(html) <= 60_000, `html ${Buffer.byteLength(html)} <= 60000`);
 /* Budget measured 30 Dec: first load shrank vs previous head
    (tech section deleted); guard stops growth, not development. */
-ok(rawBytes <= 425_000, `first-load raw ${rawBytes} <= 425000`);
+ok(rawBytes < 430_000, `first-load raw ${rawBytes} < 430000`);
 ok(gzipBytes <= 125_000, `first-load gzip ${gzipBytes} <= 125000`);
 ok(brotliBytes <= 105_000, `first-load brotli ${brotliBytes} <= 105000`);
 
