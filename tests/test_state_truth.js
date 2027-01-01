@@ -66,7 +66,7 @@ eval(core);
   'verification banner only after send attempt');
  ok(!js.includes("$('chips').style.display='none';$('moreIdeas').style.display='none';\n  let lastQ"),
   'restored chat keeps first-screen shortcuts');
- ok(js.includes('detected!')&&js.includes('rec.surface')&&js.includes('recText'),
+ ok(js.includes("setAdaptive('general',lastIdea)")&&js.includes('rec.surface')&&js.includes('recText'),
   'surface restored after reload');
  ok(css.includes('scroll-margin-bottom:190px')&&css.includes('.srow .val{max-width:34%'),
   'narrow card and guest account do not clip');
