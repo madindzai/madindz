@@ -47,7 +47,7 @@ ok(w.includes("الارتباط: "),"why reaches answer contract");
 const sm=fs.readFileSync(path.join(root,"sitemap.xml"),"utf8");
 ok(!sm.includes("poster"),"sitemap no noindex poster");
 ok(!sm.includes("changefreq")&&!sm.includes("priority"),"ignored tags gone");
-ok((sm.match(/<lastmod>2026-12-30<\/lastmod>/g)||[]).length>=6,"lastmod fresh");
+ok((sm.match(/<lastmod>2027-01-01<\/lastmod>/g)||[]).length>=6,"lastmod fresh");
 const idx=fs.readFileSync(path.join(root,"index.html"),"utf8");
 ok(idx.includes("twitter:description"),"twitter description");
 ok(idx.includes('"price":"0"'),"structured free offer");
