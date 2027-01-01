@@ -3084,7 +3084,7 @@ function selfiePrompt(teamKey, styleKey){
     "no drawn shirt, real face unchanged, " +
     "head and shoulders; " +
     "packed night stadium, " + mood + "; vertical 9:16 poster framing, " +
-    "low angle, strong backlight halo in team colours, clean neon " +
+    "low angle, soft gradient stadium light layers, clear primary team colour, white balance, accent touch, blurred cheering crowd, natural photo look, viral composition, clean neon " +
     "lighting; modern 2027 sports advertising style, small logo at top";
 }
 function selfieCoverCrop(iw, ih, tw, th, focusY){
