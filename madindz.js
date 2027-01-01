@@ -83,7 +83,7 @@ if(list!==kind){closeList();list=kind;html+='<'+kind+' class="mdList">'}
 const indent=Math.min(2,Math.floor(((task||ul||ol)[1]||'').length/2));
 const body=task?('<input type="checkbox" disabled'+(task[2].toLowerCase()==='x'?' checked':'')+'> '+inline(task[3])):inline((ul||ol)[2]);
 html+='<li dir="auto"'+(indent?' class="mdNest'+indent+'"':'')+'>'+body+'</li>';continue;}
-closeList();closeQuote();para.push(t);}
+closeQuote();para.push(t);}
 closeAll();return html;}
 
 function decorateCodeBlocks(root){
