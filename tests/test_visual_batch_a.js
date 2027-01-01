@@ -106,7 +106,7 @@ ok(read('dict-main.js').includes('"' + trust + '"'),
   'trust line already in dictionary');
 ok(!idx.includes('id="heroTrust"'), 'duplicated phrase stays removed');
 ok(mc.includes('#chat{display:flex;flex-direction:column}') &&
-   mc.includes('#chat .hero{flex:0}') &&
+   mc.includes('.hero{flex:none}') &&
    mc.includes('#chat #chips{margin-bottom:auto}'),
   'home first screen centred, no dead void');
 

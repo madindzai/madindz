@@ -78,7 +78,7 @@ main{overscroll-behavior:contain}
 html[lang=fr] .passbar .navBadge.navBadge{font-size:10px;letter-spacing:0}
 html[lang=fr] .passbar .navLbl.navLbl{font-size:10.5px;letter-spacing:-.2px}
 #chat{display:flex;flex-direction:column}
-#chat .hero{flex:0}
+.hero{flex:none}
 #chat #chips{margin-bottom:auto}
 header .logoBtn{margin-inline-end:auto}
 #inp[dir=rtl],.msg .txt[dir=rtl]{text-align:right}#inp[dir=ltr],.msg .txt[dir=ltr]{text-align:left}textarea[dir=auto],input[dir=auto]{unicode-bidi:plaintext}.msg .mdPre,.msg code,.msg a{direction:ltr;unicode-bidi:isolate}.msg .mdPre,.msg code{text-align:left}
