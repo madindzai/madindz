@@ -40,4 +40,6 @@ ok(client.includes('imgs.length<3') && client.includes('imageCount:att.imageCoun
   'up to 3 images contact sheet');
 ok(!client.includes('files.filter(isImageFile).slice(0,1)'), 'display 3 images');
 ok(w.includes('const prior=""&&history.slice'),'new image carries no prior image context');
+ok(client.includes('حاب نشوف|نحب نشوف|وريني'),'implicit image ask bypass');
+ok(client.includes("includes('توقف الرد هنا')"),'continue button on incomplete');
 console.log(`vision_loop_natural ${n - f}/${n}`); process.exit(f ? 1 : 0);
