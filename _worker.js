@@ -6442,6 +6442,23 @@ async function handleChat(request, env, ctx) {
     ? capabilityAnswer(lastUser.content, uiLang) : "";
   if (capAnswer) { localDone(); budget.dispose();
     return json({ reply: capAnswer, language: uiLang, task: taskSpec, result: resultDocFrom(capAnswer, taskSpec) }); }
+  const priorUrl = [...cleaned].reverse().slice(1).map(m => m.content.match(/https?:\/\/[^\s]+/i)?.[0]).find(Boolean);
+  if (!body.image && !shortcut && priorUrl && /اقرأ|اقرا|آخر أخبار|اخر اخبار/.test(lastUser.content) && !/https?:/i.test(lastUser.content)) {
+    let reply;
+    try {
+      const u = new URL(priorUrl.replace(/[)\].,،]+$/, ""));
+      const r = await fetch(u.href, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "user-agent": "MADINDZ/1.0" } });
+      const html = await r.text();
+      const titles = [...html.matchAll(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/gi)]
+        .map(m => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
+        .filter(t => t.length > 12).slice(0, 5);
+      reply = titles.length
+        ? "آخر ما في " + u.hostname.replace(/^www\./, "") + ":\n\n" + titles.map(t => "📰 " + t).join("\n\n") + "\n\n🔗 " + u.href
+        : "ما لقيتش عناوين واضحة في " + u.hostname.replace(/^www\./, "") + " الآن، وما نجيبش من موقع آخر.";
+    } catch { reply = "ما قدرتش نقرأ نفس الموقع الآن، وما نخلطش بموقع آخر. عاود بعد قليل."; }
+    localDone(); budget.dispose();
+    return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
+  }
   if (!body.image && !shortcut && /اخبار|أخبار|news/i.test(lastUser.content) &&
       /تونس|المغرب|tunisie|tunisia|maroc|morocco/i.test(lastUser.content)) {
     const country = /تونس|tunisie|tunisia/i.test(lastUser.content) ? "تونس" : "المغرب";
