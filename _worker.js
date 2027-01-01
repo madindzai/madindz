@@ -6449,6 +6449,11 @@ async function handleChat(request, env, ctx) {
     localDone(); budget.dispose();
     return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
   }
+  if (!body.image && !shortcut && /السن الأدنى|شروط الاستخدام|تاريخ الميلاد/.test(lastUser.content)) {
+    const reply = "في MADINDZ: الاستعمال لمن عمره 13 سنة فأكثر، ومن هو دون ذلك بموافقة وليه وإشرافه. الإعدادات الافتراضية آمنة للجميع، خاصة في المحتوى الحساس، والاستعمال العادي لا يحتاج إثبات عمر. لا نجمع تاريخ الميلاد أو وثائق الهوية إلا إذا صار ذلك ضرورياً قانوناً.";
+    localDone(); budget.dispose();
+    return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
+  }
   const priorUrl = [...cleaned].reverse().slice(1).map(m => m.content.match(/https?:\/\/[^\s]+/i)?.[0]).find(Boolean);
   if (!body.image && !shortcut && priorUrl && /اقرأ|اقرا|تصفح|آخر أخبار|اخر اخبار/.test(lastUser.content) && !/https?:/i.test(lastUser.content)) {
     let reply;
