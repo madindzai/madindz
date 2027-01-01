@@ -567,8 +567,8 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
 { /* Selfie poster: one button at top, team colours, quick styles,
      on-device Canvas composition, instant share, no official crests */
   ok(html.indexOf('id="selfieCard"')<html.indexOf('id="reframeCard"'),'selfie card at the top');
-  ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*" capture="user"'),'one selfie button opens camera/photo');
-  ok(html.includes('صوّر واصنع البوستر'),'selfie button label, not duplicated heading');
+  ok((html.match(/id="selfieFile"/g)||[]).length===1&&html.includes('accept="image/*"'),'one selfie button opens camera/photo');
+  ok(html.includes('صوّر ولا ارفع صورتك'),'selfie button label, not duplicated heading');
   ok((html.match(/data-selfie-team=/g)||[]).length===7,'seven team colour icons');
   ok(html.includes('data-selfie-team="harrach"')&&html.includes('aria-label="اتحاد الحراش"'),'harrach yellow/black icon present');
   ok(!/>[^<]*(المنتخب الوطني|مولودية الجزائر|اتحاد العاصمة|شباب بلوزداد|وفاق سطيف|شبيبة القبائل|اتحاد الحراش)[^<]*<\/button>/.test(html),'team icons have no visible name text');
@@ -746,7 +746,7 @@ ok(html.includes('موسيقى مولّدة على جهازك ترافق كل م
   ok(js.includes('function activateTool(name)')&&js.includes('TOOL_TABS = ["selfie", "video", "explain", "reframe"]')&&
      js.includes('get("tool")')&&js.includes('"hashchange"'),'deep link hash/param + tab switching');
   ok(js.includes('activateTool("video");')&&js.includes('keepHash'),'handoff/autostart opens video, tool hash survives scrub');
-  ok((html.match(/صورتك مع فريقك/g)||[]).length===2&&html.includes('صوّر واصنع البوستر'),'selfie heading + preview aria, CTA once');
+  ok((html.match(/صورتك مع فريقك/g)||[]).length===2&&html.includes('صوّر ولا ارفع صورتك'),'selfie heading + preview aria, CTA once');
   ok(!html.includes('المشاركة تفتح قائمة جهازك'),'no share hint clutter');
   ok(html.includes('id="themeBtn"')&&html.includes('>المظهر</button>'),'theme button kept (owner dark/light)');
   for(const id of ['cancelBtn','reframeCancel','voiceStop','voicePlay','voiceClear'])

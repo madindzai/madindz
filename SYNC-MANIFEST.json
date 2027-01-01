@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5549335,
+ "total_bytes": 5549327,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -82,7 +82,7 @@
   {
    "path": "404.html",
    "bytes": 3022,
-   "md5": "3c055fee1f42967c8db774c035fd1966"
+   "md5": "77454f7366ca97fc14cfd742cc7623e0"
   },
   {
    "path": "CODE_OF_CONDUCT.md",
@@ -167,7 +167,7 @@
   {
    "path": "_worker.js",
    "bytes": 608852,
-   "md5": "96dc6e60682026f568434d95a0c785b2"
+   "md5": "4969dfb26eca0ad25e4c0986fba58027"
   },
   {
    "path": "apple-touch-icon.png",
@@ -332,12 +332,12 @@
   {
    "path": "data-deletion.html",
    "bytes": 5885,
-   "md5": "e74905e23332ad75d4ea57688ac09bf4"
+   "md5": "41209a0ef3004e3c16dd1033c3aca95c"
   },
   {
    "path": "dict-main.js",
-   "bytes": 390057,
-   "md5": "1b1d4dc667f728368c1d2d73810c32a8"
+   "bytes": 390059,
+   "md5": "55adef72850588dcbb6258b57dfc1320"
   },
   {
    "path": "dynamic-voice.js",
@@ -401,13 +401,13 @@
   },
   {
    "path": "i18n-dict.js",
-   "bytes": 393468,
-   "md5": "0764470ae660fb8f6a3495e04f3b35d3"
+   "bytes": 393470,
+   "md5": "25e6657ac2636a5c493788f4642232eb"
   },
   {
    "path": "i18n.js",
    "bytes": 2978,
-   "md5": "2ac1942e7c68b1f18be1e7a13073d187"
+   "md5": "bbf3031a5c0db8acb469638f92d58d5d"
   },
   {
    "path": "icon-192.png",
@@ -422,12 +422,12 @@
   {
    "path": "index.html",
    "bytes": 30788,
-   "md5": "67597ce9560620155e488441d7a86b23"
+   "md5": "b3171c4e3ea94d645bc9765b75a1fdcc"
   },
   {
    "path": "integrated.js",
    "bytes": 126421,
-   "md5": "27a8213967482dbe6e3c277170d1d63b"
+   "md5": "508843b2d9e7c01f4abd3d45be326fca"
   },
   {
    "path": "madindz-bridge.zip",
@@ -502,7 +502,7 @@
   {
    "path": "poster/index.html",
    "bytes": 5366,
-   "md5": "b905d5e0dd619c57b71092b1a256e879"
+   "md5": "949663fc97d66285e4c84adcda4da339"
   },
   {
    "path": "poster-image-worker.js",
@@ -517,7 +517,7 @@
   {
    "path": "privacy.html",
    "bytes": 8573,
-   "md5": "0fb649a47a4eb58895a6935bddccfc5a"
+   "md5": "a21b0394482db25eb9c66d8b60318425"
   },
   {
    "path": "proactive.js",
@@ -1032,7 +1032,7 @@
   {
    "path": "studio/404.html",
    "bytes": 1459,
-   "md5": "a5da30a0ac6805ff8f802e14436db772"
+   "md5": "a527e9d533e3baaa345b3afffd71ce21"
   },
   {
    "path": "studio/_headers",
@@ -1042,7 +1042,7 @@
   {
    "path": "studio/_worker.js",
    "bytes": 4142,
-   "md5": "794b2731df9398cc6a2eb71ff77b79bc"
+   "md5": "205feae1799a5cb7fdbc2c0519ac00a3"
   },
   {
    "path": "studio/apple-touch-icon.png",
@@ -1051,8 +1051,8 @@
   },
   {
    "path": "studio/dict-studio.js",
-   "bytes": 299647,
-   "md5": "7fda08c4af7a88a51d7ab8506bfb65b4"
+   "bytes": 299649,
+   "md5": "2f2a6475ae22aa19306d8a778747be34"
   },
   {
    "path": "studio/explain.js",
@@ -1081,8 +1081,8 @@
   },
   {
    "path": "studio/index.html",
-   "bytes": 22010,
-   "md5": "6bb60b686fface2f086d73997976c147"
+   "bytes": 21996,
+   "md5": "8b40e4b84ea39bf8d13ea4b1ec1673ba"
   },
   {
    "path": "studio/manifest.webmanifest",
@@ -1122,12 +1122,12 @@
   {
    "path": "studio/studio.js",
    "bytes": 189263,
-   "md5": "11f828fad6e2ea91561e3fb122b8f46b"
+   "md5": "5376f8d15b6eae2a383ba5e1b76125c9"
   },
   {
    "path": "studio/sw.js",
    "bytes": 3536,
-   "md5": "081a3467b7f88467a0dabd77a9d3ead2"
+   "md5": "0a5a50d0925e14e1e74949d66db0348e"
   },
   {
    "path": "sw.js",
@@ -1137,7 +1137,7 @@
   {
    "path": "terms.html",
    "bytes": 9251,
-   "md5": "9d69c9f78e66a2925cb84f49f36e7453"
+   "md5": "ed6f5b539b8644969e93cbe8c957fa84"
   },
   {
    "path": "tests/test_access_seo_global.js",
@@ -2012,7 +2012,7 @@
   {
    "path": "today.html",
    "bytes": 7510,
-   "md5": "40b2b21dca0186f9a6ce6af80c63a1fb"
+   "md5": "b1e5e84b2b9a309d64ad1c8eaf75bdbf"
   },
   {
    "path": "today.js",
