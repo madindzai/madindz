@@ -6460,6 +6460,25 @@ async function handleChat(request, env, ctx) {
     localDone(); budget.dispose();
     return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
   }
+  const urlMatch = lastUser.content.match(/https?:\/\/[^\s]+/i);
+  if (!body.image && !shortcut && /افحص|فحص|check/i.test(lastUser.content) && urlMatch && !/madindz/i.test(urlMatch[0])) {
+    let reply;
+    try {
+      const u = new URL(urlMatch[0].replace(/[)\].,،]+$/, ""));
+      if (!/^(?!.*\.(local|internal)$)[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname)) throw new Error("blocked");
+      const r = await fetch(u.href, { redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "user-agent": "MADINDZ/1.0" } });
+      const html = (await r.text()).slice(0, 200000);
+      const title = (html.match(/<title[^>]*>([^<]+)/i)?.[1] || "").trim().slice(0, 120);
+      reply = "فحص " + u.hostname.replace(/^www\./, "") + " الآن:\n" +
+        (r.ok ? "✅ يرد بحالة " + r.status + "." : "⚠️ يرد بحالة " + r.status + ".") +
+        (u.protocol === "https:" ? "\n✅ الاتصال HTTPS." : "\n⚠️ الاتصال ليس HTTPS.") +
+        (title ? "\n📌 العنوان: " + title : "\n⚠️ لا عنوان ظاهر في الصفحة.") +
+        "\n🔗 " + u.href +
+        "\nالخطوة التالية: ابعث صفحة بعينها ونقرأ محتواها.";
+    } catch { reply = "ما قدرتش نفحص هذا الرابط الآن بصدق. تأكد منه وعاود، بلا ما تدخل معلوماتك فيه."; }
+    localDone(); budget.dispose();
+    return json({ reply, language: uiLang, task: taskSpec, result: resultDocFrom(reply, taskSpec) });
+  }
   if (!body.image && !shortcut && /افحص|فحص/.test(lastUser.content) &&
       /شبهة|مشبوه|نصب/.test(lastUser.content) && !/https?:|\.[a-z]{2,}/i.test(lastUser.content)) {
     const reply = "ابعث رابط الموقع المشبوه كما هو، ونفحصه: النطاق، العمر، HTTPS، وعلامات النصب، بلا ما تدخل معلوماتك فيه.";
