@@ -3056,7 +3056,7 @@ const SHORTENER_HOSTS = new Set(["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly",
 const RISKY_TLDS = new Set(["zip","mov","click","top","xyz","loan","win","bid","stream","download","review","country","kim","science","work","party","gq","tk","ml","cf","ga","buzz","rest","fit","men","date","faith","racing","cricket","accountant","webcam","trade","webcam"]);
 function trustedUrl(raw) {
   let u; try { u = new URL(String(raw || "")); } catch { return false; }
-  if (u.protocol !== "https:") return false;
+  if (u.protocol !== "https:" || /%(?![0-9a-f]{2})/i.test(u.pathname)) return false;
   const host = u.hostname.toLowerCase();
   if (!host.includes(".") || /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
       host.includes("xn--") || SHORTENER_HOSTS.has(host)) return false;
@@ -8169,7 +8169,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2027-01-01T10:38:48.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T10:40:53.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
