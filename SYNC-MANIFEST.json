@@ -2,7 +2,7 @@
  "generated": "scripts/sync_assets.py",
  "source": "",
  "file_count": 412,
- "total_bytes": 5544560,
+ "total_bytes": 5544943,
  "files": [
   {
    "path": ".agents/skills/README.md",
@@ -166,8 +166,8 @@
   },
   {
    "path": "_worker.js",
-   "bytes": 603538,
-   "md5": "126ea6124e8d25eb3e28da8529cf28bd"
+   "bytes": 603689,
+   "md5": "ecd7c2919c42f5a18a18887e06fe02e4"
   },
   {
    "path": "apple-touch-icon.png",
@@ -1816,8 +1816,8 @@
   },
   {
    "path": "tests/test_skill_contracts.js",
-   "bytes": 317,
-   "md5": "3dec92ae0b2b7879f08175a06be6c297"
+   "bytes": 549,
+   "md5": "f0acc032e721bb8c32c4eec555a91bf3"
   },
   {
    "path": "tests/test_skills28_sync.js",

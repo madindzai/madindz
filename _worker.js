@@ -1048,11 +1048,12 @@ const SKILLS = {
 /* Skill contracts: typed inputs/outputs, tools, checks, proof. */
 const SKILL_CONTRACTS = Object.freeze(Object.fromEntries(
   Object.keys(SKILLS).map(id => [id, Object.freeze({
-    id, input: "text|voice|image|file", output: "result",
-    tools: ["search", "files"].filter(t =>
-      id === "news" ? t === "search" : true),
-    checks: ["complete", "no-invention", "one-language"],
-    timeoutMs: 45000, proof: "eval",
+    id, version: 1, input: ["text", "voice", "image", "file"],
+    output: { type: "result", language: "ui", sources: id === "news" },
+    tools: id === "news" ? ["news", "search"] : ["search", "files"],
+    checks: ["complete", "no-invention", "one-language",
+      ...(id === "news" ? ["title", "source", "time", "link"] : [])],
+    timeoutMs: 45000, quota: "free-only", proof: "eval+live",
   })])));
 
 
@@ -8168,7 +8169,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2027-01-01T10:25:35.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T10:27:21.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
