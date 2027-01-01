@@ -606,7 +606,7 @@ let micPointerAt=0;
 if(micBtn.addEventListener)micBtn.addEventListener('pointerdown',e=>{micPointerAt=Date.now();micTap()},{passive:true});
 micBtn.onclick=()=>{if(Date.now()-micPointerAt<700)return;micTap()};}
 function syncAfterReturn(){const text=inp.value.trim();const mode=text?adaptiveEffectiveMode(text,pendingFiles):'general';const forced=text?adaptiveToneFor(text,mode):null;if(forced&&forced!==tone&&!window.__toneManual)setContextTone(forced);setAdaptive(mode,text);carry();syncComposer();document.dispatchEvent(new CustomEvent('madindz:return-sync',{detail:{idea:text,intent:mode}}));}
-window.addEventListener('pageshow',syncAfterReturn);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAfterReturn()});syncComposer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncComposer()});addEventListener('resize',()=>syncComposer(),{passive:true});window.__madindzBooted=true;restoreSheets();;wipeTop&&(wipeTop.onclick=()=>{try{
+window.addEventListener('pageshow',syncAfterReturn);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAfterReturn()});syncComposer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncComposer()});addEventListener('resize',()=>syncComposer(),{passive:true});window.__madindzBooted=true;;wipeTop&&(wipeTop.onclick=()=>{try{
 if(window.__madindzChatSnap&&Date.now()<window.__madindzChatSnapUntil){
 for(const [k,v] of Object.entries(window.__madindzChatSnap))
 v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
