@@ -5019,7 +5019,7 @@ function multimodalMode(q,count,requested){
   return"describe";
 }
 function multimodalPrompt(system,skill,history,task,count,mode,lang){
-  const prior=history.slice(0,-1).slice(-4).map(m=>
+  const prior=""&&history.slice(0,-1).slice(-4).map(m=>
     (m.role==="assistant"?"المساعد: ":"المستخدم: ")+m.content.replace(/\s+/g," ").slice(0,500)).join("\n");
   const jobs={
     describe:"جاوب رداً طبيعياً مباشراً كما يتكلم مساعد مع إنسان: ابدأ بما يظهر فعلاً في جملة أو جملتين ثم أكمل باختصار، بلا عنوان إطار مثل «النص داخل الصورة:» وبلا أقسام، واذكر غير الواضح كغير مؤكد.",
@@ -8155,7 +8155,7 @@ const SKILLS_KV_KEY = "skills:official";
 /* Stamped by scripts/sync_assets.py at release time. If KV skills are
    older than the bundled release, GET /api/skills self-heals from the
    public repo file, so a silent webhook can never serve stale skills. */
-const SKILLS_BUNDLED_AT = "2026-12-31T23:45:42.000Z";let skillsHealAt = 0;
+const SKILLS_BUNDLED_AT = "2027-01-01T00:34:27.000Z";let skillsHealAt = 0;
 async function skillsFingerprint(skills) {
   return sha256("madz-skills-v1\n" + canonicalJson(cleanSkills(skills)));
 }
